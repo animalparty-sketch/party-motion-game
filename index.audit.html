@@ -379,7 +379,7 @@ body{
 
 /* ---------- adventure board map ---------- */
 .board-map{
-  position:relative;height:940px;margin-top:14px;overflow:hidden;
+  position:relative;height:985px;margin-top:14px;overflow:hidden;
   border:4px solid var(--line);border-radius:28px;
   box-shadow:inset 0 -14px 0 rgba(36,48,77,.12),0 7px 0 rgba(36,48,77,.28);
   background:
@@ -390,7 +390,7 @@ body{
     repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 46px, rgba(0,0,0,0) 46px 92px),
     linear-gradient(180deg,#8fe3ff 0%,#b8ecff 20%,#8fe08a 21%,#63cf57 100%);
 }
-.board-map.compact{height:870px}
+.board-map.compact{height:915px}
 .board-path{position:absolute;inset:0;width:100%;height:100%}
 .board-path .path-base{fill:none;stroke:#fff3c4;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}
 .board-path .path-dash{fill:none;stroke:#d9a441;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 16}
@@ -449,8 +449,8 @@ body{
   padding:4px 13px;font-weight:900;font-size:13.5px;white-space:nowrap;
 }
 @media(max-width:560px){
-    .board-map{height:830px}
-    .board-map.compact{height:770px}
+    .board-map{height:875px}
+    .board-map.compact{height:815px}
   .map-node{width:31%}
   .map-node .nname{font-size:13px;padding:2px 9px;margin-top:6px}
   .map-node .num{width:32px;height:32px;font-size:15px;left:-10px;top:-10px}
@@ -1035,6 +1035,117 @@ body.pseudo-fs #chat-drawer{
 @media(prefers-reduced-motion:reduce){
   .beast-btn.race-item.has-item{animation:none}
 }
+
+/* ---------- turf war (抢地盘) ---------- */
+.turf-bar{
+  position:absolute;top:56px;left:14px;right:14px;height:20px;z-index:5;
+  display:flex;overflow:hidden;pointer-events:none;
+  background:rgba(255,255,255,.85);border:3px solid var(--line);border-radius:99px;
+  box-shadow:0 3px 0 rgba(36,48,77,.3);
+}
+.turf-seg{height:100%;transition:width .35s}
+.beast-stage canvas.turf-map{
+  position:absolute;top:86px;right:12px;z-index:6;pointer-events:none;
+  width:96px;height:96px;border:3px solid var(--line);border-radius:14px;
+  background:rgba(255,255,255,.9);box-shadow:0 4px 0 rgba(36,48,77,.3);
+}
+#turf-banner{top:86px;max-width:66%;font-size:14.5px;white-space:normal;line-height:1.3;border-radius:18px}
+.turf-actions{
+  position:absolute;right:88px;bottom:18px;z-index:6;
+  display:grid;grid-template-columns:1fr 1fr;gap:9px;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.turf-actions .beast-btn{width:66px;height:66px;font-size:16px}
+.turf-actions .beast-btn.jump{grid-column:span 2;width:auto;height:54px}
+.beast-btn.turf-push{background:var(--red);color:#fff}
+.beast-btn.turf-roll{background:#9b59d0;color:#fff}
+@media(max-width:560px){
+  .turf-bar{top:50px;left:10px;right:10px;height:17px}
+  .beast-stage canvas.turf-map{top:76px;right:10px;width:78px;height:78px}
+  #turf-banner{top:76px;font-size:13px;max-width:64%}
+  .turf-actions{right:80px;bottom:14px;gap:8px}
+  .turf-actions .beast-btn{width:60px;height:60px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .turf-seg{transition:none}
+}
+
+/* ---------- lake fishing (湖上钓鱼) ---------- */
+#fish-banner{top:54px;max-width:88%;font-size:14.5px;white-space:normal;line-height:1.3;border-radius:18px}
+.fish-legend{
+  position:absolute;top:12px;right:12px;z-index:6;pointer-events:none;
+  display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:62%;
+}
+.fish-chip{
+  padding:3px 9px;border-radius:99px;border:2px solid var(--line);
+  color:#fff;font-weight:900;font-size:12.5px;
+  box-shadow:0 3px 0 rgba(36,48,77,.3);text-shadow:0 1px 2px rgba(36,48,77,.45);
+}
+.fish-chip:nth-child(4){color:#5c3a00;text-shadow:none}
+.fish-fight{
+  position:absolute;top:108px;left:50%;transform:translateX(-50%);z-index:7;
+  width:min(360px,88%);pointer-events:none;
+  background:rgba(255,255,255,.95);border:3px solid var(--line);
+  border-radius:18px;padding:10px 14px 12px;color:var(--ink);
+  box-shadow:0 5px 0 rgba(36,48,77,.35);
+}
+.fish-fight.hidden{display:none}
+.fish-fight-title{font-weight:900;font-size:17px;text-align:center}
+.fish-arrow{display:inline-block;font-size:24px;line-height:1;transition:transform .18s}
+.fish-fight-sub{text-align:center;font-weight:900;font-size:14px;margin:2px 0 8px;min-height:20px}
+.fish-bar-label{
+  display:flex;justify-content:space-between;font-weight:900;
+  font-size:12.5px;color:#52607d;margin-top:7px;
+}
+.fish-track{
+  position:relative;height:18px;border:3px solid var(--line);
+  border-radius:99px;background:#e8f4fb;overflow:hidden;
+}
+.fish-track.slim{height:14px}
+.fish-zone{
+  position:absolute;top:0;bottom:0;background:rgba(46,213,115,.55);
+  border-left:2px dashed #1d9e4b;border-right:2px dashed #1d9e4b;
+}
+.fish-marker{
+  position:absolute;top:-2px;bottom:-2px;width:8px;margin-left:-4px;
+  background:#24304d;border-radius:4px;box-shadow:0 0 0 2px #fff;
+}
+.fish-fill{height:100%;width:0%;border-radius:99px;transition:width .12s linear}
+.fish-fill.prog{background:linear-gradient(90deg,#2e9bff,#2ed573)}
+.fish-fill.strain{background:linear-gradient(90deg,#ffc312,#ff4757)}
+.fish-spot-chip{
+  position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;
+  max-width:min(520px,52%);pointer-events:none;text-align:center;
+  background:rgba(255,255,255,.94);border:3px solid var(--line);color:var(--ink);
+  border-radius:99px;padding:6px 14px;font-weight:900;font-size:13.5px;
+  line-height:1.3;box-shadow:0 4px 0 rgba(36,48,77,.3);
+}
+.fish-actions{
+  position:absolute;right:16px;bottom:18px;z-index:6;
+  display:flex;align-items:flex-end;gap:10px;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.fish-actions .beast-btn.fish-cast{
+  width:84px;height:84px;font-size:20px;background:var(--yellow);
+}
+.fish-actions .beast-btn.fish-release{
+  width:60px;height:60px;font-size:15px;background:#fff;color:var(--ink);
+}
+.fish-actions .beast-btn.hidden{display:none}
+@media(max-width:560px){
+  #fish-banner{top:68px;font-size:13px}
+  .fish-legend{top:10px;right:10px;max-width:56%}
+  .fish-chip{font-size:11px;padding:2px 7px}
+  .fish-fight{top:118px;padding:8px 11px 10px}
+  .fish-fight-title{font-size:15.5px}
+  .fish-spot-chip{bottom:12px;max-width:44%;font-size:12px;padding:5px 10px}
+  .fish-actions{right:12px;bottom:14px;gap:8px}
+  .fish-actions .beast-btn.fish-cast{width:74px;height:74px;font-size:18px}
+  .fish-actions .beast-btn.fish-release{width:54px;height:54px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .fish-arrow,.fish-fill{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1062,12 +1173,12 @@ body.pseudo-fs #chat-drawer{
         <button id="btn-join" class="btn btn-pink">加入房间</button>
       </div>
       <p class="err" id="home-err"></p>
-      <p class="hint">房主创建房间后，把这个页面的链接和 6 位房间码一起发给朋友；朋友打开链接、输入房间码即可加入。房间里可以聊天，房主选择玩法后开始；人不够时房主可以在大厅加 AI 补位，同台打擂台、跑竞速。手机上记得点「启用手机体感」。</p>
+      <p class="hint">房主创建房间后，把这个页面的链接和 6 位房间码一起发给朋友；朋友打开链接、输入房间码即可加入。房间里可以聊天，房主选择玩法后开始；人不够时房主可以在大厅加 AI 补位，同台打擂台、跑竞速、抢地盘、湖上钓鱼。手机上记得点「启用手机体感」。</p>
     </div>
 
     <div class="panel">
       <h2>🗺️ 冒险地图 · 选任务</h2>
-      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，改成十一关全部轮流。默认竖屏，不强制全屏；想横屏或全屏，点右上角按钮。iPhone 点「全屏」进沉浸模式，在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
+      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，改成十三关全部轮流。默认竖屏，不强制全屏；想横屏或全屏，点右上角按钮。iPhone 点「全屏」进沉浸模式，在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
       <div id="home-games"></div>
     </div>
   </section>
@@ -1204,11 +1315,15 @@ var GAMES = [
   {id:"beast",    name:"兽人擂台", img:"data:image/webp;base64,__STRIPPED_326744_chars__",    color:"#ff4757", dur:600000, unit:"分",
    desc:"🏰 10 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕后对方要晕好一会儿（挣扎只能小幅提前醒来），举起人会变重变慢，转圈蓄力再甩出去飞得更远！"},
   {id:"race",     name:"糖果障碍竞速", img:"data:image/webp;base64,__STRIPPED_606040_chars__",   color:"#ff5da2", dur:180000, unit:"进度",
-   desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——最后一名必拿强力道具，落后太远还会自动补给。第一个冲线后其他人还有 35 秒。"}
+   desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——最后一名必拿强力道具，落后太远还会自动补给。第一个冲线后其他人还有 35 秒。"},
+  {id:"turf",     name:"抢地盘", img:"data:image/webp;base64,__STRIPPED_506100_chars__",   color:"#2ed573", dur:65000, durText:"约 60 秒", unit:"格",
+   desc:"🚩 踩地板抢地盘 · 一局 60 秒：16×16 格大地板，踩过的格子就变成你的颜色，踩进别人的地盘也能抢过来！跳起来可以越过对手的颜色不被染色，推人把对手推开，翻滚冲刺一次刷三格宽。时间到结算，占领格子最多的人获胜！"},
+  {id:"fish",     name:"湖上钓鱼", img:"data:image/webp;base64,__STRIPPED_863080_chars__",   color:"#2e9bff", dur:185000, durText:"约 3 分钟", unit:"分",
+   desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：划小船抢彩色涟漪钓点，离钓点越近抛竿抢到的几率越高！鱼上钩后看它往哪挣扎、力气多大，往反方向拉杆并控制力度僵持住才能钓上来，钓成功钓点消失。钓点被占可以去抢别的，也可以排队等——他失败后离钓点最近的排队者接上。绿简单10分、蓝普通20分、紫困难35分、金传说60分，分数最高获胜！"}
 ];
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
 var GAME_ICONS = {shake:"🌳", tilt:"⭐", reaction:"🍬", rhythm:"🥁", hammer:"🔨",
-  coins:"🪙", balloon:"🎈", mole:"🐹", slap:"👋", beast:"🏰", race:"🏁"};
+  coins:"🪙", balloon:"🎈", mole:"🐹", slap:"👋", beast:"🏰", race:"🏁", turf:"🚩", fish:"🎣"};
 function gameIcon(g){ return GAME_ICONS[g.id] || "⭐"; }
 function gameArtStyle(g){
   return "background:linear-gradient(160deg,"+g.color+"33,"+g.color+"99)";
@@ -1530,7 +1645,7 @@ function gameCardHTML(g, selected, disabled){
 }
 
 /* winding adventure-board map: 9 task nodes on a dotted path */
-var MAP_POS = [[18,11],[50,9],[82,11],[82,30],[50,28],[18,30],[18,49],[50,51],[82,49],[82,70],[50,82]];
+var MAP_POS = [[18,10],[50,8],[82,10],[82,26],[50,24],[18,26],[18,42],[50,44],[82,42],[82,58],[50,56],[18,58],[34,76]];
 function boardHTML(selectedMode, disabled, compact){
   var pts = MAP_POS.map(function(p){ return p[0]+","+p[1]; }).join(" ");
   var decos = [["🌳",4,34],["🌼",34,27],["☁️",66,30],["🌲",94,36],["🌻",5,66],["🍄",36,64],["🌷",64,63],["🌳",94,67],["⭐",50,70]]
@@ -1549,13 +1664,13 @@ function boardHTML(selectedMode, disabled, compact){
   var info;
   if(selectedMode === "all"){
     info = '<div class="map-info"><span class="mi-name">🏁 全部轮流大冒险</span>'
-      + '<span class="mi-desc">沿着地图从第 1 关打到第 '+GAMES.length+' 关，依次上（擂台 10 分钟决战、竞速 3 分钟），总分最高的就是派对之王！</span>'
+      + '<span class="mi-desc">沿着地图从第 1 关打到第 '+GAMES.length+' 关，依次上（擂台 10 分钟决战、竞速 3 分钟、抢地盘 60 秒、钓鱼 3 分钟），总分最高的就是派对之王！</span>'
       + '<span class="mi-meta">'+GAMES.length+' 关</span></div>';
   } else {
     var g2 = gameById(selectedMode);
     info = '<div class="map-info"><span class="mi-name" style="color:'+g2.color+'">★ '+esc(g2.name)+'</span>'
       + '<span class="mi-desc">'+esc(g2.desc)+'</span>'
-      + '<span class="mi-meta">'+(g2.dur>=120000 ? "约 "+Math.round(g2.dur/60000)+" 分钟" : "约 "+Math.round(g2.dur/1000)+" 秒")+'</span></div>';
+      + '<span class="mi-meta">'+(g2.durText || (g2.dur>=120000 ? "约 "+Math.round(g2.dur/60000)+" 分钟" : "约 "+Math.round(g2.dur/1000)+" 秒"))+'</span></div>';
   }
   return '<div class="board-map'+(compact?" compact":"")+'">'
     + '<svg class="board-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
@@ -1569,14 +1684,14 @@ function boardHTML(selectedMode, disabled, compact){
     + '</div>'
     + '<span class="map-region" style="left:3%;top:23%">🌤 云朵草原</span>'
     + '<span class="map-region" style="right:3%;top:47%">🍄 蘑菇森林</span>'
-    + '<span class="map-region" style="left:4%;top:75%">💎 水晶谷</span>'
+    + '<span class="map-region" style="left:4%;top:63%">💎 水晶谷</span>'
     + '<span class="map-landmark" style="left:4%;top:43%">🌲</span>'
     + '<span class="map-landmark" style="right:4%;top:25%">🏔️</span>'
-    + '<span class="map-landmark" style="left:5%;top:87%">🌊</span>'
+    + '<span class="map-landmark" style="left:82%;top:91%">🌊</span>'
     + '<span class="map-landmark" style="right:5%;top:77%">🏕️</span>'
     + decos
     + '<span class="map-flag start">🚩 起点</span>'
-    + '<span class="map-flag goal" style="left:16%;top:90%">🏰 终点</span>'
+    + '<span class="map-flag goal" style="left:66%;top:82%">🏰 终点</span>'
     + '<span class="map-region" style="left:50%;bottom:2%;transform:translateX(-50%)">✨ 收集星星 · 解锁派对王冠 ✨</span>'
     + nodes + '</div>' + info;
 }
@@ -1648,12 +1763,12 @@ function renderAiBox(){
     return '<button type="button" class="seg-btn'+((room.aiLevel||"normal")===l.id?" selected":"")+'" data-ai-level="'+l.id+'"'
       + (isHost ? "" : " disabled") + '>' + l.label + '</button>';
   }).join("");
-  box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（擂台 / 竞速）</h3>'
+  box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（擂台 / 竞速 / 抢地盘 / 钓鱼）</h3>'
     + '<div class="ai-row"><span class="ai-label">AI 数量</span><span class="seg">' + countBtns + '</span></div>'
     + '<div class="ai-row"><span class="ai-label">AI 难度</span><span class="seg">' + lvBtns + '</span></div>'
     + '<p class="ai-note">' + (isHost
-        ? "AI 会和真人同台打擂台、跑竞速（选全部轮流时也会参加其他关卡）。房间最多 4 人含 AI，朋友要进来先把 AI 减下来。"
-        : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台打擂台、跑竞速。")
+        ? "AI 会和真人同台打擂台、跑竞速、抢地盘、湖上钓鱼（选全部轮流时也会参加其他关卡）。房间最多 4 人含 AI，朋友要进来先把 AI 减下来。"
+        : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台打擂台、跑竞速、抢地盘、湖上钓鱼。")
     + '</p></div>';
   if(isHost){
     Array.prototype.forEach.call(box.querySelectorAll("[data-ai-count]"), function(el){
@@ -2174,6 +2289,10 @@ function guestLeft(conn){
       slapHostDisconnect(conn.peer);
     } else if(currentGame && currentGame.id === "race" && typeof raceHostDisconnect === "function"){
       raceHostDisconnect(conn.peer);
+    } else if(currentGame && currentGame.id === "turf" && typeof turfHostDisconnect === "function"){
+      turfHostDisconnect(conn.peer);
+    } else if(currentGame && currentGame.id === "fish" && typeof fishHostDisconnect === "function"){
+      fishHostDisconnect(conn.peer);
     } else {
       collectFinal(conn.peer, liveValues[conn.peer] || 0);
     }
@@ -2209,7 +2328,7 @@ function handleGuestMsg(conn, msg){
     if(!m.text) return;
     addChatMsg(m); broadcast({type:"chat", msg:m});
   } else if(msg.type === "live"){
-    if(room.phase !== "playing" || !currentGame || currentGame.id === "beast" || currentGame.id === "slap" || currentGame.id === "race") return; /* host sim is authoritative */
+    if(room.phase !== "playing" || !currentGame || currentGame.id === "beast" || currentGame.id === "slap" || currentGame.id === "race" || currentGame.id === "turf" || currentGame.id === "fish") return; /* host sim is authoritative */
     var liveScore = safeScore(msg.value);
     if(liveScore === null || finals[conn.peer] !== undefined) return;
     liveValues[conn.peer] = liveScore;
@@ -2217,16 +2336,20 @@ function handleGuestMsg(conn, msg){
   } else if(msg.type === "input"){
     if(room.phase === "playing" && currentGame && currentGame.id === "beast" && typeof beastHostInput === "function") beastHostInput(conn.peer, msg);
     else if(room.phase === "playing" && currentGame && currentGame.id === "race" && typeof raceHostInput === "function") raceHostInput(conn.peer, msg);
+    else if(room.phase === "playing" && currentGame && currentGame.id === "turf" && typeof turfHostInput === "function") turfHostInput(conn.peer, msg);
+    else if(room.phase === "playing" && currentGame && currentGame.id === "fish" && typeof fishHostInput === "function") fishHostInput(conn.peer, msg);
   } else if(msg.type === "act"){
     if(room.phase !== "playing" || !currentGame) return;
     if(currentGame.id === "slap"){
       if(typeof slapHostAct === "function") slapHostAct(conn.peer, String(msg.act||""));
     } else if(currentGame.id === "beast" && typeof beastHostAct === "function") beastHostAct(conn.peer, String(msg.act||""));
     else if(currentGame.id === "race" && typeof raceHostAct === "function") raceHostAct(conn.peer, String(msg.act||""));
+    else if(currentGame.id === "turf" && typeof turfHostAct === "function") turfHostAct(conn.peer, String(msg.act||""));
+    else if(currentGame.id === "fish" && typeof fishHostAct === "function") fishHostAct(conn.peer, String(msg.act||""));
   } else if(msg.type === "final"){
     var finalScore = safeScore(msg.value);
     if(finalScore === null || room.phase !== "playing" || !currentGame || finals[conn.peer] !== undefined) return;
-    if(currentGame.id === "beast" || currentGame.id === "slap" || currentGame.id === "race") return; /* host sim decides */
+    if(currentGame.id === "beast" || currentGame.id === "slap" || currentGame.id === "race" || currentGame.id === "turf" || currentGame.id === "fish") return; /* host sim decides */
     collectFinal(conn.peer, finalScore);
   }
 }
@@ -2431,6 +2554,10 @@ function handleHostMsg(msg){
     if(typeof slapOnSnapshot === "function") slapOnSnapshot(msg.snap);
   } else if(msg.type === "race"){
     if(typeof raceOnSnapshot === "function") raceOnSnapshot(msg.snap);
+  } else if(msg.type === "turf"){
+    if(typeof turfOnSnapshot === "function") turfOnSnapshot(msg.snap);
+  } else if(msg.type === "fish"){
+    if(typeof fishOnSnapshot === "function") fishOnSnapshot(msg.snap);
   } else if(msg.type === "liveAll"){
     liveValues = {}; Object.keys(msg.values||{}).slice(0,8).forEach(function(k){ liveValues[String(k).slice(0,64)] = num(msg.values[k]); });
     if(playing) renderStandings();
@@ -2633,11 +2760,11 @@ function startRoundHost(){
   startBots(g);
 }
 var BOT_TARGET = {shake:[42,78], tilt:[130,280], reaction:[1400,2500], rhythm:[850,1650],
-                  hammer:[240,430], coins:[380,720], balloon:[480,860], mole:[320,580], slap:[2,7], beast:[1000,4000], race:[360,836]};
+                  hammer:[240,430], coins:[380,720], balloon:[480,860], mole:[320,580], slap:[2,7], beast:[1000,4000], race:[360,836], turf:[25,70], fish:[60,220]};
 var botTargets = {};
 function startBots(g){
   clearInterval(botTimer);
-  if(g.id === "beast" || g.id === "slap" || g.id === "race") return; /* bots play inside the host sim */
+  if(g.id === "beast" || g.id === "slap" || g.id === "race" || g.id === "turf" || g.id === "fish") return; /* bots play inside the host sim */
   var bots = room.players.filter(function(p){ return p.bot; });
   if(!bots.length) return;
   var range = BOT_TARGET[g.id];
@@ -2696,7 +2823,9 @@ function endRoundHost(){
   var g = gameById(room.queue[room.qIndex]);
   var beastVals = (g.id === "beast" && typeof beastFinalValues === "function") ? beastFinalValues()
     : (g.id === "slap" && typeof slapFinalValues === "function") ? slapFinalValues()
-    : (g.id === "race" && typeof raceFinalValues === "function") ? raceFinalValues() : null;
+    : (g.id === "race" && typeof raceFinalValues === "function") ? raceFinalValues()
+    : (g.id === "turf" && typeof turfFinalValues === "function") ? turfFinalValues()
+    : (g.id === "fish" && typeof fishFinalValues === "function") ? fishFinalValues() : null;
   var rows = room.players.map(function(p){
     return {id:p.id, name:p.name, color:p.color,
             value: beastVals ? (beastVals[p.id]||0)
@@ -2790,6 +2919,8 @@ function renderStandings(){
           : currentGame && currentGame.id === "race"
           ? (v >= 400000 ? "🏁 " + beastFmtTime(Math.round((500000 - v) / 10))
                          : Math.min(100, Math.floor(v / ((typeof raceBuildCourse === "function") ? raceBuildCourse().length : 836) * 100)) + "%")
+          : currentGame && currentGame.id === "turf" ? v + " 格"
+          : currentGame && currentGame.id === "fish" ? Math.floor(v / 100) + " 分"
           : v)
       + '</span></div>';
   }).join("");
@@ -2872,6 +3003,8 @@ function showResult(results, isFinal){
       + '<span class="rname">'+esc(r.name)+(r.id===myId?"（我）":"")+'</span>'
       + '<span class="rval">'+(g.id==="beast" ? beastResultLabel(r.value, results.rows.length)
         : g.id==="race" && typeof raceResultLabel === "function" ? raceResultLabel(r.value)
+        : g.id==="turf" && typeof turfResultLabel === "function" ? turfResultLabel(r.value)
+        : g.id==="fish" && typeof fishResultLabel === "function" ? fishResultLabel(r.value)
         : num(r.value)+' '+g.unit)+'<br>总分 '+num(r.total)+'</span>'
       + '<span class="rpts">+'+r.points+' 分</span></div>';
   }).join("");
@@ -11108,5 +11241,3356 @@ GAME_IMPL.race = function(seed){
   };
 };
 </script>
+<script>
+"use strict";
+/* ================================================================
+   抢地盘 (turf) — paint-the-floor territory battle.
+   A 16x16 tile floor floats in the sky. Every tile you step on
+   turns your colour; step on a rival's tile to steal it. Jump to
+   cross rival colours without painting (you only paint while
+   grounded), shove rivals away, and roll to paint three tiles
+   wide. 60 seconds, then the player holding the most tiles wins.
+   Host-authoritative like the arena / race: the host simulates
+   everyone (humans + AI fill), guests send joystick inputs +
+   actions and render interpolated snapshots. The whole board
+   travels in each snapshot as a 256-char string ('.' = neutral,
+   '0'..'3' = owner slot), so every phone shows the same floor.
+   Coordinates: x right, z toward camera, y up, tile tops at y=0.
+   ================================================================ */
+var TURF = {
+  N: 16, TILE: 1.55, TIME: 60,
+  SPEED: 8.8, GRAV: 30, STAND_Y: 0.8, JUMP_V: 10.6,
+  PUSH_CD: 0.9, ROLL_CD: 2.2, ROLL_T: 0.42
+};
+TURF.HALF = TURF.N * TURF.TILE / 2;   /* 12.4 */
+var turfSim = null;    /* host only */
+var turfView = null;   /* guest snapshot buffer */
+var turfUI = null;     /* local stage/controls state, both sides */
+
+function turfTileCol(x){
+  return beastClamp(Math.floor((x + TURF.HALF) / TURF.TILE), 0, TURF.N - 1);
+}
+function turfTileRow(z){
+  return beastClamp(Math.floor((z + TURF.HALF) / TURF.TILE), 0, TURF.N - 1);
+}
+function turfTileCenter(col, row){
+  return {x: -TURF.HALF + (col + 0.5) * TURF.TILE,
+          z: -TURF.HALF + (row + 0.5) * TURF.TILE};
+}
+function turfCountsFromTiles(tiles, n){
+  var counts = [];
+  for(var i = 0; i < n; i++) counts.push(0);
+  for(var k = 0; k < tiles.length; k++){
+    var o = tiles[k];
+    if(o >= 0 && o < n) counts[o]++;
+  }
+  return counts;
+}
+function turfEncodeTiles(tiles){
+  var out = "";
+  for(var i = 0; i < tiles.length; i++)
+    out += tiles[i] < 0 ? "." : String(tiles[i]);
+  return out;
+}
+function turfDecodeTiles(str){
+  var tiles = [];
+  for(var i = 0; i < TURF.N * TURF.N; i++){
+    var ch = (typeof str === "string") ? str.charAt(i) : ".";
+    tiles.push(ch >= "0" && ch <= "3" ? ch.charCodeAt(0) - 48 : -1);
+  }
+  return tiles;
+}
+
+/* ---------------- host simulation ---------------- */
+function turfNewPlayer(p, i, rng){
+  var spawns = [[-9.3, -9.3], [9.3, -9.3], [-9.3, 9.3], [9.3, 9.3]];
+  var sp = spawns[i % spawns.length];
+  var aiLv = (room && room.aiLevel) || "normal";
+  return {
+    id: p.id, name: p.name, color: p.color, bot: !!p.bot, slot: i,
+    x: sp[0], y: TURF.STAND_Y, z: sp[1],
+    vx: 0, vy: 0, vz: 0, yaw: Math.atan2(-sp[0], -sp[1]),
+    grounded: true, coyote: 0, jumpBuf: 0, walk: 0,
+    stunT: 0, punchT: 0, grabT: 0, flashT: 0, landSquash: 0,
+    rollT: 0, rollCd: 0, rollDx: 0, rollDz: 1, pushCd: 0,
+    hp: 100, heldBy: null, holdingKind: null,
+    count: 0, rank: i + 1, gone: false,
+    input: {mx: 0, mz: 0}, acts: [],
+    ai: {tx: 0, tz: 0, thinkT: rng() * 0.3,
+         skill: aiLv === "easy" ? 0.78 : (aiLv === "hard" ? 1.02 : 0.92),
+         noise: aiLv === "easy" ? 26 : (aiLv === "hard" ? 4 : 12),
+         actT: 0.6 + rng()}
+  };
+}
+function turfInitSim(seed){
+  var rng = mulberry32(seed || 1);
+  var tiles = [];
+  for(var i = 0; i < TURF.N * TURF.N; i++) tiles.push(-1);
+  var players = room.players.map(function(p, idx){
+    return turfNewPlayer(p, idx, rng);
+  });
+  /* everyone starts holding a 3x3 patch around their corner */
+  players.forEach(function(pl){
+    var c = turfTileCol(pl.x), r = turfTileRow(pl.z);
+    for(var dr = -1; dr <= 1; dr++)
+      for(var dc = -1; dc <= 1; dc++){
+        var cc = c + dc, rr = r + dr;
+        if(cc >= 0 && cc < TURF.N && rr >= 0 && rr < TURF.N)
+          tiles[rr * TURF.N + cc] = pl.slot;
+      }
+  });
+  turfSim = {
+    t: 0, tiles: tiles, players: players,
+    events: [], eventSeq: 0,
+    over: false, overT: 0, ended: false, winnerId: null,
+    warned: {}, leaderId: null, leaderBannerT: 0,
+    rng: rng
+  };
+  turfRecount(turfSim);
+  return turfSim;
+}
+function turfPlayerById(sim, id){
+  for(var i = 0; i < sim.players.length; i++)
+    if(sim.players[i].id === id) return sim.players[i];
+  return null;
+}
+function turfEmit(sim, kind, x, y, z, text, color, pid){
+  var ev = {seq: ++sim.eventSeq, kind: kind,
+            x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100,
+            z: Math.round(z * 100) / 100,
+            text: text || "", color: color || "", pid: pid || ""};
+  sim.events.push(ev);
+  if(turfUI) turfApplyEvent(ev);
+}
+function turfRecount(sim){
+  var counts = turfCountsFromTiles(sim.tiles, sim.players.length);
+  sim.players.forEach(function(pl, i){ pl.count = counts[i]; });
+  var sorted = sim.players.slice().sort(function(a, b){
+    return b.count - a.count;
+  });
+  sorted.forEach(function(pl, i){
+    pl.rank = (i > 0 && sorted[i - 1].count === pl.count)
+      ? sorted[i - 1].rank : i + 1;
+  });
+  return counts;
+}
+function turfPaint(sim, pl, col, row){
+  if(col < 0 || col >= TURF.N || row < 0 || row >= TURF.N) return;
+  sim.tiles[row * TURF.N + col] = pl.slot;
+}
+function turfPaintUnder(sim, pl){
+  var col = turfTileCol(pl.x), row = turfTileRow(pl.z);
+  /* contested tile: a grounded rival standing on the same tile
+     blocks the repaint — shove them off to claim it */
+  var contested = sim.players.some(function(o){
+    return o !== pl && !o.gone && o.grounded &&
+      turfTileCol(o.x) === col && turfTileRow(o.z) === row;
+  });
+  if(!contested) turfPaint(sim, pl, col, row);
+  if(pl.rollT > 0){
+    /* rolling paints three tiles wide, across the roll direction */
+    if(Math.abs(pl.rollDx) > Math.abs(pl.rollDz)){
+      turfPaint(sim, pl, col, row - 1);
+      turfPaint(sim, pl, col, row + 1);
+    } else {
+      turfPaint(sim, pl, col - 1, row);
+      turfPaint(sim, pl, col + 1, row);
+    }
+  }
+}
+function turfDoAct(sim, pl, act){
+  if(sim.over || pl.gone || pl.stunT > 0) return;
+  if(act === "jump"){
+    if(pl.grounded || pl.coyote > 0){
+      pl.vy = TURF.JUMP_V;
+      pl.grounded = false; pl.coyote = 0;
+      turfEmit(sim, "jump", pl.x, pl.y, pl.z, "", pl.color, pl.id);
+    } else {
+      pl.jumpBuf = 0.16;
+    }
+  } else if(act === "roll"){
+    if(pl.rollCd > 0 || pl.rollT > 0) return;
+    var dx = pl.input.mx, dz = pl.input.mz;
+    var len = Math.sqrt(dx * dx + dz * dz);
+    if(len < 0.2){ dx = Math.sin(pl.yaw); dz = Math.cos(pl.yaw); len = 1; }
+    pl.rollDx = dx / len; pl.rollDz = dz / len;
+    pl.rollT = TURF.ROLL_T;
+    pl.rollCd = TURF.ROLL_CD;
+    pl.yaw = Math.atan2(pl.rollDx, pl.rollDz);
+    turfEmit(sim, "roll", pl.x, pl.y - 0.4, pl.z, "", pl.color, pl.id);
+  } else if(act === "push"){
+    if(pl.pushCd > 0) return;
+    pl.pushCd = TURF.PUSH_CD;
+    pl.punchT = 0.22;
+    var fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw);
+    var best = null, bestScore = -1;
+    sim.players.forEach(function(o){
+      if(o === pl || o.gone) return;
+      var ox = o.x - pl.x, oz = o.z - pl.z;
+      var dist = Math.sqrt(ox * ox + oz * oz);
+      if(dist > 2.25 || dist < 0.01) return;
+      var dot = (ox * fx + oz * fz) / dist;
+      if(dot < 0.2) return;
+      var score = dot - dist * 0.18;
+      if(score > bestScore){ bestScore = score; best = o; }
+    });
+    if(best){
+      var bx = best.x - pl.x, bz = best.z - pl.z;
+      var bl = Math.max(0.2, Math.sqrt(bx * bx + bz * bz));
+      var power = best.grounded ? 10.5 : 12.5;
+      best.vx = bx / bl * power + fx * 2.5;
+      best.vz = bz / bl * power + fz * 2.5;
+      if(best.grounded) best.vy = 5.2;
+      best.grounded = false;
+      best.stunT = Math.max(best.stunT, 0.55);
+      best.flashT = 0.22;
+      best.rollT = 0;
+      turfEmit(sim, "push", best.x, best.y + 0.4, best.z, "",
+               pl.color, best.id);
+    } else {
+      turfEmit(sim, "whoosh", pl.x + fx, pl.y + 0.3, pl.z + fz, "",
+               "", pl.id);
+    }
+  }
+}
+
+/* ---------------- bot AI ----------------
+   Bots hunt the best tile to claim: neutral tiles first, then the
+   current leader's tiles, preferring clusters (neighbours that are
+   not already theirs) and penalising distance. Difficulty scales
+   speed, re-think rate and how noisy the choice is. */
+function turfBotThink(sim, pl, dt){
+  var ai = pl.ai;
+  ai.thinkT -= dt;
+  ai.actT -= dt;
+  var aiLv = (room && room.aiLevel) || "normal";
+  if(ai.thinkT <= 0){
+    ai.thinkT = aiLv === "easy" ? 0.55 : (aiLv === "hard" ? 0.2 : 0.35);
+    var leader = null;
+    sim.players.forEach(function(o){
+      if(o !== pl && (!leader || o.count > leader.count)) leader = o;
+    });
+    var endgame = TURF.TIME - sim.t < 12;
+    var best = null, bestScore = -1e9;
+    for(var row = 0; row < TURF.N; row++){
+      for(var col = 0; col < TURF.N; col++){
+        var owner = sim.tiles[row * TURF.N + col];
+        if(owner === pl.slot) continue;
+        var c = turfTileCenter(col, row);
+        var dx = c.x - pl.x, dz = c.z - pl.z;
+        var dist = Math.sqrt(dx * dx + dz * dz);
+        var score = owner < 0 ? 34 : 24;
+        if(leader && owner === leader.slot)
+          score += endgame ? 16 : 8;
+        /* cluster bonus: paint a patch, not single strays */
+        var around = 0;
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(d){
+          var cc = col + d[0], rr = row + d[1];
+          if(cc >= 0 && cc < TURF.N && rr >= 0 && rr < TURF.N &&
+             sim.tiles[rr * TURF.N + cc] !== pl.slot) around++;
+        });
+        score += around * 3.2;
+        score -= dist * 1.55;
+        score += sim.rng() * ai.noise;
+        if(score > bestScore){
+          bestScore = score; best = c;
+        }
+      }
+    }
+    if(best){ ai.tx = best.x; ai.tz = best.z; }
+  }
+  var dx2 = ai.tx - pl.x, dz2 = ai.tz - pl.z;
+  var len = Math.sqrt(dx2 * dx2 + dz2 * dz2);
+  if(len > 0.35){
+    pl.input.mx = dx2 / len;
+    pl.input.mz = dz2 / len;
+  } else {
+    pl.input.mx = 0; pl.input.mz = 0;
+    ai.thinkT = Math.min(ai.thinkT, 0.05);
+  }
+  if(ai.actT <= 0){
+    ai.actT = 0.5 + sim.rng() * 0.9;
+    /* shove a rival who is right in front */
+    var fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw);
+    var foe = null;
+    sim.players.forEach(function(o){
+      if(o === pl || o.gone) return;
+      var ox = o.x - pl.x, oz = o.z - pl.z;
+      var d = Math.sqrt(ox * ox + oz * oz);
+      if(d < 1.95 && d > 0.01 && (ox * fx + oz * fz) / d > 0.45) foe = o;
+    });
+    if(foe && pl.pushCd <= 0 && sim.rng() < 0.8){
+      turfDoAct(sim, pl, "push");
+    } else if(len > 7.5 && pl.rollCd <= 0 && pl.grounded &&
+              sim.rng() < 0.55){
+      turfDoAct(sim, pl, "roll");
+    } else if(pl.grounded && sim.rng() < 0.10){
+      turfDoAct(sim, pl, "jump");
+    }
+  }
+}
+
+/* ---------------- fixed-step physics ---------------- */
+function turfStep(sim, dt){
+  if(sim.over){
+    sim.overT -= dt;
+    sim.players.forEach(function(pl){
+      /* celebration hops for the winner, everyone settles */
+      pl.input.mx = 0; pl.input.mz = 0;
+      if(pl.id === sim.winnerId && pl.grounded && !pl.gone)
+        pl.vy = 7.5;
+      pl.vy -= TURF.GRAV * dt;
+      pl.y += pl.vy * dt;
+      pl.x += pl.vx * dt; pl.z += pl.vz * dt;
+      pl.vx *= Math.max(0, 1 - dt * 6);
+      pl.vz *= Math.max(0, 1 - dt * 6);
+      if(pl.y <= TURF.STAND_Y){
+        pl.y = TURF.STAND_Y; pl.vy = 0; pl.grounded = true;
+      } else pl.grounded = false;
+      pl.walk += dt * 3;
+      if(pl.flashT > 0) pl.flashT -= dt;
+      if(pl.punchT > 0) pl.punchT -= dt;
+    });
+    return;
+  }
+  sim.t += dt;
+
+  /* countdown warnings + lead-change news */
+  [30, 10].forEach(function(mark){
+    if(!sim.warned[mark] && TURF.TIME - sim.t <= mark){
+      sim.warned[mark] = true;
+      turfEmit(sim, "banner", 0, 2.4, 0,
+               "⏰ 还剩 " + mark + " 秒！占格最多的人获胜",
+               "#ffc312", "");
+    }
+  });
+  sim.leaderBannerT -= dt;
+  var leader = sim.players.slice().sort(function(a, b){
+    return b.count - a.count;
+  })[0];
+  if(leader && sim.t > 8 && leader.id !== sim.leaderId){
+    if(sim.leaderId && sim.leaderBannerT <= 0){
+      turfEmit(sim, "banner", leader.x, leader.y + 1.6, leader.z,
+               "🚩 " + leader.name + " 暂时领先（" + leader.count + " 格）",
+               leader.color, leader.id);
+      sim.leaderBannerT = 9;
+    }
+    sim.leaderId = leader.id;
+  }
+
+  sim.players.forEach(function(pl){
+    if(pl.bot && !pl.gone) turfBotThink(sim, pl, dt);
+    while(pl.acts.length) turfDoAct(sim, pl, pl.acts.shift());
+
+    if(pl.pushCd > 0) pl.pushCd -= dt;
+    if(pl.rollCd > 0) pl.rollCd -= dt;
+    if(pl.punchT > 0) pl.punchT -= dt;
+    if(pl.flashT > 0) pl.flashT -= dt;
+    if(pl.landSquash > 0) pl.landSquash -= dt * 2.4;
+    if(pl.coyote > 0) pl.coyote -= dt;
+    if(pl.jumpBuf > 0) pl.jumpBuf -= dt;
+    if(pl.stunT > 0) pl.stunT -= dt;
+
+    var speed = TURF.SPEED * (pl.bot ? pl.ai.skill : 1);
+    var tx = 0, tz = 0;
+    if(!pl.gone && pl.stunT <= 0){
+      tx = pl.input.mx * speed;
+      tz = pl.input.mz * speed;
+    }
+    if(pl.rollT > 0){
+      pl.rollT -= dt;
+      tx = pl.rollDx * speed * 1.55;
+      tz = pl.rollDz * speed * 1.55;
+    }
+    var accel = pl.grounded ? 42 : 17;
+    if(pl.stunT > 0) accel = 7;   /* knocked back: slide it out */
+    pl.vx += beastClamp(tx - pl.vx, -accel * dt, accel * dt);
+    pl.vz += beastClamp(tz - pl.vz, -accel * dt, accel * dt);
+
+    var wasGrounded = pl.grounded;
+    pl.vy -= TURF.GRAV * dt;
+    pl.x += pl.vx * dt;
+    pl.z += pl.vz * dt;
+    pl.y += pl.vy * dt;
+
+    /* the floor is walled: nobody falls off, the fight is for tiles */
+    var lim = TURF.HALF - 0.55;
+    if(pl.x < -lim){ pl.x = -lim; pl.vx = Math.max(0, pl.vx); }
+    if(pl.x > lim){ pl.x = lim; pl.vx = Math.min(0, pl.vx); }
+    if(pl.z < -lim){ pl.z = -lim; pl.vz = Math.max(0, pl.vz); }
+    if(pl.z > lim){ pl.z = lim; pl.vz = Math.min(0, pl.vz); }
+
+    if(pl.y <= TURF.STAND_Y){
+      if(!wasGrounded && pl.vy < -4){
+        pl.landSquash = 0.32;
+        turfEmit(sim, "land", pl.x, 0.15, pl.z, "", pl.color, pl.id);
+      }
+      pl.y = TURF.STAND_Y;
+      pl.vy = 0;
+      pl.grounded = true;
+      pl.coyote = 0.11;
+      if(pl.jumpBuf > 0 && pl.stunT <= 0 && !pl.gone){
+        pl.jumpBuf = 0;
+        pl.vy = TURF.JUMP_V;
+        pl.grounded = false;
+        pl.y += pl.vy * dt;
+      }
+    } else {
+      pl.grounded = false;
+    }
+
+    var hSpeed = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
+    if(pl.grounded) pl.walk += hSpeed * dt * 1.55;
+    if(hSpeed > 0.7 && pl.stunT <= 0 && pl.rollT <= 0){
+      pl.yaw = beastAngLerp(pl.yaw, Math.atan2(pl.vx, pl.vz),
+                            Math.min(1, dt * 13));
+    }
+    /* paint only while your feet are on the floor */
+    if(pl.grounded && !pl.gone) turfPaintUnder(sim, pl);
+  });
+
+  /* soft body collision: rivals shove past each other */
+  for(var i = 0; i < sim.players.length; i++){
+    for(var j = i + 1; j < sim.players.length; j++){
+      var a = sim.players[i], b = sim.players[j];
+      if(a.gone || b.gone) continue;
+      if(Math.abs(a.y - b.y) > 1.1) continue;
+      var dx = b.x - a.x, dz = b.z - a.z;
+      var d2 = dx * dx + dz * dz;
+      if(d2 > 0.0001 && d2 < 0.95 * 0.95){
+        var d = Math.sqrt(d2), push = (0.95 - d) / 2;
+        var nx = dx / d, nz = dz / d;
+        a.x -= nx * push; a.z -= nz * push;
+        b.x += nx * push; b.z += nz * push;
+      }
+    }
+  }
+
+  turfRecount(sim);
+
+  if(sim.t >= TURF.TIME){
+    sim.over = true;
+    sim.overT = 2.8;
+    var sorted = sim.players.slice().sort(function(a, b){
+      return b.count - a.count;
+    });
+    var tied = sorted.length > 1 && sorted[0].count === sorted[1].count;
+    sim.winnerId = tied ? null : sorted[0].id;
+    sim.players.forEach(function(pl){ pl.acts = []; pl.rollT = 0; });
+    turfEmit(sim, "win", 0, 2.6, 0,
+             tied
+               ? "🤝 平局！" + sorted[0].count + " 格并列第一"
+               : "🏆 " + sorted[0].name + " 占了 " + sorted[0].count +
+                 " 格，地盘最大！",
+             tied ? "#ffc312" : sorted[0].color,
+             sim.winnerId || "");
+  }
+}
+
+/* ---------------- networking (host authoritative) ---------------- */
+function turfHostInput(id, msg){
+  if(!turfSim) return;
+  var pl = turfPlayerById(turfSim, id);
+  if(!pl || pl.bot) return;
+  if(typeof msg.mx === "number" || typeof msg.mz === "number"){
+    pl.input.mx = beastClamp(Number(msg.mx) || 0, -1, 1);
+    pl.input.mz = beastClamp(Number(msg.mz) || 0, -1, 1);
+  }
+}
+function turfHostAct(id, act){
+  if(!turfSim) return;
+  if(["jump", "push", "roll"].indexOf(act) < 0) return;
+  var pl = turfPlayerById(turfSim, id);
+  if(pl && !pl.bot && pl.acts.length < 10) pl.acts.push(act);
+}
+function turfHostDisconnect(id){
+  if(!turfSim || turfSim.over) return;
+  var pl = turfPlayerById(turfSim, id);
+  if(pl && !pl.gone){
+    pl.gone = true;
+    pl.input.mx = 0; pl.input.mz = 0;
+    turfEmit(turfSim, "banner", pl.x, pl.y + 1.5, pl.z,
+             pl.name + " 掉线了，地盘可以抢走啦", "#b9bce8", id);
+  }
+}
+function turfSnapshot(sim){
+  var events = sim.events.splice(0, sim.events.length);
+  return {
+    t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
+    tiles: turfEncodeTiles(sim.tiles),
+    players: sim.players.map(function(pl){
+      return {id: pl.id, slot: pl.slot,
+              x: beastRound2(pl.x), y: beastRound2(pl.y),
+              z: beastRound2(pl.z),
+              vx: beastRound2(pl.vx), vy: beastRound2(pl.vy),
+              vz: beastRound2(pl.vz), yaw: beastRound2(pl.yaw),
+              grounded: pl.grounded, walk: beastRound2(pl.walk),
+              stunT: beastRound2(pl.stunT),
+              punchT: beastRound2(pl.punchT),
+              rollT: beastRound2(pl.rollT),
+              flashT: beastRound2(pl.flashT),
+              landSquash: beastRound2(pl.landSquash),
+              count: pl.count, rank: pl.rank,
+              pushCd: beastRound2(pl.pushCd),
+              rollCd: beastRound2(pl.rollCd),
+              gone: pl.gone};
+    }),
+    events: events
+  };
+}
+function turfOnSnapshot(snap){
+  if(!snap || !Array.isArray(snap.players)) return;
+  if(typeof snap.tiles !== "string") return;
+  if(!turfView) turfView = {snaps: [], lastSeq: 0};
+  turfView.snaps.push({at: Date.now(), snap: snap});
+  if(turfView.snaps.length > 12) turfView.snaps.shift();
+  (snap.events || []).forEach(function(ev){
+    if(ev.seq > turfView.lastSeq){
+      turfView.lastSeq = ev.seq;
+      if(turfUI) turfApplyEvent(ev);
+    }
+  });
+  snap.players.forEach(function(sp){
+    liveValues[sp.id] = Math.max(0, Math.round(sp.count || 0));
+  });
+}
+function turfGuestState(){
+  if(!turfView || !turfView.snaps.length) return null;
+  var renderAt = Date.now() - 80;
+  var snaps = turfView.snaps;
+  var older = snaps[0], newer = snaps[snaps.length - 1];
+  for(var i = 0; i < snaps.length; i++){
+    if(snaps[i].at <= renderAt) older = snaps[i];
+    if(snaps[i].at >= renderAt){ newer = snaps[i]; break; }
+  }
+  var span = Math.max(1, newer.at - older.at);
+  var k = older === newer ? 1
+    : beastClamp((renderAt - older.at) / span, 0, 1);
+  var byId = {};
+  older.snap.players.forEach(function(pl){ byId[pl.id] = pl; });
+  var roomPlayers = {};
+  room.players.forEach(function(p){ roomPlayers[p.id] = p; });
+  var players = newer.snap.players.map(function(np){
+    var op = byId[np.id] || np;
+    var p = roomPlayers[np.id] || {name: "玩家", color: COLORS[0]};
+    var pl = {};
+    Object.keys(np).forEach(function(key){ pl[key] = np[key]; });
+    pl.name = p.name; pl.color = p.color;
+    pl.x = beastLerp(op.x, np.x, k);
+    pl.y = beastLerp(op.y, np.y, k);
+    pl.z = beastLerp(op.z, np.z, k);
+    pl.yaw = beastAngLerp(op.yaw, np.yaw, k);
+    pl.hp = 100; pl.heldBy = null; pl.holdingKind = null; pl.grabT = 0;
+    return pl;
+  });
+  return {t: newer.snap.t, over: newer.snap.over,
+          winnerId: newer.snap.winnerId,
+          tiles: turfDecodeTiles(newer.snap.tiles),
+          players: players};
+}
+function turfHostState(){
+  var sim = turfSim;
+  return {t: sim.t, over: sim.over, winnerId: sim.winnerId,
+          tiles: sim.tiles.slice(),
+          players: sim.players.map(function(pl){
+            return {id: pl.id, name: pl.name, color: pl.color,
+                    slot: pl.slot,
+                    x: pl.x, y: pl.y, z: pl.z,
+                    vx: pl.vx, vy: pl.vy, vz: pl.vz, yaw: pl.yaw,
+                    grounded: pl.grounded, walk: pl.walk,
+                    stunT: pl.stunT, punchT: pl.punchT,
+                    rollT: pl.rollT, flashT: pl.flashT,
+                    landSquash: pl.landSquash,
+                    count: pl.count, rank: pl.rank,
+                    pushCd: pl.pushCd, rollCd: pl.rollCd,
+                    gone: pl.gone,
+                    hp: 100, heldBy: null, holdingKind: null,
+                    grabT: 0};
+          })};
+}
+function turfFinalValues(){
+  if(!turfSim) return null;
+  var values = {};
+  turfSim.players.forEach(function(pl){ values[pl.id] = pl.count; });
+  return values;
+}
+function turfResultLabel(value){
+  var v = Math.max(0, Math.round(num(value)));
+  var pct = Math.round(v / (TURF.N * TURF.N) * 100);
+  return "🚩 " + v + " 格（" + pct + "%）";
+}
+function turfMyPlayer(state){
+  if(!state) return null;
+  for(var i = 0; i < state.players.length; i++)
+    if(state.players[i].id === myId) return state.players[i];
+  return null;
+}
+
+/* ---------------- events: banner, sfx, particles ---------------- */
+function turfApplyEvent(ev){
+  if(!turfUI) return;
+  var ui = turfUI;
+  var mine = ev.pid === myId;
+  if(ev.text && ui.bannerEl){
+    ui.bannerEl.textContent = ev.text;
+    ui.bannerEl.style.borderColor = ev.color || "#ffc312";
+    ui.bannerEl.style.opacity = "1";
+    ui.bannerUntil = Date.now() + (ev.kind === "win" ? 4200 : 2600);
+  }
+  function burst(n, color, speed, up, life, size){
+    for(var i = 0; i < n; i++){
+      var a = Math.random() * Math.PI * 2;
+      var sp = speed * (0.35 + Math.random() * 0.85);
+      beastSpawnParticle(ui, ev.x, ev.y, ev.z,
+        Math.cos(a) * sp, up * (0.4 + Math.random()), Math.sin(a) * sp,
+        life * (0.6 + Math.random() * 0.7), color, size, 7);
+    }
+  }
+  if(ev.kind === "push"){
+    burst(12, ev.color || "#ffc312", 3.4, 3.6, 0.55, 15);
+    if(mine){ beastSfx("punch"); buzz(55); ui.shake = Math.max(ui.shake, 0.3); }
+    else beastSfx("punch");
+  } else if(ev.kind === "whoosh"){
+    if(mine) beastSfx("whoosh");
+  } else if(ev.kind === "jump"){
+    if(mine) beastSfx("roll");
+  } else if(ev.kind === "land"){
+    burst(5, ev.color || "#ffffff", 1.7, 1.1, 0.4, 10);
+  } else if(ev.kind === "roll"){
+    burst(8, ev.color || "#ffffff", 2.2, 1.4, 0.45, 12);
+    if(mine) beastSfx("roll");
+  } else if(ev.kind === "win"){
+    burst(46, "#ffd93d", 5.4, 7.5, 1.2, 17);
+    burst(30, ev.color || "#ff6b9d", 4.4, 6.0, 1.0, 15);
+    beastSfx("win");
+    if(mine) buzz(140);
+  } else if(ev.kind === "banner"){
+    beastSfx("ko");
+  }
+}
+
+/* ---------------- 3D scene ---------------- */
+function turfCreateScene(stage){
+  var renderer = new THREE.WebGLRenderer(
+    {antialias: true, powerPreference: "high-performance"});
+  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xbfeaff, 70, 160);
+  var camera = new THREE.PerspectiveCamera(52, 1.2, 0.1, 320);
+  camera.position.set(0, 22, 20);
+
+  var sky = new THREE.Mesh(
+    new THREE.SphereGeometry(190, 24, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: "varying vec3 vP; void main(){ vP = position;" +
+        "gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "varying vec3 vP; void main(){" +
+        "float h = clamp(normalize(vP).y * 0.5 + 0.5, 0.0, 1.0);" +
+        "vec3 top = vec3(0.15, 0.52, 0.94);" +
+        "vec3 mid = vec3(0.44, 0.82, 0.98);" +
+        "vec3 low = vec3(0.92, 0.99, 1.0);" +
+        "vec3 c = h > 0.55 ? mix(mid, top, (h - 0.55) / 0.45)" +
+        "                   : mix(low, mid, h / 0.55);" +
+        "gl_FragColor = vec4(c, 1.0); }"
+    }));
+  scene.add(sky);
+  scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x5da85a, 1.05));
+  var sun = new THREE.DirectionalLight(0xfff3d6, 2.3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1536, 1536);
+  sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
+  sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
+  sun.shadow.camera.near = 2; sun.shadow.camera.far = 90;
+  sun.shadow.bias = -0.0006;
+  sun.position.set(17, 30, 12);
+  scene.add(sun);
+  scene.add(sun.target);
+  var rim = new THREE.DirectionalLight(0xbfeaff, 0.55);
+  rim.position.set(-16, 12, -18);
+  scene.add(rim);
+
+  /* cloud sea far below + drifting candy clouds */
+  var sea = new THREE.Mesh(
+    new THREE.CircleGeometry(170, 36),
+    new THREE.MeshBasicMaterial(
+      {color: 0xeaf9ff, transparent: true, opacity: 0.96}));
+  sea.rotation.x = -Math.PI / 2;
+  sea.position.y = -15;
+  scene.add(sea);
+  var clouds = [];
+  var cloudMats = [0xffffff, 0xffd9ec, 0xd6f5ff].map(function(c){
+    return new THREE.MeshStandardMaterial(
+      {color: c, roughness: 0.9, transparent: true, opacity: 0.92});
+  });
+  var cloudRng = mulberry32(20261215);
+  for(var ci = 0; ci < 14; ci++){
+    var cloud = new THREE.Group();
+    var puffs = 3 + Math.floor(cloudRng() * 3);
+    for(var pi = 0; pi < puffs; pi++){
+      var puff = new THREE.Mesh(
+        new THREE.SphereGeometry(1.1 + cloudRng() * 1.3, 14, 10),
+        cloudMats[ci % cloudMats.length]);
+      puff.position.set((pi - puffs / 2) * 1.35,
+                        cloudRng() * 0.5, cloudRng() * 0.8);
+      puff.scale.y = 0.55;
+      cloud.add(puff);
+    }
+    var ang = cloudRng() * Math.PI * 2;
+    var rad = 30 + cloudRng() * 26;
+    cloud.position.set(Math.cos(ang) * rad,
+                       -4 + cloudRng() * 9, Math.sin(ang) * rad);
+    cloud.userData.speed = 0.25 + cloudRng() * 0.5;
+    scene.add(cloud);
+    clouds.push(cloud);
+  }
+
+  /* island base under the tiles */
+  var sideMat = new THREE.MeshStandardMaterial(
+    {map: beastDirtTexture(), roughness: 0.95});
+  var base = new THREE.Mesh(
+    new THREE.BoxGeometry(TURF.HALF * 2 + 1.7, 1.9, TURF.HALF * 2 + 1.7),
+    [sideMat, sideMat,
+     new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.6}),
+     sideMat, sideMat, sideMat]);
+  base.position.y = -1.5;
+  base.receiveShadow = true;
+  scene.add(base);
+  var underside = new THREE.Mesh(
+    new THREE.ConeGeometry(TURF.HALF * 1.18, 7.5, 4),
+    new THREE.MeshStandardMaterial({color: 0x8a6a4a, roughness: 0.95}));
+  underside.rotation.y = Math.PI / 4;
+  underside.rotation.x = Math.PI;
+  underside.position.y = -6.1;
+  scene.add(underside);
+
+  /* the 16x16 paintable floor */
+  var neutralMats = [
+    new THREE.MeshStandardMaterial({color: 0xf8edd4, roughness: 0.62}),
+    new THREE.MeshStandardMaterial({color: 0xe9d5a8, roughness: 0.62})
+  ];
+  var ownerMats = COLORS.map(function(c){
+    return new THREE.MeshStandardMaterial({
+      color: c, roughness: 0.5,
+      emissive: c, emissiveIntensity: 0.16});
+  });
+  var tileGeo = new THREE.BoxGeometry(
+    TURF.TILE - 0.13, 0.55, TURF.TILE - 0.13);
+  var tileMeshes = [];
+  for(var row = 0; row < TURF.N; row++){
+    for(var col = 0; col < TURF.N; col++){
+      var ctr = turfTileCenter(col, row);
+      var tile = new THREE.Mesh(
+        tileGeo, neutralMats[(col + row) % 2]);
+      tile.position.set(ctr.x, -0.275, ctr.z);
+      tile.receiveShadow = true;
+      scene.add(tile);
+      tileMeshes.push(tile);
+    }
+  }
+
+  /* white rim walls + corner flags in the four player colours */
+  var rimMat = new THREE.MeshStandardMaterial(
+    {color: 0xffffff, roughness: 0.5});
+  [[0, -TURF.HALF - 0.32, TURF.HALF * 2 + 1.3, 0.64],
+   [0, TURF.HALF + 0.32, TURF.HALF * 2 + 1.3, 0.64],
+   [-TURF.HALF - 0.32, 0, 0.64, TURF.HALF * 2 + 1.3],
+   [TURF.HALF + 0.32, 0, 0.64, TURF.HALF * 2 + 1.3]].forEach(function(b){
+    var bar = new THREE.Mesh(new THREE.BoxGeometry(b[2], 0.85, b[3]),
+                             rimMat);
+    bar.position.set(b[0], 0.12, b[1]);
+    bar.castShadow = true;
+    bar.receiveShadow = true;
+    scene.add(bar);
+  });
+  var flags = [];
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(corner, i){
+    var pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.11, 3.4, 10),
+      new THREE.MeshStandardMaterial({color: 0x8a5a2b, roughness: 0.8}));
+    pole.position.set(corner[0] * (TURF.HALF + 0.32), 1.7,
+                      corner[1] * (TURF.HALF + 0.32));
+    pole.castShadow = true;
+    scene.add(pole);
+    var ball = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 14, 10),
+      new THREE.MeshStandardMaterial({color: 0xffd93d, roughness: 0.35}));
+    ball.position.copy(pole.position);
+    ball.position.y = 3.5;
+    scene.add(ball);
+    var flag = new THREE.Mesh(
+      new THREE.BoxGeometry(1.25, 0.72, 0.06),
+      new THREE.MeshStandardMaterial({
+        color: COLORS[i], roughness: 0.55,
+        emissive: COLORS[i], emissiveIntensity: 0.14}));
+    flag.position.set(pole.position.x - corner[0] * 0.66, 3.05,
+                      pole.position.z);
+    flag.castShadow = true;
+    scene.add(flag);
+    flags.push(flag);
+  });
+  /* centre ring emblem */
+  var ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.7, 0.09, 8, 40),
+    new THREE.MeshStandardMaterial(
+      {color: 0xffffff, roughness: 0.4, transparent: true, opacity: 0.75}));
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.04;
+  scene.add(ring);
+
+  return {
+    renderer: renderer, scene: scene, camera: camera, sun: sun,
+    clouds: clouds, flags: flags,
+    tileMeshes: tileMeshes, neutralMats: neutralMats,
+    ownerMats: ownerMats,
+    tileOwners: null, tilePop: new Float32Array(TURF.N * TURF.N),
+    playerViews: {},
+    camPos: new THREE.Vector3(0, 22, 20), camSnap: true,
+    camYaw: Math.PI, shake: 0
+  };
+}
+function turfDrawLabel(view, pl, isMe){
+  var key = [pl.name, pl.rank, pl.count, isMe ? 1 : 0,
+             pl.stunT > 0 ? 1 : 0].join("|");
+  if(key === view.labelKey) return;
+  view.labelKey = key;
+  var ctx = view.labelCanvas.getContext("2d");
+  ctx.clearRect(0, 0, 288, 116);
+  ctx.textAlign = "center";
+  if(isMe){
+    ctx.fillStyle = "#ffc312";
+    ctx.beginPath();
+    ctx.moveTo(128, 0); ctx.lineTo(160, 0); ctx.lineTo(144, 22);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.font = "900 33px 'Noto Sans SC',sans-serif";
+  ctx.lineWidth = 7; ctx.strokeStyle = "rgba(16,18,56,.9)";
+  var medals = ["🥇", "🥈", "🥉", "4️⃣"];
+  var name = (medals[pl.rank - 1] || "") + " " + pl.name +
+             (isMe ? "（我）" : "");
+  ctx.strokeText(name, 144, 58);
+  ctx.fillStyle = "#fff7e6";
+  ctx.fillText(name, 144, 58);
+  ctx.font = "900 27px 'Noto Sans SC',sans-serif";
+  var sub = pl.stunT > 0 ? "💫 晕了" : "🚩 " + pl.count + " 格";
+  ctx.lineWidth = 6;
+  ctx.strokeText(sub, 144, 96);
+  ctx.fillStyle = safeColor(pl.color, pl.slot || 0);
+  ctx.fillText(sub, 144, 96);
+  view.labelTex.needsUpdate = true;
+}
+function turfSyncScene(ui, state, tNow, dt){
+  /* tiles: recolour on change, pop up, sparkle near me */
+  var me = turfMyPlayer(state);
+  if(state.tiles){
+    var first = !ui.tileOwners;
+    var sparkles = 0;
+    for(var i = 0; i < state.tiles.length; i++){
+      var owner = state.tiles[i];
+      if(first || ui.tileOwners[i] !== owner){
+        var col = i % TURF.N, row = Math.floor(i / TURF.N);
+        ui.tileMeshes[i].material = owner >= 0
+          ? ui.ownerMats[owner % ui.ownerMats.length]
+          : ui.neutralMats[(col + row) % 2];
+        if(!first){
+          ui.tilePop[i] = 1;
+          if(owner >= 0 && me && sparkles < 5){
+            var ctr = turfTileCenter(col, row);
+            var ddx = ctr.x - me.x, ddz = ctr.z - me.z;
+            if(ddx * ddx + ddz * ddz < 110){
+              sparkles++;
+              beastSpawnParticle(ui, ctr.x, 0.25, ctr.z,
+                (Math.random() - 0.5) * 1.4, 2.1 + Math.random(),
+                (Math.random() - 0.5) * 1.4,
+                0.45, COLORS[owner % COLORS.length], 11, 5);
+            }
+          }
+        }
+      }
+      if(ui.tilePop[i] > 0){
+        ui.tilePop[i] = Math.max(0, ui.tilePop[i] - dt * 3.4);
+        var pop = ui.tilePop[i];
+        ui.tileMeshes[i].scale.y = 1 + pop * 0.55;
+        ui.tileMeshes[i].position.y = -0.275 + pop * 0.13;
+      }
+    }
+    ui.tileOwners = state.tiles.slice();
+  }
+
+  /* players */
+  state.players.forEach(function(pl){
+    var view = ui.playerViews[pl.id];
+    if(!view){
+      view = beastBuildFighterMesh(pl);
+      view.label.material.depthTest = true;
+      view.label.scale.set(3.7, 1.49, 1);   /* readable from overview */
+      view.baseScale = 1.38;
+      ui.playerViews[pl.id] = view;
+      ui.scene.add(view.group);
+      ui.scene.add(view.label);
+      ui.scene.add(view.stars);
+    }
+    view.group.visible = !pl.gone;
+    view.label.visible = !pl.gone;
+    if(pl.gone){ view.stars.visible = false; return; }
+    beastPoseFighter(view, pl, tNow, dt);
+    turfDrawLabel(view, pl, pl.id === myId);
+    view.label.position.set(pl.x, pl.y + 1.9, pl.z);
+    var stunned = pl.stunT > 0;
+    view.stars.visible = stunned;
+    if(stunned){
+      view.stars.position.set(pl.x, pl.y + 1.2, pl.z);
+      view.stars.children.forEach(function(sp, si){
+        var a = tNow * 4.4 + si * (Math.PI * 2 / 3);
+        sp.position.set(Math.cos(a) * 0.55,
+                        Math.sin(a * 2) * 0.12, Math.sin(a) * 0.55);
+      });
+    }
+    /* paint trail sparkles under a rolling player */
+    if(pl.rollT > 0 && Math.random() < 0.8){
+      beastSpawnParticle(ui, pl.x, 0.2, pl.z,
+        (Math.random() - 0.5) * 2, 1.2, (Math.random() - 0.5) * 2,
+        0.4, pl.color, 12, 4);
+    }
+  });
+
+  /* flags wave, clouds drift */
+  ui.flags.forEach(function(flag, i){
+    flag.rotation.y = Math.sin(tNow * 2.6 + i * 1.7) * 0.28;
+  });
+  ui.clouds.forEach(function(cloud){
+    cloud.position.x += cloud.userData.speed * dt;
+    if(cloud.position.x > 62) cloud.position.x = -62;
+  });
+
+  /* overview follow camera: biased toward me, whole board in reach */
+  var aspect = ui.cssW / Math.max(1, ui.cssH);
+  var portrait = aspect < 0.95;
+  var dist = portrait ? 20.5 : 17.5;
+  var height = portrait ? 24.5 : 19.5;
+  var tx = me ? me.x * 0.5 : 0;
+  var tz = me ? me.z * 0.5 : 0;
+  var fx = Math.sin(ui.camYaw), fz = Math.cos(ui.camYaw);
+  var desired = new THREE.Vector3(tx - fx * dist, height, tz - fz * dist);
+  var ck = 1 - Math.exp(-dt * 5.5);
+  if(ui.camSnap){ ui.camPos.copy(desired); ui.camSnap = false; }
+  else ui.camPos.lerp(desired, ck);
+  var shakeX = 0, shakeY = 0;
+  if(ui.shake > 0.002 && !ui.reducedMotion){
+    shakeX = (Math.random() - 0.5) * ui.shake;
+    shakeY = (Math.random() - 0.5) * ui.shake;
+    ui.shake *= Math.max(0, 1 - dt * 7);
+  } else ui.shake = 0;
+  ui.camera.position.set(ui.camPos.x + shakeX,
+                         ui.camPos.y + shakeY, ui.camPos.z);
+  ui.camera.lookAt(tx + fx * 1.6, 0, tz + fz * 1.6);
+
+  beastUpdateParticles(ui, dt);
+  if(ui.bannerEl && ui.bannerUntil && Date.now() > ui.bannerUntil){
+    ui.bannerEl.style.opacity = "0";
+    ui.bannerUntil = 0;
+  }
+  ui.renderer.render(ui.scene, ui.camera);
+}
+
+/* ---------------- controls + main loop ---------------- */
+GAME_IMPL.turf = function(seed){
+  var area = $("game-area");
+  area.innerHTML =
+    '<div class="beast-stage" id="turf-stage">'
+    +   '<div class="race-hud" id="turf-hud">🚩 第 1 名 · 9 格</div>'
+    +   '<div class="turf-bar" id="turf-bar"></div>'
+    +   '<div class="beast-banner" id="turf-banner">🚩 踩地板变色，60 秒后占格最多获胜！</div>'
+    +   '<canvas class="turf-map" id="turf-map" width="160" height="160" aria-label="地盘小地图"></canvas>'
+    +   '<div class="beast-joy" id="turf-joy" aria-label="移动摇杆"><div class="beast-knob" id="turf-knob">✥</div></div>'
+    +   '<div class="turf-actions">'
+    +     '<button type="button" class="beast-btn turf-roll" data-act="roll" id="turf-roll-btn">翻滚</button>'
+    +     '<button type="button" class="beast-btn turf-push" data-act="push" id="turf-push-btn">推人</button>'
+    +     '<button type="button" class="beast-btn jump" data-act="jump">跳</button>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="beast-status" id="turf-status">快跑起来，把地板踩成你的颜色！</div>'
+    + '<p class="hint" style="text-align:center">摇杆跑动（<b>拖动画面</b>可转视角）· 踩过的格子变你的颜色，踩进别人的地盘就能<b>抢过来</b><br>'
+    + '<b>跳</b>起来时不染色，可以越过对手的颜色；<b>推人</b>把对手推开别让他刷你的地盘；<b>翻滚</b>冲刺一次刷三格宽（冷却 2 秒，摇手机也能翻滚）。<br>'
+    + '右上角小地图看全场颜色，上方彩条是各人占格比例。<b>60 秒</b>到结算，占格最多的人获胜！<br>'
+    + '键盘：WASD 移动 · 空格跳 · Shift 翻滚 · J 推人</p>';
+
+  var stage = $("turf-stage");
+  if(typeof THREE === "undefined"){
+    stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
+    return;
+  }
+  var ui = turfCreateScene(stage);
+  ui.stage = stage;
+  ui.bannerEl = $("turf-banner");
+  ui.bannerUntil = Date.now() + 3600;
+  ui.hudEl = $("turf-hud");
+  ui.reducedMotion = window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ui.joy = {x: 0, y: 0, active: false, pointerId: null};
+  ui.keys = {};
+  ui.input = {mx: 0, mz: 0};
+  ui.raf = null; ui.dead = false; ui.myState = null;
+  beastInitParticles(ui);
+  turfUI = ui;
+  $("score-label").textContent = "我的地盘";
+  $("score-unit").textContent = "格";
+
+  if(isHost) turfInitSim(seed);
+  else turfView = {snaps: [], lastSeq: 0};
+
+  function fit(){
+    var w = Math.max(200, stage.clientWidth);
+    var h = Math.max(160, stage.clientHeight);
+    ui.cssW = w; ui.cssH = h;
+    ui.renderer.setSize(w, h, false);
+    ui.camera.aspect = w / h;
+    ui.camera.updateProjectionMatrix();
+  }
+  fit();
+  window.addEventListener("resize", fit);
+
+  function sendInput(){
+    if(isHost) turfHostInput(myId, ui.input);
+    else if(hostConn && hostConn.open)
+      hostConn.send({type: "input", mx: ui.input.mx, mz: ui.input.mz});
+  }
+  function refreshInput(){
+    var jx = 0, jy = 0;
+    if(ui.joy.active){ jx = ui.joy.x; jy = ui.joy.y; }
+    else if(ui.keys.l || ui.keys.r || ui.keys.u || ui.keys.d){
+      jx = (ui.keys.r ? 1 : 0) - (ui.keys.l ? 1 : 0);
+      jy = (ui.keys.d ? 1 : 0) - (ui.keys.u ? 1 : 0);
+      var len = Math.sqrt(jx * jx + jy * jy);
+      if(len > 1){ jx /= len; jy /= len; }
+    } else if(motionOn){
+      jx = beastClamp(tiltGamma / 26, -1, 1);
+      jy = beastClamp((tiltBeta - 46) / 24, -1, 1);
+      if(Math.abs(jx) < 0.16) jx = 0;
+      if(Math.abs(jy) < 0.16) jy = 0;
+    }
+    /* joystick -> world, relative to my overview camera */
+    var fx = Math.sin(ui.camYaw), fz = Math.cos(ui.camYaw);
+    var rx = -Math.cos(ui.camYaw), rz = Math.sin(ui.camYaw);
+    var mx = fx * (-jy) + rx * jx;
+    var mz = fz * (-jy) + rz * jx;
+    if(Math.abs(mx - ui.input.mx) > 0.02 ||
+       Math.abs(mz - ui.input.mz) > 0.02){
+      ui.input.mx = mx; ui.input.mz = mz;
+      sendInput();
+    }
+  }
+  function doAct(act){
+    if(ui.dead) return;
+    beastSfx("land"); /* unlock audio on first tap */
+    if(isHost) turfHostAct(myId, act);
+    else if(hostConn && hostConn.open)
+      hostConn.send({type: "act", act: act});
+  }
+
+  /* virtual joystick */
+  var joyEl = $("turf-joy"), knobEl = $("turf-knob");
+  function joyMove(e){
+    var rect = joyEl.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    var dx = (e.clientX - cx) / (rect.width / 2);
+    var dy = (e.clientY - cy) / (rect.height / 2);
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if(len > 1){ dx /= len; dy /= len; len = 1; }
+    if(len < 0.13){ dx = 0; dy = 0; }
+    ui.joy.x = dx; ui.joy.y = dy;
+    knobEl.style.transform = "translate(calc(-50% + " +
+      (dx * rect.width * 0.3) + "px),calc(-50% + " +
+      (dy * rect.height * 0.3) + "px))";
+    refreshInput();
+  }
+  function joyEnd(){
+    ui.joy.active = false; ui.joy.pointerId = null;
+    ui.joy.x = 0; ui.joy.y = 0;
+    knobEl.style.transform = "translate(-50%,-50%)";
+    refreshInput();
+  }
+  joyEl.addEventListener("pointerdown", function(e){
+    e.preventDefault(); e.stopPropagation();
+    ui.joy.active = true; ui.joy.pointerId = e.pointerId;
+    try{ joyEl.setPointerCapture(e.pointerId); }catch(err){}
+    joyMove(e);
+  });
+  joyEl.addEventListener("pointermove", function(e){
+    if(ui.joy.active && e.pointerId === ui.joy.pointerId) joyMove(e);
+  });
+  joyEl.addEventListener("pointerup", joyEnd);
+  joyEl.addEventListener("pointercancel", joyEnd);
+  joyEl.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  /* drag anywhere else on the stage to orbit the overview */
+  var drag = {active: false, pointerId: null, lastX: 0};
+  stage.addEventListener("pointerdown", function(e){
+    if(e.target.closest &&
+       e.target.closest(".beast-joy,.turf-actions")) return;
+    drag.active = true; drag.pointerId = e.pointerId; drag.lastX = e.clientX;
+  });
+  stage.addEventListener("pointermove", function(e){
+    if(!drag.active || e.pointerId !== drag.pointerId) return;
+    var dx = e.clientX - drag.lastX;
+    drag.lastX = e.clientX;
+    ui.camYaw -= dx * 0.0085;
+    refreshInput();
+  });
+  function dragEnd(){ drag.active = false; drag.pointerId = null; }
+  stage.addEventListener("pointerup", dragEnd);
+  stage.addEventListener("pointercancel", dragEnd);
+  stage.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  Array.prototype.forEach.call(area.querySelectorAll(".turf-actions .beast-btn"),
+    function(el){
+      var act = el.dataset.act;
+      function down(e){
+        e.preventDefault(); e.stopPropagation();
+        el.classList.add("on");
+        try{ el.setPointerCapture(e.pointerId); }catch(err){}
+        doAct(act); buzz(18);
+      }
+      function up(){ el.classList.remove("on"); }
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    });
+
+  var KEYMAP = {
+    ArrowLeft: "l", a: "l", A: "l", ArrowRight: "r", d: "r", D: "r",
+    ArrowUp: "u", w: "u", W: "u", ArrowDown: "d", s: "d", S: "d"
+  };
+  function onKeyDown(e){
+    if(ui.dead) return;
+    var dir = KEYMAP[e.key];
+    if(dir){ ui.keys[dir] = true; refreshInput(); e.preventDefault(); return; }
+    if(e.repeat) return;
+    if(e.key === " "){ doAct("jump"); e.preventDefault(); }
+    else if(e.key === "Shift" || e.key === "l" || e.key === "L") doAct("roll");
+    else if(e.key === "j" || e.key === "J") doAct("push");
+  }
+  function onKeyUp(e){
+    var dir = KEYMAP[e.key];
+    if(dir){ ui.keys[dir] = false; refreshInput(); }
+  }
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+
+  shakeHandler = function(){ doAct("roll"); };
+
+  function drawMinimap(state){
+    var canvas = $("turf-map");
+    if(!canvas || !state.tiles) return;
+    var ctx = canvas.getContext("2d");
+    var cell = canvas.width / TURF.N;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for(var row = 0; row < TURF.N; row++){
+      for(var col = 0; col < TURF.N; col++){
+        var owner = state.tiles[row * TURF.N + col];
+        ctx.fillStyle = owner >= 0
+          ? COLORS[owner % COLORS.length]
+          : ((col + row) % 2 ? "#f3e9cf" : "#fdf6e3");
+        ctx.fillRect(col * cell, row * cell, cell, cell);
+      }
+    }
+    state.players.forEach(function(pl){
+      if(pl.gone) return;
+      var px = (pl.x + TURF.HALF) / (TURF.HALF * 2) * canvas.width;
+      var py = (pl.z + TURF.HALF) / (TURF.HALF * 2) * canvas.height;
+      ctx.beginPath();
+      ctx.arc(px, py, pl.id === myId ? 7 : 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = safeColor(pl.color, pl.slot || 0);
+      ctx.fill();
+      ctx.lineWidth = pl.id === myId ? 3 : 2;
+      ctx.strokeStyle = pl.id === myId ? "#24304d" : "#ffffff";
+      ctx.stroke();
+    });
+  }
+
+  function updateStatus(state){
+    var me = turfMyPlayer(state);
+    ui.myState = me;
+    var statusEl = $("turf-status");
+    if(!me){ statusEl.textContent = "正在同步地板…"; return; }
+    var timeLeft = Math.max(0, TURF.TIME - state.t);
+    var total = TURF.N * TURF.N;
+    var leader = state.players.slice().sort(function(a, b){
+      return b.count - a.count;
+    })[0];
+    if(ui.hudEl){
+      ui.hudEl.textContent = "🚩 第 " + me.rank + " 名 · " + me.count +
+        " 格 · ⏰ " + beastFmtTime(timeLeft);
+    }
+    /* ownership bar: one segment per player + neutral remainder */
+    var barEl = $("turf-bar");
+    if(barEl){
+      var claimed = 0;
+      var segs = state.players.map(function(pl){
+        claimed += pl.count;
+        return '<span class="turf-seg" style="width:' +
+          (pl.count / total * 100).toFixed(1) + '%;background:' +
+          safeColor(pl.color, pl.slot || 0) + '"></span>';
+      }).join("");
+      segs += '<span class="turf-seg" style="width:' +
+        (Math.max(0, total - claimed) / total * 100).toFixed(1) +
+        '%;background:#e8e2d0"></span>';
+      barEl.innerHTML = segs;
+    }
+    drawMinimap(state);
+    var pushBtn = $("turf-push-btn");
+    if(pushBtn) pushBtn.classList.toggle("cd", (me.pushCd || 0) > 0.03);
+    var rollBtn = $("turf-roll-btn");
+    if(rollBtn) rollBtn.classList.toggle("cd", (me.rollCd || 0) > 0.03);
+    $("my-score").textContent = me.count;
+    currentScore = me.count;
+    if(state.over){
+      statusEl.textContent = state.winnerId === myId
+        ? "🏆 你占了 " + me.count + " 格，地盘最大！"
+        : (state.winnerId
+            ? "结算啦：你占了 " + me.count + " 格，第 " + me.rank + " 名"
+            : "🤝 平局！你占了 " + me.count + " 格");
+    } else if(me.stunT > 0){
+      statusEl.textContent = "💫 被推晕了！马上爬起来继续抢！";
+    } else if(me.rank === 1 && leader && leader.id === myId){
+      var second = state.players.slice().sort(function(a, b){
+        return b.count - a.count;
+      })[1];
+      statusEl.textContent = (second && me.count === second.count)
+        ? "👑 并列第一（" + me.count + " 格），多踩几格甩开他们！"
+        : "👑 你领先" +
+          (second ? "第二名 " + (me.count - second.count) + " 格" : "") +
+          "，守住地盘，别让他们刷走！";
+    } else if(leader){
+      statusEl.textContent = "第 " + me.rank + " 名 · 落后第一名 " +
+        (leader.count - me.count) + " 格，去踩 " + leader.name +
+        " 的颜色抢回来！";
+    }
+  }
+
+  var last = Date.now(), acc = 0, snapTimer = 0,
+      statusTimer = 0, heartbeat = 0;
+  function frame(){
+    if(ui.dead) return;
+    ui.raf = requestAnimationFrame(frame);
+    try{
+      var now = Date.now();
+      var dt = Math.min(0.12, (now - last) / 1000);
+      last = now;
+      refreshInput();
+      var state = null;
+      if(isHost && turfSim){
+        var sim = turfSim;
+        acc += dt;
+        var steps = 0;
+        while(acc >= 1 / 60 && steps < 14){
+          turfStep(sim, 1 / 60);
+          acc -= 1 / 60; steps++;
+        }
+        if(acc > 1 / 60) acc = 0;
+        state = turfHostState();
+        snapTimer -= dt;
+        if(snapTimer <= 0){
+          snapTimer = 0.04;
+          var snap = turfSnapshot(sim);
+          if(!solo) broadcast({type: "turf", snap: snap});
+        }
+        sim.players.forEach(function(pl){
+          liveValues[pl.id] = pl.count;
+        });
+        if(!sim.ended && sim.over && sim.overT <= 0){
+          sim.ended = true;
+          endRoundHost();
+          return;
+        }
+      } else {
+        state = turfGuestState();
+        heartbeat -= dt;
+        if(heartbeat <= 0){ heartbeat = 0.6; sendInput(); }
+      }
+      if(!state){
+        state = {t: 0, over: false, winnerId: null,
+                 tiles: turfDecodeTiles(""), players: []};
+      }
+      turfSyncScene(ui, state, now / 1000, dt);
+      statusTimer -= dt;
+      if(statusTimer <= 0){
+        statusTimer = 0.2;
+        updateStatus(state);
+        renderStandings();
+        if(isHost) broadcastLive();
+      }
+    }catch(err){
+      if(window.console) console.error(err);
+    }
+  }
+  ui.raf = requestAnimationFrame(frame);
+  sendInput();
+
+  gameCleanup = function(){
+    ui.dead = true;
+    if(ui.raf) cancelAnimationFrame(ui.raf);
+    window.removeEventListener("resize", fit);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
+    shakeHandler = null;
+    beastDisposeScene(ui);
+    if(turfUI === ui) turfUI = null;
+    /* turfSim/turfView kept: endRoundHost may still need final values */
+  };
+};
+</script>
+<script>
+"use strict";
+/* ================================================================
+   湖上钓鱼 (fish) — multiplayer lake fishing battle.
+   Everyone paddles a little boat around a round lake. Coloured
+   ripple spots are fishing spots: green 简单 10分, blue 普通 20分,
+   purple 困难 35分, gold 传说 60分. Sail close and cast （甩手机 /
+   抛竿按钮 / 空格）: the nearer you are to the spot, the higher
+   your chance to claim it. Once a fish bites it struggles in a
+   direction with a strength — pull the rod the opposite way with
+   matching strength （倾斜手机 / 摇杆 / 拖动画面） and hold the
+   stalemate until the progress bar fills to land it; pull wrong
+   or too hard and the line strain snaps and the fish escapes.
+   A claimed spot is locked: rivals can sail to another spot, or
+   cast at the claimed one to queue for it — if the fisher fails,
+   the nearest queued player gets the spot next. Caught spots
+   vanish and a new one ripples up elsewhere. 3 minutes, most
+   points wins. Host-authoritative like beast/race/turf: host
+   simulates everyone (humans + AI fill), guests send one analog
+   vector (boat steering when free, rod pull when fighting) plus
+   cast/release actions and render interpolated snapshots.
+   Coordinates: x right, z toward camera (screen down), y up,
+   water surface at y=0. The camera stays on the south side so
+   screen directions always match fish/rod directions.
+   ================================================================ */
+var FISH = {
+  TIME: 180, LAKE_R: 13.4, PLAY_R: 12.15, SPEED: 6.5,
+  CAST_RANGE: 7.6, SPOTS: 6
+};
+var FISH_TIERS = [
+  {name: "简单", color: "#2ed573", pts: 10, hold: 2.4,
+   strLo: 2.0, strHi: 4.0, turnLo: 1.7, turnHi: 2.5, strain: 0.30},
+  {name: "普通", color: "#2e9bff", pts: 20, hold: 3.2,
+   strLo: 3.5, strHi: 6.0, turnLo: 1.4, turnHi: 2.1, strain: 0.36},
+  {name: "困难", color: "#9b59d0", pts: 35, hold: 4.2,
+   strLo: 5.0, strHi: 7.5, turnLo: 1.15, turnHi: 1.8, strain: 0.43},
+  {name: "传说", color: "#ffb400", pts: 60, hold: 5.2,
+   strLo: 6.5, strHi: 9.0, turnLo: 0.95, turnHi: 1.5, strain: 0.50}
+];
+var fishSim = null;    /* host only */
+var fishView = null;   /* guest snapshot buffer */
+var fishUI = null;     /* local stage/controls state, both sides */
+
+function fishChance(dist){
+  /* the nearer the boat, the surer the cast */
+  return beastClamp(0.97 - Math.max(0, dist - 1.5) * 0.11, 0.30, 0.97);
+}
+function fishDist(ax, az, bx, bz){
+  var dx = ax - bx, dz = az - bz;
+  return Math.sqrt(dx * dx + dz * dz);
+}
+function fishTierRoll(rng){
+  var r = rng();
+  return r < 0.40 ? 0 : (r < 0.72 ? 1 : (r < 0.92 ? 2 : 3));
+}
+
+/* ---------------- host simulation ---------------- */
+function fishNewPlayer(p, i, rng){
+  var ang = Math.PI / 4 + i * Math.PI / 2;
+  var aiLv = (room && room.aiLevel) || "normal";
+  return {
+    id: p.id, name: p.name, color: p.color, bot: !!p.bot, slot: i,
+    x: Math.cos(ang) * 9.4, z: Math.sin(ang) * 9.4,
+    vx: 0, vz: 0, yaw: Math.atan2(-Math.cos(ang), -Math.sin(ang)),
+    walk: 0, score: 0, fishCount: 0, rank: i + 1, gone: false,
+    state: "free", spotId: null, queueSpotId: null,
+    castCd: 0, stateT: 0, caughtSpot: null,
+    rod: {x: 0, y: 0}, input: {mx: 0, mz: 0}, acts: [],
+    ai: {thinkT: rng() * 0.4, targetSpotId: null, castT: 0,
+         errX: 0, errY: 0, errT: 0,
+         noise: aiLv === "easy" ? 0.31 : (aiLv === "hard" ? 0.13 : 0.21),
+         lag: aiLv === "easy" ? 2.7 : (aiLv === "hard" ? 5.2 : 3.9),
+         greed: aiLv === "easy" ? 0.7 : (aiLv === "hard" ? 1.25 : 1)}
+  };
+}
+function fishSpotPos(sim, rng){
+  var best = null, bestScore = -1;
+  for(var k = 0; k < 46; k++){
+    var ang = rng() * Math.PI * 2;
+    var rad = 2.2 + rng() * 8.9;
+    var x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
+    var minD = 99;
+    sim.spots.forEach(function(s){
+      minD = Math.min(minD, fishDist(x, z, s.x, s.z));
+    });
+    sim.players.forEach(function(pl){
+      minD = Math.min(minD, fishDist(x, z, pl.x, pl.z) + 0.8);
+    });
+    var score = minD + rng() * 0.7;
+    if(score > bestScore){ bestScore = score; best = {x: x, z: z}; }
+    if(minD > 3.6) break;
+  }
+  return best;
+}
+function fishSpawnSpot(sim, tier){
+  var pos = fishSpotPos(sim, sim.rng);
+  var spot = {
+    id: ++sim.spotSeq, x: pos.x, z: pos.z,
+    tier: (tier === undefined || tier === null)
+      ? fishTierRoll(sim.rng) : tier,
+    ownerId: null, queue: [], phase: "free",
+    biteT: 0, fishVec: {x: 0, z: 0}, fishTarget: {x: 0, z: 0},
+    turnT: 0, progress: 0, strain: 0, fightT: 0, bornT: sim.t
+  };
+  sim.spots.push(spot);
+  return spot;
+}
+function fishInitSim(seed){
+  var rng = mulberry32(seed || 1);
+  var players = room.players.map(function(p, idx){
+    return fishNewPlayer(p, idx, rng);
+  });
+  fishSim = {
+    t: 0, players: players, spots: [], spotSeq: 0,
+    events: [], eventSeq: 0, respawns: [],
+    over: false, overT: 0, ended: false, winnerId: null,
+    warned: {}, leaderId: null, leaderBannerT: 0, rng: rng
+  };
+  /* opening lake always has a bit of everything */
+  var tiers = [0, 0, 1, 1, 2, 3];
+  for(var i = tiers.length - 1; i > 0; i--){
+    var j = Math.floor(rng() * (i + 1));
+    var tmp = tiers[i]; tiers[i] = tiers[j]; tiers[j] = tmp;
+  }
+  tiers.forEach(function(tier){ fishSpawnSpot(fishSim, tier); });
+  fishRank(fishSim);
+  return fishSim;
+}
+function fishPlayerById(sim, id){
+  for(var i = 0; i < sim.players.length; i++)
+    if(sim.players[i].id === id) return sim.players[i];
+  return null;
+}
+function fishSpotById(sim, id){
+  for(var i = 0; i < sim.spots.length; i++)
+    if(sim.spots[i].id === id) return sim.spots[i];
+  return null;
+}
+function fishEmit(sim, kind, x, y, z, text, color, pid, value){
+  var ev = {seq: ++sim.eventSeq, kind: kind,
+            x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100,
+            z: Math.round(z * 100) / 100,
+            text: text || "", color: color || "", pid: pid || "",
+            value: value || 0};
+  sim.events.push(ev);
+  if(fishUI) fishApplyEvent(ev);
+}
+function fishRank(sim){
+  var sorted = sim.players.slice().sort(function(a, b){
+    return (b.score - a.score) || (b.fishCount - a.fishCount);
+  });
+  sorted.forEach(function(pl, i){
+    pl.rank = (i > 0 && sorted[i - 1].score === pl.score &&
+               sorted[i - 1].fishCount === pl.fishCount)
+      ? sorted[i - 1].rank : i + 1;
+  });
+  return sorted;
+}
+function fishLeaveQueue(sim, pl){
+  if(pl.queueSpotId === null || pl.queueSpotId === undefined) return;
+  var spot = fishSpotById(sim, pl.queueSpotId);
+  if(spot){
+    var i = spot.queue.indexOf(pl.id);
+    if(i >= 0) spot.queue.splice(i, 1);
+  }
+  pl.queueSpotId = null;
+}
+function fishClaim(sim, pl, spot, viaQueue){
+  fishLeaveQueue(sim, pl);
+  spot.ownerId = pl.id;
+  spot.phase = "wait";
+  spot.biteT = 0.9 + sim.rng() * 1.5;
+  spot.progress = 0; spot.strain = 0; spot.fightT = 0;
+  spot.fishVec = {x: 0, z: 0}; spot.fishTarget = {x: 0, z: 0};
+  pl.state = "wait";
+  pl.spotId = spot.id;
+  pl.rod = {x: 0, y: 0};
+  pl.yaw = Math.atan2(spot.x - pl.x, spot.z - pl.z);
+  if(viaQueue){
+    fishEmit(sim, "turn", spot.x, 1.6, spot.z,
+             "🎣 轮到 " + pl.name + " 了！这个钓点归你啦",
+             pl.color, pl.id, 0);
+  } else {
+    fishEmit(sim, "claim", spot.x, 0.6, spot.z, "",
+             FISH_TIERS[spot.tier].color, pl.id, spot.tier);
+  }
+}
+/* spot freed (escape / release / disconnect): the nearest queued
+   player who is still in range gets it next */
+function fishFreeSpot(sim, spot){
+  spot.ownerId = null;
+  spot.phase = "free";
+  spot.progress = 0; spot.strain = 0; spot.fightT = 0;
+  spot.fishVec = {x: 0, z: 0}; spot.fishTarget = {x: 0, z: 0};
+  var best = null, bestDist = 1e9;
+  spot.queue.slice().forEach(function(pid){
+    var pl = fishPlayerById(sim, pid);
+    if(!pl || pl.gone || pl.state !== "free"){
+      var i = spot.queue.indexOf(pid);
+      if(i >= 0) spot.queue.splice(i, 1);
+      if(pl && pl.queueSpotId === spot.id) pl.queueSpotId = null;
+      return;
+    }
+    var d = fishDist(pl.x, pl.z, spot.x, spot.z);
+    if(d <= FISH.CAST_RANGE + 1.6 && d < bestDist){
+      bestDist = d; best = pl;
+    }
+  });
+  if(best) fishClaim(sim, best, spot, true);
+}
+function fishTryCastFree(sim, pl, spot){
+  var d = fishDist(pl.x, pl.z, spot.x, spot.z);
+  pl.yaw = Math.atan2(spot.x - pl.x, spot.z - pl.z);
+  fishEmit(sim, "cast", spot.x, 0.4, spot.z, "", pl.color, pl.id, 0);
+  if(sim.rng() < fishChance(d)){
+    fishClaim(sim, pl, spot, false);
+  } else {
+    pl.castCd = 0.9;
+    fishEmit(sim, "miss", spot.x, 0.6, spot.z, "",
+             FISH_TIERS[spot.tier].color, pl.id, 0);
+  }
+}
+function fishDoAct(sim, pl, act){
+  if(sim.over || pl.gone) return;
+  if(act === "release"){
+    if(pl.state === "wait" || pl.state === "fight"){
+      var spot = fishSpotById(sim, pl.spotId);
+      pl.state = "free"; pl.spotId = null; pl.castCd = 0.5;
+      fishEmit(sim, "release", pl.x, 1.2, pl.z, "", pl.color, pl.id, 0);
+      if(spot) fishFreeSpot(sim, spot);
+    } else if(pl.queueSpotId !== null && pl.queueSpotId !== undefined){
+      fishLeaveQueue(sim, pl);
+      fishEmit(sim, "release", pl.x, 1.2, pl.z, "", pl.color, pl.id, 0);
+    }
+    return;
+  }
+  if(act !== "cast") return;
+  if(pl.state !== "free" || pl.castCd > 0) return;
+  /* nearest spot in cast range decides: free = cast at it,
+     claimed = queue for it (or leave the queue and try a free one) */
+  var nearest = null, nearestDist = 1e9;
+  var nearestFree = null, nearestFreeDist = 1e9;
+  sim.spots.forEach(function(s){
+    var d = fishDist(pl.x, pl.z, s.x, s.z);
+    if(d <= FISH.CAST_RANGE && d < nearestDist){
+      nearestDist = d; nearest = s;
+    }
+    if(!s.ownerId && d <= FISH.CAST_RANGE && d < nearestFreeDist){
+      nearestFreeDist = d; nearestFree = s;
+    }
+  });
+  if(!nearest){
+    pl.castCd = 0.35;
+    fishEmit(sim, "nocast", pl.x, 1.2, pl.z, "", pl.color, pl.id, 0);
+    return;
+  }
+  if(!nearest.ownerId){
+    fishLeaveQueue(sim, pl);
+    fishTryCastFree(sim, pl, nearest);
+    return;
+  }
+  if(pl.queueSpotId === nearest.id){
+    /* casting again while queued: give up waiting, try a free spot */
+    fishLeaveQueue(sim, pl);
+    if(nearestFree) fishTryCastFree(sim, pl, nearestFree);
+    else {
+      pl.castCd = 0.35;
+      fishEmit(sim, "nocast", pl.x, 1.2, pl.z, "", pl.color, pl.id, 0);
+    }
+    return;
+  }
+  fishLeaveQueue(sim, pl);
+  nearest.queue.push(pl.id);
+  pl.queueSpotId = nearest.id;
+  pl.yaw = Math.atan2(nearest.x - pl.x, nearest.z - pl.z);
+  fishEmit(sim, "queue", nearest.x, 0.8, nearest.z, "",
+           pl.color, pl.id, nearest.tier);
+}
+function fishNewStruggle(sim, spot, first){
+  var tier = FISH_TIERS[spot.tier];
+  var ang;
+  if(first || (spot.fishTarget.x === 0 && spot.fishTarget.z === 0)){
+    ang = sim.rng() * Math.PI * 2;
+  } else {
+    var cur = Math.atan2(spot.fishTarget.z, spot.fishTarget.x);
+    var swing = (70 + sim.rng() * 130) * Math.PI / 180;
+    ang = cur + (sim.rng() < 0.5 ? -swing : swing);
+  }
+  var str = tier.strLo + sim.rng() * (tier.strHi - tier.strLo);
+  spot.fishTarget = {x: Math.cos(ang) * str, z: Math.sin(ang) * str};
+  spot.turnT = tier.turnLo + sim.rng() * (tier.turnHi - tier.turnLo);
+}
+function fishCatch(sim, pl, spot){
+  var tier = FISH_TIERS[spot.tier];
+  pl.score += tier.pts;
+  pl.fishCount++;
+  pl.state = "caught";
+  pl.stateT = 1.15;
+  pl.spotId = null;
+  pl.caughtSpot = {x: spot.x, z: spot.z, tier: spot.tier};
+  pl.castCd = 0.4;
+  /* the spot vanishes; anyone queued for it must pick another */
+  spot.queue.forEach(function(pid){
+    var q = fishPlayerById(sim, pid);
+    if(q && q.queueSpotId === spot.id) q.queueSpotId = null;
+  });
+  sim.spots = sim.spots.filter(function(s){ return s !== spot; });
+  sim.respawns.push(1.6);
+  fishRank(sim);
+  fishEmit(sim, "catch", spot.x, 1.2, spot.z,
+           spot.tier >= 2
+             ? "🎉 " + pl.name + " 钓到了" + tier.name + "大鱼 +" +
+               tier.pts + " 分！"
+             : "",
+           tier.color, pl.id, tier.pts);
+}
+function fishEscape(sim, pl, spot, why){
+  pl.state = "free";
+  pl.spotId = null;
+  pl.castCd = 0.7;
+  fishEmit(sim, "escape", spot.x, 0.8, spot.z, "",
+           FISH_TIERS[spot.tier].color, pl.id, why === "strain" ? 1 : 0);
+  fishFreeSpot(sim, spot);
+}
+
+/* ---------------- bot AI ----------------
+   Bots paddle to the best value-per-distance spot, cast when close
+   (so their claim chance is high), queue for a claimed spot when
+   nothing free is near, and fight the fish with skill-scaled lag
+   and aim noise: easy bots lose purple/gold fish often, hard bots
+   mostly land them. */
+function fishBotThink(sim, pl, dt){
+  var ai = pl.ai;
+  if(pl.state === "fight"){
+    var spot = fishSpotById(sim, pl.spotId);
+    if(spot){
+      ai.errT -= dt;
+      if(ai.errT <= 0){
+        ai.errT = 0.35 + sim.rng() * 0.4;
+        ai.errX = (sim.rng() * 2 - 1) * ai.noise;
+        ai.errY = (sim.rng() * 2 - 1) * ai.noise;
+      }
+      var tx = -spot.fishVec.x / 10 + ai.errX;
+      var ty = -spot.fishVec.z / 10 + ai.errY;
+      var k = Math.min(1, dt * ai.lag);
+      pl.rod.x += (tx - pl.rod.x) * k;
+      pl.rod.y += (ty - pl.rod.y) * k;
+    }
+    pl.input.mx = 0; pl.input.mz = 0;
+    return;
+  }
+  if(pl.state !== "free"){
+    pl.input.mx = 0; pl.input.mz = 0;
+    return;
+  }
+  ai.thinkT -= dt;
+  ai.castT -= dt;
+  if(ai.thinkT <= 0){
+    ai.thinkT = 0.45 + sim.rng() * 0.4;
+    var best = null, bestScore = -1e9;
+    sim.spots.forEach(function(s){
+      var d = fishDist(pl.x, pl.z, s.x, s.z);
+      var tier = FISH_TIERS[s.tier];
+      var score = tier.pts * ai.greed / (d + 3.2);
+      if(s.ownerId && s.ownerId !== pl.id){
+        /* queueing is worth it for a rich spot nearby */
+        score *= (pl.queueSpotId === s.id) ? 0.70 : 0.45;
+        if(d > FISH.CAST_RANGE + 2) score *= 0.4;
+      }
+      score += sim.rng() * 1.6;
+      if(score > bestScore){ bestScore = score; best = s; }
+    });
+    ai.targetSpotId = best ? best.id : null;
+  }
+  var target = fishSpotById(sim, ai.targetSpotId);
+  if(!target){
+    pl.input.mx = 0; pl.input.mz = 0;
+    ai.thinkT = Math.min(ai.thinkT, 0.1);
+    return;
+  }
+  var d = fishDist(pl.x, pl.z, target.x, target.z);
+  var wantDist = target.ownerId ? 2.6 : 2.1;
+  if(d > wantDist){
+    var dx = (target.x - pl.x) / d, dz = (target.z - pl.z) / d;
+    /* stop a little short so the boat does not sit on the ripples */
+    var tx2 = target.x - dx * wantDist, tz2 = target.z - dz * wantDist;
+    var mx = tx2 - pl.x, mz = tz2 - pl.z;
+    var ml = Math.sqrt(mx * mx + mz * mz) || 1;
+    var mag = beastClamp(ml / 2.4, 0.35, 1);
+    pl.input.mx = mx / ml * mag;
+    pl.input.mz = mz / ml * mag;
+  } else {
+    pl.input.mx = 0; pl.input.mz = 0;
+    if(ai.castT <= 0 && pl.castCd <= 0){
+      ai.castT = 0.8 + sim.rng() * 0.7;
+      if(!target.ownerId){
+        fishDoAct(sim, pl, "cast");
+      } else if(pl.queueSpotId !== target.id &&
+                d <= FISH.CAST_RANGE){
+        fishDoAct(sim, pl, "cast");   /* joins the queue */
+      }
+    }
+  }
+}
+
+/* ---------------- fixed-step simulation ---------------- */
+function fishStep(sim, dt){
+  if(sim.over){
+    sim.overT -= dt;
+    sim.players.forEach(function(pl){
+      pl.input.mx = 0; pl.input.mz = 0;
+      pl.vx *= Math.max(0, 1 - dt * 3);
+      pl.vz *= Math.max(0, 1 - dt * 3);
+      pl.x += pl.vx * dt; pl.z += pl.vz * dt;
+      pl.walk += dt * 2;
+    });
+    return;
+  }
+  sim.t += dt;
+
+  [60, 30, 10].forEach(function(mark){
+    if(!sim.warned[mark] && FISH.TIME - sim.t <= mark){
+      sim.warned[mark] = true;
+      fishEmit(sim, "banner", 0, 2.4, 0,
+               "⏰ 还剩 " + mark + " 秒！分数最高的人获胜",
+               "#ffc312", "", 0);
+    }
+  });
+  sim.leaderBannerT -= dt;
+  var leader = fishRank(sim)[0];
+  if(leader && leader.score > 0 && sim.t > 10 &&
+     leader.id !== sim.leaderId){
+    if(sim.leaderId && sim.leaderBannerT <= 0){
+      fishEmit(sim, "banner", leader.x, 2.2, leader.z,
+               "🎣 " + leader.name + " 暂时领先（" + leader.score + " 分）",
+               leader.color, leader.id, 0);
+      sim.leaderBannerT = 11;
+    }
+    sim.leaderId = leader.id;
+  }
+
+  for(var ri = sim.respawns.length - 1; ri >= 0; ri--){
+    sim.respawns[ri] -= dt;
+    if(sim.respawns[ri] <= 0){
+      sim.respawns.splice(ri, 1);
+      if(sim.spots.length < FISH.SPOTS){
+        var ns = fishSpawnSpot(sim);
+        fishEmit(sim, "spawn", ns.x, 0.5, ns.z, "",
+                 FISH_TIERS[ns.tier].color, "", ns.tier);
+      }
+    }
+  }
+
+  sim.players.forEach(function(pl){
+    if(pl.bot && !pl.gone) fishBotThink(sim, pl, dt);
+    while(pl.acts.length) fishDoAct(sim, pl, pl.acts.shift());
+    if(pl.castCd > 0) pl.castCd -= dt;
+
+    /* queued players who sail far away lose their place */
+    if(pl.queueSpotId !== null && pl.queueSpotId !== undefined){
+      var qs = fishSpotById(sim, pl.queueSpotId);
+      if(!qs || fishDist(pl.x, pl.z, qs.x, qs.z) >
+         FISH.CAST_RANGE + 3.2){
+        fishLeaveQueue(sim, pl);
+      }
+    }
+
+    if(pl.state === "wait" || pl.state === "fight"){
+      var spot = fishSpotById(sim, pl.spotId);
+      if(!spot){ pl.state = "free"; pl.spotId = null; }
+      else if(pl.state === "wait"){
+        spot.biteT -= dt;
+        pl.vx *= Math.max(0, 1 - dt * 4);
+        pl.vz *= Math.max(0, 1 - dt * 4);
+        pl.x += pl.vx * dt; pl.z += pl.vz * dt;
+        if(spot.biteT <= 0){
+          pl.state = "fight";
+          spot.phase = "fight";
+          spot.fightT = 0; spot.progress = 0; spot.strain = 0;
+          fishNewStruggle(sim, spot, true);
+          spot.fishVec = {x: spot.fishTarget.x * 0.4,
+                          z: spot.fishTarget.z * 0.4};
+          fishEmit(sim, "bite", spot.x, 0.9, spot.z, "",
+                   FISH_TIERS[spot.tier].color, pl.id, spot.tier);
+        }
+      } else {
+        /* ---- the stalemate: counter direction + matched strength ---- */
+        var tier = FISH_TIERS[spot.tier];
+        spot.fightT += dt;
+        spot.turnT -= dt;
+        if(spot.turnT <= 0) fishNewStruggle(sim, spot, false);
+        var fk = Math.min(1, dt * 3.4);
+        spot.fishVec.x += (spot.fishTarget.x - spot.fishVec.x) * fk;
+        spot.fishVec.z += (spot.fishTarget.z - spot.fishVec.z) * fk;
+        if(!pl.bot){
+          var il = Math.sqrt(pl.input.mx * pl.input.mx +
+                             pl.input.mz * pl.input.mz);
+          var cap = il > 1 ? 1 / il : 1;
+          pl.rod.x = pl.input.mx * cap;
+          pl.rod.y = pl.input.mz * cap;
+        }
+        var wantX = -spot.fishVec.x / 10, wantY = -spot.fishVec.z / 10;
+        var errX = pl.rod.x - wantX, errY = pl.rod.y - wantY;
+        var err = Math.sqrt(errX * errX + errY * errY);
+        var quality = beastClamp(1 - err / 0.55, 0, 1);
+        spot.quality = quality;
+        var rodMag = Math.sqrt(pl.rod.x * pl.rod.x +
+                               pl.rod.y * pl.rod.y);
+        if(quality >= 0.55 && rodMag > 0.12){
+          spot.progress += dt * (0.55 + 0.65 * quality) / tier.hold;
+        } else if(quality < 0.38){
+          spot.progress = Math.max(0, spot.progress - dt * 0.028);
+          spot.strain += dt * 0.05;
+        }
+        var wantMag = Math.sqrt(wantX * wantX + wantY * wantY);
+        if(err > 0.80) spot.strain += dt * tier.strain;
+        else if(err > 0.62) spot.strain += dt * tier.strain * 0.45;
+        if(rodMag > wantMag + 0.38) spot.strain += dt * 0.22;
+        if(quality >= 0.60) spot.strain -= dt * 0.42;
+        spot.strain = beastClamp(spot.strain, 0, 1);
+        /* the fish drags the boat a touch toward itself */
+        pl.x += spot.fishVec.x * dt * 0.045;
+        pl.z += spot.fishVec.z * dt * 0.045;
+        pl.yaw = beastAngLerp(pl.yaw,
+          Math.atan2(spot.x - pl.x, spot.z - pl.z), Math.min(1, dt * 6));
+        if(spot.progress >= 1){
+          fishCatch(sim, pl, spot);
+        } else if(spot.strain >= 1){
+          fishEscape(sim, pl, spot, "strain");
+        } else if(spot.fightT > tier.hold * 2.6 + 4){
+          fishEscape(sim, pl, spot, "timeout");
+        }
+      }
+    } else if(pl.state === "caught"){
+      pl.stateT -= dt;
+      pl.vx *= Math.max(0, 1 - dt * 4);
+      pl.vz *= Math.max(0, 1 - dt * 4);
+      pl.x += pl.vx * dt; pl.z += pl.vz * dt;
+      if(pl.stateT <= 0){ pl.state = "free"; pl.caughtSpot = null; }
+    } else if(!pl.gone){
+      /* free: paddle the boat (queued players may reposition —
+         nearer the spot means priority when it frees up) */
+      var speed = FISH.SPEED * (pl.bot ? 0.94 : 1);
+      var tx = pl.input.mx * speed, tz = pl.input.mz * speed;
+      var accel = 13;
+      pl.vx += beastClamp(tx - pl.vx, -accel * dt, accel * dt);
+      pl.vz += beastClamp(tz - pl.vz, -accel * dt, accel * dt);
+      pl.x += pl.vx * dt;
+      pl.z += pl.vz * dt;
+      var rr = Math.sqrt(pl.x * pl.x + pl.z * pl.z);
+      if(rr > FISH.PLAY_R){
+        pl.x *= FISH.PLAY_R / rr;
+        pl.z *= FISH.PLAY_R / rr;
+      }
+      var hSpeed = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
+      pl.walk += hSpeed * dt * 1.4;
+      if(hSpeed > 0.8){
+        pl.yaw = beastAngLerp(pl.yaw, Math.atan2(pl.vx, pl.vz),
+                              Math.min(1, dt * 7));
+      }
+    }
+  });
+
+  /* boats nudge each other, nobody sinks */
+  for(var i = 0; i < sim.players.length; i++){
+    for(var j = i + 1; j < sim.players.length; j++){
+      var a = sim.players[i], b = sim.players[j];
+      if(a.gone || b.gone) continue;
+      var dx = b.x - a.x, dz = b.z - a.z;
+      var d2 = dx * dx + dz * dz;
+      if(d2 > 0.0001 && d2 < 2.1 * 2.1){
+        var d = Math.sqrt(d2), push = (2.1 - d) / 2;
+        var nx = dx / d, nz = dz / d;
+        if(a.state === "free"){ a.x -= nx * push; a.z -= nz * push; }
+        if(b.state === "free"){ b.x += nx * push; b.z += nz * push; }
+      }
+    }
+  }
+
+  fishRank(sim);
+  if(sim.t >= FISH.TIME){
+    sim.over = true;
+    sim.overT = 3.2;
+    var sorted = fishRank(sim);
+    var tied = sorted.length > 1 &&
+      sorted[0].score === sorted[1].score &&
+      sorted[0].fishCount === sorted[1].fishCount;
+    sim.winnerId = tied ? null : sorted[0].id;
+    sim.players.forEach(function(pl){ pl.acts = []; });
+    fishEmit(sim, "win", 0, 2.8, 0,
+             tied
+               ? "🤝 平局！" + sorted[0].score + " 分并列第一"
+               : "🏆 " + sorted[0].name + " 钓了 " + sorted[0].score +
+                 " 分（" + sorted[0].fishCount + " 条鱼），钓鱼王！",
+             tied ? "#ffc312" : sorted[0].color,
+             sim.winnerId || "", 0);
+  }
+}
+
+/* ---------------- networking (host authoritative) ---------------- */
+function fishHostInput(id, msg){
+  if(!fishSim) return;
+  var pl = fishPlayerById(fishSim, id);
+  if(!pl || pl.bot) return;
+  if(typeof msg.mx === "number" || typeof msg.mz === "number"){
+    pl.input.mx = beastClamp(Number(msg.mx) || 0, -1, 1);
+    pl.input.mz = beastClamp(Number(msg.mz) || 0, -1, 1);
+  }
+}
+function fishHostAct(id, act){
+  if(!fishSim) return;
+  if(["cast", "release"].indexOf(act) < 0) return;
+  var pl = fishPlayerById(fishSim, id);
+  if(pl && !pl.bot && pl.acts.length < 10) pl.acts.push(act);
+}
+function fishHostDisconnect(id){
+  if(!fishSim || fishSim.over) return;
+  var pl = fishPlayerById(fishSim, id);
+  if(!pl || pl.gone) return;
+  pl.gone = true;
+  pl.input.mx = 0; pl.input.mz = 0;
+  fishLeaveQueue(fishSim, pl);
+  if(pl.state === "wait" || pl.state === "fight"){
+    var spot = fishSpotById(fishSim, pl.spotId);
+    pl.state = "free"; pl.spotId = null;
+    if(spot) fishFreeSpot(fishSim, spot);
+  }
+  fishEmit(fishSim, "banner", pl.x, 2.2, pl.z,
+           pl.name + " 掉线了，钓点空出来啦", "#b9bce8", id, 0);
+}
+function fishSpotSnap(s){
+  return {id: s.id, x: beastRound2(s.x), z: beastRound2(s.z),
+          tier: s.tier, ownerId: s.ownerId, queue: s.queue.slice(),
+          phase: s.phase,
+          fishX: beastRound2(s.fishVec.x), fishZ: beastRound2(s.fishVec.z),
+          progress: beastRound2(s.progress),
+          strain: beastRound2(s.strain),
+          quality: beastRound2(s.quality || 0)};
+}
+function fishSnapshot(sim){
+  var events = sim.events.splice(0, sim.events.length);
+  return {
+    t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
+    spots: sim.spots.map(fishSpotSnap),
+    players: sim.players.map(function(pl){
+      return {id: pl.id, slot: pl.slot,
+              x: beastRound2(pl.x), z: beastRound2(pl.z),
+              vx: beastRound2(pl.vx), vz: beastRound2(pl.vz),
+              yaw: beastRound2(pl.yaw), walk: beastRound2(pl.walk),
+              score: pl.score, fishCount: pl.fishCount, rank: pl.rank,
+              state: pl.state, spotId: pl.spotId,
+              queueSpotId: pl.queueSpotId,
+              castCd: beastRound2(pl.castCd),
+              stateT: beastRound2(pl.stateT),
+              rodX: beastRound2(pl.rod.x), rodY: beastRound2(pl.rod.y),
+              caughtSpot: pl.caughtSpot, gone: pl.gone};
+    }),
+    events: events
+  };
+}
+function fishOnSnapshot(snap){
+  if(!snap || !Array.isArray(snap.players) ||
+     !Array.isArray(snap.spots)) return;
+  if(!fishView) fishView = {snaps: [], lastSeq: 0};
+  fishView.snaps.push({at: Date.now(), snap: snap});
+  if(fishView.snaps.length > 12) fishView.snaps.shift();
+  (snap.events || []).forEach(function(ev){
+    if(ev.seq > fishView.lastSeq){
+      fishView.lastSeq = ev.seq;
+      if(fishUI) fishApplyEvent(ev);
+    }
+  });
+  snap.players.forEach(function(sp){
+    liveValues[sp.id] = (sp.score || 0) * 100 + (sp.fishCount || 0);
+  });
+}
+function fishGuestState(){
+  if(!fishView || !fishView.snaps.length) return null;
+  var renderAt = Date.now() - 80;
+  var snaps = fishView.snaps;
+  var older = snaps[0], newer = snaps[snaps.length - 1];
+  for(var i = 0; i < snaps.length; i++){
+    if(snaps[i].at <= renderAt) older = snaps[i];
+    if(snaps[i].at >= renderAt){ newer = snaps[i]; break; }
+  }
+  var span = Math.max(1, newer.at - older.at);
+  var k = older === newer ? 1
+    : beastClamp((renderAt - older.at) / span, 0, 1);
+  var byId = {};
+  older.snap.players.forEach(function(pl){ byId[pl.id] = pl; });
+  var roomPlayers = {};
+  room.players.forEach(function(p){ roomPlayers[p.id] = p; });
+  var players = newer.snap.players.map(function(np){
+    var op = byId[np.id] || np;
+    var p = roomPlayers[np.id] || {name: "玩家", color: COLORS[0]};
+    var pl = {};
+    Object.keys(np).forEach(function(key){ pl[key] = np[key]; });
+    pl.name = p.name; pl.color = p.color;
+    pl.x = beastLerp(op.x, np.x, k);
+    pl.z = beastLerp(op.z, np.z, k);
+    pl.yaw = beastAngLerp(op.yaw, np.yaw, k);
+    return pl;
+  });
+  return {t: newer.snap.t, over: newer.snap.over,
+          winnerId: newer.snap.winnerId,
+          spots: newer.snap.spots, players: players};
+}
+function fishHostState(){
+  var sim = fishSim;
+  return {t: sim.t, over: sim.over, winnerId: sim.winnerId,
+          spots: sim.spots.map(fishSpotSnap),
+          players: sim.players.map(function(pl){
+            return {id: pl.id, name: pl.name, color: pl.color,
+                    slot: pl.slot, x: pl.x, z: pl.z,
+                    vx: pl.vx, vz: pl.vz, yaw: pl.yaw, walk: pl.walk,
+                    score: pl.score, fishCount: pl.fishCount,
+                    rank: pl.rank, state: pl.state, spotId: pl.spotId,
+                    queueSpotId: pl.queueSpotId, castCd: pl.castCd,
+                    stateT: pl.stateT,
+                    rodX: pl.rod.x, rodY: pl.rod.y,
+                    caughtSpot: pl.caughtSpot, gone: pl.gone};
+          })};
+}
+function fishFinalValues(){
+  if(!fishSim) return null;
+  var values = {};
+  fishSim.players.forEach(function(pl){
+    values[pl.id] = pl.score * 100 + pl.fishCount;
+  });
+  return values;
+}
+function fishResultLabel(value){
+  var v = Math.max(0, Math.round(num(value)));
+  return "🎣 " + Math.floor(v / 100) + " 分 · " + (v % 100) + " 条鱼";
+}
+function fishMyPlayer(state){
+  if(!state) return null;
+  for(var i = 0; i < state.players.length; i++)
+    if(state.players[i].id === myId) return state.players[i];
+  return null;
+}
+function fishStateSpot(state, id){
+  if(!state || id === null || id === undefined) return null;
+  for(var i = 0; i < state.spots.length; i++)
+    if(state.spots[i].id === id) return state.spots[i];
+  return null;
+}
+
+/* ---------------- events: banner, sfx, particles ---------------- */
+function fishApplyEvent(ev){
+  if(!fishUI) return;
+  var ui = fishUI;
+  var mine = ev.pid === myId;
+  function banner(text, color, ms){
+    if(!ui.bannerEl || !text) return;
+    ui.bannerEl.textContent = text;
+    ui.bannerEl.style.borderColor = color || "#ffc312";
+    ui.bannerEl.style.opacity = "1";
+    ui.bannerUntil = Date.now() + (ms || 2600);
+  }
+  if(ev.text) banner(ev.text, ev.color, ev.kind === "win" ? 4400 : 2800);
+  function burst(n, color, speed, up, life, size){
+    for(var i = 0; i < n; i++){
+      var a = Math.random() * Math.PI * 2;
+      var sp = speed * (0.3 + Math.random() * 0.8);
+      beastSpawnParticle(ui, ev.x, ev.y, ev.z,
+        Math.cos(a) * sp, up * (0.4 + Math.random()), Math.sin(a) * sp,
+        life * (0.6 + Math.random() * 0.7), color, size, 7);
+    }
+  }
+  function splash(n){
+    burst(n, "#bfeaff", 1.6, 3.2, 0.55, 11);
+    burst(Math.ceil(n / 2), "#ffffff", 1.1, 2.4, 0.45, 9);
+  }
+  if(ev.kind === "cast"){
+    splash(8);
+    if(mine) beastSfx("throw");
+  } else if(ev.kind === "claim"){
+    splash(12);
+    if(mine){
+      beastSfx("grab"); buzz(35);
+      banner("🎣 抢到钓点了！等鱼上钩，准备反方向拉杆",
+             ev.color, 2200);
+    }
+  } else if(ev.kind === "miss"){
+    splash(10);
+    if(mine){
+      beastSfx("whoosh"); buzz(45);
+      banner("💦 没抢到！划得越近，抛竿成功率越高", "#ff8f9b", 2200);
+    }
+  } else if(ev.kind === "nocast"){
+    if(mine){
+      beastSfx("whoosh");
+      banner("🎣 附近没有钓点，先划船靠近彩色涟漪", "#ffc312", 2000);
+    }
+  } else if(ev.kind === "queue"){
+    if(mine){
+      beastSfx("grab"); buzz(30);
+      banner("⏳ 排队等这个钓点：他失败了就轮到最近的人，" +
+             "划近一点更优先！", ev.color, 3000);
+    }
+  } else if(ev.kind === "turn"){
+    splash(14);
+    beastSfx("ko");
+    if(mine) buzz(90);
+  } else if(ev.kind === "bite"){
+    splash(20);
+    if(mine){
+      beastSfx("dodge"); buzz(110);
+      banner("🐟 上钩了！往鱼挣扎的反方向拉，力度对准绿区！",
+             ev.color, 2600);
+    } else beastSfx("grab");
+  } else if(ev.kind === "catch"){
+    burst(30, ev.color || "#ffd93d", 3.6, 5.2, 0.9, 15);
+    splash(16);
+    beastSfx(mine ? "win" : "escape");
+    if(mine){
+      buzz(130);
+      banner("🎉 钓到了！+" + ev.value + " 分", ev.color, 2600);
+    }
+  } else if(ev.kind === "escape"){
+    splash(22);
+    if(mine){
+      beastSfx("escape"); buzz(90);
+      banner(ev.value === 1
+        ? "💔 鱼线绷断了，鱼跑了！钓点空出来，排队的人接上"
+        : "💔 僵持太久，鱼脱钩跑了！钓点空出来，排队的人接上",
+        "#ff8f9b", 3000);
+    }
+  } else if(ev.kind === "release"){
+    if(mine) banner("收杆啦，去抢别的钓点吧", "#b9bce8", 1600);
+  } else if(ev.kind === "spawn"){
+    splash(7);
+  } else if(ev.kind === "win"){
+    burst(48, "#ffd93d", 5.2, 7.2, 1.2, 17);
+    burst(30, ev.color || "#2e9bff", 4.2, 5.8, 1.0, 15);
+    beastSfx("win");
+    if(mine) buzz(150);
+  } else if(ev.kind === "banner"){
+    beastSfx("ko");
+  }
+}
+
+/* ---------------- 3D scene ---------------- */
+function fishBuildFishMesh(tierIdx, scale){
+  var tier = FISH_TIERS[tierIdx] || FISH_TIERS[0];
+  var g = new THREE.Group();
+  var bodyMat = new THREE.MeshStandardMaterial({
+    color: tier.color, roughness: 0.38, metalness: 0.12,
+    emissive: tier.color, emissiveIntensity: 0.18});
+  var body = new THREE.Mesh(new THREE.SphereGeometry(0.52, 18, 14), bodyMat);
+  body.scale.set(0.62, 0.78, 1.35);
+  body.castShadow = true;
+  g.add(body);
+  var belly = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12),
+    new THREE.MeshStandardMaterial({color: 0xfff7ea, roughness: 0.6}));
+  belly.scale.set(0.55, 0.62, 1.15);
+  belly.position.y = -0.14;
+  g.add(belly);
+  var tail = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.72, 4), bodyMat);
+  tail.scale.set(0.22, 1, 1);
+  tail.rotation.x = -Math.PI / 2;
+  tail.position.z = -0.92;
+  g.add(tail);
+  var fin = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 4), bodyMat);
+  fin.scale.set(0.2, 1, 1);
+  fin.position.set(0, 0.48, -0.1);
+  g.add(fin);
+  [-1, 1].forEach(function(side){
+    var eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8),
+      new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.4}));
+    eyeW.position.set(side * 0.27, 0.14, 0.5);
+    g.add(eyeW);
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8),
+      new THREE.MeshStandardMaterial({color: 0x24304d, roughness: 0.4}));
+    eye.position.set(side * 0.34, 0.14, 0.56);
+    g.add(eye);
+  });
+  g.scale.setScalar(scale || 1);
+  g.userData.bodyMat = bodyMat;
+  g.userData.tail = tail;
+  return g;
+}
+function fishSpotLabel(view, spot, state){
+  var owner = null;
+  if(spot.ownerId){
+    for(var i = 0; i < state.players.length; i++)
+      if(state.players[i].id === spot.ownerId) owner = state.players[i];
+  }
+  var key = [spot.tier, spot.ownerId || "", spot.queue.length,
+             spot.phase].join("|");
+  if(key === view.labelKey) return;
+  view.labelKey = key;
+  var tier = FISH_TIERS[spot.tier];
+  var ctx = view.labelCanvas.getContext("2d");
+  ctx.clearRect(0, 0, 256, 128);
+  ctx.textAlign = "center";
+  /* pill */
+  ctx.fillStyle = tier.color;
+  ctx.strokeStyle = "rgba(36,48,77,.9)";
+  ctx.lineWidth = 6;
+  var x = 28, y = 8, w = 200, h = 62, r = 31;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.font = "900 40px 'Noto Sans SC',sans-serif";
+  ctx.fillStyle = spot.tier === 3 ? "#5c3a00" : "#ffffff";
+  ctx.fillText("🐟 " + tier.pts + "分", 128, 54);
+  var sub = owner
+    ? (spot.phase === "fight" ? "⚔️ " : "🎣 ") + owner.name +
+      (spot.queue.length ? " · 排队" + spot.queue.length : "")
+    : tier.name + (spot.queue.length ? " · 排队" + spot.queue.length : "");
+  ctx.font = "900 30px 'Noto Sans SC',sans-serif";
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = "rgba(16,18,56,.9)";
+  ctx.strokeText(sub, 128, 112);
+  ctx.fillStyle = "#fff7e6";
+  ctx.fillText(sub, 128, 112);
+  view.labelTex.needsUpdate = true;
+}
+function fishCreateScene(stage){
+  var renderer = new THREE.WebGLRenderer(
+    {antialias: true, powerPreference: "high-performance"});
+  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xbfeaff, 75, 170);
+  var camera = new THREE.PerspectiveCamera(52, 1.2, 0.1, 340);
+  camera.position.set(0, 22, 20);
+
+  var sky = new THREE.Mesh(
+    new THREE.SphereGeometry(195, 24, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: "varying vec3 vP; void main(){ vP = position;" +
+        "gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "varying vec3 vP; void main(){" +
+        "float h = clamp(normalize(vP).y * 0.5 + 0.5, 0.0, 1.0);" +
+        "vec3 top = vec3(0.15, 0.52, 0.94);" +
+        "vec3 mid = vec3(0.44, 0.82, 0.98);" +
+        "vec3 low = vec3(0.92, 0.99, 1.0);" +
+        "vec3 c = h > 0.55 ? mix(mid, top, (h - 0.55) / 0.45)" +
+        "                   : mix(low, mid, h / 0.55);" +
+        "gl_FragColor = vec4(c, 1.0); }"
+    }));
+  scene.add(sky);
+  scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x3d8a6a, 1.05));
+  var sun = new THREE.DirectionalLight(0xfff3d6, 2.3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1536, 1536);
+  sun.shadow.camera.left = -21; sun.shadow.camera.right = 21;
+  sun.shadow.camera.top = 21; sun.shadow.camera.bottom = -21;
+  sun.shadow.camera.near = 2; sun.shadow.camera.far = 95;
+  sun.shadow.bias = -0.0006;
+  sun.position.set(17, 30, 12);
+  scene.add(sun);
+  scene.add(sun.target);
+  var rim = new THREE.DirectionalLight(0xbfeaff, 0.55);
+  rim.position.set(-16, 12, -18);
+  scene.add(rim);
+
+  var clouds = [];
+  var cloudMats = [0xffffff, 0xffd9ec, 0xd6f5ff].map(function(c){
+    return new THREE.MeshStandardMaterial(
+      {color: c, roughness: 0.9, transparent: true, opacity: 0.92});
+  });
+  var cloudRng = mulberry32(20261216);
+  for(var ci = 0; ci < 13; ci++){
+    var cloud = new THREE.Group();
+    var puffs = 3 + Math.floor(cloudRng() * 3);
+    for(var pi = 0; pi < puffs; pi++){
+      var puff = new THREE.Mesh(
+        new THREE.SphereGeometry(1.1 + cloudRng() * 1.3, 14, 10),
+        cloudMats[ci % cloudMats.length]);
+      puff.position.set((pi - puffs / 2) * 1.35,
+                        cloudRng() * 0.5, cloudRng() * 0.8);
+      puff.scale.y = 0.55;
+      cloud.add(puff);
+    }
+    var ang = cloudRng() * Math.PI * 2;
+    var rad = 32 + cloudRng() * 26;
+    cloud.position.set(Math.cos(ang) * rad,
+                       -3 + cloudRng() * 10, Math.sin(ang) * rad);
+    cloud.userData.speed = 0.25 + cloudRng() * 0.5;
+    scene.add(cloud);
+    clouds.push(cloud);
+  }
+
+  /* island: grass rim, sandy shore, lake */
+  var grass = new THREE.Mesh(
+    new THREE.CircleGeometry(31, 44),
+    new THREE.MeshStandardMaterial({color: 0x5fbf4d, roughness: 0.9}));
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.y = -0.55;
+  grass.receiveShadow = true;
+  scene.add(grass);
+  var shore = new THREE.Mesh(
+    new THREE.RingGeometry(FISH.LAKE_R - 0.4, FISH.LAKE_R + 3.4, 48),
+    new THREE.MeshStandardMaterial({color: 0xf7d774, roughness: 0.85}));
+  shore.rotation.x = -Math.PI / 2;
+  shore.position.y = -0.18;
+  shore.receiveShadow = true;
+  scene.add(shore);
+  var underside = new THREE.Mesh(
+    new THREE.ConeGeometry(24, 11, 36),
+    new THREE.MeshStandardMaterial({color: 0x8a6a4a, roughness: 0.95}));
+  underside.rotation.x = Math.PI;
+  underside.position.y = -6.4;
+  scene.add(underside);
+  var waterMat = new THREE.MeshStandardMaterial({
+    color: 0x1fa8c9, roughness: 0.32, metalness: 0.05,
+    transparent: true, opacity: 0.96,
+    emissive: 0x0b5a78, emissiveIntensity: 0.25});
+  var water = new THREE.Mesh(
+    new THREE.CircleGeometry(FISH.LAKE_R + 0.5, 52), waterMat);
+  water.rotation.x = -Math.PI / 2;
+  water.position.y = 0;
+  water.receiveShadow = true;
+  scene.add(water);
+  /* pale shallows ring so the playable edge reads clearly */
+  var shallow = new THREE.Mesh(
+    new THREE.RingGeometry(FISH.PLAY_R + 0.7, FISH.LAKE_R + 0.4, 52),
+    new THREE.MeshBasicMaterial({
+      color: 0x9fe8f5, transparent: true, opacity: 0.4,
+      depthWrite: false}));
+  shallow.rotation.x = -Math.PI / 2;
+  shallow.position.y = 0.02;
+  scene.add(shallow);
+
+  /* candy trees + reeds around the shore */
+  var decorRng = mulberry32(424242);
+  var trunkMat = new THREE.MeshStandardMaterial(
+    {color: 0x8a5a2b, roughness: 0.9});
+  var leafMats = [0x3ecf5a, 0xff9db1, 0x2ed573, 0xffd93d].map(function(c){
+    return new THREE.MeshStandardMaterial({color: c, roughness: 0.8});
+  });
+  for(var ti = 0; ti < 16; ti++){
+    var ta = ti / 16 * Math.PI * 2 + decorRng() * 0.3;
+    var tr = FISH.LAKE_R + 5.2 + decorRng() * 4.5;
+    var tree = new THREE.Group();
+    var trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.32, 1.7, 8), trunkMat);
+    trunk.position.y = 0.85;
+    trunk.castShadow = true;
+    tree.add(trunk);
+    for(var li = 0; li < 3; li++){
+      var leaf = new THREE.Mesh(
+        new THREE.SphereGeometry(1.15 - li * 0.22, 14, 10),
+        leafMats[ti % leafMats.length]);
+      leaf.position.set((decorRng() - 0.5) * 0.7, 2.1 + li * 0.75,
+                        (decorRng() - 0.5) * 0.7);
+      leaf.castShadow = true;
+      tree.add(leaf);
+    }
+    tree.position.set(Math.cos(ta) * tr, -0.4, Math.sin(ta) * tr);
+    var ts = 0.9 + decorRng() * 0.7;
+    tree.scale.setScalar(ts);
+    scene.add(tree);
+  }
+  var reedMat = new THREE.MeshStandardMaterial(
+    {color: 0x2e9e5b, roughness: 0.85});
+  var cattailMat = new THREE.MeshStandardMaterial(
+    {color: 0x8a5a2b, roughness: 0.85});
+  for(var rdi = 0; rdi < 26; rdi++){
+    var ra = decorRng() * Math.PI * 2;
+    var rr2 = FISH.LAKE_R + 0.6 + decorRng() * 1.6;
+    var reed = new THREE.Group();
+    for(var rk = 0; rk < 3; rk++){
+      var stalk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.05, 1.5, 6), reedMat);
+      stalk.position.set((decorRng() - 0.5) * 0.5, 0.65,
+                         (decorRng() - 0.5) * 0.5);
+      stalk.rotation.z = (decorRng() - 0.5) * 0.25;
+      reed.add(stalk);
+      if(rk === 0){
+        var head = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.09, 0.09, 0.42, 8), cattailMat);
+        head.position.copy(stalk.position);
+        head.position.y = 1.45;
+        reed.add(head);
+      }
+    }
+    reed.position.set(Math.cos(ra) * rr2, 0, Math.sin(ra) * rr2);
+    scene.add(reed);
+  }
+  /* lily pads */
+  var padMat = new THREE.MeshStandardMaterial(
+    {color: 0x2e9e5b, roughness: 0.7});
+  var flowerMat = new THREE.MeshStandardMaterial(
+    {color: 0xff9db1, roughness: 0.6});
+  for(var lpi = 0; lpi < 15; lpi++){
+    var la = decorRng() * Math.PI * 2;
+    var lr = 4 + decorRng() * 8.4;
+    var pad = new THREE.Mesh(
+      new THREE.CircleGeometry(0.5 + decorRng() * 0.45, 14), padMat);
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set(Math.cos(la) * lr, 0.03, Math.sin(la) * lr);
+    scene.add(pad);
+    if(lpi % 3 === 0){
+      var flower = new THREE.Mesh(
+        new THREE.SphereGeometry(0.17, 10, 8), flowerMat);
+      flower.scale.y = 0.7;
+      flower.position.set(pad.position.x + 0.2, 0.12, pad.position.z);
+      scene.add(flower);
+    }
+  }
+  /* ambient ripple rings drifting on the water */
+  var ripples = [];
+  for(var rpi = 0; rpi < 12; rpi++){
+    var rip = new THREE.Mesh(
+      new THREE.RingGeometry(0.92, 1.0, 36),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 0.3,
+        depthWrite: false}));
+    rip.rotation.x = -Math.PI / 2;
+    rip.position.y = 0.04;
+    var pa = decorRng() * Math.PI * 2, pr = decorRng() * 11.5;
+    rip.position.x = Math.cos(pa) * pr;
+    rip.position.z = Math.sin(pa) * pr;
+    rip.userData.phase = decorRng();
+    scene.add(rip);
+    ripples.push(rip);
+  }
+
+  return {
+    renderer: renderer, scene: scene, camera: camera, sun: sun,
+    clouds: clouds, ripples: ripples, waterMat: waterMat,
+    spotViews: {}, playerViews: {},
+    camPos: new THREE.Vector3(0, 24, 21), camSnap: true, shake: 0
+  };
+}
+function fishBuildSpotView(ui, spot){
+  var tier = FISH_TIERS[spot.tier];
+  var group = new THREE.Group();
+  var ringMat = new THREE.MeshBasicMaterial({
+    color: tier.color, transparent: true, opacity: 0.95,
+    depthWrite: false});
+  var ring = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.44, 40), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.06;
+  group.add(ring);
+  var ring2 = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.74, 36),
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.85,
+      depthWrite: false}));
+  ring2.rotation.x = -Math.PI / 2;
+  ring2.position.y = 0.06;
+  group.add(ring2);
+  var disc = new THREE.Mesh(new THREE.CircleGeometry(1.12, 36),
+    new THREE.MeshBasicMaterial({
+      color: tier.color, transparent: true, opacity: 0.22,
+      depthWrite: false}));
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = 0.05;
+  group.add(disc);
+  var ownerRing = new THREE.Mesh(new THREE.RingGeometry(1.56, 1.74, 40),
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.95,
+      depthWrite: false}));
+  ownerRing.rotation.x = -Math.PI / 2;
+  ownerRing.position.y = 0.07;
+  ownerRing.visible = false;
+  group.add(ownerRing);
+  var buoy = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10),
+    new THREE.MeshStandardMaterial({
+      color: tier.color, roughness: 0.4,
+      emissive: tier.color, emissiveIntensity: 0.35}));
+  buoy.castShadow = true;
+  group.add(buoy);
+  var buoyTop = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8),
+    new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.5}));
+  group.add(buoyTop);
+  /* fish shadow circling under the ripples while waiting */
+  var shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20),
+    new THREE.MeshBasicMaterial({
+      color: 0x083a52, transparent: true, opacity: 0.4,
+      depthWrite: false}));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.scale.set(0.7, 1.5, 1);
+  shadow.position.y = 0.045;
+  group.add(shadow);
+  var fish = fishBuildFishMesh(spot.tier, 0.95 + spot.tier * 0.16);
+  fish.visible = false;
+  group.add(fish);
+  /* struggle direction arrow (fight only) */
+  var arrow = new THREE.Group();
+  var arrowMat = new THREE.MeshStandardMaterial({
+    color: 0xff4757, roughness: 0.4,
+    emissive: 0xff4757, emissiveIntensity: 0.45});
+  var shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.13, 1.15, 10), arrowMat);
+  shaft.rotation.x = Math.PI / 2;
+  shaft.position.z = 0.35;
+  arrow.add(shaft);
+  var headCone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.42, 0.85, 14), arrowMat);
+  headCone.rotation.x = Math.PI / 2;
+  headCone.position.z = 1.3;
+  arrow.add(headCone);
+  arrow.visible = false;
+  group.add(arrow);
+  /* points label */
+  var labelCanvas = document.createElement("canvas");
+  labelCanvas.width = 256; labelCanvas.height = 128;
+  var labelTex = new THREE.CanvasTexture(labelCanvas);
+  labelTex.colorSpace = THREE.SRGBColorSpace;
+  var label = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: labelTex, transparent: true, depthTest: false}));
+  label.scale.set(3.5, 1.75, 1);
+  label.position.y = 2.05;
+  label.renderOrder = 15;
+  group.add(label);
+  group.position.set(spot.x, 0, spot.z);
+  ui.scene.add(group);
+  return {group: group, ring: ring, ring2: ring2, disc: disc,
+          ownerRing: ownerRing, buoy: buoy, buoyTop: buoyTop,
+          shadow: shadow, fish: fish, arrow: arrow,
+          label: label, labelCanvas: labelCanvas, labelTex: labelTex,
+          labelKey: "", bornAt: Date.now()};
+}
+function fishBuildBoat(pl){
+  var boat = new THREE.Group();
+  var hullMat = new THREE.MeshStandardMaterial(
+    {color: pl.color, roughness: 0.55});
+  var woodMat = new THREE.MeshStandardMaterial(
+    {map: beastWoodTexture(), roughness: 0.85});
+  var hull = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.55, 2.7), hullMat);
+  hull.position.y = 0.28;
+  hull.castShadow = true;
+  boat.add(hull);
+  var bow = new THREE.Mesh(new THREE.ConeGeometry(0.92, 1.25, 4), hullMat);
+  bow.scale.set(1, 1, 0.42);
+  bow.rotation.x = Math.PI / 2;
+  bow.rotation.y = Math.PI / 4;
+  bow.position.set(0, 0.28, 1.85);
+  bow.castShadow = true;
+  boat.add(bow);
+  var rimBox = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.2, 2.9), woodMat);
+  rimBox.position.y = 0.6;
+  rimBox.castShadow = true;
+  boat.add(rimBox);
+  var deck = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.12, 2.5),
+    new THREE.MeshStandardMaterial({color: 0xfff7ea, roughness: 0.8}));
+  deck.position.y = 0.68;
+  boat.add(deck);
+  var seat = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.18, 0.5), woodMat);
+  seat.position.set(0, 0.8, -0.55);
+  boat.add(seat);
+  var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8),
+    new THREE.MeshStandardMaterial({color: 0x8a5a2b, roughness: 0.85}));
+  pole.position.set(0.62, 1.3, -1.25);
+  boat.add(pole);
+  var flag = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.44, 0.05),
+    new THREE.MeshStandardMaterial({
+      color: pl.color, roughness: 0.55,
+      emissive: pl.color, emissiveIntensity: 0.2}));
+  flag.position.set(0.98, 1.82, -1.25);
+  boat.add(flag);
+  boat.userData.flag = flag;
+  return boat;
+}
+function fishDrawLabel(view, pl, isMe){
+  var stateIcon = pl.state === "fight" ? "⚔️"
+    : pl.state === "wait" ? "🎣"
+    : pl.state === "caught" ? "🎉"
+    : (pl.queueSpotId !== null && pl.queueSpotId !== undefined)
+      ? "⏳" : "";
+  var key = [pl.name, pl.rank, pl.score, pl.fishCount, stateIcon,
+             isMe ? 1 : 0].join("|");
+  if(key === view.labelKey) return;
+  view.labelKey = key;
+  var ctx = view.labelCanvas.getContext("2d");
+  ctx.clearRect(0, 0, 288, 116);
+  ctx.textAlign = "center";
+  if(isMe){
+    ctx.fillStyle = "#ffc312";
+    ctx.beginPath();
+    ctx.moveTo(128, 0); ctx.lineTo(160, 0); ctx.lineTo(144, 22);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.font = "900 33px 'Noto Sans SC',sans-serif";
+  ctx.lineWidth = 7; ctx.strokeStyle = "rgba(16,18,56,.9)";
+  var medals = ["🥇", "🥈", "🥉", "4️⃣"];
+  var name = (medals[pl.rank - 1] || "") + " " + pl.name +
+             (isMe ? "（我）" : "");
+  ctx.strokeText(name, 144, 58);
+  ctx.fillStyle = "#fff7e6";
+  ctx.fillText(name, 144, 58);
+  ctx.font = "900 27px 'Noto Sans SC',sans-serif";
+  var sub = stateIcon + " " + pl.score + " 分 · " + pl.fishCount + " 条";
+  ctx.lineWidth = 6;
+  ctx.strokeText(sub, 144, 96);
+  ctx.fillStyle = safeColor(pl.color, pl.slot || 0);
+  ctx.fillText(sub, 144, 96);
+  view.labelTex.needsUpdate = true;
+}
+function fishSyncScene(ui, state, tNow, dt){
+  var me = fishMyPlayer(state);
+  ui.waterMat.emissiveIntensity = 0.22 + Math.sin(tNow * 1.6) * 0.05;
+  ui.ripples.forEach(function(rip){
+    var cyc = (tNow * 0.16 + rip.userData.phase) % 1;
+    var s = 0.5 + cyc * 2.1;
+    rip.scale.set(s, s, 1);
+    rip.material.opacity = 0.30 * (1 - cyc);
+  });
+  ui.clouds.forEach(function(cloud){
+    cloud.position.x += cloud.userData.speed * dt;
+    if(cloud.position.x > 64) cloud.position.x = -64;
+  });
+
+  /* spots */
+  var seen = {};
+  state.spots.forEach(function(spot){
+    seen[spot.id] = true;
+    var view = ui.spotViews[spot.id];
+    if(!view){
+      view = fishBuildSpotView(ui, spot);
+      ui.spotViews[spot.id] = view;
+    }
+    var tier = FISH_TIERS[spot.tier];
+    var age = Math.min(1, (Date.now() - view.bornAt) / 450);
+    var pop = 0.4 + 0.6 * age;
+    var pulse = 1 + Math.sin(tNow * 3.2 + spot.id * 1.7) * 0.09;
+    view.group.position.set(spot.x, 0, spot.z);
+    view.group.scale.setScalar(pop);
+    view.ring.scale.set(pulse, pulse, 1);
+    view.ring2.scale.set(2 - pulse, 2 - pulse, 1);
+    view.buoy.position.y = 0.22 + Math.sin(tNow * 2.6 + spot.id) * 0.09;
+    view.buoyTop.position.y = view.buoy.position.y + 0.3;
+    var owner = null;
+    state.players.forEach(function(pl){
+      if(pl.id === spot.ownerId) owner = pl;
+    });
+    view.ownerRing.visible = !!owner;
+    if(owner) view.ownerRing.material.color.set(owner.color);
+    fishSpotLabel(view, spot, state);
+    /* waiting: shadow circles; fighting: fish thrashes at the surface */
+    if(spot.phase === "wait"){
+      view.shadow.visible = true;
+      var sa = tNow * 1.9 + spot.id * 2.3;
+      view.shadow.position.set(Math.cos(sa) * 0.55, 0.045,
+                               Math.sin(sa) * 0.55);
+      view.shadow.rotation.z = -sa;
+      view.fish.visible = false;
+      view.arrow.visible = false;
+    } else if(spot.phase === "fight"){
+      view.shadow.visible = false;
+      view.fish.visible = true;
+      var fx = spot.fishX || 0, fz = spot.fishZ || 0;
+      var fl = Math.sqrt(fx * fx + fz * fz) || 1;
+      var thrash = Math.sin(tNow * 11 + spot.id);
+      view.fish.position.set(fx / fl * 0.75,
+        0.32 + Math.abs(Math.sin(tNow * 5.2 + spot.id)) * 0.55,
+        fz / fl * 0.75);
+      view.fish.rotation.y = Math.atan2(fx, fz);
+      view.fish.rotation.z = thrash * 0.4;
+      view.fish.userData.tail.rotation.y = thrash * 0.7;
+      view.arrow.visible = true;
+      view.arrow.position.y = 2.15 + Math.sin(tNow * 4) * 0.12;
+      view.arrow.rotation.y = Math.atan2(fx, fz);
+      var aScale = 0.75 + fl / 10 * 0.85;
+      view.arrow.scale.set(1, 1, aScale);
+      if(Math.random() < 0.55){
+        beastSpawnParticle(ui, spot.x + fx / fl * 0.75, 0.35,
+          spot.z + fz / fl * 0.75,
+          (Math.random() - 0.5) * 2.4, 2.2 + Math.random() * 1.6,
+          (Math.random() - 0.5) * 2.4, 0.5, "#bfeaff", 10, 7);
+      }
+    } else {
+      view.shadow.visible = true;
+      var sa2 = tNow * 1.2 + spot.id * 2.3;
+      view.shadow.position.set(Math.cos(sa2) * 0.5, 0.045,
+                               Math.sin(sa2) * 0.5);
+      view.shadow.rotation.z = -sa2;
+      view.fish.visible = false;
+      view.arrow.visible = false;
+    }
+    view.label.material.opacity = age;
+  });
+  Object.keys(ui.spotViews).forEach(function(id){
+    if(!seen[id]){
+      var view = ui.spotViews[id];
+      ui.scene.remove(view.group);
+      view.group.traverse(function(o){
+        if(o.geometry) o.geometry.dispose();
+        if(o.material){
+          (Array.isArray(o.material) ? o.material : [o.material])
+            .forEach(function(m){
+              if(m.map) m.map.dispose();
+              m.dispose();
+            });
+        }
+      });
+      delete ui.spotViews[id];
+    }
+  });
+
+  /* players: boat + animal + rod + line */
+  state.players.forEach(function(pl){
+    var view = ui.playerViews[pl.id];
+    if(!view){
+      view = beastBuildFighterMesh(pl);
+      view.label.material.depthTest = true;
+      view.label.scale.set(3.7, 1.49, 1);
+      view.baseScale = 1.22;
+      view.boat = fishBuildBoat(pl);
+      view.rodGroup = new THREE.Group();
+      var rodMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.055, 2.7, 8),
+        new THREE.MeshStandardMaterial(
+          {color: 0x8a5a2b, roughness: 0.8}));
+      rodMesh.rotation.x = Math.PI / 2;
+      rodMesh.position.z = 1.35;
+      rodMesh.castShadow = true;
+      view.rodGroup.add(rodMesh);
+      view.rodTip = new THREE.Object3D();
+      view.rodTip.position.set(0, 0, 2.7);
+      view.rodGroup.add(view.rodTip);
+      view.lineGeo = new THREE.BufferGeometry();
+      view.linePos = new Float32Array(6);
+      view.lineGeo.setAttribute("position",
+        new THREE.BufferAttribute(view.linePos, 3));
+      view.lineMat = new THREE.LineBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 0.9});
+      view.line = new THREE.Line(view.lineGeo, view.lineMat);
+      view.line.frustumCulled = false;
+      view.bobber = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10),
+        new THREE.MeshStandardMaterial({
+          color: 0xff4757, roughness: 0.4,
+          emissive: 0xff4757, emissiveIntensity: 0.3}));
+      view.caughtFish = fishBuildFishMesh(0, 1.05);
+      view.caughtFish.visible = false;
+      ui.playerViews[pl.id] = view;
+      ui.scene.add(view.boat);
+      ui.scene.add(view.group);
+      ui.scene.add(view.label);
+      ui.scene.add(view.rodGroup);
+      ui.scene.add(view.line);
+      ui.scene.add(view.bobber);
+      ui.scene.add(view.caughtFish);
+      ui.scene.add(view.stars);
+      view.stars.visible = false;
+    }
+    var bob = Math.sin(tNow * 2.1 + (pl.slot || 0) * 1.9) * 0.07;
+    var visible = !pl.gone;
+    view.boat.visible = visible;
+    view.group.visible = visible;
+    view.label.visible = visible;
+    view.rodGroup.visible = visible;
+    if(!visible){
+      view.line.visible = false;
+      view.bobber.visible = false;
+      view.caughtFish.visible = false;
+      return;
+    }
+    view.boat.position.set(pl.x, bob * 0.7, pl.z);
+    view.boat.rotation.y = pl.yaw;
+    view.boat.rotation.z = Math.sin(tNow * 1.7 + (pl.slot || 0)) * 0.03 +
+      beastClamp(-(pl.rodX || 0) * 0.05, -0.06, 0.06);
+    view.boat.userData.flag.rotation.y = Math.sin(tNow * 5 + pl.slot) * 0.3;
+    var poseState = {
+      x: pl.x, y: 1.52 + bob, z: pl.z, yaw: pl.yaw,
+      vx: 0, vy: 0, vz: 0, grounded: true, walk: pl.walk || 0,
+      stunT: 0, heldBy: null, holdingKind: null,
+      punchT: 0, grabT: (pl.state === "wait" || pl.state === "fight")
+        ? 0.1 : 0,
+      landSquash: 0, flashT: 0, rollT: 0
+    };
+    beastPoseFighter(view, poseState, tNow, dt);
+    /* lean into the pull while fighting */
+    if(pl.state === "fight"){
+      view.group.rotation.x += beastClamp((pl.rodY || 0) * 0.22, -0.25, 0.25);
+      view.group.rotation.z += beastClamp(-(pl.rodX || 0) * 0.22, -0.25, 0.25);
+    }
+    fishDrawLabel(view, pl, pl.id === myId);
+    view.label.position.set(pl.x, 3.55 + bob, pl.z);
+
+    /* rod aims at my spot, or rests pointing forward */
+    var spot = fishStateSpot(state, pl.spotId);
+    var handY = 2.15 + bob;
+    view.rodGroup.position.set(pl.x, handY, pl.z);
+    var target;
+    if(spot && (pl.state === "wait" || pl.state === "fight")){
+      target = new THREE.Vector3(spot.x, 0.9, spot.z);
+    } else if(pl.state === "caught" && pl.caughtSpot){
+      target = new THREE.Vector3(pl.caughtSpot.x, 1.6, pl.caughtSpot.z);
+    } else {
+      target = new THREE.Vector3(
+        pl.x + Math.sin(pl.yaw) * 4, handY + 1.5,
+        pl.z + Math.cos(pl.yaw) * 4);
+    }
+    view.rodGroup.lookAt(target);
+    /* line + bobber */
+    if(spot && (pl.state === "wait" || pl.state === "fight")){
+      view.line.visible = true;
+      view.bobber.visible = true;
+      var tip = new THREE.Vector3();
+      view.rodTip.getWorldPosition(tip);
+      var bobX = spot.x, bobZ = spot.z;
+      if(pl.state === "fight"){
+        var fl2 = Math.sqrt((spot.fishX || 0) * (spot.fishX || 0) +
+                            (spot.fishZ || 0) * (spot.fishZ || 0)) || 1;
+        bobX += (spot.fishX || 0) / fl2 * 0.75;
+        bobZ += (spot.fishZ || 0) / fl2 * 0.75;
+      }
+      var bobY = 0.18 + Math.sin(tNow * 3.4 + pl.slot * 2) * 0.08;
+      view.bobber.position.set(bobX, bobY, bobZ);
+      view.linePos[0] = tip.x; view.linePos[1] = tip.y;
+      view.linePos[2] = tip.z;
+      view.linePos[3] = bobX; view.linePos[4] = bobY;
+      view.linePos[5] = bobZ;
+      view.lineGeo.attributes.position.needsUpdate = true;
+      var strain = spot.strain || 0;
+      view.lineMat.color.setHSL(0.0, strain * 0.95, 1 - strain * 0.42);
+    } else {
+      view.line.visible = false;
+      view.bobber.visible = false;
+    }
+    /* caught fish arcs from the spot into the boat */
+    if(pl.state === "caught" && pl.caughtSpot){
+      var tier = FISH_TIERS[pl.caughtSpot.tier] || FISH_TIERS[0];
+      view.caughtFish.visible = true;
+      view.caughtFish.userData.bodyMat.color.set(tier.color);
+      view.caughtFish.userData.bodyMat.emissive.set(tier.color);
+      var k = beastClamp(1 - (pl.stateT || 0) / 1.15, 0, 1);
+      var cx = beastLerp(pl.caughtSpot.x, pl.x, k);
+      var cz = beastLerp(pl.caughtSpot.z, pl.z, k);
+      var cy = 0.4 + Math.sin(k * Math.PI) * 2.6 + k * 1.5;
+      view.caughtFish.position.set(cx, cy, cz);
+      view.caughtFish.rotation.y = Math.atan2(pl.x - pl.caughtSpot.x,
+                                              pl.z - pl.caughtSpot.z);
+      view.caughtFish.rotation.x = -Math.cos(k * Math.PI) * 0.9;
+      view.caughtFish.userData.tail.rotation.y =
+        Math.sin(tNow * 14) * 0.7;
+    } else {
+      view.caughtFish.visible = false;
+    }
+  });
+
+  /* fixed south overview: screen directions stay true for the
+     struggle arrow and rod pull; slight follow toward me */
+  var aspect = ui.cssW / Math.max(1, ui.cssH);
+  var portrait = aspect < 0.95;
+  var dist = portrait ? 22.5 : 18;
+  var height = portrait ? 26.5 : 20;
+  var tx = me ? me.x * 0.30 : 0;
+  var tz = me ? me.z * 0.22 : 0;
+  var desired = new THREE.Vector3(tx, height, tz + dist);
+  var ck = 1 - Math.exp(-dt * 4.5);
+  if(ui.camSnap){ ui.camPos.copy(desired); ui.camSnap = false; }
+  else ui.camPos.lerp(desired, ck);
+  var shakeX = 0, shakeY = 0;
+  if(ui.shake > 0.002 && !ui.reducedMotion){
+    shakeX = (Math.random() - 0.5) * ui.shake;
+    shakeY = (Math.random() - 0.5) * ui.shake;
+    ui.shake *= Math.max(0, 1 - dt * 7);
+  } else ui.shake = 0;
+  ui.camera.position.set(ui.camPos.x + shakeX,
+                         ui.camPos.y + shakeY, ui.camPos.z);
+  ui.camera.lookAt(tx, 0, tz - 1.4);
+
+  beastUpdateParticles(ui, dt);
+  if(ui.bannerEl && ui.bannerUntil && Date.now() > ui.bannerUntil){
+    ui.bannerEl.style.opacity = "0";
+    ui.bannerUntil = 0;
+  }
+  ui.renderer.render(ui.scene, ui.camera);
+}
+
+/* ---------------- controls + main loop ---------------- */
+GAME_IMPL.fish = function(seed){
+  var area = $("game-area");
+  area.innerHTML =
+    '<div class="beast-stage" id="fish-stage">'
+    +   '<div class="race-hud" id="fish-hud">🎣 第 1 名 · 0 分</div>'
+    +   '<div class="fish-legend" aria-label="钓点难度和分数">'
+    +     FISH_TIERS.map(function(t){
+            return '<span class="fish-chip" style="background:' +
+              t.color + '">' + t.name + ' ' + t.pts + '分</span>';
+          }).join("")
+    +   '</div>'
+    +   '<div class="beast-banner" id="fish-banner">🎣 划船靠近彩色涟漪，越近抛竿越容易抢到钓点！</div>'
+    +   '<div class="fish-fight hidden" id="fish-fight">'
+    +     '<div class="fish-fight-title">🐟 鱼往 <span class="fish-arrow" id="fish-arrow">➤</span>'
+    +       ' 挣扎 · 力度 <b id="fish-str">0</b></div>'
+    +     '<div class="fish-fight-sub" id="fish-fight-sub">往反方向拉杆，力度对准绿区，僵持住！</div>'
+    +     '<div class="fish-bar-label"><span>拉杆力度</span><span id="fish-rod-str">0</span></div>'
+    +     '<div class="fish-track" id="fish-track">'
+    +       '<div class="fish-zone" id="fish-zone"></div>'
+    +       '<div class="fish-marker" id="fish-marker"></div>'
+    +     '</div>'
+    +     '<div class="fish-bar-label"><span>僵持进度</span><span id="fish-prog-txt">0%</span></div>'
+    +     '<div class="fish-track slim"><div class="fish-fill prog" id="fish-prog"></div></div>'
+    +     '<div class="fish-bar-label"><span>鱼线张力</span><span id="fish-strain-txt">安全</span></div>'
+    +     '<div class="fish-track slim"><div class="fish-fill strain" id="fish-strain"></div></div>'
+    +   '</div>'
+    +   '<div class="fish-spot-chip" id="fish-spot-chip">划船靠近彩色涟漪钓点再抛竿</div>'
+    +   '<div class="beast-joy" id="fish-joy" aria-label="划船和拉杆摇杆"><div class="beast-knob" id="fish-knob">🎣</div></div>'
+    +   '<div class="fish-actions">'
+    +     '<button type="button" class="beast-btn fish-release hidden" id="fish-release-btn">收杆</button>'
+    +     '<button type="button" class="beast-btn fish-cast" id="fish-cast-btn">抛竿</button>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="beast-status" id="fish-status">抢金色传说钓点，60 分一条！</div>'
+    + '<p class="hint" style="text-align:center">'
+    + '<b>划船抢钓点</b>：摇杆 / 倾斜手机 / 拖动画面划船，靠近彩色涟漪后<b>甩手机或点抛竿</b>——<b>离钓点越近，抢到几率越高</b>（上方会显示成功率）。<br>'
+    + '<b>鱼上钩后</b>：看鱼挣扎的<b>方向箭头和力度</b>，用摇杆或<b>往反方向倾斜手机</b>拉杆，倾斜/推杆的多少就是力度，对准绿区<b>僵持</b>到进度满就钓上来；方向错、太用力都会让鱼线张力爆掉，鱼就跑了。<br>'
+    + '钓点被别人占了：可以去抢别的钓点，也可以靠近它<b>抛竿排队</b>——他失败后，<b>离钓点最近的排队者</b>接上。钓成功钓点消失，新的涟漪会在别处冒出来。<br>'
+    + '难度看颜色：<b style="color:#2ed573">绿·简单10分</b> <b style="color:#2e9bff">蓝·普通20分</b> '
+    + '<b style="color:#9b59d0">紫·困难35分</b> <b style="color:#ffb400">金·传说60分</b>，越难鱼挣扎越猛。<b>3 分钟</b>到结算，分数最高获胜！<br>'
+    + '键盘：WASD/方向键划船和拉杆（Shift 轻拉）· 空格抛竿 · X 收杆</p>';
+
+  var stage = $("fish-stage");
+  if(typeof THREE === "undefined"){
+    stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
+    return;
+  }
+  var ui = fishCreateScene(stage);
+  ui.stage = stage;
+  ui.bannerEl = $("fish-banner");
+  ui.bannerUntil = Date.now() + 3800;
+  ui.hudEl = $("fish-hud");
+  ui.reducedMotion = window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ui.joy = {x: 0, y: 0, active: false, pointerId: null};
+  ui.drag = {active: false, pointerId: null, sx: 0, sy: 0, x: 0, y: 0};
+  ui.keys = {};
+  ui.input = {mx: 0, mz: 0};
+  ui.raf = null; ui.dead = false; ui.myState = null;
+  beastInitParticles(ui);
+  fishUI = ui;
+  $("score-label").textContent = "我的渔获";
+  $("score-unit").textContent = "分";
+
+  if(isHost) fishInitSim(seed);
+  else fishView = {snaps: [], lastSeq: 0};
+
+  function fit(){
+    var w = Math.max(200, stage.clientWidth);
+    var h = Math.max(160, stage.clientHeight);
+    ui.cssW = w; ui.cssH = h;
+    ui.renderer.setSize(w, h, false);
+    ui.camera.aspect = w / h;
+    ui.camera.updateProjectionMatrix();
+  }
+  fit();
+  window.addEventListener("resize", fit);
+
+  function sendInput(){
+    if(isHost) fishHostInput(myId, ui.input);
+    else if(hostConn && hostConn.open)
+      hostConn.send({type: "input", mx: ui.input.mx, mz: ui.input.mz});
+  }
+  function refreshInput(){
+    var jx = 0, jy = 0;
+    if(ui.joy.active){ jx = ui.joy.x; jy = ui.joy.y; }
+    else if(ui.drag.active){ jx = ui.drag.x; jy = ui.drag.y; }
+    else if(ui.keys.l || ui.keys.r || ui.keys.u || ui.keys.d){
+      jx = (ui.keys.r ? 1 : 0) - (ui.keys.l ? 1 : 0);
+      jy = (ui.keys.d ? 1 : 0) - (ui.keys.u ? 1 : 0);
+      var len = Math.sqrt(jx * jx + jy * jy);
+      if(len > 0){
+        var mag = ui.keys.shift ? 0.45 : 0.92;
+        jx = jx / len * mag; jy = jy / len * mag;
+      }
+    } else if(motionOn){
+      /* tilt = boat steering when free, rod pull when fighting:
+         tilt toward where you want to pull, amount = strength */
+      jx = beastClamp(tiltGamma / 24, -1, 1);
+      jy = beastClamp((tiltBeta - 46) / 22, -1, 1);
+      if(Math.abs(jx) < 0.14) jx = 0;
+      if(Math.abs(jy) < 0.14) jy = 0;
+    }
+    if(Math.abs(jx - ui.input.mx) > 0.02 ||
+       Math.abs(jy - ui.input.mz) > 0.02){
+      ui.input.mx = jx; ui.input.mz = jy;
+      sendInput();
+    }
+  }
+  function doAct(act){
+    if(ui.dead) return;
+    beastSfx("land"); /* unlock audio on first tap */
+    if(isHost) fishHostAct(myId, act);
+    else if(hostConn && hostConn.open)
+      hostConn.send({type: "act", act: act});
+  }
+
+  /* virtual joystick: steer the boat, then pull the rod */
+  var joyEl = $("fish-joy"), knobEl = $("fish-knob");
+  function joyMove(e){
+    var rect = joyEl.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    var dx = (e.clientX - cx) / (rect.width / 2);
+    var dy = (e.clientY - cy) / (rect.height / 2);
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if(len > 1){ dx /= len; dy /= len; len = 1; }
+    if(len < 0.10){ dx = 0; dy = 0; }
+    ui.joy.x = dx; ui.joy.y = dy;
+    knobEl.style.transform = "translate(calc(-50% + " +
+      (dx * rect.width * 0.3) + "px),calc(-50% + " +
+      (dy * rect.height * 0.3) + "px))";
+    refreshInput();
+  }
+  function joyEnd(){
+    ui.joy.active = false; ui.joy.pointerId = null;
+    ui.joy.x = 0; ui.joy.y = 0;
+    knobEl.style.transform = "translate(-50%,-50%)";
+    refreshInput();
+  }
+  joyEl.addEventListener("pointerdown", function(e){
+    e.preventDefault(); e.stopPropagation();
+    ui.joy.active = true; ui.joy.pointerId = e.pointerId;
+    try{ joyEl.setPointerCapture(e.pointerId); }catch(err){}
+    joyMove(e);
+  });
+  joyEl.addEventListener("pointermove", function(e){
+    if(ui.joy.active && e.pointerId === ui.joy.pointerId) joyMove(e);
+  });
+  joyEl.addEventListener("pointerup", joyEnd);
+  joyEl.addEventListener("pointercancel", joyEnd);
+  joyEl.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  /* drag anywhere else: analog remote control for boat and rod */
+  stage.addEventListener("pointerdown", function(e){
+    if(e.target.closest &&
+       e.target.closest(".beast-joy,.fish-actions")) return;
+    ui.drag.active = true; ui.drag.pointerId = e.pointerId;
+    ui.drag.sx = e.clientX; ui.drag.sy = e.clientY;
+    ui.drag.x = 0; ui.drag.y = 0;
+  });
+  stage.addEventListener("pointermove", function(e){
+    if(!ui.drag.active || e.pointerId !== ui.drag.pointerId) return;
+    var dx = (e.clientX - ui.drag.sx) / 75;
+    var dy = (e.clientY - ui.drag.sy) / 75;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if(len > 1){ dx /= len; dy /= len; }
+    ui.drag.x = dx; ui.drag.y = dy;
+    refreshInput();
+  });
+  function dragEnd(){
+    ui.drag.active = false; ui.drag.pointerId = null;
+    ui.drag.x = 0; ui.drag.y = 0;
+    refreshInput();
+  }
+  stage.addEventListener("pointerup", dragEnd);
+  stage.addEventListener("pointercancel", dragEnd);
+  stage.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  [["fish-cast-btn", "cast"], ["fish-release-btn", "release"]]
+    .forEach(function(pair){
+      var el = $(pair[0]);
+      function down(e){
+        e.preventDefault(); e.stopPropagation();
+        el.classList.add("on");
+        try{ el.setPointerCapture(e.pointerId); }catch(err){}
+        doAct(pair[1]); buzz(18);
+      }
+      function up(){ el.classList.remove("on"); }
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    });
+
+  var KEYMAP = {
+    ArrowLeft: "l", a: "l", A: "l", ArrowRight: "r", d: "r", D: "r",
+    ArrowUp: "u", w: "u", W: "u", ArrowDown: "d", s: "d", S: "d"
+  };
+  function onKeyDown(e){
+    if(ui.dead) return;
+    if(e.key === "Shift"){ ui.keys.shift = true; refreshInput(); return; }
+    var dir = KEYMAP[e.key];
+    if(dir){ ui.keys[dir] = true; refreshInput(); e.preventDefault(); return; }
+    if(e.repeat) return;
+    if(e.key === " "){ doAct("cast"); e.preventDefault(); }
+    else if(e.key === "x" || e.key === "X") doAct("release");
+  }
+  function onKeyUp(e){
+    if(e.key === "Shift"){ ui.keys.shift = false; refreshInput(); return; }
+    var dir = KEYMAP[e.key];
+    if(dir){ ui.keys[dir] = false; refreshInput(); }
+  }
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+
+  /* 体感抛竿：甩一下手机就抛竿 */
+  shakeHandler = function(){ doAct("cast"); };
+
+  function dirName(x, z){
+    var names = ["右", "右下", "下", "左下", "左", "左上", "上", "右上"];
+    var idx = Math.round(Math.atan2(z, x) / (Math.PI / 4));
+    return names[((idx % 8) + 8) % 8];
+  }
+  function updateFightPanel(state){
+    var panel = $("fish-fight");
+    var me = fishMyPlayer(state);
+    var spot = me ? fishStateSpot(state, me.spotId) : null;
+    if(!me || me.state !== "fight" || !spot){
+      panel.classList.add("hidden");
+      return;
+    }
+    panel.classList.remove("hidden");
+    var tier = FISH_TIERS[spot.tier];
+    var fx = spot.fishX || 0, fz = spot.fishZ || 0;
+    var str = Math.sqrt(fx * fx + fz * fz);
+    var rodMag = Math.sqrt((me.rodX || 0) * (me.rodX || 0) +
+                           (me.rodY || 0) * (me.rodY || 0));
+    $("fish-arrow").style.transform =
+      "rotate(" + Math.round(Math.atan2(fz, fx) * 180 / Math.PI) + "deg)";
+    $("fish-arrow").style.color = tier.color;
+    $("fish-str").textContent = str.toFixed(1);
+    $("fish-rod-str").textContent = (rodMag * 10).toFixed(1);
+    var zone = $("fish-zone");
+    var half = 1.7 - spot.tier * 0.18;
+    zone.style.left = beastClamp((str - half) / 10 * 100, 0, 100) + "%";
+    zone.style.width = beastClamp(half * 2 / 10 * 100, 4, 100) + "%";
+    $("fish-marker").style.left =
+      beastClamp(rodMag * 100, 0, 100) + "%";
+    var prog = beastClamp(spot.progress || 0, 0, 1);
+    $("fish-prog").style.width = Math.round(prog * 100) + "%";
+    $("fish-prog-txt").textContent = Math.round(prog * 100) + "%";
+    var strain = beastClamp(spot.strain || 0, 0, 1);
+    $("fish-strain").style.width = Math.round(strain * 100) + "%";
+    $("fish-strain-txt").textContent =
+      strain > 0.72 ? "⚠️ 快断了！" : (strain > 0.4 ? "绷紧了" : "安全");
+    var q = spot.quality || 0;
+    var sub = $("fish-fight-sub");
+    if(q >= 0.62){
+      sub.textContent = "✅ 僵持住了！保持反方向和这个力度…";
+      sub.style.color = "#1d9e4b";
+    } else if(rodMag * 10 > str + 3.4){
+      sub.textContent = "⚠️ 太用力了！松一点，鱼线要断了";
+      sub.style.color = "#e03131";
+    } else if(rodMag < 0.12){
+      sub.textContent = "🎣 往「" + dirName(-fx, -fz) +
+        "」拉杆！摇杆推过去或往那边倾斜手机";
+      sub.style.color = "";
+    } else {
+      sub.textContent = "往「" + dirName(-fx, -fz) +
+        "」拉，力度对准绿区（鱼 " + str.toFixed(1) + "）";
+      sub.style.color = "";
+    }
+  }
+  function updateStatus(state){
+    var me = fishMyPlayer(state);
+    ui.myState = me;
+    var statusEl = $("fish-status");
+    var chip = $("fish-spot-chip");
+    var castBtn = $("fish-cast-btn");
+    var releaseBtn = $("fish-release-btn");
+    if(!me){ statusEl.textContent = "正在同步湖面…"; return; }
+    var timeLeft = Math.max(0, FISH.TIME - state.t);
+    if(ui.hudEl){
+      ui.hudEl.textContent = "🎣 第 " + me.rank + " 名 · " + me.score +
+        " 分 · " + me.fishCount + " 条 · ⏰ " + beastFmtTime(timeLeft);
+    }
+    $("my-score").textContent = me.score;
+    currentScore = me.score * 100 + me.fishCount;
+
+    var mySpot = fishStateSpot(state, me.spotId);
+    var queueSpot = fishStateSpot(state, me.queueSpotId);
+    var nearest = null, nearestDist = 1e9;
+    state.spots.forEach(function(s){
+      var d = fishDist(me.x, me.z, s.x, s.z);
+      if(d < nearestDist){ nearestDist = d; nearest = s; }
+    });
+    function ownerName(spot){
+      var found = "别人";
+      state.players.forEach(function(pl){
+        if(pl.id === spot.ownerId) found = pl.name;
+      });
+      return found;
+    }
+    if(state.over){
+      chip.textContent = state.winnerId === myId
+        ? "🏆 你是钓鱼王！" : "结算啦，看谁钓得最多";
+      castBtn.textContent = "结束";
+      releaseBtn.classList.add("hidden");
+    } else if(me.state === "fight" && mySpot){
+      var tier = FISH_TIERS[mySpot.tier];
+      chip.textContent = "⚔️ 僵持中：" + tier.name + "鱼 " + tier.pts +
+        " 分，进度 " + Math.round((mySpot.progress || 0) * 100) + "%";
+      castBtn.textContent = "僵持中";
+      releaseBtn.textContent = "放弃";
+      releaseBtn.classList.remove("hidden");
+    } else if(me.state === "wait" && mySpot){
+      var tier2 = FISH_TIERS[mySpot.tier];
+      chip.textContent = "🎣 已抢到" + tier2.name + "钓点（" +
+        tier2.pts + " 分），等鱼上钩…手放摇杆上准备反方向拉";
+      castBtn.textContent = "等待上钩";
+      releaseBtn.textContent = "收杆";
+      releaseBtn.classList.remove("hidden");
+    } else if(me.state === "caught"){
+      chip.textContent = "🎉 钓到了！再去抢下一个钓点";
+      castBtn.textContent = "抛竿";
+      releaseBtn.classList.add("hidden");
+    } else if(queueSpot){
+      var qd = fishDist(me.x, me.z, queueSpot.x, queueSpot.z);
+      var qt = FISH_TIERS[queueSpot.tier];
+      chip.textContent = "⏳ 排队等" + qt.name + "钓点（" + qt.pts +
+        " 分）· 你离它 " + qd.toFixed(1) +
+        "，划近一点更优先；点抛竿改抢别的";
+      castBtn.textContent = "改抢别的";
+      releaseBtn.textContent = "离队";
+      releaseBtn.classList.remove("hidden");
+    } else if(nearest && nearestDist <= FISH.CAST_RANGE){
+      var nt = FISH_TIERS[nearest.tier];
+      if(nearest.ownerId){
+        chip.textContent = "最近钓点：" + nt.name + " " + nt.pts +
+          " 分，已被" + ownerName(nearest) +
+          "占 · 抛竿=排队等它，或划去别的钓点";
+        castBtn.textContent = "排队";
+      } else {
+        chip.textContent = "最近钓点：" + nt.name + " " + nt.pts +
+          " 分 · 距离 " + nearestDist.toFixed(1) +
+          " · 抛竿成功率 " + Math.round(fishChance(nearestDist) * 100) +
+          "%（越近越高）";
+        castBtn.textContent = me.castCd > 0.03 ? "冷却中" : "抛竿";
+      }
+      releaseBtn.classList.add("hidden");
+    } else {
+      chip.textContent = nearest
+        ? "划船靠近彩色涟漪钓点（最近的" +
+          FISH_TIERS[nearest.tier].name + " " +
+          FISH_TIERS[nearest.tier].pts + " 分还有 " +
+          nearestDist.toFixed(1) + "）"
+        : "等新的钓点冒出来…";
+      castBtn.textContent = "抛竿";
+      releaseBtn.classList.add("hidden");
+    }
+    castBtn.classList.toggle("cd",
+      me.state === "wait" || me.state === "fight" ||
+      (me.state === "free" && me.castCd > 0.03));
+
+    var leader = state.players.slice().sort(function(a, b){
+      return (b.score - a.score) || (b.fishCount - a.fishCount);
+    })[0];
+    if(state.over){
+      statusEl.textContent = state.winnerId === myId
+        ? "🏆 你钓了 " + me.score + " 分（" + me.fishCount + " 条），钓鱼王！"
+        : (state.winnerId
+            ? "结算啦：你 " + me.score + " 分，第 " + me.rank + " 名"
+            : "🤝 平局！你 " + me.score + " 分");
+    } else if(me.state === "fight"){
+      statusEl.textContent = "🐟 反方向 + 对准力度，僵持住别松手！";
+    } else if(me.rank === 1 && leader && leader.id === myId){
+      var second = state.players.slice().sort(function(a, b){
+        return (b.score - a.score) || (b.fishCount - a.fishCount);
+      })[1];
+      statusEl.textContent = (second && me.score === second.score)
+        ? "👑 并列第一（" + me.score + " 分），再钓一条甩开他们！"
+        : "👑 你领先" +
+          (second ? "第二名 " + (me.score - second.score) + " 分" : "") +
+          "，金色传说一条就翻盘，小心他们抢！";
+    } else if(leader){
+      statusEl.textContent = "第 " + me.rank + " 名 · 落后第一名 " +
+        (leader.score - me.score) + " 分，去抢高分钓点追回来！";
+    }
+  }
+
+  var last = Date.now(), acc = 0, snapTimer = 0,
+      statusTimer = 0, heartbeat = 0;
+  function frame(){
+    if(ui.dead) return;
+    ui.raf = requestAnimationFrame(frame);
+    try{
+      var now = Date.now();
+      var dt = Math.min(0.12, (now - last) / 1000);
+      last = now;
+      refreshInput();
+      var state = null;
+      if(isHost && fishSim){
+        var sim = fishSim;
+        acc += dt;
+        var steps = 0;
+        while(acc >= 1 / 60 && steps < 14){
+          fishStep(sim, 1 / 60);
+          acc -= 1 / 60; steps++;
+        }
+        if(acc > 1 / 60) acc = 0;
+        state = fishHostState();
+        snapTimer -= dt;
+        if(snapTimer <= 0){
+          snapTimer = 0.04;
+          var snap = fishSnapshot(sim);
+          if(!solo) broadcast({type: "fish", snap: snap});
+        }
+        sim.players.forEach(function(pl){
+          liveValues[pl.id] = pl.score * 100 + pl.fishCount;
+        });
+        if(!sim.ended && sim.over && sim.overT <= 0){
+          sim.ended = true;
+          endRoundHost();
+          return;
+        }
+      } else {
+        state = fishGuestState();
+        heartbeat -= dt;
+        if(heartbeat <= 0){ heartbeat = 0.6; sendInput(); }
+      }
+      if(!state){
+        state = {t: 0, over: false, winnerId: null,
+                 spots: [], players: []};
+      }
+      fishSyncScene(ui, state, now / 1000, dt);
+      updateFightPanel(state);
+      statusTimer -= dt;
+      if(statusTimer <= 0){
+        statusTimer = 0.18;
+        updateStatus(state);
+        renderStandings();
+        if(isHost) broadcastLive();
+      }
+    }catch(err){
+      if(window.console) console.error(err);
+    }
+  }
+  ui.raf = requestAnimationFrame(frame);
+  sendInput();
+
+  gameCleanup = function(){
+    ui.dead = true;
+    if(ui.raf) cancelAnimationFrame(ui.raf);
+    window.removeEventListener("resize", fit);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
+    shakeHandler = null;
+    beastDisposeScene(ui);
+    if(fishUI === ui) fishUI = null;
+    /* fishSim/fishView kept: endRoundHost may still need final values */
+  };
+};
+</script>
 </body>
 </html>
+
