@@ -1776,11 +1776,73 @@ body.pseudo-fs #chat-drawer{
 }
 .bluff-cup:active{transform:translateY(3px)}
 .bluff-cup:disabled{opacity:.22;box-shadow:none}
+/* table close-up: played cards enlarged, challenge flip reveal */
+.bluff-closeup{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  z-index:7;pointer-events:none;text-align:center;max-width:96%;
+}
+.bluff-closeup.hidden{display:none}
+.bluff-closeup-cap{
+  display:inline-block;background:rgba(16,18,56,.92);color:#fff;
+  border:3px solid var(--yellow);border-radius:99px;padding:5px 16px;
+  font-weight:900;font-size:16px;margin-bottom:8px;white-space:nowrap;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);
+}
+.bluff-closeup-row{display:flex;gap:10px;justify-content:center}
+.bc-big{
+  position:relative;width:88px;height:124px;border-radius:16px;background:#fff;
+  border:5px solid var(--line);box-shadow:0 8px 0 rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;
+  animation:bcPop .32s cubic-bezier(.2,1.6,.4,1) both;
+}
+.bc-big .bc-rank{font-size:60px;font-weight:900;color:#24304d;line-height:1}
+.bc-big .bc-corner{
+  position:absolute;top:6px;left:9px;font-size:19px;font-weight:900;
+  color:#8a93b8;line-height:1;
+}
+.bc-big .bc-tag{
+  position:absolute;bottom:7px;left:50%;transform:translateX(-50%);
+  font-size:14px;font-weight:900;border-radius:99px;padding:1px 10px;
+  white-space:nowrap;
+}
+.bc-big.back{
+  background:
+    repeating-linear-gradient(45deg,#7a4df0 0 12px,#6a3df0 12px 24px);
+  border-color:#3a2c72;
+}
+.bc-big.back .bc-rank{color:#ffd93d;font-size:46px;
+  text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.bc-big.back .bc-tag{background:#ffd93d;color:#5e4300}
+.bc-big.truth{border-color:#1d8a4c}
+.bc-big.truth .bc-tag{background:#e8f7ee;color:#1d8a4c}
+.bc-big.fake{border-color:#e84118;background:#fff1ec}
+.bc-big.fake .bc-rank{color:#c22e0e}
+.bc-big.fake .bc-tag{background:#ffe0d6;color:#c22e0e}
+.bc-big.joker{background:linear-gradient(160deg,#fff3c4,#ffd93d)}
+.bc-big.joker .bc-rank{color:#b5651d}
+.bc-big.flip{animation:bcFlip .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes bcPop{
+  from{transform:translateY(46px) scale(.55) rotate(-4deg);opacity:0}
+  to{transform:translateY(0) scale(1) rotate(0);opacity:1}
+}
+@keyframes bcFlip{
+  0%{transform:rotateY(90deg) scale(1.18)}
+  60%{transform:rotateY(-14deg) scale(1.1)}
+  100%{transform:rotateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .bc-big,.bc-big.flip{animation:none}
+}
 @media(max-width:560px){
   .dodge-actions .beast-btn,.bluff-actions .beast-btn{height:76px;font-size:21px}
   .bluff-card{width:56px;height:86px;border-width:3px}
   .bluff-card .bc-rank{font-size:32px}
   .bluff-cup{width:46px;height:56px;font-size:25px}
+  .bc-big{width:70px;height:100px;border-width:4px}
+  .bc-big .bc-rank{font-size:48px}
+  .bc-big.back .bc-rank{font-size:38px}
+  .bluff-closeup-cap{font-size:14px;padding:4px 12px}
+  .bluff-closeup{bottom:10px}
   .bluff-hand{min-height:92px;gap:5px;flex-wrap:nowrap}
 }
 </style>
@@ -1958,9 +2020,9 @@ var GAMES = [
   {id:"fish",     name:"湖上钓鱼", img:"data:image/webp;base64,[BASE64_STRIPPED_10_92400chars]",   color:"#2e9bff", dur:185000, durText:"约 3 分钟", unit:"分",
    desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：每人固定在自己的小船上不用划船，推摇杆或倾斜手机选抛竿方向，按住抛竿蓄力、松开决定落点，落进彩色涟漪圈就抢到钓点！鱼上钩后弹出读条：鱼在读条里左右挣扎冲刺，按住左右键或倾斜手机移动绿色读条罩住鱼，保持在读条内进度就上涨、跑出去就下跌，进度满钓上来、掉光脱钩。难度越高读条越小、鱼挣扎越快。钓成功钓点消失。钓点被占可以改抛别的，也可以落进它的圈排队等——他失败后排队的人接上。绿简单12分、蓝普通20分、紫困难32分、金传说50分，分数最高获胜！排队后不能再抛竿（6 秒过期、按排队顺序接管，想改主意点放弃）；最后 15 秒只刷新绿/蓝钓点，进行中的对抗按进度折算一半分。"},
   {id:"dodge", isNew:true, name:"超级躲闪", img:"data:image/webp;base64,[BASE64_STRIPPED_11_117712chars]", color:"#2ed573", dur:128000, durText:"约 2 分钟", unit:"分",
-   desc:"🏃 超级躲闪 · 一局 2 分钟：2-4 人同台四条跑道，障碍从大门里不停冲来！低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）蹲下躲，看箭头颜色别搞反。越后面越快越密：50 秒后双连障碍要一次跳过两个，80 秒后跳蹲切换。每人 6 颗心，撞上扣心摔倒，心碎出局；躲过 +10、贴身完美躲闪 +15、连躲每 10 个 +20，活到最后按剩余心数加分。体感摇一摇跳、手机前倾蹲，也能触控/滑动/键盘玩！"},
+   desc:"🏃 超级躲闪 · 一局 2 分钟：2-4 人同台四条跑道，障碍从大门里不停冲来！低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）蹲下躲，看箭头颜色别搞反。难度陡增、花样逐阶段解锁：20 秒左右摆动的摆锤判定更严，40 秒假动作障碍临近突然翻面，58 秒火箭障碍看着远冲得快，78 秒双段障碍跳完立刻蹲，98 秒后还有三连双段，最后一阶段全速冲刺。每人 6 颗心，撞上扣心摔倒，心碎出局；躲过 +10、特殊障碍 +15、完美躲闪再 +5、连躲每 10 个 +20，活到最后按剩余心数加分。体感摇一摇跳、手机前倾蹲，也能触控/滑动/键盘玩！"},
   {id:"bluff", isNew:true, name:"吹牛酒馆", img:"data:image/webp;base64,[BASE64_STRIPPED_12_127076chars]", color:"#b5651d", dur:312000, durText:"约 5 分钟", unit:"杯",
-   desc:"🍻 吹牛酒馆 · 2-4 人同台吹牛出牌：每轮定一个声称点数（A/K/Q，★万能牌），轮流扣出 1-3 张牌声称全是这个点数，下家可以跟牌，也可以质疑翻牌——全是真的质疑者输，掺了假牌出牌者输。输家面前 6 杯酒里有 1 杯毒酒，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家必须质疑。活到最后获胜，5 分钟到时按剩余杯数排名。规则一分钟学会，演技和胆量缺一不可！"},
+   desc:"🍻 吹牛酒馆 · 2-4 人同台吹牛出牌：每轮定一个声称点数（A/K/Q，★万能牌），轮流扣出 1-3 张牌声称全是这个点数，下家可以跟牌，也可以质疑翻牌——全是真的质疑者输，掺了假牌出牌者输。输家面前 6 杯酒里有 1 杯毒酒，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家必须质疑。活到最后获胜，5 分钟到时按剩余杯数排名。镜头聚焦桌面，出牌放大、质疑翻牌特写，看清出了什么。规则一分钟学会，演技和胆量缺一不可！"},
   {id:"slap",     name:"甩巴掌对决", img:"data:image/webp;base64,[BASE64_STRIPPED_13_48324chars]", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
    desc:"👋 脸部特写快打：全程约 60 秒轮流攻守（2 人每场 25 秒交换攻防、3 人 16 秒、4 人 12 秒，人人当一次攻击方和防守方）！巴掌间隔 2.5 秒起、越打越快到 1.5 秒，出手速度也跟着加快；每第 3 巴掌是⚡加速巴掌，打中或完美躲开 +3 分。假动作冷却短，骗出躲闪后能立刻接真巴掌；连中或连躲 3 次起额外 +1 连击分。防守往反方向躲：完美 +2、擦边 +1，还能格挡反击 +1 并让攻击方手麻。越到最后越刺激！"}
 ];
@@ -22931,9 +22993,12 @@ GAME_IMPL.elevator = function(seed){
 /* ================================================================
    超级躲闪 (dodge) — 2-4 人同台，四条跑道障碍迎面冲来。
    低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）
-   蹲下躲。2 分钟越跑越快、障碍越密：50 秒后出双连障碍
-   （一次跳跃连过两个），80 秒后出跳蹲切换。每人 6 颗心，
-   撞上扣心并摔倒，连躲攒连击，贴身完美躲闪额外加分。
+   蹲下躲。2 分钟速度与密度陡增，障碍花样逐阶段解锁：
+   20 秒左右摆动的摆锤（判定更严）、40 秒假动作障碍（临近
+   突然翻成反的）与双连、58 秒火箭加速障碍（看着远、冲得
+   快）、78 秒双段障碍（跳完立刻蹲/蹲完立刻跳，间隔极短），
+   98 秒后还有双段三连。每人 6 颗心，撞上扣心并摔倒，连躲
+   攒连击，特殊障碍与贴身完美躲闪额外加分。
    Host-authoritative: 房主模拟全场共享的障碍序列与每个人的
    跳/蹲，客人只发动作；AI 补位同场竞技。
    ================================================================ */
@@ -22941,12 +23006,19 @@ var DODGE = {
   TIME: 120, PX: -3.4, FLOOR_GAP: 2.55, STAND: 0.8,
   GRAV: 30, JUMP_V: 10.4, HEARTS: 6, GATE_X: 6.7
 };
-var DODGE_PHASES = ["热身跑", "加速啦", "连环障碍", "双连跳", "跳蹲切换", "终极冲刺"];
+var DODGE_PHASES = ["热身跑", "摆锤来袭", "假动作出没", "火箭加速", "双段连环", "终极冲刺"];
+var DODGE_PHASE_TIPS = ["", "左右摆动的锤子判定更严，跳/蹲要更到位！",
+  "🎭 假动作障碍会临近翻面，别被第一眼骗了！",
+  "🚀 火箭障碍看着远、冲得快，提前动手！",
+  "⛓️ 双段障碍：跳完立刻蹲、蹲完立刻跳！",
+  "三连双段全开，活下去就是赢！"];
 var dodgeSim = null, dodgeView = null, dodgeUI = null;
 
 function dodgeFloorY(slot){ return slot * DODGE.FLOOR_GAP; }
 function dodgeSpeed(t){
-  return 5.4 + Math.min(1, Math.max(0, t) / DODGE.TIME) * 5.0;
+  /* steep curve: gentle warm-up, brutal final stretch */
+  var k = Math.min(1, Math.max(0, t) / DODGE.TIME);
+  return 5.6 + Math.pow(k, 1.3) * 5.9;
 }
 function dodgePhase(t){
   return Math.min(5, Math.floor(Math.max(0, t) / 20));
@@ -22956,37 +23028,81 @@ function dodgePhase(t){
    patterns appear as the run goes on. */
 function dodgeBuildSchedule(rng){
   var obs = [], t = 2.6, lastType = null, sameRun = 0;
-  function push(at, type){
+  function flip(type){ return type === "low" ? "high" : "low"; }
+  function push(at, type, kind){
     obs.push({idx: obs.length, at: Math.round(at * 100) / 100,
-              type: type, variant: Math.floor(rng() * 3)});
+              type: type, kind: kind || "normal",
+              variant: Math.floor(rng() * 3),
+              feintFrom: kind === "feint" ? flip(type) : null});
   }
   push(t, "low"); t += 1.9; push(t, "high"); t += 1.8;
   lastType = "high"; sameRun = 1;
+  var kindCount = {};
   while(t < DODGE.TIME - 2.5){
     var k = t / DODGE.TIME;
-    var interval = 1.72 - k * 0.68 + rng() * 0.28;
+    /* spacing shrinks on a steep curve too */
+    var interval = 1.80 - Math.pow(k, 1.25) * 0.92 + rng() * 0.24;
     var type = rng() < 0.52 ? "low" : "high";
-    if(type === lastType && sameRun >= 2)
-      type = type === "low" ? "high" : "low";
-    push(t, type);
+    if(type === lastType && sameRun >= 2) type = flip(type);
+    /* weighted pattern table; new kinds unlock per phase and
+       their share keeps growing as plain obstacles fade out */
+    var table = [
+      ["normal", 36 - 14 * k],
+      ["sway",   t > 20 ? 10 + 8 * k : 0],
+      ["feint",  t > 40 ? 9 + 9 * k : 0],
+      ["double", t > 40 ? 12 : 0],
+      ["boost",  t > 58 ? 9 + 9 * k : 0],
+      ["switch", t > 64 ? 8 : 0],
+      ["duo",    t > 78 ? 13 + 6 * k : 0],
+      ["triple", t > 98 ? 9 : 0]
+    ];
+    var total = 0;
+    table.forEach(function(e){ total += e[1]; });
+    var roll = rng() * total, pick = "normal";
+    for(var i = 0; i < table.length; i++){
+      roll -= table[i][1];
+      if(roll <= 0){ pick = table[i][0]; break; }
+    }
+    /* pity timer: an unlocked kind never stays missing for long */
+    if(t > 34 && !kindCount.sway) pick = "sway";
+    else if(t > 56 && !kindCount.feint) pick = "feint";
+    else if(t > 74 && !kindCount.boost) pick = "boost";
+    else if(t > 94 && !kindCount.duo) pick = "duo";
+    var countKey = pick === "double" || pick === "switch" ? "normal"
+                 : pick === "triple" ? "duo" : pick;
+    kindCount[countKey] = (kindCount[countKey] || 0) + 1;
     var extra = 0;
-    var roll = rng();
-    if(t > 50 && roll < 0.20){
-      /* double: same type close behind — one jump / one duck
-         must cover both */
+    if(pick === "triple"){
+      /* 双段三连: jump-duck-jump (or reverse) at a tight gap */
+      push(t, type, "duo");
+      push(t + 0.64, flip(type), "duo");
+      push(t + 1.28, type, "duo");
+      extra = 1.28 + 0.30;
+      sameRun = 1; lastType = type;
+    } else if(pick === "duo"){
+      /* 双段: opposite pair, barely time to switch moves */
+      var gap = 0.68 - Math.min(0.06, (t - 78) / 500);
+      push(t, type, "duo");
+      push(t + gap, flip(type), "duo");
+      extra = gap + 0.20;
+      sameRun = 1; lastType = flip(type);
+    } else if(pick === "double"){
+      /* same type close behind — one jump / one duck covers both */
+      push(t, type);
       push(t + 0.44, type);
       extra = 0.44;
-      sameRun = 2;
-    } else if(t > 80 && roll < 0.36){
-      /* switch: land from the jump and duck at once (or reverse) */
-      var other = type === "low" ? "high" : "low";
-      push(t + 1.02, other);
-      extra = 1.02;
-      type = other; sameRun = 1;
+      sameRun = 2; lastType = type;
+    } else if(pick === "switch"){
+      /* land from the jump and duck at once (or reverse) */
+      push(t, type);
+      push(t + 1.0, flip(type));
+      extra = 1.0;
+      sameRun = 1; lastType = flip(type);
     } else {
+      push(t, type, pick);
       sameRun = type === lastType ? sameRun + 1 : 1;
+      lastType = type;
     }
-    lastType = type;
     t += interval + extra;
   }
   return obs;
@@ -23061,8 +23177,10 @@ function dodgeBotThink(sim, pl){
   if(pl.botObs !== obs.idx){
     pl.botObs = obs.idx;
     var lv = (room && room.aiLevel) || "normal";
-    var missBase = lv === "easy" ? 0.075 : (lv === "hard" ? 0.018 : 0.040);
-    var miss = missBase + dodgePhase(sim.t) * 0.007;
+    var missBase = lv === "easy" ? 0.045 : (lv === "hard" ? 0.010 : 0.022);
+    var miss = missBase + dodgePhase(sim.t) * 0.004 +
+      (obs.kind === "feint" ? 0.030 : obs.kind === "boost" ? 0.020 :
+       obs.kind === "duo" ? 0.014 : obs.kind === "sway" ? 0.012 : 0);
     if(Math.random() < miss){
       /* fumble: act too late, or do the wrong move */
       pl.botAct = Math.random() < 0.45
@@ -23075,6 +23193,8 @@ function dodgeBotThink(sim, pl){
                      nextObs.at - obs.at < 0.6;
       var lead = isDouble && obs.type === "low"
         ? 0.10 + Math.random() * 0.06   /* late jump covers both */
+        : obs.kind === "sway" && obs.type === "low"
+        ? 0.27 + Math.random() * 0.12   /* jump nearer the peak */
         : obs.type === "low"
         ? 0.30 + Math.random() * 0.14
         : 0.22 + Math.random() * 0.20;
@@ -23100,16 +23220,19 @@ function dodgeResolveObs(sim, pl, obs){
   var height = pl.y - dodgeGroundY(pl);
   var clear = false, perfect = false;
   if(obs.type === "low"){
-    clear = height > 0.82;
-    perfect = clear && height < 1.16;
+    /* the swinging hammer is wide: jump higher to clear it */
+    clear = height > (obs.kind === "sway" ? 1.02 : 0.82);
+    perfect = clear && height < (obs.kind === "sway" ? 1.30 : 1.16);
   } else {
-    clear = pl.ducking && pl.duckAmt > 0.55 && pl.grounded;
+    clear = pl.ducking && pl.grounded &&
+            pl.duckAmt > (obs.kind === "sway" ? 0.78 : 0.55);
     perfect = clear && (sim.t - pl.duckStartT) < 0.30;
   }
   if(clear){
     pl.passed++;
     pl.streak++;
-    var pts = perfect ? 15 : 10;
+    var pts = (obs.kind && obs.kind !== "normal" ? 15 : 10) +
+              (perfect ? 5 : 0);
     if(perfect) pl.perfects++;
     var milestone = pl.streak % 10 === 0;
     if(milestone) pts += 20;
@@ -23157,7 +23280,7 @@ function dodgeStep(sim, dt){
     sim.phase = phase;
     partyEmit(sim, "phase", 0, 5, 0,
               "⚡ 第 " + (phase + 1) + " 阶段：" + DODGE_PHASES[phase] +
-              (phase >= 3 ? "，小心！" : "，障碍变快了！"),
+              "！" + (DODGE_PHASE_TIPS[phase] || "障碍变快了！"),
               "#ffc312", "");
   }
   var speed = dodgeSpeed(sim.t);
@@ -23234,7 +23357,8 @@ function dodgeActiveObs(sim){
     var dx = (obs.at - sim.t) * speed;
     return dx > -4.5 && dx < 12.5;
   }).map(function(obs){
-    return {i: obs.idx, at: obs.at, type: obs.type, variant: obs.variant};
+    return {i: obs.idx, at: obs.at, type: obs.type, variant: obs.variant,
+            kind: obs.kind || "normal", feintFrom: obs.feintFrom || null};
   });
 }
 function dodgePlayerExtras(pl){
@@ -23365,89 +23489,186 @@ function dodgeBox(w, h, d, color, x, y, z, opts){
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
+function dodgeArrow(type, fy, color, emissive){
+  var a = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.62, 4),
+    dodgeMat(color, {emissive: emissive, emissiveI: 0.7}));
+  a.position.set(0, fy + (type === "low" ? 1.78 : 1.05), 1.42);
+  if(type !== "low") a.rotation.x = Math.PI;
+  a.rotation.y = Math.PI / 4;
+  return a;
+}
+/* plain low/high obstacle body + its jump/duck arrow, one floor */
+function dodgeObsBody(type, variant, fy){
+  var g = new THREE.Group();
+  if(type === "low"){
+    if(variant === 0){
+      /* striped hurdle */
+      for(var s = 0; s < 4; s++)
+        g.add(dodgeBox(0.30, 0.34, 0.52, s % 2 ? 0xffffff : 0xff4757,
+                       0, fy + 0.92, -0.78 + s * 0.52));
+      g.add(dodgeBox(0.16, 0.92, 0.16, 0x39406e, 0, fy + 0.46, -0.85));
+      g.add(dodgeBox(0.16, 0.92, 0.16, 0x39406e, 0, fy + 0.46, 0.85));
+    } else if(variant === 1){
+      /* crate stack */
+      g.add(dodgeBox(0.98, 0.98, 1.55, 0xb07a45, 0, fy + 0.49, 0));
+      g.add(dodgeBox(1.04, 0.16, 1.61, 0x8a5a30, 0, fy + 0.92, 0));
+      g.add(dodgeBox(1.04, 0.16, 1.61, 0x8a5a30, 0, fy + 0.10, 0));
+    } else {
+      /* cones + barrier board */
+      [-0.72, 0.72].forEach(function(z){
+        var cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.34, 0.85, 14),
+          dodgeMat(0xff7b2e));
+        cone.position.set(0, fy + 0.43, z);
+        cone.castShadow = true;
+        g.add(cone);
+      });
+      g.add(dodgeBox(0.18, 0.42, 2.0, 0xffc312, 0, fy + 0.78, 0));
+    }
+    g.add(dodgeArrow("low", fy, 0x2ed573, 0x0d7a3e));
+  } else {
+    if(variant === 0){
+      /* hanging beam */
+      g.add(dodgeBox(0.42, 0.58, 2.15, 0x7c5cff, 0, fy + 1.92, 0));
+      g.add(dodgeBox(0.46, 0.16, 2.19, 0xffc312, 0, fy + 1.66, 0));
+      [-0.85, 0.85].forEach(function(z){
+        var rope = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.045, 0.75, 6),
+          dodgeMat(0x5a4632));
+        rope.position.set(0, fy + 2.55, z);
+        g.add(rope);
+      });
+    } else if(variant === 1){
+      /* hanging sign board */
+      g.add(dodgeBox(0.24, 0.95, 1.75, 0xe84118, 0, fy + 1.82, 0));
+      g.add(dodgeBox(0.28, 0.20, 1.35, 0xffffff, 0, fy + 1.82, 0));
+      [-0.7, 0.7].forEach(function(z){
+        var rope2 = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.045, 0.55, 6),
+          dodgeMat(0x5a4632));
+        rope2.position.set(0, fy + 2.52, z);
+        g.add(rope2);
+      });
+    } else {
+      /* swinging log */
+      var log = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.36, 0.36, 2.1, 14),
+        dodgeMat(0x8a5a30));
+      log.rotation.x = Math.PI / 2;
+      log.position.set(0, fy + 1.88, 0);
+      log.castShadow = true;
+      g.add(log);
+      [-0.8, 0.8].forEach(function(z){
+        var rope3 = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.045, 0.7, 6),
+          dodgeMat(0x5a4632));
+        rope3.position.set(0, fy + 2.55, z);
+        g.add(rope3);
+      });
+    }
+    g.add(dodgeArrow("high", fy, 0xffc312, 0x9a6a00));
+  }
+  return g;
+}
 function dodgeObstacleMesh(obs, nFloors){
   var group = new THREE.Group();
+  group.userData = {sway: [], flames: [], feintFake: [], feintReal: []};
   for(var slot = 0; slot < nFloors; slot++){
     var fy = dodgeFloorY(slot);
     var g = new THREE.Group();
-    if(obs.type === "low"){
-      if(obs.variant === 0){
-        /* striped hurdle */
-        for(var s = 0; s < 4; s++)
-          g.add(dodgeBox(0.30, 0.34, 0.52, s % 2 ? 0xffffff : 0xff4757,
-                         0, fy + 0.92, -0.78 + s * 0.52));
-        g.add(dodgeBox(0.16, 0.92, 0.16, 0x39406e, 0, fy + 0.46, -0.85));
-        g.add(dodgeBox(0.16, 0.92, 0.16, 0x39406e, 0, fy + 0.46, 0.85));
-      } else if(obs.variant === 1){
-        /* crate stack */
-        g.add(dodgeBox(0.98, 0.98, 1.55, 0xb07a45, 0, fy + 0.49, 0));
-        g.add(dodgeBox(1.04, 0.16, 1.61, 0x8a5a30, 0, fy + 0.92, 0));
-        g.add(dodgeBox(1.04, 0.16, 1.61, 0x8a5a30, 0, fy + 0.10, 0));
-      } else {
-        /* cones + barrier board */
-        [-0.72, 0.72].forEach(function(z){
-          var cone = new THREE.Mesh(
-            new THREE.ConeGeometry(0.34, 0.85, 14),
-            dodgeMat(0xff7b2e));
-          cone.position.set(0, fy + 0.43, z);
-          cone.castShadow = true;
-          g.add(cone);
+    if(obs.kind === "sway"){
+      /* 左右摆锤: pendulum hammer swinging side to side; it
+         centres exactly as it reaches the runners */
+      var pivotY = fy + 2.95;
+      g.add(dodgeBox(0.18, 0.18, 2.3, 0x39406e, 0, pivotY, 0));
+      [-1.08, 1.08].forEach(function(z){
+        g.add(dodgeBox(0.14, 2.95, 0.14, 0x39406e, 0, fy + 1.48, z));
+      });
+      var len = obs.type === "low" ? 2.32 : 1.02;
+      var pivot = new THREE.Group();
+      pivot.position.set(0, pivotY, 0);
+      pivot.add(dodgeBox(0.13, len, 0.13, 0x8d8db8, 0, -len / 2, 0));
+      var head = dodgeBox(0.58, 1.02, 1.9, 0xff4757, 0, -len, 0,
+                          {emissive: 0x7a0d1c, emissiveI: 0.45});
+      pivot.add(head);
+      [-0.55, 0, 0.55].forEach(function(z){
+        pivot.add(dodgeBox(0.62, 0.22, 0.30, 0xffffff, 0, -len, z));
+      });
+      g.add(pivot);
+      group.userData.sway.push(pivot);
+      g.add(dodgeArrow(obs.type, fy, 0x54c8ff, 0x0d4a7a));
+    } else if(obs.kind === "boost"){
+      /* 火箭加速: rocket sled / rocket beam with a flickering
+         flame; sync eases it so it rushes in late */
+      var ry = fy + (obs.type === "low" ? 0.58 : 1.90);
+      var body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 1.55, 16),
+        dodgeMat(0xe84118, {emissive: 0x6e1400, emissiveI: 0.5}));
+      body.rotation.z = Math.PI / 2;
+      body.position.set(0.15, ry, 0);
+      body.castShadow = true;
+      g.add(body);
+      var nose = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.75, 16),
+        dodgeMat(0xffc312, {emissive: 0x9a6a00, emissiveI: 0.5}));
+      nose.rotation.z = Math.PI / 2;
+      nose.position.set(-0.98, ry, 0);
+      nose.castShadow = true;
+      g.add(nose);
+      [-0.62, 0.62].forEach(function(z){
+        g.add(dodgeBox(0.55, 0.14, 0.5, 0x39406e, 0.72, ry, z));
+      });
+      g.add(dodgeBox(0.55, 0.5, 0.14, 0x39406e, 0.72, ry + 0.45, 0));
+      var flame = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.05, 12),
+        new THREE.MeshBasicMaterial({color: 0xff9f1a}));
+      flame.rotation.z = -Math.PI / 2;
+      flame.position.set(1.45, ry, 0);
+      g.add(flame);
+      group.userData.flames.push(flame);
+      if(obs.type === "low"){
+        [-0.55, 0.55].forEach(function(z){
+          var wheel = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.24, 0.24, 0.16, 14),
+            dodgeMat(0x2b2154));
+          wheel.rotation.x = Math.PI / 2;
+          wheel.position.set(0.25, fy + 0.24, z);
+          g.add(wheel);
         });
-        g.add(dodgeBox(0.18, 0.42, 2.0, 0xffc312, 0, fy + 0.78, 0));
-      }
-      /* green up-arrow: jump! */
-      var up = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.62, 4),
-        dodgeMat(0x2ed573, {emissive: 0x0d7a3e, emissiveI: 0.7}));
-      up.position.set(0, fy + 1.78, 1.42);
-      up.rotation.y = Math.PI / 4;
-      g.add(up);
-    } else {
-      if(obs.variant === 0){
-        /* hanging beam */
-        g.add(dodgeBox(0.42, 0.58, 2.15, 0x7c5cff, 0, fy + 1.92, 0));
-        g.add(dodgeBox(0.46, 0.16, 2.19, 0xffc312, 0, fy + 1.66, 0));
-        [-0.85, 0.85].forEach(function(z){
+      } else {
+        [-0.7, 0.7].forEach(function(z){
           var rope = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.045, 0.045, 0.75, 6),
+            new THREE.CylinderGeometry(0.045, 0.045, 0.6, 6),
             dodgeMat(0x5a4632));
-          rope.position.set(0, fy + 2.55, z);
+          rope.position.set(0.15, ry + 0.62, z);
           g.add(rope);
         });
-      } else if(obs.variant === 1){
-        /* hanging sign board */
-        g.add(dodgeBox(0.24, 0.95, 1.75, 0xe84118, 0, fy + 1.82, 0));
-        g.add(dodgeBox(0.28, 0.20, 1.35, 0xffffff, 0, fy + 1.82, 0));
-        [-0.7, 0.7].forEach(function(z){
-          var rope2 = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.045, 0.045, 0.55, 6),
-            dodgeMat(0x5a4632));
-          rope2.position.set(0, fy + 2.52, z);
-          g.add(rope2);
-        });
-      } else {
-        /* swinging log */
-        var log = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.36, 0.36, 2.1, 14),
-          dodgeMat(0x8a5a30));
-        log.rotation.x = Math.PI / 2;
-        log.position.set(0, fy + 1.88, 0);
-        log.castShadow = true;
-        g.add(log);
-        [-0.8, 0.8].forEach(function(z){
-          var rope3 = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.045, 0.045, 0.7, 6),
-            dodgeMat(0x5a4632));
-          rope3.position.set(0, fy + 2.55, z);
-          g.add(rope3);
-        });
       }
-      /* yellow down-arrow: duck! */
-      var down = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.62, 4),
-        dodgeMat(0xffc312, {emissive: 0x9a6a00, emissiveI: 0.7}));
-      down.position.set(0, fy + 1.05, 1.42);
-      down.rotation.x = Math.PI;
-      down.rotation.y = Math.PI / 4;
-      g.add(down);
+      g.add(dodgeArrow(obs.type, fy, 0xff6b1a, 0x8a2d00));
+    } else if(obs.kind === "feint"){
+      /* 假动作: wears the opposite obstacle until it gets close,
+         then flips to its real form (sync toggles the two) */
+      var fake = dodgeObsBody(obs.feintFrom || "low", obs.variant, fy);
+      var real = dodgeObsBody(obs.type, obs.variant, fy);
+      real.visible = false;
+      /* purple "?" beacon: this one is lying to you */
+      var beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.30),
+        dodgeMat(0xb14bf4, {emissive: 0x5e0d8a, emissiveI: 0.9}));
+      beacon.position.set(0, fy + 2.62, 1.42);
+      g.add(fake);
+      g.add(real);
+      g.add(beacon);
+      group.userData.feintFake.push(fake);
+      group.userData.feintReal.push(real);
+    } else {
+      g.add(dodgeObsBody(obs.type, obs.variant, fy));
+      if(obs.kind === "duo"){
+        /* 双段 frame: magenta gate marks a linked pair/triple */
+        [-1.18, 1.18].forEach(function(z){
+          g.add(dodgeBox(0.14, 2.55, 0.14, 0xe84393, 0, fy + 1.28, z,
+                         {emissive: 0x7a0d45, emissiveI: 0.7}));
+        });
+        g.add(dodgeBox(0.14, 0.16, 2.5, 0xe84393, 0, fy + 2.58, 0,
+                       {emissive: 0x7a0d45, emissiveI: 0.7}));
+      }
     }
     group.add(g);
   }
@@ -23568,8 +23789,35 @@ function dodgeSyncScene(ui, state, tNow, dt){
       ui.obsViews[obs.i] = view;
       ui.scene.add(view);
     }
-    view.position.x = DODGE.PX + (obs.at - state.t) * speed;
+    var dx = (obs.at - state.t) * speed;
+    if(obs.kind === "boost" && dx > 0)
+      dx = dx * (1 + 0.85 * Math.exp(-dx / 3.2)); /* looks far, rushes in */
+    view.position.x = DODGE.PX + dx;
     view.visible = view.position.x < DODGE.GATE_X + 0.4;
+    var ud = view.userData || {};
+    if(ud.sway && ud.sway.length){
+      /* swings left-right, dead centre at the arrival instant */
+      var ang = Math.sin((state.t - obs.at) * 3.4) * 0.42;
+      ud.sway.forEach(function(pv){ pv.rotation.z = ang; });
+    }
+    if(ud.flames && ud.flames.length){
+      var fs = 0.85 + 0.4 * Math.abs(Math.sin(tNow * 17 + obs.i));
+      ud.flames.forEach(function(fl){ fl.scale.set(1, fs, 1); });
+    }
+    if(ud.feintFake && ud.feintFake.length){
+      var flipped = dx < 7.2;
+      ud.feintFake.forEach(function(fk){
+        fk.visible = !flipped;
+        /* nervous wobble just before the flip */
+        fk.position.y = (!flipped && dx < 9.2)
+          ? Math.sin(tNow * 22) * 0.035 : 0;
+      });
+      ud.feintReal.forEach(function(rl){
+        rl.visible = flipped;
+        rl.position.y = flipped
+          ? 0.28 * Math.exp(-Math.max(0, 7.2 - dx) * 1.3) : 0;
+      });
+    }
   });
   Object.keys(ui.obsViews).forEach(function(key){
     if(!seen[key]){
@@ -23631,7 +23879,7 @@ GAME_IMPL.dodge = function(seed){
   area.innerHTML =
     '<div class="beast-stage" id="dodge-stage">'
     +   '<div class="race-hud" id="dodge-hud">❤️×6 · 0 分</div>'
-    +   '<div class="beast-banner" id="dodge-banner">🏃 障碍来啦：低的跳、高的蹲！</div>'
+    +   '<div class="beast-banner" id="dodge-banner">🏃 障碍来啦：低的跳、高的蹲，后面还有摆锤、假动作和火箭！</div>'
     + '</div>'
     + '<div class="dodge-actions">'
     +   '<button type="button" class="beast-btn dodge-duck" data-act="duck">⬇️ 蹲下<small>按住 · 手机前倾</small></button>'
@@ -23640,7 +23888,8 @@ GAME_IMPL.dodge = function(seed){
     + '<div class="beast-status" id="dodge-status">看箭头：绿箭头向上就跳，黄箭头向下就蹲！</div>'
     + '<p class="hint" style="text-align:center">🏃 <b>2 分钟</b>障碍不停冲来，越后面越快越密。每人 <b>6 颗心</b>，撞上扣心摔倒，心碎出局。<br>'
     + '⬆️ <b>低障碍</b>（跨栏/木箱/路障）跳过去：点「跳」、上滑、摇一摇或空格；⬇️ <b>高障碍</b>（横梁/吊牌/圆木）蹲下躲：按住「蹲下」、下滑、手机前倾或 ↓ 键。空中按蹲可以急速落地。<br>'
-    + '躲过 +10，贴身<b>完美躲闪</b> +15，连躲每 10 个 +20；活到最后按剩余心数加分。50 秒后双连障碍一次跳过两个，80 秒后跳蹲切换，最后一阶段全速冲刺！</p>';
+    + '躲过 +10，<b>特殊障碍</b> +15，贴身<b>完美躲闪</b>再 +5，连躲每 10 个 +20；活到最后按剩余心数加分。<br>'
+    + '🌀 <b>摆锤</b>（20 秒起）左右摆动、判定更严，跳/蹲要更到位；🎭 <b>假动作</b>（40 秒起，紫色标记）临近会翻成反的，别被第一眼骗；🚀 <b>火箭</b>（58 秒起）看着远、冲得快，提前动手；⛓️ <b>双段</b>（78 秒起，粉色门框）跳完立刻蹲、蹲完立刻跳，98 秒后还有三连！速度越后面涨得越陡，最后一阶段全速冲刺！</p>';
   var stage = $("dodge-stage");
   if(typeof THREE === "undefined"){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
@@ -23728,6 +23977,20 @@ GAME_IMPL.dodge = function(seed){
     }
     $("my-score").textContent = me.score;
     currentScore = dodgeValue(me);
+    var nextObs = (state.obstacles || []).filter(function(o){
+      return o.at > state.t;
+    })[0];
+    var kindTip = null;
+    if(nextObs && nextObs.kind && nextObs.kind !== "normal" &&
+       nextObs.at - state.t < 2.6){
+      kindTip = nextObs.kind === "sway"
+        ? "🌀 摆锤来了：" + (nextObs.type === "low" ? "跳得更高！" : "蹲得更低！")
+        : nextObs.kind === "feint"
+        ? "🎭 假动作障碍：盯紧它，临近会翻面！"
+        : nextObs.kind === "boost"
+        ? "🚀 火箭冲过来了：" + (nextObs.type === "low" ? "提前跳！" : "提前蹲！")
+        : "⛓️ 双段障碍：" + (nextObs.type === "low" ? "先跳再蹲！" : "先蹲再跳！");
+    }
     if(state.over){
       statusEl.textContent = state.winnerId === myId
         ? "🏆 躲闪之王就是你！"
@@ -23741,6 +24004,8 @@ GAME_IMPL.dodge = function(seed){
       statusEl.textContent = next
         ? (next.type === "low" ? "⬆️ 下一个是低障碍：跳！" : "⬇️ 下一个是高障碍：蹲下！")
         : "障碍来啦，盯紧右边大门！";
+    } else if(kindTip){
+      statusEl.textContent = kindTip;
     } else if(me.streak >= 8){
       statusEl.textContent = "🔥 连躲 " + me.streak + " 个，别断！";
     } else if(me.hearts <= 1){
@@ -23756,7 +24021,7 @@ GAME_IMPL.dodge = function(seed){
     hostState: dodgeHostState,
     guestState: dodgeGuestState,
     emptyState: function(){
-      return {t: 0, over: false, winnerId: null, phase: 0, speed: 5.4,
+      return {t: 0, over: false, winnerId: null, phase: 0, speed: 5.6,
               obstacles: [], players: []};
     },
     sync: dodgeSyncScene,
@@ -24335,7 +24600,7 @@ function bluffCreateScene(stage, seed, nPlayers){
   ui.scene.add(lampLight);
   /* face-down pile cards around the lantern */
   for(var pc = 0; pc < 9; pc++){
-    var card = dodgeBox(0.62, 0.045, 0.9, 0x6a3df0, 0, 0, 0);
+    var card = dodgeBox(0.8, 0.05, 1.14, 0x6a3df0, 0, 0, 0);
     card.castShadow = false;
     card.visible = false;
     ui.scene.add(card);
@@ -24410,8 +24675,8 @@ function bluffCreateScene(stage, seed, nPlayers){
     new THREE.MeshBasicMaterial({color: 0xfff3c4}));
   moon2.position.set(-11, 9, -24);
   ui.scene.add(moon2);
-  ui.camera.position.set(0, 8.6, 12.8);
-  ui.camera.lookAt(0, 1.1, 0);
+  ui.camera.position.set(0, 6.4, 11.8);
+  ui.camera.lookAt(0, 1.15, 0);
   return ui;
 }
 function bluffSyncScene(ui, state, tNow, dt){
@@ -24419,15 +24684,24 @@ function bluffSyncScene(ui, state, tNow, dt){
   beastUpdateParticles(ui, dt);
   if(ui.lantern)
     ui.lantern.position.y = 1.23 + Math.sin(tNow * 2.2) * 0.03;
-  /* pile grows with played cards */
+  /* pile grows with played cards; the newest play sits bigger
+     and glowing on top so the table reads at a glance */
   var pile = Math.min(ui.pileCards.length, state.pile || 0);
+  var freshFrom = state.lastPlay && state.phase === "play"
+    ? pile - state.lastPlay.count : pile;
   ui.pileCards.forEach(function(card, i){
     card.visible = i < pile;
     if(card.visible){
       var ang = i * 2.4;
-      card.position.set(Math.cos(ang) * 1.15, 1.26 + i * 0.035,
-                        Math.sin(ang) * 1.15);
+      var fresh = i >= freshFrom;
+      card.position.set(Math.cos(ang) * 1.2,
+                        1.26 + i * 0.04 + (fresh ? 0.10 : 0),
+                        Math.sin(ang) * 1.2);
       card.rotation.y = ang;
+      var cs = fresh ? 1.3 : 1;
+      card.scale.set(cs, 1, cs);
+      if(card.material && card.material.emissive)
+        card.material.emissive.setHex(fresh ? 0x8a6a00 : 0x000000);
     }
   });
   state.players.forEach(function(pl){
@@ -24459,15 +24733,34 @@ function bluffSyncScene(ui, state, tNow, dt){
     });
   });
   var aspect = ui.cssW / Math.max(1, ui.cssH);
-  var dist = aspect < 0.85 ? 16.5 : (aspect < 1.3 ? 14 : 12.6);
+  /* table-focused framing, pulled in from the old wide shot */
+  var dist = aspect < 0.85 ? 15.0 : (aspect < 1.3 ? 11.8 : 10.6);
+  var camH = 6.4;
+  /* push in further for the moments that matter: a fresh play,
+     the challenge flip, and the poison-cup suspense */
+  var playKey = state.lastPlay
+    ? state.pile + "|" + state.lastPlay.pid : "";
+  if(playKey !== ui.camPlayKey){
+    ui.camPlayKey = playKey;
+    if(playKey) ui.camPlayAt = tNow;
+  }
+  var push = state.phase === "reveal" ? 0.80
+    : state.phase === "suspense" ? 0.88
+    : (state.phase === "play" && ui.camPlayAt &&
+       tNow - ui.camPlayAt < 1.4) ? 0.92 : 1;
+  if(ui.camPush === undefined) ui.camPush = 1;
+  ui.camPush += (push - ui.camPush) *
+    Math.min(1, dt * (ui.reducedMotion ? 30 : 3.2));
+  dist *= ui.camPush;
+  camH *= 0.72 + 0.28 * ui.camPush;
   var shakeX = 0, shakeY = 0;
   if(ui.shake > 0.002 && !ui.reducedMotion){
     shakeX = (Math.random() - 0.5) * ui.shake;
     shakeY = (Math.random() - 0.5) * ui.shake;
     ui.shake *= Math.max(0, 1 - dt * 7);
   } else ui.shake = 0;
-  ui.camera.position.set(shakeX, 8.6 + shakeY, dist);
-  ui.camera.lookAt(0, 1.05, 0);
+  ui.camera.position.set(shakeX, camH + shakeY, dist);
+  ui.camera.lookAt(0, 1.15, 0);
   ui.renderer.render(ui.scene, ui.camera);
 }
 GAME_IMPL.bluff = function(seed){
@@ -24478,6 +24771,7 @@ GAME_IMPL.bluff = function(seed){
     +   '<div class="beast-banner" id="bluff-banner">🍻 酒馆开局，看看谁最会吹牛！</div>'
     +   '<div class="party-role" id="bluff-target">本轮声称：K（★万能）</div>'
     +   '<div class="bluff-cups hidden" id="bluff-cups"></div>'
+    +   '<div class="bluff-closeup hidden" id="bluff-closeup"></div>'
     + '</div>'
     + '<div class="bluff-hand" id="bluff-hand"></div>'
     + '<div class="bluff-actions">'
@@ -24486,7 +24780,7 @@ GAME_IMPL.bluff = function(seed){
     + '</div>'
     + '<div class="beast-status" id="bluff-status">发牌中…</div>'
     + '<p class="hint" style="text-align:center">🍻 每轮定一个<b>声称点数</b>，轮流扣出 <b>1-3 张</b>牌声称全是这个点数（<b>★万能牌</b>算真）。下家可以跟牌，也可以<b>质疑</b>翻牌：全是真的质疑者输，掺了假牌出牌者输。<br>'
-    + '输家面前 <b>6 杯酒里有 1 杯毒酒</b>，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家<b>必须质疑</b>。活到最后获胜；5 分钟到时按剩余杯数排名。每回合 22 秒，超时自动出牌。</p>';
+    + '输家面前 <b>6 杯酒里有 1 杯毒酒</b>，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家<b>必须质疑</b>。活到最后获胜；5 分钟到时按剩余杯数排名。每回合 22 秒，超时自动出牌。镜头聚焦桌面：出牌会放大扣在桌上，质疑时翻牌特写，看清每一张是真是假！</p>';
   var stage = $("bluff-stage");
   if(typeof THREE === "undefined"){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
@@ -24504,6 +24798,7 @@ GAME_IMPL.bluff = function(seed){
   ui.selected = {};
   ui.handKey = "";
   ui.cupsKey = "";
+  ui.closeupKey = "";
   ui.lastState = null;
   beastInitParticles(ui);
   bluffUI = ui;
@@ -24624,12 +24919,69 @@ GAME_IMPL.bluff = function(seed){
         });
       });
   }
+  /* table close-up: the latest play enlarged face-down with its
+     claim; on a challenge the cards flip face-up, big and
+     colour-coded, so everyone can read exactly what was played */
+  function renderCloseup(state){
+    var el = $("bluff-closeup");
+    if(!el) return;
+    var mode = null, key = "";
+    if(state.phase === "reveal" && state.revealCards &&
+       state.revealCards.length){
+      mode = "reveal";
+      key = "r|" + state.round + "|" + state.pile + "|" +
+            state.revealCards.join(",");
+    } else if(state.phase === "play" && state.lastPlay){
+      mode = "play";
+      key = "p|" + state.pile + "|" + state.lastPlay.pid + "|" +
+            state.lastPlay.count;
+    }
+    if(key === ui.closeupKey) return;
+    ui.closeupKey = key;
+    if(!mode){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+    var who = state.lastPlay ? state.players.filter(function(p){
+      return p.id === state.lastPlay.pid;
+    })[0] : null;
+    var whoName = who ? esc(who.name) : "有人";
+    var cardsHtml = "", cap = "";
+    if(mode === "play"){
+      cap = "🃏 " + whoName + " 扣出 " + state.lastPlay.count +
+            " 张，声称全是 " + esc(state.target) + "！";
+      for(var i = 0; i < state.lastPlay.count; i++){
+        cardsHtml += '<div class="bc-big back" style="animation-delay:' +
+          (i * 0.09) + 's"><span class="bc-rank">🍻</span>' +
+          '<span class="bc-tag">声称 ' + esc(state.target) +
+          '</span></div>';
+      }
+    } else {
+      cap = state.revealTruth
+        ? "⚔️ 翻牌特写：全是真的！质疑者喝酒！"
+        : "⚔️ 翻牌特写：掺了假牌！出牌者喝酒！";
+      cardsHtml = state.revealCards.map(function(c, i){
+        var truth = c === state.target || c === "★";
+        return '<div class="bc-big flip ' +
+          (truth ? "truth" : "fake") + (c === "★" ? " joker" : "") +
+          '" style="animation-delay:' + (i * 0.16) + 's">' +
+          '<span class="bc-corner">' + esc(c) + '</span>' +
+          '<span class="bc-rank">' + esc(c) + '</span>' +
+          '<span class="bc-tag">' +
+          (c === "★" ? "★ 万能 · 真"
+                     : truth ? "真 · 是 " + esc(state.target)
+                             : "假 · 不是 " + esc(state.target)) +
+          '</span></div>';
+      }).join("");
+    }
+    el.innerHTML = '<div class="bluff-closeup-cap">' + cap + '</div>' +
+      '<div class="bluff-closeup-row">' + cardsHtml + '</div>';
+    el.classList.remove("hidden");
+  }
   function updateStatus(state){
     ui.lastState = state;
     var me = partyMyPlayer(state);
     var statusEl = $("bluff-status");
     renderHand(state);
     renderCups(state);
+    renderCloseup(state);
     if(!me){ statusEl.textContent = "正在进酒馆…"; return; }
     var targetEl = $("bluff-target");
     if(targetEl)
