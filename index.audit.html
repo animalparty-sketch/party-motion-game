@@ -13,8 +13,8 @@
 <title>体感派对小游戏</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="data:application/javascript;base64,__BASE64_STRIPPED_FOR_AUDIT__"></script>
-<script src="data:application/javascript;base64,__BASE64_STRIPPED_FOR_AUDIT__"></script>
+<script src="data:stripped"></script>
+<script src="data:stripped"></script>
 <style>
 :root{
   --bg:#14173d; --bg2:#1b1f52; --card:#232861; --card2:#2a2f73;
@@ -1359,8 +1359,8 @@ body.pseudo-fs #chat-drawer{
 .papa-poster.hidden{display:none}
 .papa-poster-title{font-weight:900;font-size:21px;color:#ffd32a;margin-bottom:10px}
 .papa-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
-  max-width:520px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
+  max-width:420px;margin:0 auto;
 }
 .papa-cell{
   background:#fff;color:var(--ink);border:4px solid var(--line);
@@ -1518,7 +1518,7 @@ body.pseudo-fs #chat-drawer{
 
     <div class="panel">
       <h2>🗺️ 冒险地图 · 选任务</h2>
-      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，改成二十一关全部轮流。手机默认竖屏、电脑自动横屏铺满，不强制全屏；想全屏点右上角按钮。iPhone 点「全屏」进沉浸模式，在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
+      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，回到大冒险（默认标准 8 关，进大厅可选短程 5 关 / 全程 13 关）。手机默认竖屏、电脑自动横屏铺满，不强制全屏；想全屏点右上角按钮。iPhone 点「全屏」进沉浸模式，在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
       <div id="home-games"></div>
     </div>
 
@@ -1642,54 +1642,37 @@ body.pseudo-fs #chat-drawer{
 <script>
 "use strict";
 var GAMES = [
-  {id:"shake",    name:"疯狂摇晃", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#3ecf5a", dur:10000, durText:"10 秒", unit:"次",
-   desc:"🌳 星星树林：摇手机（或点按钮）帮小动物摇树，10 秒内星星果掉得越多越好！保持稳定节奏攒连击有递增奖励，乱点会断连击。"},
-  {id:"tilt",     name:"倾斜吃星", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",     color:"#12c2b8", dur:20000, durText:"20 秒", unit:"分",
-   desc:"☁️ 云朵草原：20 秒！小动物举着篮子左右跑接星星（+10，金星 +30），越往后星星掉得越快越密，躲开炸弹（-20）！"},
-  {id:"reaction", name:"反应抢拍", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#ff4757", dur:30000, durText:"5 轮", unit:"分",
-   desc:"🍬 糖果广场：等大按钮变绿立刻拍！共 5 轮取最好 4 轮求和，反应越快分越高（约 1000−毫秒），抢拍本轮 0 分还扣 150！"},
-  {id:"rhythm",   name:"节奏挥拍", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#ff6b9d", dur:16000, durText:"16 秒", unit:"分",
-   desc:"🎵 音乐山丘：光圈与鼓面重合的瞬间敲大鼓最准（Perfect +100 / Good +60 / OK +30），敲太早这一拍作废；连续敲准攒连击，每 8 连击 +30，后半程节拍还会加速！"},
-  {id:"hammer",   name:"躲大锤",   img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#ff8c1a", dur:20000, durText:"20 秒", unit:"分",
-   desc:"🔨 大锤工坊：倾斜或拖动让小动物跑位躲大锤（只有三颗心）！擦边躲开 +30、正常躲开 +20、躲太远只 +5，被砸 -20 掉一颗心；后半程大锤还会瞄准你站的位置砸，站桩不动必被砸！"},
-  {id:"coins",    name:"接金币",   img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#e8a33d", dur:20000, durText:"20 秒", unit:"分",
-   desc:"🏖️ 金币沙滩：小动物举篮子接金币，金币在左右车道交替掉落、逼你长距离横移，大金币 +40，炸弹 -40 还会把人炸晕！"},
-  {id:"balloon",  name:"气球吹大", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",  color:"#9b59d0", dur:15000, durText:"15 秒", unit:"大小",
-   desc:"🎈 气球天空：小动物踩泵给气球打气，越大分越高，吹爆归零，够大就停手锁定！全场共用同一个爆炸上限，拼的是胆量；中途有🪡针刺事件，停手躲过 +50，继续吹可能被扎漏气。"},
-  {id:"mole",     name:"敲地鼠",   img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",     color:"#a9743a", dur:20000, durText:"20 秒", unit:"分",
-   desc:"🌼 地鼠花园：地鼠从洞里冒头就点它抡锤敲（+20，金地鼠 +50），炸弹别敲（-40）！敲空锤子会卡住 0.3 秒，乱敲一气只会越敲越慢。"},
-  {id:"slap",     name:"甩巴掌对决", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#ff8c42", dur:195000, durText:"轮流攻守", unit:"分",
-   desc:"👋 脸部特写对决：3·2·1 后开打！攻击方巴掌冷却 5 秒（可选左右手、能假动作骗躲，假动作前半程和真巴掌一模一样），打中 +2 分；防守方看准时机往反方向躲：时机正好 +2 分、太晚擦边 +1 分，还能格挡反击让攻击方手麻。2-3 人每场 30 秒轮流攻守，4 人单循环 6 场每场 25 秒，人人交手！"},
-  {id:"beast",    name:"兽人擂台", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
+  {id:"beast",    name:"兽人擂台", img:"data:stripped",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
    desc:"🏰 5 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕对方约 5.5 秒（狂按挣扎最多提前 2.5 秒），举起人会变重变慢，转圈蓄力再甩出去飞得更远！2 分半后擂台开始缩小，3 分钟后命数领先者戴👑王冠、被打飞得更远；出局者变观众捣乱者，每 20 秒能往场内扔香蕉皮。时间到按命数→击倒数→血量排名！"},
-  {id:"race",     name:"糖果障碍竞速", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
-   desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——落后 25 单位以上的最后一名必拿强力道具，落后太远还会自动补给加速/翅膀（故意垫底刷不到闪电换位）。换位门只和前一名差距不大时才换位，差距太大改为向前传送。第一个冲线后其他人还有 25 秒，完赛者可每 10 秒往赛道扔香蕉皮捣乱。"},
-  {id:"turf",     name:"抢地盘", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#2ed573", dur:65000, durText:"约 60 秒", unit:"格",
-   desc:"🚩 踩地板抢地盘 · 一局 60 秒：16×16 格大地板，踩过的格子就变成你的颜色，踩进别人的地盘也能抢过来！有人站在格子上时那格暂时抢不走（站超过 1.2 秒封堵失效），推人把对手推开；跳跃落地溅射染 3×3 一片，翻滚冲刺刷三格宽。最后 15 秒格数最少者狂热染色（刷得更宽），平局加时 10 秒先领先 5 格获胜！"},
-  {id:"fish",     name:"湖上钓鱼", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#2e9bff", dur:185000, durText:"约 3 分钟", unit:"分",
-   desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：每人固定在自己的小船上不用划船，推摇杆或倾斜手机选抛竿方向，按住抛竿蓄力、松开决定落点，落进彩色涟漪圈就抢到钓点！鱼上钩后弹出读条：鱼在读条里左右挣扎冲刺，按住左右键或倾斜手机移动绿色读条罩住鱼，保持在读条内进度就上涨、跑出去就下跌，进度满钓上来、掉光脱钩。难度越高读条越小、鱼挣扎越快。钓成功钓点消失。钓点被占可以改抛别的，也可以落进它的圈排队等——他失败后排队的人接上。绿简单12分、蓝普通20分、紫困难32分、金传说50分，分数最高获胜！排队后不能再抛竿（6 秒过期、按排队顺序接管，想改主意点放弃）；最后 15 秒只刷新绿/蓝钓点，进行中的对抗按进度折算一半分。"},
-  {id:"hide",     name:"谁是真人", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#7c5cff", dur:185000, durText:"约 3 分钟", unit:"颗心",
+  {id:"hide",     name:"谁是真人", img:"data:stripped",   color:"#7c5cff", dur:185000, durText:"约 3 分钟", unit:"颗心",
    desc:"🕵️ 谁是真人 · 一局 3 分钟：广场上二十多只熊猫长得一模一样、没有名字，真人玩家就藏在路人熊猫中间！观察谁疾跑、急转弯、尾随别人、站着发呆，贴身出拳——打中真人扣 1 颗心（2 心出局），打错路人你会被晕住并头顶 ❗ 暴露。路人熊猫很聪明：会做动作、疾跑、跟在你后面走、学你刚刚的动作甚至假出拳，还会慢慢学你们的走路习惯。2 分钟后人群散场（至少留 4 只路人）。活到最后获胜；超时按心数、击倒、命中排名——主动出击击倒 2 人比满心苟活更值钱！出局后变观众侦探：每 15 秒可标记一个嫌疑人（只有你看得见）。"},
-  {id:"heist",    name:"绝对安静", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#4a7dd4", dur:185000, durText:"约 3 分钟", unit:"分",
-   desc:"🤫 绝对安静！声控大劫案 · 一局 3 分钟：潜入博物馆抱走宝物送回面包车，全程不许出声！默认开启麦克风，你的真实音量就是噪音，笑出声震碎玻璃触发警报，保安就来抓你（设备不支持或拒绝授权时玩憋笑值）。蹲行钻激光、躲保安，凑到对手耳边挑衅逗他笑场掉宝物。🏺22 · 💎30 · 👑45 分，战利品最多获胜！每隔一会儿会突然想笑：3 秒内说话声噪音 +0.30，蹲下可以憋住。"},
-  {id:"rules",    name:"盲盒规则", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#f368e0", dur:185000, durText:"约 3 分钟", unit:"颗",
-   desc:"🎲 盲盒规则制造机 · 一局 3 分钟：8 人同场抢星星、推人下岛的乱斗（AI 补满 8 人），每约 38 秒弹出 3 张离谱的世界法则卡——地板变冰面、头变大近 3 倍、重力反转倒立打、跳跃变瞬移、摇杆反转、岛屿缩小…跑去踩场上的投票按钮决定下一阶段规则（投票期间不能推人）！落后时就投最离谱的那张掀翻领先者，星星最多获胜！"},
-  {id:"liar",     name:"骗子马戏", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
+  {id:"race",     name:"糖果障碍竞速", img:"data:stripped",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
+   desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——落后 25 单位以上的最后一名必拿强力道具，落后太远还会自动补给加速/翅膀（故意垫底刷不到闪电换位）。换位门只和前一名差距不大时才换位，差距太大改为向前传送。第一个冲线后其他人还有 25 秒，完赛者可每 10 秒往赛道扔香蕉皮捣乱。"},
+  {id:"turf",     name:"抢地盘", img:"data:stripped",   color:"#2ed573", dur:65000, durText:"约 60 秒", unit:"格",
+   desc:"🚩 踩地板抢地盘 · 一局 60 秒：16×16 格大地板，踩过的格子就变成你的颜色，踩进别人的地盘也能抢过来！有人站在格子上时那格暂时抢不走（站超过 1.2 秒封堵失效），推人把对手推开；跳跃落地溅射染 3×3 一片，翻滚冲刺刷三格宽。最后 15 秒格数最少者狂热染色（刷得更宽），平局加时 10 秒先领先 5 格获胜！"},
+  {id:"liar",     name:"骗子马戏", img:"data:stripped",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
    desc:"🎭 骗子马戏：演技淘汰赛 · 3 轮共约 3 分半：马戏舞台下是水池，每轮一名破坏者接到秘密任务——把人推进水里、倒着走、站着发呆、跟在人身后、贴边走钢丝…其他人收集星星并观察微操，贴近按指认：抓对 +30 提前结束本轮（破坏者保留任务进度分），抓错 -10、对方 +5 且 AI 不再怀疑他。每轮只能指认一次；人数不足 4 人时 AI 演员补满舞台。演技和眼力缺一不可！"},
-  {id:"paparazzi", name:"狗仔大乱斗", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#d90429", dur:160000, durText:"约 2 分半", unit:"粉丝",
-   desc:"📸 别看镜头！狗仔大乱斗 · 一局 2 分半：8 人同场（AI 补满）每人一台闪光灯相机，C 位聚光灯随机刷新，站进去涨粉丝（3.5 粉丝/秒，摆 Pose 2.6 倍）；长按快门蓄力扩大拍摄扇形，松开闪光拍中正脸的人定身 2.5 秒并抢走约三分之一粉丝（上限 40，一次最多拍中最近 2 人），背对镜头拍不到！最后 10 秒抢粉减半。结算生成全员黑历史丑照九宫格海报，还能下载。"},
-  {id:"domino",   name:"多米诺拆迁队", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#fa8231", dur:125000, durText:"约 2 分钟", unit:"分",
-   desc:"🧨 连锁反应：多米诺拆迁队 · 6 回合：12 人同处易碎积木浮空岛（AI 补满），每回合 10 秒秘密布置期在脚下放弹簧、炸药桶、滑油或磁铁（每人 2 个，别人看不见），倒计时结束全员机关同时引爆，爆炸延迟引爆邻近机关形成连锁，积木地板被炸塌！把人送下岛 +30 分，存活者每人 +10 分。布置靠预判，引爆后靠走位活命；同一格最多 2 个机关、自己的两个机关要隔开。"},
-  {id:"robot",    name:"真假机器人", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#12a5a0", dur:160000, durText:"约 2 分半", unit:"分",
-   desc:"🤖 真假机器人：流水线大逃亡 · 一局 2 分半：8 名间谍混入动作完全一致的 NPC 机器人队列（AI 补满），流水线发出指令（向左跳/举起双手/原地转圈），质检扫描瞬间必须卡准时机按对应动作按钮，慢半拍、做错或没做就被机械臂夹走扣心（3 心出局）；扫描间隙点屏幕偷偷破坏机器零件 +5 分（破坏后下一轮完美判定窗变窄），小心扫描时被抓现行！第一次按压就锁定不能改，出局后变幽灵操作员继续判定得分（按一半算）。"},
-  {id:"snowball", name:"合体大雪球", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#3867d6", dur:190000, durText:"约 3 分钟", unit:"米",
-   desc:"🌀 黑洞吞噬：合体大雪球 · 一局 3 分钟：8 颗粘性史莱姆球在派对擂台翻滚（AI 补满），粘起椅子、桌子、路灯、汽车变大；比你小的对手会被粘在球表面当人肉护盾（能替你挡一次被大球吞噬），被粘住的疯狂点击挣脱，或推摇杆影响大球的方向！👑第一名戴王冠诅咒：跑得慢、吃不胖、零件一直掉，谁冲刺撞他都能抢零件；🔥最后一名燃起逆袭之火：跑得快、吃得多，还能冲刺撞大球抢零件，⭐逆袭星星还会定期掉在他附近。最后 30 秒决战围攻第一名，最大的雪球获胜！"}
+  {id:"paparazzi", name:"狗仔大乱斗", img:"data:stripped", color:"#d90429", dur:160000, durText:"约 2 分半", unit:"粉丝",
+   desc:"📸 别看镜头！狗仔大乱斗 · 一局 2 分半：4 人同场（真人优先，AI 只补位到 4 人）每人一台闪光灯相机，C 位聚光灯随机刷新，站进去涨粉丝（3.5 粉丝/秒，摆 Pose 2.6 倍）；长按快门蓄力扩大拍摄扇形，松开闪光拍中正脸的人定身 2.5 秒并抢走约三分之一粉丝（上限 40，一次最多拍中最近 2 人），背对镜头拍不到！最后 10 秒抢粉减半。结算生成全员黑历史丑照四宫格海报，还能下载。"},
+  {id:"snowball", name:"合体大雪球", img:"data:stripped", color:"#3867d6", dur:190000, durText:"约 3 分钟", unit:"米",
+   desc:"🌀 黑洞吞噬：合体大雪球 · 一局 3 分钟：6 颗粘性史莱姆球在派对擂台翻滚（真人优先，AI 只补位到 6 颗），粘起椅子、桌子、路灯、汽车变大；比你小的对手会被粘在球表面当人肉护盾（能替你挡一次被大球吞噬），被粘住的疯狂点击挣脱，或推摇杆影响大球的方向！👑第一名戴王冠诅咒：跑得慢、吃不胖、零件一直掉，谁冲刺撞他都能抢零件；🔥最后一名燃起逆袭之火：跑得快、吃得多，还能冲刺撞大球抢零件，⭐逆袭星星还会定期掉在他附近。最后 30 秒决战围攻第一名，最大的雪球获胜！"},
+  {id:"rules",    name:"盲盒规则", img:"data:stripped",   color:"#f368e0", dur:185000, durText:"约 3 分钟", unit:"颗",
+   desc:"🎲 盲盒规则制造机 · 一局 3 分钟：4 人同场抢星星、推人下岛的乱斗（真人优先，AI 只补位到 4 人，投票全由真人主导），每约 38 秒弹出 3 张离谱的世界法则卡——地板变冰面、头变大近 3 倍、重力反转倒立打、跳跃变瞬移、摇杆反转、岛屿缩小…跑去踩场上的投票按钮决定下一阶段规则（投票期间不能推人）！落后时就投最离谱的那张掀翻领先者，星星最多获胜！"},
+  {id:"fish",     name:"湖上钓鱼", img:"data:stripped",   color:"#2e9bff", dur:185000, durText:"约 3 分钟", unit:"分",
+   desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：每人固定在自己的小船上不用划船，推摇杆或倾斜手机选抛竿方向，按住抛竿蓄力、松开决定落点，落进彩色涟漪圈就抢到钓点！鱼上钩后弹出读条：鱼在读条里左右挣扎冲刺，按住左右键或倾斜手机移动绿色读条罩住鱼，保持在读条内进度就上涨、跑出去就下跌，进度满钓上来、掉光脱钩。难度越高读条越小、鱼挣扎越快。钓成功钓点消失。钓点被占可以改抛别的，也可以落进它的圈排队等——他失败后排队的人接上。绿简单12分、蓝普通20分、紫困难32分、金传说50分，分数最高获胜！排队后不能再抛竿（6 秒过期、按排队顺序接管，想改主意点放弃）；最后 15 秒只刷新绿/蓝钓点，进行中的对抗按进度折算一半分。"},
+  {id:"heist",    name:"绝对安静", img:"data:stripped",   color:"#4a7dd4", dur:185000, durText:"约 3 分钟", unit:"分",
+   desc:"🤫 绝对安静！声控大劫案 · 一局 3 分钟：潜入博物馆抱走宝物送回面包车，全程不许出声！默认开启麦克风，你的真实音量就是噪音，笑出声震碎玻璃触发警报，保安就来抓你（设备不支持或拒绝授权时玩憋笑值）。蹲行钻激光、躲保安，凑到对手耳边挑衅逗他笑场掉宝物。🏺22 · 💎30 · 👑45 分，战利品最多获胜！每隔一会儿会突然想笑：3 秒内说话声噪音 +0.30，蹲下可以憋住。"},
+  {id:"domino",   name:"多米诺拆迁队", img:"data:stripped", color:"#fa8231", dur:125000, durText:"约 2 分钟", unit:"分",
+   desc:"🧨 连锁反应：多米诺拆迁队 · 6 回合：4 人同处易碎积木浮空岛（真人优先，AI 只补位到 4 人，真人互相埋机关），每回合 10 秒秘密布置期在脚下放弹簧、炸药桶、滑油或磁铁（每人 2 个，别人看不见），倒计时结束全员机关同时引爆，爆炸延迟引爆邻近机关形成连锁，积木地板被炸塌！把人送下岛 +30 分，存活者每人 +10 分。布置靠预判，引爆后靠走位活命；同一格最多 2 个机关、自己的两个机关要隔开。"},
+  {id:"robot",    name:"真假机器人", img:"data:stripped",    color:"#12a5a0", dur:160000, durText:"约 2 分半", unit:"分",
+   desc:"🤖 真假机器人：流水线大逃亡 · 一局 2 分半：4 名间谍混入动作完全一致的 NPC 机器人队列（真人优先，AI 只补位到 4 人），流水线发出指令（向左跳/举起双手/原地转圈），质检扫描瞬间必须卡准时机按对应动作按钮，慢半拍、做错或没做就被机械臂夹走扣心（3 心出局）；扫描间隙点屏幕偷偷破坏机器零件 +5 分（破坏后下一轮完美判定窗变窄），小心扫描时被抓现行！第一次按压就锁定不能改，出局后变幽灵操作员继续判定得分（按一半算）。"},
+  {id:"slap",     name:"甩巴掌对决", img:"data:stripped", color:"#ff8c42", dur:195000, durText:"轮流攻守", unit:"分",
+   desc:"👋 脸部特写对决：3·2·1 后开打！攻击方巴掌冷却 5 秒（可选左右手、能假动作骗躲，假动作前半程和真巴掌一模一样），打中 +2 分；防守方看准时机往反方向躲：时机正好 +2 分、太晚擦边 +1 分，还能格挡反击让攻击方手麻。2-3 人每场 30 秒轮流攻守，4 人单循环 6 场每场 25 秒，人人交手！"}
 ];
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
-var GAME_ICONS = {shake:"🌳", tilt:"⭐", reaction:"🍬", rhythm:"🥁", hammer:"🔨",
-  coins:"🪙", balloon:"🎈", mole:"🐹", slap:"👋", beast:"🏰", race:"🏁", turf:"🚩", fish:"🎣", hide:"🕵️",
-  heist:"🤫", rules:"🎲", liar:"🎭",
-  paparazzi:"📸", domino:"🧨", robot:"🤖", snowball:"🌀"};
+var GAME_ICONS = {beast:"🏰", hide:"🕵️", race:"🏁", turf:"🚩", liar:"🎭",
+  paparazzi:"📸", snowball:"🌀", rules:"🎲", fish:"🎣", heist:"🤫",
+  domino:"🧨", robot:"🤖", slap:"👋"};
 function gameIcon(g){ return GAME_ICONS[g.id] || "⭐"; }
 function gameArtStyle(g){
   return "background:linear-gradient(160deg,"+g.color+"33,"+g.color+"99)";
@@ -1802,7 +1785,7 @@ function sanitizeRoom(r){
 function sanitizeResults(res){
   res = res || {};
   var rows = Array.isArray(res.rows) ? res.rows.slice(0,4) : [];
-  return {game:GAME_IDS.indexOf(res.game)>=0 ? res.game : "shake",
+  return {game:GAME_IDS.indexOf(res.game)>=0 ? res.game : "beast",
           finalDouble:!!res.finalDouble, hostLeft:!!res.hostLeft,
           rows:rows.map(function(r,i){
             r = r || {};
@@ -2184,13 +2167,9 @@ var BADGES = [
   {id:"wins10",  icon:"💎", name:"传奇玩家", desc:"累计赢 10 局",       test:function(c){ return c.wins >= 10; }},
   {id:"streak3", icon:"🔥", name:"三连胜",   desc:"连赢 3 局",          test:function(c){ return c.bestStreak >= 3; }},
   {id:"explore", icon:"🗺️", name:"探索家",   desc:"玩过 10 种关卡",     test:function(c){ return Object.keys(c.games).filter(function(id){ return GAME_IDS.indexOf(id) >= 0; }).length >= 10; }},
-  {id:"allgames",icon:"🌈", name:"全图鉴",   desc:"21 关全部玩过",      test:function(c){ return Object.keys(c.games).filter(function(id){ return GAME_IDS.indexOf(id) >= 0; }).length >= GAMES.length; }},
-  {id:"shake50", icon:"🌳", name:"手速怪",   desc:"疯狂摇晃摇下 50 颗", test:function(c){ return (c.best.shake || 0) >= 50; }},
-  {id:"react18", icon:"⚡", name:"闪电反射", desc:"反应抢拍拿到 1800 分",test:function(c){ return (c.best.reaction || 0) >= 1800; }},
-  {id:"mole300", icon:"🐹", name:"地鼠克星", desc:"敲地鼠拿到 300 分",  test:function(c){ return (c.best.mole || 0) >= 300; }},
-  {id:"ball700", icon:"🎈", name:"气球大师", desc:"气球吹到 700 还没爆",test:function(c){ return (c.best.balloon || 0) >= 700; }}
+  {id:"allgames",icon:"🌈", name:"全图鉴",   desc:"13 关全部玩过",      test:function(c){ return Object.keys(c.games).filter(function(id){ return GAME_IDS.indexOf(id) >= 0; }).length >= GAMES.length; }},
 ];
-var BEST_GAMES = ["shake","tilt","reaction","rhythm","hammer","coins","balloon","mole","slap"];
+var BEST_GAMES = ["slap"];
 function recordCareer(results){
   if(careerRecorded || !results || !results.rows) return;
   careerRecorded = true;
@@ -2265,9 +2244,9 @@ function gameCardHTML(g, selected, disabled){
     + '<span class="gdesc">'+esc(g.desc)+'</span></button>';
 }
 
-/* winding adventure-board map: 9 task nodes on a dotted path */
-var MAP_POS = [[18,7],[50,5.5],[82,7],[82,20],[50,18.5],[18,20],[18,33],[50,31.5],[82,33],[82,46],[50,44.5],[18,46],[18,59],[50,57.5],[82,59],[82,72],[50,70.5],[18,72],[18,85],[50,83.5],[82,85]];
-function boardHTML(selectedMode, disabled, compact){
+/* winding adventure-board map: 13 task nodes (best first) on a dotted path */
+var MAP_POS = [[18,7],[50,5.5],[82,7],[82,25],[50,23.5],[18,25],[18,43],[50,41.5],[82,43],[82,61],[50,59.5],[18,61],[50,82]];
+function boardHTML(selectedMode, disabled, compact, matchLen){
   var pts = MAP_POS.slice(0, GAMES.length).map(function(p){ return p[0]+","+p[1]; }).join(" ");
   var decos = [["🌳",4,34],["🌼",34,27],["☁️",66,30],["🌲",94,36],["🌻",5,66],["🍄",36,64],["🌷",64,63],["🌳",94,67],["⭐",50,70]]
     .map(function(d){
@@ -2284,9 +2263,10 @@ function boardHTML(selectedMode, disabled, compact){
   }).join("");
   var info;
   if(selectedMode === "all"){
+    var lenMeta = matchLen === "short" ? "短程 5 关" : (matchLen === "full" ? "全程 "+GAMES.length+" 关" : "标准 8 关");
     info = '<div class="map-info"><span class="mi-name">🏁 全部轮流大冒险</span>'
-      + '<span class="mi-desc">随机抽关打冒险：短程 7 关 / 标准 12 关 / 全程 '+GAMES.length+' 关（大厅可选，默认标准），手速、对抗、社交、混乱各类型都有。短关名次分少、长关名次分多，擂台是 5 分钟大决战；最后一关决胜局分数翻倍，落后 8 分以上的人有⭐追赶星加分。总分最高的就是派对之王！</span>'
-      + '<span class="mi-meta">'+GAMES.length+' 关</span></div>';
+      + '<span class="mi-desc">随机抽关打冒险：短程 5 关 / 标准 8 关 / 全程 '+GAMES.length+' 关（大厅可选，默认标准），对抗、社交、混乱各类型都有，最好玩的排在地图前面。擂台是 5 分钟大决战；最后一关决胜局分数翻倍，落后 8 分以上的人有⭐追赶星加分。总分最高的就是派对之王！</span>'
+      + '<span class="mi-meta">'+lenMeta+'</span></div>';
   } else {
     var g2 = gameById(selectedMode);
     info = '<div class="map-info"><span class="mi-name" style="color:'+g2.color+'">★ '+esc(g2.name)+'</span>'
@@ -2322,7 +2302,7 @@ function renderHomeGames(){
     el.addEventListener("click",function(){
       preselectMode = (preselectMode===el.dataset.game) ? "all" : el.dataset.game;
       renderHomeGames();
-      toast(preselectMode==="all" ? "已选：全部轮流" : "已选单项：" + gameById(preselectMode).name);
+      toast(preselectMode==="all" ? "已选：大冒险（默认标准 8 关）" : "已选单项：" + gameById(preselectMode).name);
     });
   });
 }
@@ -2388,7 +2368,7 @@ function renderAiBox(){
     + '<div class="ai-row"><span class="ai-label">AI 数量</span><span class="seg">' + countBtns + '</span></div>'
     + '<div class="ai-row"><span class="ai-label">AI 难度</span><span class="seg">' + lvBtns + '</span></div>'
     + '<p class="ai-note">' + (isHost
-        ? "AI 会和真人同台竞技（选全部轮流时也会参加其他关卡），但有 2 名以上真人时 AI 只是陪练：成绩展示、不占名次分，真人之间单独排名（单人练习时 AI 正常排名）。房间最多 4 人含 AI，朋友要进来先把 AI 减下来。"
+        ? "AI 会和真人同台竞技（选大冒险时也会参加其他关卡），但有 2 名以上真人时 AI 只是陪练：成绩展示、不占名次分，真人之间单独排名（单人练习时 AI 正常排名）。房间最多 4 人含 AI，朋友要进来先把 AI 减下来。"
         : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台打擂台、跑竞速、抢地盘、湖上钓鱼、谁是真人、声控大劫案、盲盒规则、骗子马戏、狗仔大乱斗、多米诺拆迁、真假机器人、合体大雪球。")
     + '</p></div>';
   if(isHost){
@@ -2428,18 +2408,18 @@ function renderLobby(){
 
   $("mode-title").textContent = isHost ? "🗺️ 冒险地图 · 选任务（房主）" : "🗺️ 冒险地图（房主选任务）";
   var thumbs = GAMES.map(function(g){return '<span class="thumb-chip" style="'+gameArtStyle(g)+'">'+gameIcon(g)+'</span>';}).join("");
-  var lenOpts = [["short","短程 7 关"],["std","标准 12 关"],["full","全程 "+GAMES.length+" 关"]];
+  var lenOpts = [["short","短程 5 关"],["std","标准 8 关"],["full","全程 "+GAMES.length+" 关"]];
   var lenBtns = lenOpts.map(function(o){
     return '<button type="button" class="seg-btn'+(((room.matchLen||"std")===o[0])?" selected":"")+'" data-match-len="'+o[0]+'"'
       + (isHost ? "" : " disabled") + '>' + o[1] + '</button>';
   }).join("");
   var mh = '<button type="button" class="mode-all'+(room.mode==="all"?" selected":"")+'" data-mode="all"'+(isHost?"":" disabled")+'>'
     + '<span class="thumbs">'+thumbs+'</span>'
-    + '<span><span class="gname">🏁 全部轮流大冒险</span><br><span class="gdesc">随机抽关打完一整场，总分定胜负；或点地图选单关练习</span></span></button>'
+    + '<span><span class="gname">🏁 全部轮流大冒险</span><br><span class="gdesc">随机抽关打完一整场（短程 5 / 标准 8 / 全程 13 关），总分定胜负；或点地图选单关练习</span></span></button>'
     + (room.mode==="all"
         ? '<div class="ai-row" style="margin:8px 2px"><span class="ai-label">局长</span><span class="seg">'+lenBtns+'</span></div>'
         : "")
-    + boardHTML(room.mode, !isHost, true);
+    + boardHTML(room.mode, !isHost, true, room.matchLen || "std");
   $("mode-area").innerHTML = mh;
   if(isHost){
     Array.prototype.forEach.call($("mode-area").querySelectorAll("[data-mode],[data-game]"),function(el){
@@ -3236,7 +3216,7 @@ function handleHostMsg(msg){
     room.mode = sanitizeRoom({mode:msg.mode}).mode; room.phase = "playing";
     room.catchStarId = msg.catchStarId
       ? String(msg.catchStarId).slice(0,64) : null;
-    beginRound(GAME_IDS.indexOf(msg.game)>=0?msg.game:"shake", num(msg.seed));
+    beginRound(GAME_IDS.indexOf(msg.game)>=0?msg.game:"beast", num(msg.seed));
   } else if(msg.type === "beast"){
     if(typeof beastOnSnapshot === "function") beastOnSnapshot(msg.snap);
   } else if(msg.type === "slap"){
@@ -3298,7 +3278,7 @@ function settleHostLeft(){
     room.phase = "result";
     cleanupPeer();
     showResult({game:currentGame ? currentGame.id
-                  : (room.queue[room.qIndex] || "shake"),
+                  : (room.queue[room.qIndex] || "beast"),
                 rows:rows, hostLeft:true}, true);
   } else {
     toast("房主离开了房间");
@@ -3514,8 +3494,7 @@ function buzz(ms){ if(navigator.vibrate) navigator.vibrate(ms||30); }
 /* ---------------- match flow (host) ---------------- */
 /* 名次分按关卡时长分档 + 按排名人数缩放 (M1/M5):
    短关(<=30s) 6 分档 / 中关 10 分档 / 擂台 15 分档 */
-var SHORT_GAMES = ["shake","tilt","reaction","rhythm","hammer",
-                   "coins","balloon","mole"];
+var SHORT_GAMES = []; /* delisted short games removed; kept games are mid/beast tier */
 function pointsTable(gameId, rankedCount){
   var tier = gameId === "beast"
     ? {2:[15,6], 3:[15,9,5], 4:[15,10,6,3]}
@@ -3537,9 +3516,7 @@ function isFinalRound(){
 /* stratified random queue by match length (M8) */
 function buildQueue(matchLen){
   var cats = {
-    speed: ["shake","tilt","reaction","rhythm","hammer","coins",
-            "balloon","mole"],
-    duel: ["slap","beast","race","turf","fish","snowball"],
+    duel: ["beast","race","turf","fish","snowball","slap"],
     social: ["hide","liar","heist","robot"],
     chaos: ["rules","paparazzi","domino"]
   };
@@ -3556,35 +3533,13 @@ function buildQueue(matchLen){
     queue = shuffled(GAME_IDS);
   } else {
     var want = matchLen === "short"
-      ? {speed:2, duel:2, social:2, chaos:1}
-      : {speed:4, duel:3, social:3, chaos:2};
+      ? {duel:2, social:2, chaos:1}
+      : {duel:3, social:3, chaos:2};
     queue = [];
     Object.keys(want).forEach(function(cat){
-      var pool = shuffled(cats[cat]);
-      /* tilt/coins are the same catcher: never both in one match */
-      if(cat === "speed"){
-        var drop = Math.random() < 0.5 ? "tilt" : "coins";
-        pool = pool.filter(function(id){ return id !== drop; });
-      }
-      queue = queue.concat(pool.slice(0, want[cat]));
+      queue = queue.concat(shuffled(cats[cat]).slice(0, want[cat]));
     });
     queue = shuffled(queue);
-  }
-  /* keep lookalikes apart: tilt/coins, reaction/robot */
-  var badPairs = [["tilt","coins"],["reaction","robot"]];
-  for(var pass = 0; pass < 24; pass++){
-    var moved = false;
-    for(var i = 0; i + 1 < queue.length; i++){
-      var clash = badPairs.some(function(pr){
-        return (queue[i] === pr[0] && queue[i+1] === pr[1]) ||
-               (queue[i] === pr[1] && queue[i+1] === pr[0]);
-      });
-      if(clash && i + 2 < queue.length){
-        var t2 = queue[i+1]; queue[i+1] = queue[i+2]; queue[i+2] = t2;
-        moved = true;
-      }
-    }
-    if(!moved) break;
   }
   return queue;
 }
@@ -20795,7 +20750,7 @@ GAME_IMPL.heist = function(seed){
    order when winning.
    ================================================================ */
 var RULES = {
-  TIME: 180, R: 13, STAND_Y: 0.8, CEIL_Y: 8.4, SPEED: 7.6,
+  TIME: 180, R: 11, STAND_Y: 0.8, CEIL_Y: 8.4, SPEED: 7.6,
   GRAV: 30, JUMP_V: 10.6, FIRST_VOTE: 20, VOTE_EVERY: 30, VOTE_T: 8
 };
 var RULES_POOL = [
@@ -20849,7 +20804,7 @@ function rulesParams(ruleId){
   else if(ruleId === "tiny"){ p.scale = 0.55; p.speedMul = 1.22; p.pushPower = 6; }
   else if(ruleId === "giant"){ p.scale = 1.72; p.speedMul = 0.85; p.pushPower = 15; }
   else if(ruleId === "invert") p.invert = true;
-  else if(ruleId === "shrink") p.arenaR = 8;
+  else if(ruleId === "shrink") p.arenaR = 7;
   else if(ruleId === "starrrain"){ p.starMul = 2; p.starCap = 14; p.starRate = 0.55; }
   else if(ruleId === "rocket"){ p.pushPower = 17.5; p.pushCd = 0.45; }
   else if(ruleId === "swap") p.swap = true;
@@ -20861,7 +20816,7 @@ var rulesSim = null, rulesView = null, rulesUI = null;
 
 function rulesPadPos(i){
   var ang = Math.PI / 2 + i * Math.PI * 2 / 3;
-  return {x: Math.sin(ang) * 7.6, z: Math.cos(ang) * 7.6};
+  return {x: Math.sin(ang) * 6.4, z: Math.cos(ang) * 6.4};
 }
 function rulesSpawnStar(sim, params){
   var ang = sim.rng() * Math.PI * 2;
@@ -20874,7 +20829,7 @@ function rulesSpawnStar(sim, params){
 }
 function rulesInitSim(seed){
   var rng = mulberry32(seed || 1);
-  var spawns = [[-8, -8], [8, -8], [-8, 8], [8, 8]];
+  var spawns = [[-6.8, -6.8], [6.8, -6.8], [-6.8, 6.8], [6.8, 6.8]];
   var players = room.players.map(function(p, idx){
     var pl = partyPlayerBase(p, idx, rng);
     pl.x = spawns[idx % spawns.length][0];
@@ -20885,18 +20840,18 @@ function rulesInitSim(seed){
     pl.lastPushedBy = null; pl.lastPushAt = -99;
     return pl;
   });
-  /* the rule machine runs 8 racers: room players plus AI fill */
+  /* 4 racers: humans first, AI only fills up to 4 */
   var extraNames = ["阿紫", "小绿", "大蓝", "小粉", "阿橙", "小青"];
   var extraColors = ["#a55eea", "#20bf6b", "#3867d6", "#fd79a8",
                      "#fa8231", "#0fb9b1"];
-  for(var ei = players.length; ei < 8; ei++){
+  for(var ei = players.length; ei < 4; ei++){
     var extra = partyPlayerBase(
-      {id: "rulebot" + ei, name: extraNames[ei - 2] || "AI选手",
-       color: extraColors[(ei - 2) % extraColors.length], bot: true},
+      {id: "rulebot" + ei, name: extraNames[ei % extraNames.length],
+       color: extraColors[ei % extraColors.length], bot: true},
       ei, rng);
-    var eAng = ei / 8 * Math.PI * 2;
-    extra.x = Math.sin(eAng) * 9.5;
-    extra.z = Math.cos(eAng) * 9.5;
+    var eAng = ei / 4 * Math.PI * 2 + Math.PI / 4;
+    extra.x = Math.sin(eAng) * 7.8;
+    extra.z = Math.cos(eAng) * 7.8;
     extra.y = RULES.STAND_Y;
     extra.yaw = Math.atan2(-extra.x, -extra.z);
     extra.stars = 0; extra.kos = 0; extra.pushCd = 0;
@@ -22854,14 +22809,14 @@ GAME_IMPL.liar = function(seed){
 <script>
 "use strict";
 /* ================================================================
-   狗仔大乱斗 (paparazzi) — 别看镜头！8 人同场（AI 补满），每人
+   狗仔大乱斗 (paparazzi) — 别看镜头！4 人同场（真人优先，AI 只补位到 4），每人
    一台闪光灯相机。C 位聚光灯随机刷新，站进去摆 Pose 涨粉丝；
    长按快门蓄力扩大拍摄扇形，松开闪光——拍中正脸的人定身
    2 秒并被抢走一半粉丝，背对镜头则拍不到。结算生成全员
    黑历史丑照九宫格海报，可下载保存。Host-authoritative.
    ================================================================ */
 var PAPA = {
-  TIME: 150, R: 13, STAND_Y: 0.8, SPEED: 7.4, SPOT_R: 3.3,
+  TIME: 150, R: 11, STAND_Y: 0.8, SPEED: 7.4, SPOT_R: 3.3,
   SPOT_EVERY: 13, FANS_RATE: 3.5, POSE_MUL: 2.6, POSE_T: 1.4,
   SHOT_CD: 2.6, CHARGE_T: 1.1, STUN_T: 2.5
 };
@@ -22876,8 +22831,8 @@ function papaInitSim(seed){
   var rng = mulberry32(seed || 1);
   var players = room.players.map(function(p, idx){
     var pl = partyPlayerBase(p, idx, rng);
-    var ang = idx / 8 * Math.PI * 2;
-    pl.x = Math.sin(ang) * 9.5; pl.z = Math.cos(ang) * 9.5;
+    var ang = idx / 4 * Math.PI * 2 + Math.PI / 4;
+    pl.x = Math.sin(ang) * 7.8; pl.z = Math.cos(ang) * 7.8;
     pl.y = PAPA.STAND_Y;
     pl.yaw = Math.atan2(-pl.x, -pl.z);
     pl.fans = 20; pl.photos = 0; pl.ugly = 0;
@@ -22888,14 +22843,14 @@ function papaInitSim(seed){
   var extraNames = ["阿紫", "小绿", "大蓝", "小粉", "阿橙", "小青"];
   var extraColors = ["#a55eea", "#20bf6b", "#3867d6", "#fd79a8",
                      "#fa8231", "#0fb9b1"];
-  for(var ei = players.length; ei < 8; ei++){
+  for(var ei = players.length; ei < 4; ei++){
     var extra = partyPlayerBase(
-      {id: "papabot" + ei, name: extraNames[ei - 2] || "AI选手",
-       color: extraColors[(ei - 2) % extraColors.length], bot: true},
+      {id: "papabot" + ei, name: extraNames[ei % extraNames.length],
+       color: extraColors[ei % extraColors.length], bot: true},
       ei, rng);
-    var eAng = ei / 8 * Math.PI * 2;
-    extra.x = Math.sin(eAng) * 9.5;
-    extra.z = Math.cos(eAng) * 9.5;
+    var eAng = ei / 4 * Math.PI * 2 + Math.PI / 4;
+    extra.x = Math.sin(eAng) * 7.8;
+    extra.z = Math.cos(eAng) * 7.8;
     extra.y = PAPA.STAND_Y;
     extra.yaw = Math.atan2(-extra.x, -extra.z);
     extra.fans = 20; extra.photos = 0; extra.ugly = 0;
@@ -23441,10 +23396,7 @@ function papaPosterHTML(state){
       pl.photos + "</div>" +
       '<div class="papa-tag">' + tag + "</div></div>";
   }).join("");
-  /* pad to a 3x3 grid */
-  for(var i = sorted.length; i < 9; i++)
-    cells += '<div class="papa-cell papa-empty">📷</div>';
-  return '<div class="papa-poster-title">📸 黑历史丑照九宫格 📸</div>' +
+  return '<div class="papa-poster-title">📸 黑历史丑照四宫格 📸</div>' +
     '<div class="papa-grid">' + cells + "</div>" +
     '<button type="button" class="btn btn-yellow papa-dl" ' +
     'id="papa-download">⬇️ 下载海报图片</button>';
@@ -23455,46 +23407,46 @@ function papaDownloadPoster(state){
   });
   var faces = ["🐼", "🐰", "🦊", "🐧"];
   var c = document.createElement("canvas");
-  c.width = 900; c.height = 1020;
+  c.width = 900; c.height = 748;
   var ctx = c.getContext("2d");
-  ctx.fillStyle = "#2b1055"; ctx.fillRect(0, 0, 900, 1020);
+  ctx.fillStyle = "#2b1055"; ctx.fillRect(0, 0, 900, 748);
   ctx.fillStyle = "#ffd32a";
   ctx.font = "900 54px 'Noto Sans SC',sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("📸 黑历史丑照九宫格 📸", 450, 78);
+  ctx.fillText("📸 黑历史丑照四宫格 📸", 450, 78);
   ctx.font = "700 30px 'Noto Sans SC',sans-serif";
   ctx.fillStyle = "#fff7e6";
   ctx.fillText("别看镜头！狗仔大乱斗 · 动物派对大冒险", 450, 126);
-  for(var i = 0; i < 9; i++){
-    var col = i % 3, row = Math.floor(i / 3);
-    var x = 36 + col * 284, y = 156 + row * 284;
+  for(var i = 0; i < sorted.length; i++){
+    var col = i % 2, row = Math.floor(i / 2);
+    var x = 36 + col * 426, y = 156 + row * 284;
     var pl = sorted[i];
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(x, y, 264, 264, 26);
-    else ctx.rect(x, y, 264, 264);
+    if(ctx.roundRect) ctx.roundRect(x, y, 402, 264, 26);
+    else ctx.rect(x, y, 402, 264);
     ctx.fill();
     if(!pl){
       ctx.font = "90px sans-serif";
-      ctx.fillText("📷", x + 132, y + 160);
+      ctx.fillText("📷", x + 201, y + 160);
       continue;
     }
     ctx.strokeStyle = safeColor(pl.color, pl.slot || 0);
     ctx.lineWidth = 8;
     ctx.stroke();
     ctx.font = "104px sans-serif";
-    ctx.fillText(faces[pl.slot % 4] || "⭐", x + 132, y + 138);
+    ctx.fillText(faces[pl.slot % 4] || "⭐", x + 201, y + 138);
     ctx.fillStyle = "#24304d";
     ctx.font = "900 36px 'Noto Sans SC',sans-serif";
-    ctx.fillText(pl.name + (pl.id === myId ? "（我）" : ""), x + 132, y + 192);
+    ctx.fillText(pl.name + (pl.id === myId ? "（我）" : ""), x + 201, y + 192);
     ctx.font = "700 28px 'Noto Sans SC',sans-serif";
     ctx.fillStyle = "#52607d";
     ctx.fillText("❤️ " + pl.fans + " 粉丝 · 📸 " + pl.photos +
-                 " · 💫×" + pl.ugly, x + 132, y + 234);
+                 " · 💫×" + pl.ugly, x + 201, y + 234);
   }
   var a = document.createElement("a");
   a.href = c.toDataURL("image/png");
-  a.download = "黑历史九宫格.png";
+  a.download = "黑历史四宫格.png";
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -23516,8 +23468,8 @@ GAME_IMPL.paparazzi = function(seed){
     +   '</div>'
     + '</div>'
     + '<div class="beast-status" id="papa-status">跑进金色聚光灯，点「摆 Pose」涨粉丝！</div>'
-    + '<p class="hint" style="text-align:center">8 人同场（AI 补满）。<b>长按快门</b>蓄力扩大拍摄扇形，松开闪光：拍中<b>正脸</b>的人定身 2.5 秒并抢走约三分之一粉丝（上限 40），背对镜头拍不到——在聚光灯里记得背对狗仔！<br>'
-    + '聚光灯每 13 秒刷新，摆 Pose 时涨粉 2.6 倍但不能移动。 <b>2 分半</b>后粉丝最多获胜，结算生成黑历史九宫格海报。<br>'
+    + '<p class="hint" style="text-align:center">4 人同场（真人优先，AI 只补位到 4 人）。<b>长按快门</b>蓄力扩大拍摄扇形，松开闪光：拍中<b>正脸</b>的人定身 2.5 秒并抢走约三分之一粉丝（上限 40），背对镜头拍不到——在聚光灯里记得背对狗仔！<br>'
+    + '聚光灯每 13 秒刷新，摆 Pose 时涨粉 2.6 倍但不能移动。 <b>2 分半</b>后粉丝最多获胜，结算生成黑历史四宫格海报。<br>'
     + '键盘：WASD 移动 · 按住空格蓄力快门 · J 摆 Pose</p>';
   var stage = $("papa-stage");
   if(typeof THREE === "undefined"){
@@ -23654,8 +23606,8 @@ GAME_IMPL.paparazzi = function(seed){
 <script>
 "use strict";
 /* ================================================================
-   多米诺拆迁队 (domino) — 连锁反应. 12 人同处一座易碎积木
-   浮空岛（AI 补满）。每回合 10 秒秘密布置期：在脚下放弹簧、
+   多米诺拆迁队 (domino) — 连锁反应. 4 人同处一座易碎积木
+   浮空岛（真人优先，AI 只补位到 4）。每回合 10 秒秘密布置期：在脚下放弹簧、
    炸药桶、滑油或磁铁（每人 2 个，别人看不见）；倒计时结束
    机关同时引爆，爆炸会延迟引爆邻近机关形成多米诺连锁，
    积木地板被炸塌，掉下去的人出局本回合。完全不考手速，
@@ -23664,7 +23616,7 @@ GAME_IMPL.paparazzi = function(seed){
    traps stay secret.
    ================================================================ */
 var DOMI = {
-  ROUNDS: 6, PLACE_T: 10, BOOM_T: 8, R: 12.5, STAND_Y: 0.8,
+  ROUNDS: 6, PLACE_T: 10, BOOM_T: 8, R: 10.5, STAND_Y: 0.8,
   SPEED: 7.2, TILE: 2.5, TRAPS_PER_ROUND: 2
 };
 var DOMI_TRAPS = [
@@ -23704,8 +23656,8 @@ function domiInitSim(seed){
   var rng = mulberry32(seed || 1);
   var players = room.players.map(function(p, idx){
     var pl = partyPlayerBase(p, idx, rng);
-    var ang = idx / 12 * Math.PI * 2;
-    pl.x = Math.sin(ang) * 8.6; pl.z = Math.cos(ang) * 8.6;
+    var ang = idx / 4 * Math.PI * 2 + Math.PI / 4;
+    pl.x = Math.sin(ang) * 7.0; pl.z = Math.cos(ang) * 7.0;
     pl.y = DOMI.STAND_Y;
     pl.yaw = Math.atan2(-pl.x, -pl.z);
     pl.score = 0; pl.kos = 0; pl.alive = true; pl.selTrap = 1;
@@ -23717,15 +23669,15 @@ function domiInitSim(seed){
                     "阿黄", "小白"];
   var extraColors = ["#a55eea", "#20bf6b", "#3867d6", "#fd79a8",
                      "#fa8231", "#0fb9b1", "#eccc68", "#dfe4ea"];
-  for(var ei = players.length; ei < 12; ei++){
+  for(var ei = players.length; ei < 4; ei++){
     var extra = partyPlayerBase(
       {id: "domibot" + ei,
-       name: extraNames[ei - 2] || "AI选手",
-       color: extraColors[(ei - 2) % extraColors.length], bot: true},
+       name: extraNames[ei % extraNames.length],
+       color: extraColors[ei % extraColors.length], bot: true},
       ei, rng);
-    var eAng = ei / 12 * Math.PI * 2;
-    extra.x = Math.sin(eAng) * 8.6;
-    extra.z = Math.cos(eAng) * 8.6;
+    var eAng = ei / 4 * Math.PI * 2 + Math.PI / 4;
+    extra.x = Math.sin(eAng) * 7.0;
+    extra.z = Math.cos(eAng) * 7.0;
     extra.y = DOMI.STAND_Y;
     extra.yaw = Math.atan2(-extra.x, -extra.z);
     extra.score = 0; extra.kos = 0; extra.alive = true;
@@ -23938,8 +23890,8 @@ function domiStartRound(sim){
   sim.tiles = domiTiles(sim.round);
   sim.players.forEach(function(pl, idx){
     pl.chainScoreRound = 0;
-    var ang = idx / 12 * Math.PI * 2 + sim.round * 0.4;
-    pl.x = Math.sin(ang) * 8.6; pl.z = Math.cos(ang) * 8.6;
+    var ang = idx / 4 * Math.PI * 2 + Math.PI / 4 + sim.round * 0.4;
+    pl.x = Math.sin(ang) * 7.0; pl.z = Math.cos(ang) * 7.0;
     pl.y = DOMI.STAND_Y;
     pl.vx = 0; pl.vy = 0; pl.vz = 0;
     pl.yaw = Math.atan2(-pl.x, -pl.z);
@@ -24464,7 +24416,7 @@ GAME_IMPL.domino = function(seed){
     +   '</div>'
     + '</div>'
     + '<div class="beast-status" id="domi-status">选好机关，走到想埋伏的位置点「放置」！</div>'
-    + '<p class="hint" style="text-align:center">12 人同处积木浮空岛（AI 补满），共 <b>6 回合</b>。每回合 <b>10 秒秘密布置</b>（每人 2 个机关：🌀弹簧弹飞 · 🧨炸药桶炸塌地板并连锁引爆邻近机关 · 🛢️滑油打滑 · 🧲磁铁吸人吸桶），倒计时结束<b>同时引爆</b>！<br>'
+    + '<p class="hint" style="text-align:center">4 人同处积木浮空岛（真人优先，AI 只补位到 4 人），共 <b>6 回合</b>。每回合 <b>10 秒秘密布置</b>（每人 2 个机关：🌀弹簧弹飞 · 🧨炸药桶炸塌地板并连锁引爆邻近机关 · 🛢️滑油打滑 · 🧲磁铁吸人吸桶），倒计时结束<b>同时引爆</b>！<br>'
     + '把人送下岛 +30 分，存活者每人 +10 分，炸塌积木也有分。布置靠预判，引爆后靠走位活命；同一格最多 2 个机关、自己的两个要隔开。<br>'
     + '键盘：WASD 移动 · 1-4 选机关 · 空格放置 · J 跳</p>';
   var stage = $("domi-stage");
@@ -24604,7 +24556,7 @@ GAME_IMPL.domino = function(seed){
 <script>
 "use strict";
 /* ================================================================
-   真假机器人 (robot) — 流水线大逃亡. 所有玩家（AI 补满 8 名
+   真假机器人 (robot) — 流水线大逃亡. 所有玩家（真人优先，AI 只补位到 4 名
    间谍）混入一群动作完全一致的 NPC 机器人队列。流水线每隔
    几秒发出指令（向左跳 / 举起双手 / 原地转圈），质检员扫描
    瞬间必须和 NPC 做完全一致的动作——慢半拍、做错或没做，
@@ -24662,10 +24614,11 @@ function roboInitSim(seed){
   var extraNames = ["阿紫", "小绿", "大蓝", "小粉", "阿橙", "小青"];
   var extraColors = ["#a55eea", "#20bf6b", "#3867d6", "#fd79a8",
                      "#fa8231", "#0fb9b1"];
-  for(var ei = players.length; ei < 8; ei++){
+  /* 4 spies: humans first, AI only fills up to 4 */
+  for(var ei = players.length; ei < 4; ei++){
     players.push(makePlayer(
-      {id: "robobot" + ei, name: extraNames[ei - 2] || "AI间谍",
-       color: extraColors[(ei - 2) % extraColors.length], bot: true},
+      {id: "robobot" + ei, name: extraNames[ei % extraNames.length],
+       color: extraColors[ei % extraColors.length], bot: true},
       ei, true));
   }
   var sim = {
@@ -25351,7 +25304,7 @@ GAME_IMPL.robot = function(seed){
     +   '<div class="robo-actions">' + cmdBtns + '</div>'
     + '</div>'
     + '<div class="beast-status" id="robo-status">等流水线指令，扫描瞬间和机器人做一样的动作！</div>'
-    + '<p class="hint" style="text-align:center">8 名间谍混入 NPC 机器人队列（AI 补满）。指令出现后有扫描倒计时，<b>在扫描瞬间</b>按下对应动作按钮：越准分越高，慢半拍、做错或没做会被机械臂夹走扣 1 颗心，3 心出局。<br>'
+    + '<p class="hint" style="text-align:center">4 名间谍混入 NPC 机器人队列（真人优先，AI 只补位到 4 人）。指令出现后有扫描倒计时，<b>在扫描瞬间</b>按下对应动作按钮：越准分越高，慢半拍、做错或没做会被机械臂夹走扣 1 颗心，3 心出局。<br>'
     + '没有指令时<b>点一下舞台</b>偷偷破坏零件 +5 分（下轮完美窗变窄），但破坏要 1.8 秒，指令来了赶紧收手——扫描时还在破坏会被抓现行！存活到最后每颗心 +15 分。<br>'
     + '键盘：←/A 向左跳 · ↑/W 举手 · →/D 转圈 · 空格破坏零件</p>';
   var stage = $("robo-stage");
@@ -25502,7 +25455,7 @@ GAME_IMPL.robot = function(seed){
    粘起比自己小的杂物变大；体积更小的对手会被粘在球体表面
    当人肉护盾，被粘住的玩家疯狂点击挣脱，或者推摇杆反方向
    滚动来绑架大球的方向。大球相撞时零件和玩家炸开。
-   全屏摇杆 + 冲刺键。Host-authoritative, AI fill to 8 balls.
+   全屏摇杆 + 冲刺键。Host-authoritative, AI fill to 6 balls.
    平衡机制（防一家独大、给最后一名反超机会）：
    👑 王冠诅咒 — 第一名戴上王冠：跑得慢、冲刺冷却翻倍、吃东西
       不长肉，还每隔几秒掉一块零件在身后，全场追着捡；
@@ -25531,7 +25484,7 @@ function snowRadius(pl){
   return Math.min(SNOW.MAX_R,
     Math.sqrt(SNOW.START_R * SNOW.START_R + pl.mass * 0.55));
 }
-/* rank + 👑/🔥 flags, recomputed every tick (8 balls, cheap) */
+/* rank + 👑/🔥 flags, recomputed every tick (6 balls, cheap) */
 function snowRankUpdate(sim){
   var live = sim.players.filter(function(pl){ return !pl.gone; });
   var sorted = live.slice().sort(function(a, b){
@@ -25638,7 +25591,7 @@ function snowInitSim(seed){
   var rng = mulberry32(seed || 1);
   function makePlayer(p, idx, virtual){
     var pl = partyPlayerBase(p, idx, rng);
-    var ang = idx / 8 * Math.PI * 2;
+    var ang = idx / 6 * Math.PI * 2;
     pl.x = Math.sin(ang) * 11; pl.z = Math.cos(ang) * 11;
     pl.y = SNOW.START_R;
     pl.yaw = Math.atan2(-pl.x, -pl.z);
@@ -25656,10 +25609,11 @@ function snowInitSim(seed){
   var extraNames = ["阿紫", "小绿", "大蓝", "小粉", "阿橙", "小青"];
   var extraColors = ["#a55eea", "#20bf6b", "#3867d6", "#fd79a8",
                      "#fa8231", "#0fb9b1"];
-  for(var ei = players.length; ei < 8; ei++){
+  /* 6 balls: humans first, AI only fills up to 6 */
+  for(var ei = players.length; ei < 6; ei++){
     players.push(makePlayer(
-      {id: "snowbot" + ei, name: extraNames[ei - 2] || "AI选手",
-       color: extraColors[(ei - 2) % extraColors.length], bot: true},
+      {id: "snowbot" + ei, name: extraNames[ei % extraNames.length],
+       color: extraColors[ei % extraColors.length], bot: true},
       ei, true));
   }
   var sim = {
@@ -26657,7 +26611,7 @@ GAME_IMPL.snowball = function(seed){
     +   '</div>'
     + '</div>'
     + '<div class="beast-status" id="snow-status">推摇杆滚动，粘起比你小的杂物！</div>'
-    + '<p class="hint" style="text-align:center">8 颗史莱姆球同场（AI 补满）。粘杂物变大：🪑椅子 → 桌子 → 路灯 → 🚗汽车。<b>比你小的对手会被粘在球表面当护盾</b>；被粘住就<b>疯狂点「挣脱」</b>，或推摇杆往反方向滚来绑架大球的方向！<br>'
+    + '<p class="hint" style="text-align:center">6 颗史莱姆球同场（真人优先，AI 只补位到 6 颗）。粘杂物变大：🪑椅子 → 桌子 → 路灯 → 🚗汽车。<b>比你小的对手会被粘在球表面当护盾</b>；被粘住就<b>疯狂点「挣脱」</b>，或推摇杆往反方向滚来绑架大球的方向！<br>'
     + '👑<b>王冠诅咒</b>：第一名跑得慢、冲刺冷却翻倍、吃东西不长肉、零件一直掉在身后——<b>冲刺撞他能撞掉一地零件</b>，追着捡！<br>'
     + '🔥<b>逆袭之火</b>：最后一名跑得快、能吃大一号杂物且长肉加倍、挣脱更快，还能<b>冲刺撞任何大球抢零件</b>；⭐逆袭星星每 28 秒掉在最后一名附近，吃掉暴涨！<br>'
     + '大小相近的大球相撞会把零件和玩家炸开，最后 30 秒决战围攻第一名。 <b>3 分钟</b>后最大的雪球获胜。<br>'
