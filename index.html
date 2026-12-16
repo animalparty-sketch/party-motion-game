@@ -448,7 +448,7 @@ input{font-family:inherit}
 .elev-other{display:flex;flex-direction:column;align-items:center;gap:2px;width:92px;
   background:linear-gradient(180deg,rgba(38,44,96,.92),rgba(16,18,56,.92));
   border:2px solid #454d96;border-radius:10px;padding:4px 6px 5px;
-  font-size:11px;font-weight:800;color:var(--ink);transition:background .2s,box-shadow .2s}
+  font-size:11px;font-weight:800;color:#f4f6ff;transition:background .2s,box-shadow .2s}
 .elev-mini-doors{position:relative;width:46px;height:32px;border:2px solid #565fb0;border-radius:4px;overflow:hidden;background:#0d0f2b;flex:none}
 .elev-mini-doors .md-l,.elev-mini-doors .md-r{position:absolute;top:0;bottom:0;width:50%;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 5px),linear-gradient(90deg,#7c86b8,#aeb8dd 45%,#6d76a8);
@@ -465,11 +465,11 @@ input{font-family:inherit}
 .elev-mini.closing .elev-mini-light{background:#ffb347;box-shadow:0 0 7px rgba(255,179,71,.95);animation:elevWarnPulse .4s ease-in-out infinite alternate}
 .elev-mini.closed .elev-mini-light{background:#ff5b6e;box-shadow:0 0 5px rgba(255,91,110,.7)}
 .elev-mini.sitout .elev-mini-light{background:#ff8c42;box-shadow:0 0 6px rgba(255,140,66,.9)}
-.elev-mini-floor{position:absolute;bottom:1px;right:3px;font-size:8px;font-weight:900;color:#ffd32a;z-index:2;text-shadow:0 1px 0 rgba(0,0,0,.6)}
-.elev-mini-name{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.elev-mini-floor{position:absolute;bottom:1px;right:3px;font-size:9px;font-weight:900;color:#ffd32a;z-index:2;text-shadow:0 1px 0 rgba(0,0,0,.7)}
+.elev-mini-name{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;color:#ffffff;text-shadow:0 1px 0 rgba(0,0,0,.55)}
 .elev-mini-dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:6px;max-width:76px}
 .elev-mini-dots i{width:6px;height:6px;border-radius:50%;background:#ffd32a;border:1px solid #2b2118;display:inline-block}
-.elev-mini-score{line-height:1.15;white-space:nowrap}
+.elev-mini-score{line-height:1.2;white-space:nowrap;font-size:12px;font-weight:900;color:#ffe9a8;text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .elev-other.flash-good{background:linear-gradient(180deg,rgba(24,110,52,.95),rgba(14,70,34,.95));box-shadow:0 0 14px rgba(93,255,143,.55)}
 .elev-other.flash-bad{background:linear-gradient(180deg,rgba(140,22,36,.95),rgba(90,12,24,.95));box-shadow:0 0 14px rgba(255,91,110,.55)}
 .elev-actions{position:absolute;right:16px;bottom:44px;z-index:17;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
@@ -488,6 +488,7 @@ input{font-family:inherit}
 .elev-warn{top:92px}
 .elev-others{right:104px}
 .elev-other{width:74px;font-size:10px;padding:3px 4px 4px}
+.elev-mini-score{font-size:11px}
 .elev-mini-doors{width:38px;height:26px}
 .elev-mini-dots{max-width:62px}
 .elev-mini-dots i{width:5px;height:5px}}
@@ -27500,13 +27501,14 @@ var ELEV = {
   TIMEOUT_SIDE_LATE: 7.5, TRAVEL: 1.4, LATE_FROM: 8,
   PERFECT_WIN: 0.4, HUMAN_PTS: 10, GOLDEN_PTS: 25, ELDER_PTS: 15,
   SHUTOUT_PTS: 5, MONSTER_PTS: -15, AMBUSH_PTS: -10, PERFECT_PTS: 3,
-  CLOSE_BASE: 0.25, JAM_EXTRA: 0.5, OVERLOAD_FROM: 8,
+  CLOSE_BASE: 0.20, JAM_EXTRA: 0.5, OVERLOAD_FROM: 8,
   OVERLOAD_PER: 0.15, SCORE_CAP: 250, SABOTAGE_USES: 2,
   /* mimic reveal fairness: tell at 45% of the walk (65% late-game),
      post-reveal walk slows to x0.8 speed, with a raw post-reveal
-     window floor so the press window stays >= 1.4s after base delay */
+     window floor so the press window stays >= 1.45s after the
+     0.20s base close delay (1.67 raw absorbs 2dp rounding) */
   MIMIC_TELL: 0.45, MIMIC_TELL_LATE: 0.65, MIMIC_SLOW: 0.8,
-  MIMIC_MIN_WINDOW: 1.65,
+  MIMIC_MIN_WINDOW: 1.67,
   AI_REACT: {easy: [0.36, 0.70], normal: [0.26, 0.52], hard: [0.17, 0.33]},
   /* misread rates nudged up in v22.3: the fairer reveal window made
      bots near-perfect, so bots misjudge slightly more often to keep
@@ -27544,6 +27546,32 @@ function elevMimicTiming(walk, ratio){
                      ELEV.MIMIC_MIN_WINDOW);
   return {tellT: beastRound2(tell), t: beastRound2(tell + rem),
           walkT: beastRound2(walk)};
+}
+/* v22.4 reveal guarantees, applied to every stop after the
+   late-game recompute: (a) reveal->boarding press window after the
+   base close delay is always >= 1.45s; (b) with passengers aboard
+   the reveal happens no later than 0.3s after the first passenger
+   boards; (c) the save-everyone press window (last passenger
+   boarded -> latest safe press) is always >= 0.8s. Extends the
+   mimic's boarding time (never the passengers') when needed. */
+function elevFixMimicWindows(enc, ratio){
+  var pass = elevPassengers(enc);
+  enc.figs.forEach(function(f){
+    if(f.type !== "mimic") return;
+    if(pass.length){
+      var firstP = Math.min.apply(null, pass.map(function(p){ return p.t; }));
+      var lastP = Math.max.apply(null, pass.map(function(p){ return p.t; }));
+      if(f.tellT > firstP + 0.3){
+        f.tellT = beastRound2(firstP + 0.3);
+        f.walkT = beastRound2(f.tellT / ratio);
+      }
+      var need = Math.max(f.tellT + ELEV.MIMIC_MIN_WINDOW,
+                          lastP + 0.8 + ELEV.CLOSE_BASE);
+      if(f.t < need) f.t = beastRound2(need);
+    } else if(f.t - f.tellT < ELEV.MIMIC_MIN_WINDOW){
+      f.t = beastRound2(f.tellT + ELEV.MIMIC_MIN_WINDOW);
+    }
+  });
 }
 function elevIsMonsterFig(f){ return f.type === "mimic" || f.type === "monster"; }
 function elevIsPassengerFig(f){ return !elevIsMonsterFig(f); }
@@ -27585,7 +27613,10 @@ function elevBuildSeq(rng){
   }
   function mimic(){ return enc("mimic", [mimicFig(2.4 + rng() * 1.1)]); }
   function mixed(){
-    var mt = 3.3 + rng() * 0.3;
+    /* mimic walks slower than the reals (boards ~4.4s vs reals
+       2.3/2.95) so its reveal lands before the first real boards
+       and the save-both press window stays >= 0.8s (v22.4) */
+    var mt = 3.85 + rng() * 0.15;
     return enc("mixed", [F("human", 2.3), F("human", 2.95), mimicFig(mt)]);
   }
   function nervous(){
@@ -27756,6 +27787,8 @@ function elevStartStop(sim){
     });
     enc.timeout = enc.sideT ? ELEV.TIMEOUT_SIDE_LATE : ELEV.TIMEOUT_LATE;
   } else enc.timeout = ELEV.TIMEOUT;
+  elevFixMimicWindows(enc, sim.stopIdx >= ELEV.LATE_FROM
+    ? ELEV.MIMIC_TELL_LATE : ELEV.MIMIC_TELL);
   /* random stop events (host-seeded, same for everyone) */
   enc.event = "";
   enc.flickerT = 0;
