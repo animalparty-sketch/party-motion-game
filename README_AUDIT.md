@@ -1,2 +1,19 @@
-# Audit
-13 games, AI caps updated. Base64 stripped, line numbers preserved.
+# 体感派对小游戏 — 14关电梯版审核包
+
+- 线上：https://animalparty-sketch.github.io/party-motion-game/
+- 仓库：https://github.com/animalparty-sketch/party-motion-game （main, commit dc2b5ba, 2026-12-16 17:10 +08 "14 levels elevator"，Pages 17:11 上线验证）
+- 原始 index.html：3,398,582 字节，27,366 行，SHA-256 7dd5193ed75ecbfce5e10816b6886a3beb0b6f3f475f8752f057f76263deb342
+- 本包 index.audit.html：1,174,458 字节，行号与原始文件一致；15 处 base64 已替换为 [BASE64_STRIPPED_n_...chars] 占位符，其余代码未改。
+
+## 当前 14 关（按排名）
+1 兽人擂台 / 2 谁是真人 / 3 糖果障碍竞速 / 4 最后的电梯 / 5 抢地盘 / 6 骗子马戏 / 7 狗仔大乱斗 / 8 合体大雪球 / 9 盲盒规则制造机 / 10 湖上钓鱼 / 11 绝对安静·声控大劫案 / 12 多米诺拆迁队 / 13 真假机器人 / 14 甩巴掌对决
+
+- 最后的电梯取自用户 v226 包完整移植：12 站救动物、伪装怪、连击、超载、捣乱、AI 与联机同步。
+- 带入 v226 真假机器人网络延迟补偿（上限 0.15 秒）。
+- AI 填充：狗仔/盲盒/多米诺/真假机器人共 4 人，合体大雪球共 6 人。
+- 局长：短程 5 / 标准 8 / 全程 14 关。
+- 低分 8 关已删除（疯狂摇晃/倾斜吃星/反应抢拍/节奏挥拍/躲大锤/接金币/气球吹大/敲地鼠），源码中名称计数均为 0。
+
+## 未验证
+- 真机双手机联机：电梯客人同步、RTT 补偿体感、iPhone Safari 加入/全屏均未真机确认（仅 headless/探针验证）。
+- 仓库内 index.audit.html / README_AUDIT.md 仍是 2026-12-16 15:34 的 13 关版，落后本版；本包即为待同步的 14 关版。

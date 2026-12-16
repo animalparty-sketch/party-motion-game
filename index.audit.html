@@ -13,8 +13,8 @@
 <title>体感派对小游戏</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="data:stripped"></script>
-<script src="data:stripped"></script>
+<script src="data:application/javascript;base64,[BASE64_STRIPPED_1_123820chars]"></script>
+<script src="data:application/javascript;base64,[BASE64_STRIPPED_2_1153936chars]"></script>
 <style>
 :root{
   --bg:#14173d; --bg2:#1b1f52; --card:#232861; --card2:#2a2f73;
@@ -1486,6 +1486,325 @@ body.pseudo-fs #chat-drawer{
   :is(:fullscreen,body.landscape-game,body.pseudo-fs) .score-line{margin-right:272px}
   :is(:fullscreen,body.landscape-game,body.pseudo-fs) #chat-fab{top:64px}
 }
+/* ---------- last elevator ---------- */
+.elev-stage{background:radial-gradient(120% 90% at 50% 0%,#1c2152 0%,#0d0f2b 60%,#07081c 100%)}
+/* stop banner sits BELOW the floor-display pill (pill occupies the
+   top ~34px at z10) and above the doors/frame, so the stop text is
+   never clipped by the pill */
+#elev-banner{top:54px;z-index:21;max-width:min(92%,560px)}
+.elev-scene{position:absolute;inset:0;overflow:hidden}
+.elev-scene.shake-sm{animation:elevShakeSm .28s}
+.elev-scene.shake-lg{animation:elevShakeLg .5s}
+@keyframes elevShakeSm{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-3px,-1px)}}
+@keyframes elevShakeLg{0%,100%{transform:translate(0,0)}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-7px,-4px)}60%{transform:translate(6px,4px)}80%{transform:translate(-3px,2px)}}
+/* corridor with perspective depth */
+.elev-corridor{position:absolute;left:50%;top:7%;width:min(440px,88%);height:76%;transform:translateX(-50%);
+  background:linear-gradient(180deg,#04051a 0%,#10143c 52%,#1e2560 100%);
+  border:3px solid #3a3f8a;border-radius:10px;overflow:hidden;transition:filter .12s}
+.elev-corridor.flicker{filter:brightness(.45) saturate(.6)}
+.elev-corridor.lobby{background:linear-gradient(180deg,#3a2c10 0%,#6b4d16 55%,#a87c2a 100%)}
+.elev-wall-l,.elev-wall-r{position:absolute;top:0;bottom:0;width:27%;z-index:1;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 2px,transparent 2px 46px),linear-gradient(90deg,#232a5e,#141743)}
+.elev-wall-l{left:0;clip-path:polygon(0 0,100% 9%,100% 91%,0 100%)}
+.elev-wall-r{right:0;clip-path:polygon(0 9%,100% 0,100% 100%,0 91%);background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 2px,transparent 2px 46px),linear-gradient(270deg,#232a5e,#141743)}
+.elev-lightstrip{position:absolute;left:50%;top:0;width:34%;height:9px;transform:translateX(-50%);z-index:1;
+  background:linear-gradient(180deg,#fff3c4,#ffd76a);border-radius:0 0 8px 8px;box-shadow:0 6px 26px rgba(255,215,106,.55);
+  animation:elevStripFlicker 4.5s infinite}
+@keyframes elevStripFlicker{0%,93%,100%{opacity:1}94%{opacity:.55}95%{opacity:1}97%{opacity:.7}}
+.elev-corridor.flicker .elev-lightstrip{animation:none;opacity:.25}
+.elev-floortiles{position:absolute;left:50%;bottom:0;width:120%;height:34%;transform:translateX(-50%);z-index:1;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 2px,transparent 2px 26px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 34px),linear-gradient(180deg,#2b3268,#141743);
+  clip-path:polygon(32% 0,68% 0,100% 100%,0 100%);border-top:2px solid #454d96}
+.elev-lightwedge{position:absolute;left:50%;top:0;bottom:0;width:52%;transform:translateX(-50%);z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,211,106,.16),rgba(255,211,106,.03));clip-path:polygon(36% 0,64% 0,100% 100%,0 100%);transition:opacity .2s}
+.elev-vignette{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(90% 80% at 50% 45%,transparent 55%,rgba(0,0,10,.55) 100%)}
+/* golden passenger light spill: warm gold wash over the corridor */
+.elev-goldspill{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(70% 60% at 50% 55%,rgba(255,211,106,.5),rgba(255,180,40,.18) 55%,transparent 78%)}
+.elev-goldspill.on{opacity:1;animation:elevGoldSpill 0.9s ease-in-out infinite alternate}
+@keyframes elevGoldSpill{from{opacity:.75}to{opacity:1}}
+.elev-corridor.goldrush{box-shadow:inset 0 0 34px rgba(255,211,106,.55)}
+.elev-corridor.goldrush .elev-lightwedge{background:linear-gradient(180deg,rgba(255,211,106,.4),rgba(255,180,40,.12))}
+.elev-side-door{position:absolute;left:3.5%;top:32%;width:16%;height:46%;z-index:2;
+  background:linear-gradient(90deg,#2a3168,#1b2050);border:3px solid #454d96;border-radius:5px;
+  transform-origin:left center;transition:transform .4s cubic-bezier(.3,1.4,.5,1),background .4s;box-shadow:inset 0 0 0 3px rgba(255,255,255,.05)}
+.elev-side-door::after{content:"";position:absolute;right:7px;top:52%;width:8px;height:8px;border-radius:50%;background:#ffd32a;border:2px solid #2b2118}
+.elev-side-door.open{transform:perspective(320px) rotateY(-74deg);background:linear-gradient(90deg,#7a5c14,#4a3f14);box-shadow:8px 0 24px rgba(255,211,106,.35)}
+.elev-vent{position:absolute;left:50%;top:1.5%;width:22%;height:7%;transform:translateX(-50%);z-index:3;
+  background:repeating-linear-gradient(90deg,#3a3f8a 0 4px,#232a5e 4px 9px);border:2px solid #454d96;border-radius:4px}
+.elev-vent.crack{animation:elevVentShake .12s infinite}
+.elev-vent.crack::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(0,0,0,.85) 47%,transparent 52%),linear-gradient(60deg,transparent 58%,rgba(0,0,0,.8) 62%,transparent 67%)}
+@keyframes elevVentShake{0%{transform:translateX(-52%) rotate(-1.5deg)}50%{transform:translateX(-48%) rotate(1.5deg)}100%{transform:translateX(-52%) rotate(-1.5deg)}}
+.elev-dust{position:absolute;left:50%;top:8%;width:26%;height:10%;transform:translateX(-50%);z-index:4;pointer-events:none;opacity:0;
+  background:radial-gradient(50% 60% at 50% 40%,rgba(200,190,160,.5),transparent 70%)}
+.elev-dust.puff{animation:elevDust .7s ease-out}
+@keyframes elevDust{0%{opacity:0;transform:translateX(-50%) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1.5) translateY(14px)}}
+/* figures */
+.elev-figs{position:absolute;inset:0;z-index:3}
+.elev-fig,.elev-ambush{position:absolute;width:88px;height:128px;margin-left:-44px;pointer-events:none;will-change:transform,left,bottom}
+.elev-ambush{left:50%;top:0;display:none;z-index:6}
+.elev-fig svg,.elev-ambush svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
+.elev-fig .a-shadow{animation:elevShadow .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes elevShadow{from{transform:scaleX(1);opacity:.38}to{transform:scaleX(.86);opacity:.28}}
+.elev-fig.running .a-shadow,.elev-fig.swift .a-shadow{animation-duration:.22s}
+.elev-fig .a-bob{animation:elevBob .5s ease-in-out infinite alternate}
+.elev-fig.running .a-bob{animation:elevRunBob .22s ease-in-out infinite alternate}
+.elev-fig.swift .a-bob{animation:elevRunBob .3s ease-in-out infinite alternate}
+.elev-fig.elder .a-bob{animation-duration:.9s}
+@keyframes elevBob{from{transform:translateY(0) rotate(-1.4deg)}to{transform:translateY(-3.4px) rotate(1.4deg)}}
+@keyframes elevRunBob{from{transform:translateY(0) rotate(4.5deg)}to{transform:translateY(-5px) rotate(7.5deg)}}
+/* walk cycle: legs + arms alternate, ears/tail lag behind */
+.elev-fig .a-leg,.elev-fig .a-arm{transform-box:fill-box;transform-origin:50% 4%}
+.elev-fig .a-leg-l{animation:elevStepA .5s ease-in-out infinite alternate}
+.elev-fig .a-leg-r{animation:elevStepB .5s ease-in-out infinite alternate}
+.elev-fig .a-arm-l{animation:elevStepB .5s ease-in-out infinite alternate}
+.elev-fig .a-arm-r{animation:elevStepA .5s ease-in-out infinite alternate}
+@keyframes elevStepA{from{transform:rotate(13deg)}to{transform:rotate(-13deg)}}
+@keyframes elevStepB{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+.elev-fig.running .a-leg-l,.elev-fig.running .a-leg-r,.elev-fig.running .a-arm-l,.elev-fig.running .a-arm-r{animation-duration:.22s}
+.elev-fig.swift .a-leg-l,.elev-fig.swift .a-leg-r,.elev-fig.swift .a-arm-l,.elev-fig.swift .a-arm-r{animation-duration:.3s}
+.elev-fig.elder .a-leg-l,.elev-fig.elder .a-leg-r,.elev-fig.elder .a-arm-l,.elev-fig.elder .a-arm-r{animation-duration:.9s}
+.elev-fig.scared .a-arm-l{animation:elevFlailA .18s ease-in-out infinite alternate}
+.elev-fig.scared .a-arm-r{animation:elevFlailB .18s ease-in-out infinite alternate}
+@keyframes elevFlailA{from{transform:rotate(38deg)}to{transform:rotate(-30deg)}}
+@keyframes elevFlailB{from{transform:rotate(-38deg)}to{transform:rotate(30deg)}}
+.elev-fig .a-ear{transform-box:fill-box;transform-origin:50% 96%;animation:elevEarLag .5s ease-in-out -.14s infinite alternate}
+@keyframes elevEarLag{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.elev-fig.sp-rabbit .a-ear{animation-name:elevEarFlop}
+@keyframes elevEarFlop{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-1.5px)}}
+.elev-fig.running .a-ear,.elev-fig.swift .a-ear{animation-duration:.24s}
+.elev-fig .a-tail{transform-box:fill-box;transform-origin:12% 88%;animation:elevTailWag .62s ease-in-out -.1s infinite alternate}
+@keyframes elevTailWag{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+.elev-fig.running .a-tail{animation-duration:.26s}
+/* expression layers */
+.elev-fig .a-head,.elev-fig .a-eye-n,.elev-fig .a-eye-l-n,.elev-fig .a-eye-r-n,.elev-fig .a-brow,.elev-fig .a-maw,.elev-fig .a-jaw,.elev-fig .a-neck,.elev-fig .a-face,.elev-fig .a-body-g,.elev-fig .a-mouth-n,.elev-fig .a-mouth-happy,.elev-fig .a-mouth-scared{transition:transform .22s cubic-bezier(.3,1.6,.5,1),opacity .16s;transform-box:fill-box;transform-origin:center}
+.elev-fig .a-eye-happy,.elev-fig .a-eye-scared,.elev-fig .a-mouth-happy,.elev-fig .a-mouth-scared,.elev-fig .a-mouth-nerv,.elev-fig .a-extra-eyes,.elev-fig .a-eye-red,.elev-fig .a-lid,.elev-fig .a-maw,.elev-fig .a-spiral{opacity:0;transition:opacity .14s}
+.elev-fig .a-neck{opacity:0;transform-origin:50% 100%}
+.elev-fig .a-teeth{opacity:0;transition:opacity .15s}
+.elev-fig .a-blush{transition:opacity .2s}
+.elev-fig.happy .a-eye-n,.elev-fig.scared .a-eye-n{opacity:0}
+.elev-fig.happy .a-eye-happy{opacity:1}
+.elev-fig.happy .a-mouth-n,.elev-fig.scared .a-mouth-n,.elev-fig.nervous-shake .a-mouth-n{opacity:0}
+.elev-fig.happy .a-mouth-happy{opacity:1}
+.elev-fig.happy .a-blush{opacity:.85}
+.elev-fig.scared .a-eye-scared{opacity:1}
+.elev-fig.scared .a-mouth-scared{opacity:1}
+.elev-fig.nervous-shake .a-mouth-nerv{opacity:1}
+.elev-fig.nervous-shake .a-eye-n{animation:elevGlance .7s ease-in-out infinite alternate}
+@keyframes elevGlance{from{transform:translateX(-1.6px)}to{transform:translateX(1.6px)}}
+.elev-fig.elder .a-lid{opacity:1}
+.elev-fig.elder .a-eye-n{transform:scaleY(.62)}
+/* sweat drops drip when nervous or scared */
+.elev-fig .a-sweat{opacity:0;transition:opacity .2s}
+.elev-fig.nervous-shake .a-sweat,.elev-fig.scared .a-sweat{opacity:1}
+.elev-fig.nervous-shake .a-sweat path,.elev-fig.scared .a-sweat path{animation:elevDrip .55s ease-in infinite}
+.elev-fig .a-sweat path:nth-child(2){animation-delay:.18s}
+.elev-fig .a-sweat path:nth-child(3){animation-delay:.34s}
+@keyframes elevDrip{0%{transform:translateY(0);opacity:1}70%{transform:translateY(4px);opacity:.9}100%{transform:translateY(6px);opacity:0}}
+/* boarded: settle inside the elevator, happy bounce, limbs rest */
+.elev-fig.inside{transition:left .35s ease,bottom .35s ease,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.elev-fig.inside .a-bob{animation:elevHappyBounce .5s ease-in-out infinite alternate}
+@keyframes elevHappyBounce{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-3.6px) rotate(2deg)}}
+.elev-fig.inside .a-leg-l,.elev-fig.inside .a-leg-r,.elev-fig.inside .a-arm-l,.elev-fig.inside .a-arm-r{animation:none}
+.elev-fig.inside .a-shadow{animation:none;opacity:.3}
+/* mimic tells */
+.elev-fig.told .a-ear{animation:none}
+.elev-fig.told .a-face{animation:elevGlitch .22s steps(2) 1}
+@keyframes elevGlitch{0%{transform:translate(0,0)}25%{transform:translate(-2.4px,1px) skewX(-4deg)}50%{transform:translate(2.4px,-1px) skewX(3deg)}75%{transform:translate(-1.4px,0)}100%{transform:translate(0,0)}}
+.elev-fig.told .a-brow-l{transform:rotate(26deg) translateY(1.5px)}
+.elev-fig.told .a-brow-r{transform:rotate(-26deg) translateY(1.5px)}
+.elev-fig.told .a-body-g{transform:scale(1.05)}
+.elev-fig.told.tell-0 .a-head{transform:rotate(42deg) translate(5px,-3px) scale(1.06)}
+.elev-fig.told.tell-0 .a-neck{opacity:1;transform:scaleY(2.3)}
+.elev-fig.told.tell-0 .a-ear-l{transform:rotate(-64deg) translateY(6px)}
+.elev-fig.told.tell-0 .a-spiral-l{opacity:1}
+.elev-fig.told.tell-0 .a-eye-l-n{opacity:0}
+.elev-fig.told.tell-0 .a-eye-r-n{transform:scale(1,.5)}
+.elev-fig.told.tell-1 .a-head{transform:scale(1.1,1.18) translateY(2px)}
+.elev-fig.told.tell-1 .a-maw{opacity:1;transform:scale(1.12)}
+.elev-fig.told.tell-1 .a-jaw{transform:translateY(5px) rotate(2deg)}
+.elev-fig.told.tell-1 .a-teeth{opacity:1}
+.elev-fig.told.tell-1 .a-eye-red{opacity:.92}
+.elev-fig.told.tell-1 .a-mouth-n{opacity:0}
+.elev-fig.told.tell-2 .a-face{transform:rotate(150deg) scale(1.12)}
+.elev-fig.told.tell-2 .a-spiral{opacity:1}
+.elev-fig.told.tell-2 .a-extra-eyes{opacity:1}
+.elev-fig.told.tell-2 .a-eye-n{opacity:0}
+.elev-fig.told.tell-2 .a-head{transform:rotate(-13deg) scale(1.08)}
+.elev-fig.nervous-shake .a-bob{animation:elevTremble .09s linear infinite}
+@keyframes elevTremble{0%{transform:translate(-1.5px,0)}50%{transform:translate(1.5px,-1px)}100%{transform:translate(-1.5px,0)}}
+.elev-fig.golden svg{filter:drop-shadow(0 0 9px rgba(255,211,106,.95)) drop-shadow(0 4px 3px rgba(0,0,0,.4));animation:elevGoldPulse .45s ease-in-out infinite alternate}
+@keyframes elevGoldPulse{from{filter:drop-shadow(0 0 7px rgba(255,211,106,.8)) brightness(1)}to{filter:drop-shadow(0 0 16px rgba(255,211,106,1)) brightness(1.18)}}
+.elev-fig.golden::before{content:"";position:absolute;left:50%;bottom:2%;width:130%;height:46%;transform:translateX(-50%);z-index:-1;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,211,106,.65),transparent 70%)}
+.elev-fig.golden::after{content:"✨ ✨ ✨";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:13px;white-space:nowrap;
+  text-shadow:0 0 8px rgba(255,211,106,.95);animation:elevGoldTrail .5s ease-in-out infinite alternate}
+@keyframes elevGoldTrail{from{opacity:.45;transform:translateX(-50%) translateY(0)}to{opacity:1;transform:translateX(-50%) translateY(-4px)}}
+.elev-fig .a-sparkle{opacity:0}
+.elev-fig.golden .a-sparkle{opacity:1;animation:elevSparkle 1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes elevSparkle{from{transform:scale(.6) rotate(0deg);opacity:.5}to{transform:scale(1.25) rotate(35deg);opacity:1}}
+.elev-fig.hop{animation:elevHop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes elevHop{0%{margin-bottom:0}35%{margin-bottom:16px}100%{margin-bottom:0}}
+.elev-fig.boarded{opacity:0;transform:translateX(-50%) scale(.35) translateY(26px) !important;transition:opacity .3s,transform .3s}
+.elev-fig.sad .a-head{transform:rotate(9deg) translateY(5px)}
+.elev-fig.sad .a-ear{animation:none}
+.elev-fig.sad .a-ear-l{transform:rotate(38deg) translateY(4px)}
+.elev-fig.sad .a-ear-r{transform:rotate(-38deg) translateY(4px)}
+.elev-fig.sad .a-mouth-n{transform:scaleY(-1)}
+.elev-fig.sad .a-blush{opacity:.15}
+.elev-fig.bonk{animation:elevBonk .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes elevBonk{0%{margin-left:-44px}30%{margin-left:-30px}55%{margin-left:-52px}75%{margin-left:-38px}100%{margin-left:-44px}}
+.elev-fig .a-bonk-stars{opacity:0}
+.elev-fig.bonk .a-bonk-stars{opacity:1}
+.elev-fig .a-alert{opacity:0;transform-box:fill-box;transform-origin:center}
+.elev-fig.told .a-alert{opacity:1;animation:elevAlert .3s cubic-bezier(.3,1.8,.5,1)}
+@keyframes elevAlert{from{transform:scale(.3)}to{transform:scale(1.15)}}
+/* shadow beast */
+.elev-fig.beast .a-arm,.elev-ambush .a-arm{transform-box:fill-box;transform-origin:50% 6%}
+.elev-fig.beast .a-arm-l{animation:elevReachA .6s ease-in-out infinite alternate}
+.elev-fig.beast .a-arm-r{animation:elevReachB .6s ease-in-out infinite alternate}
+.elev-fig.beast.lunging .a-arm-l,.elev-fig.beast.lunging .a-arm-r,.elev-ambush .a-arm-l,.elev-ambush .a-arm-r{animation-duration:.3s}
+@keyframes elevReachA{from{transform:rotate(-7deg)}to{transform:rotate(10deg) translateX(2px)}}
+@keyframes elevReachB{from{transform:rotate(7deg)}to{transform:rotate(-10deg) translateX(-2px)}}
+.elev-fig.beast .a-smoke-back,.elev-ambush .a-smoke-back{animation:elevSmokeSway 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 90%}
+@keyframes elevSmokeSway{from{transform:rotate(-2deg) scale(1)}to{transform:rotate(2deg) scale(1.05)}}
+.elev-fig.beast .a-puff,.elev-ambush .a-puff{animation:elevPuff 1.1s ease-out infinite}
+.elev-fig.beast .pf2,.elev-ambush .pf2{animation-delay:.35s}
+.elev-fig.beast .pf3,.elev-ambush .pf3{animation-delay:.7s}
+@keyframes elevPuff{0%{transform:translateY(0) scale(.7);opacity:.5}100%{transform:translateY(-9px) scale(1.35);opacity:0}}
+.elev-fig.beast.lunging .a-puff{animation-duration:.55s}
+.elev-fig.beast .a-core,.elev-ambush .a-core{animation:elevCorePulse .8s ease-in-out infinite alternate}
+@keyframes elevCorePulse{from{opacity:.55}to{opacity:1}}
+.elev-fig .a-pupil,.elev-ambush .a-pupil{transition:transform .18s ease}
+.elev-ambush .a-bob{animation:elevBob .18s ease-in-out infinite alternate}
+/* elevator frame + doors */
+.elev-frame{position:absolute;left:50%;top:4.5%;width:min(480px,94%);height:82%;transform:translateX(-50%);z-index:7;pointer-events:none;
+  border:5px solid #565fb0;border-radius:12px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.5)}
+.elev-frame::before,.elev-frame::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#dfe6ff,#6d76a8);border:1px solid #2b3268}
+.elev-frame::before{left:5px;top:5px}
+.elev-frame::after{right:5px;top:5px}
+.elev-display{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:7px;
+  background:linear-gradient(180deg,#1a1d3d,#0a0c24);border:3px solid #565fb0;border-radius:9px;padding:1px 14px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.elev-floor-sign{color:#ffd32a;font-weight:900;font-size:21px;font-family:"Baloo 2",sans-serif;text-shadow:0 0 8px rgba(255,211,42,.8);min-width:34px;text-align:center}
+.elev-floor-sign.pop{animation:elevFloorPop .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes elevFloorPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+.elev-arrow{color:#3a3f8a;font-size:15px;font-weight:900;transition:color .2s,text-shadow .2s}
+.elev-arrow.lit{color:#ff4757;text-shadow:0 0 9px rgba(255,71,87,.9)}
+.elev-inner-l,.elev-inner-r{position:absolute;top:4.5%;height:82%;width:6.5%;z-index:6;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 2px,transparent 2px 40px),linear-gradient(90deg,#3d447e,#232a5e)}
+.elev-inner-l{left:calc(50% - min(240px,47%));border-radius:10px 0 0 10px}
+.elev-inner-r{right:calc(50% - min(240px,47%));border-radius:0 10px 10px 0}
+.elev-door{position:absolute;top:4.5%;height:82%;width:23.5%;z-index:8;overflow:hidden;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px),linear-gradient(90deg,#7c86b8,#aeb8dd 38%,#8a93c4 55%,#6d76a8);
+  border:3px solid #454d96;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.elev-door::before{content:"";position:absolute;inset:9% 12%;border:2px solid rgba(43,50,104,.55);border-radius:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.elev-door::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 8%,#dfe6ff 0 3px,transparent 4px),radial-gradient(circle at 88% 8%,#dfe6ff 0 3px,transparent 4px),radial-gradient(circle at 12% 92%,#dfe6ff 0 3px,transparent 4px),radial-gradient(circle at 88% 92%,#dfe6ff 0 3px,transparent 4px)}
+.elev-door-l{left:26.5%;border-radius:8px 0 0 8px}
+.elev-door-r{right:26.5%;border-radius:0 8px 8px 0}
+.elev-door.gold{box-shadow:inset 0 0 0 3px #ffd32a,0 0 26px rgba(255,211,42,.95)}
+.elev-door.jam{animation:elevJam .14s linear infinite}
+@keyframes elevJam{0%{margin-left:0}50%{margin-left:2px}100%{margin-left:0}}
+.elev-seam-glow{position:absolute;left:50%;top:4.5%;height:82%;width:3px;transform:translateX(-50%);z-index:9;background:rgba(255,240,190,.0);transition:background .15s;pointer-events:none}
+.elev-seam-glow.on{background:rgba(255,240,190,.85);box-shadow:0 0 14px rgba(255,240,190,.9)}
+.elev-repair{position:absolute;inset:0;z-index:12;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  background:rgba(10,10,30,.82);color:#ffb3b3;font-weight:900;font-size:22px;text-align:center;animation:elevFlickerBg 1.1s steps(2) infinite}
+@keyframes elevFlickerBg{0%,100%{background:rgba(10,10,30,.82)}50%{background:rgba(26,10,20,.86)}}
+.elev-sparks{position:relative;width:120px;height:26px}
+.elev-sparks i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd32a;box-shadow:0 0 8px #ffd32a;animation:elevSparkFly .8s ease-out infinite}
+.elev-sparks i:nth-child(1){left:20%;animation-delay:0s}
+.elev-sparks i:nth-child(2){left:45%;animation-delay:.25s}
+.elev-sparks i:nth-child(3){left:65%;animation-delay:.5s}
+.elev-sparks i:nth-child(4){left:82%;animation-delay:.12s}
+@keyframes elevSparkFly{0%{transform:translate(0,10px) scale(1);opacity:1}100%{transform:translate(14px,-16px) scale(.2);opacity:0}}
+/* feedback overlays */
+.elev-flash{position:absolute;inset:0;z-index:14;pointer-events:none;opacity:0;background:radial-gradient(80% 70% at 50% 50%,transparent 40%,rgba(255,30,50,.55) 100%)}
+.elev-flash.on{animation:elevFlashRed .55s ease-out}
+@keyframes elevFlashRed{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.elev-floats{position:absolute;inset:0;z-index:15;pointer-events:none;overflow:hidden}
+.elev-float{position:absolute;transform:translateX(-50%);font-weight:900;font-family:"Baloo 2",sans-serif;white-space:nowrap;
+  text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35);animation:elevFloatUp 1.25s cubic-bezier(.2,.8,.4,1) forwards}
+.elev-float.pos{color:#5dff8f;font-size:26px}
+.elev-float.gold{color:#ffd32a;font-size:30px}
+.elev-float.goldbig{color:#ffd32a;font-size:38px;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 18px rgba(255,211,106,.9)}
+.elev-float.neg{color:#ff5b6e;font-size:28px}
+.elev-float.grey{color:#c9cede;font-size:18px}
+.elev-float.info{color:#fff;font-size:20px}
+@keyframes elevFloatUp{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.6)}18%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.12)}30%{transform:translateX(-50%) translateY(-6px) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-64px) scale(1)}}
+.elev-lunge{position:absolute;left:50%;top:44%;width:min(300px,62%);z-index:16;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+.elev-lunge.on{animation:elevLungeIn .8s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes elevLungeIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-4deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}38%{transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+.elev-smoke{position:absolute;inset:0;z-index:13;pointer-events:none;opacity:0;transition:opacity .18s;
+  background:radial-gradient(38% 30% at 30% 40%,rgba(190,196,215,.75),transparent 70%),radial-gradient(42% 34% at 68% 55%,rgba(170,178,200,.7),transparent 70%),radial-gradient(30% 26% at 50% 75%,rgba(200,205,225,.6),transparent 70%)}
+.elev-smoke.on{opacity:1;animation:elevSmokeDrift .6s linear}
+@keyframes elevSmokeDrift{from{background-position:0 0,0 0,0 0}to{background-position:18px -10px,-14px -8px,10px -12px}}
+.elev-combo{position:absolute;left:12px;top:96px;z-index:15;display:none;align-items:center;gap:4px;
+  background:rgba(16,18,56,.88);border:3px solid #ff8c42;border-radius:99px;padding:2px 12px;font-weight:900;color:#ffb347;font-size:17px}
+.elev-combo.show{display:flex}
+.elev-combo.pop{animation:elevComboPop .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes elevComboPop{0%{transform:scale(1.5) rotate(-4deg)}100%{transform:scale(1)}}
+.elev-warn{position:absolute;left:12px;top:136px;z-index:15;display:none;background:rgba(80,16,24,.9);border:3px solid #ff4757;border-radius:99px;
+  padding:2px 12px;font-weight:900;color:#ffb3b3;font-size:13px}
+.elev-warn.show{display:block;animation:elevWarnPulse .8s ease-in-out infinite alternate}
+@keyframes elevWarnPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+.elev-inside{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);z-index:10;
+  display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:60%}
+.elev-pass{position:relative;width:17px;height:17px;border-radius:50%;border:2px solid #2b2118;display:inline-block;
+  background:radial-gradient(circle at 35% 46%,#2a1c12 1.3px,transparent 1.8px),radial-gradient(circle at 65% 46%,#2a1c12 1.3px,transparent 1.8px),radial-gradient(circle at 50% 68%,#c96a5a 1.4px,transparent 2px),linear-gradient(180deg,#ffe9c9,#f2c99a)}
+.elev-pass::before,.elev-pass::after{content:"";position:absolute;top:-4px;width:6px;height:6px;border-radius:2px;background:#f2c99a;border:2px solid #2b2118;transform:rotate(45deg)}
+.elev-pass::before{left:0}
+.elev-pass::after{right:0}
+.elev-pass.aboard{opacity:.55;border-style:dashed}
+.elev-pass.pop{animation:elevPassPop .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes elevPassPop{0%{transform:scale(2)}100%{transform:scale(1)}}
+/* neighbor mini-elevators: door seam + floor light + rescued dots */
+.elev-others{position:absolute;left:8px;right:124px;bottom:8px;z-index:11;display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.elev-other{display:flex;flex-direction:column;align-items:center;gap:2px;width:92px;
+  background:linear-gradient(180deg,rgba(38,44,96,.92),rgba(16,18,56,.92));
+  border:2px solid #454d96;border-radius:10px;padding:4px 6px 5px;
+  font-size:11px;font-weight:800;color:#f4f6ff;transition:background .2s,box-shadow .2s}
+.elev-mini-doors{position:relative;width:46px;height:32px;border:2px solid #565fb0;border-radius:4px;overflow:hidden;background:#0d0f2b;flex:none}
+.elev-mini-doors .md-l,.elev-mini-doors .md-r{position:absolute;top:0;bottom:0;width:50%;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 5px),linear-gradient(90deg,#7c86b8,#aeb8dd 45%,#6d76a8);
+  transition:transform .3s ease}
+.elev-mini-doors .md-l{left:0;border-right:1px solid #2b3268}
+.elev-mini-doors .md-r{right:0;border-left:1px solid #2b3268}
+.elev-mini.open .md-l{transform:translateX(-74%)}
+.elev-mini.open .md-r{transform:translateX(74%)}
+.elev-mini.closing .md-l{transform:translateX(-32%)}
+.elev-mini.closing .md-r{transform:translateX(32%)}
+.elev-mini.sitout .md-l,.elev-mini.sitout .md-r{filter:grayscale(.7) brightness(.6)}
+.elev-mini-light{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#3a3f8a;z-index:2}
+.elev-mini.open .elev-mini-light{background:#5dff8f;box-shadow:0 0 7px rgba(93,255,143,.95)}
+.elev-mini.closing .elev-mini-light{background:#ffb347;box-shadow:0 0 7px rgba(255,179,71,.95);animation:elevWarnPulse .4s ease-in-out infinite alternate}
+.elev-mini.closed .elev-mini-light{background:#ff5b6e;box-shadow:0 0 5px rgba(255,91,110,.7)}
+.elev-mini.sitout .elev-mini-light{background:#ff8c42;box-shadow:0 0 6px rgba(255,140,66,.9)}
+.elev-mini-floor{position:absolute;bottom:1px;right:3px;font-size:9px;font-weight:900;color:#ffd32a;z-index:2;text-shadow:0 1px 0 rgba(0,0,0,.7)}
+.elev-mini-name{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;color:#ffffff;text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.elev-mini-dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:6px;max-width:76px}
+.elev-mini-dots i{width:6px;height:6px;border-radius:50%;background:#ffd32a;border:1px solid #2b2118;display:inline-block}
+.elev-mini-score{line-height:1.2;white-space:nowrap;font-size:12px;font-weight:900;color:#ffe9a8;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.elev-other.flash-good{background:linear-gradient(180deg,rgba(24,110,52,.95),rgba(14,70,34,.95));box-shadow:0 0 14px rgba(93,255,143,.55)}
+.elev-other.flash-bad{background:linear-gradient(180deg,rgba(140,22,36,.95),rgba(90,12,24,.95));box-shadow:0 0 14px rgba(255,91,110,.55)}
+.elev-actions{position:absolute;right:16px;bottom:44px;z-index:17;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.elev-close{background:var(--red);color:#fff;width:92px;height:92px;font-size:22px;flex-direction:column}
+.elev-close small{display:block;font-size:11px;font-weight:800;opacity:.9}
+.elev-close.ready{animation:elevPulse .7s infinite alternate}
+.elev-close:disabled{filter:grayscale(.6) brightness(.75);animation:none}
+@keyframes elevPulse{from{box-shadow:0 5px 0 rgba(0,0,0,.35)}to{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 22px rgba(255,71,87,.8)}}
+.elev-sab{background:#7c4dff;color:#fff;width:76px;height:56px;font-size:15px;flex-direction:column;display:none}
+.elev-sab.show{display:flex;animation:elevSabIn .3s cubic-bezier(.3,1.6,.5,1)}
+.elev-sab small{display:block;font-size:10px;font-weight:800;opacity:.9}
+@keyframes elevSabIn{from{transform:scale(.4)}to{transform:scale(1)}}
+@media(max-width:560px){.elev-close{width:78px;height:78px;font-size:19px}.elev-door-l{left:8%}.elev-door-r{right:8%}.elev-fig,.elev-ambush{width:76px;height:112px;margin-left:-38px}.elev-float.pos{font-size:22px}.elev-float.gold{font-size:25px}.elev-float.goldbig{font-size:30px}.elev-float.neg{font-size:24px}
+#elev-banner{top:132px;font-size:13px;padding:6px 12px;max-width:94%}
+.elev-combo{top:52px}
+.elev-warn{top:92px}
+.elev-others{right:104px}
+.elev-other{width:74px;font-size:10px;padding:3px 4px 4px}
+.elev-mini-score{font-size:11px}
+.elev-mini-doors{width:38px;height:26px}
+.elev-mini-dots{max-width:62px}
+.elev-mini-dots i{width:5px;height:5px}}
 </style>
 </head>
 <body>
@@ -1513,12 +1832,12 @@ body.pseudo-fs #chat-drawer{
         <button id="btn-join" class="btn btn-pink">加入房间</button>
       </div>
       <p class="err" id="home-err"></p>
-      <p class="hint">房主创建房间后，把这个页面的链接和 6 位房间码（字母+数字）一起发给朋友；朋友打开链接、输入房间码即可加入。⚠️ 房间就在房主的页面里运行，房主页面要一直开着，关掉房间就解散了。房间里可以聊天，房主选择玩法后开始；人不够时房主可以在大厅加 AI 补位，同台打擂台、跑竞速、抢地盘、湖上钓鱼、谁是真人、声控大劫案、盲盒规则、骗子马戏、狗仔大乱斗、多米诺拆迁队、真假机器人、合体大雪球。手机上记得点「启用手机体感」。</p>
+      <p class="hint">房主创建房间后，把这个页面的链接和 6 位房间码（字母+数字）一起发给朋友；朋友打开链接、输入房间码即可加入。⚠️ 房间就在房主的页面里运行，房主页面要一直开着，关掉房间就解散了。房间里可以聊天，房主选择玩法后开始；人不够时房主可以在大厅加 AI 补位，同台打擂台、谁是真人、跑竞速、最后的电梯、抢地盘、骗子马戏、狗仔大乱斗、合体大雪球、盲盒规则制造机、湖上钓鱼、声控大劫案、多米诺拆迁队、真假机器人、甩巴掌对决。手机上记得点「启用手机体感」。</p>
     </div>
 
     <div class="panel">
       <h2>🗺️ 冒险地图 · 选任务</h2>
-      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，回到大冒险（默认标准 8 关，进大厅可选短程 5 关 / 全程 13 关）。手机默认竖屏、电脑自动横屏铺满，不强制全屏；想全屏点右上角按钮。iPhone 点「全屏」进沉浸模式，在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
+      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，回到大冒险（默认标准 8 关，进大厅可选短程 5 关 / 全程 14 关）。手机默认竖屏、电脑自动横屏铺满，不强制全屏；想全屏点右上角按钮。iPhone 点「全屏」进沉浸模式，在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
       <div id="home-games"></div>
     </div>
 
@@ -1642,37 +1961,39 @@ body.pseudo-fs #chat-drawer{
 <script>
 "use strict";
 var GAMES = [
-  {id:"beast",    name:"兽人擂台", img:"data:stripped",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
+  {id:"beast",    name:"兽人擂台", img:"data:image/webp;base64,[BASE64_STRIPPED_3_44332chars]",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
    desc:"🏰 5 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕对方约 5.5 秒（狂按挣扎最多提前 2.5 秒），举起人会变重变慢，转圈蓄力再甩出去飞得更远！2 分半后擂台开始缩小，3 分钟后命数领先者戴👑王冠、被打飞得更远；出局者变观众捣乱者，每 20 秒能往场内扔香蕉皮。时间到按命数→击倒数→血量排名！"},
-  {id:"hide",     name:"谁是真人", img:"data:stripped",   color:"#7c5cff", dur:185000, durText:"约 3 分钟", unit:"颗心",
+  {id:"hide",     name:"谁是真人", img:"data:image/webp;base64,[BASE64_STRIPPED_4_92512chars]",   color:"#7c5cff", dur:185000, durText:"约 3 分钟", unit:"颗心",
    desc:"🕵️ 谁是真人 · 一局 3 分钟：广场上二十多只熊猫长得一模一样、没有名字，真人玩家就藏在路人熊猫中间！观察谁疾跑、急转弯、尾随别人、站着发呆，贴身出拳——打中真人扣 1 颗心（2 心出局），打错路人你会被晕住并头顶 ❗ 暴露。路人熊猫很聪明：会做动作、疾跑、跟在你后面走、学你刚刚的动作甚至假出拳，还会慢慢学你们的走路习惯。2 分钟后人群散场（至少留 4 只路人）。活到最后获胜；超时按心数、击倒、命中排名——主动出击击倒 2 人比满心苟活更值钱！出局后变观众侦探：每 15 秒可标记一个嫌疑人（只有你看得见）。"},
-  {id:"race",     name:"糖果障碍竞速", img:"data:stripped",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
+  {id:"race",     name:"糖果障碍竞速", img:"data:image/webp;base64,[BASE64_STRIPPED_5_69184chars]",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
    desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——落后 25 单位以上的最后一名必拿强力道具，落后太远还会自动补给加速/翅膀（故意垫底刷不到闪电换位）。换位门只和前一名差距不大时才换位，差距太大改为向前传送。第一个冲线后其他人还有 25 秒，完赛者可每 10 秒往赛道扔香蕉皮捣乱。"},
-  {id:"turf",     name:"抢地盘", img:"data:stripped",   color:"#2ed573", dur:65000, durText:"约 60 秒", unit:"格",
+    {id:"elevator", isNew:true, name:"最后的电梯", img:"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Crect%20width%3D%27200%27%20height%3D%27200%27%20fill%3D%27%23161a3d%27%2F%3E%3Crect%20x%3D%2752%27%20y%3D%2722%27%20width%3D%2796%27%20height%3D%27156%27%20fill%3D%27%23232a5e%27%2F%3E%3Crect%20x%3D%2760%27%20y%3D%2732%27%20width%3D%2734%27%20height%3D%27146%27%20fill%3D%27%239aa3c8%27%2F%3E%3Crect%20x%3D%27106%27%20y%3D%2732%27%20width%3D%2734%27%20height%3D%27146%27%20fill%3D%27%239aa3c8%27%2F%3E%3Crect%20x%3D%2776%27%20y%3D%278%27%20width%3D%2748%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27%23ffc312%27%2F%3E%3Ctext%20x%3D%27100%27%20y%3D%2720%27%20font-size%3D%2712%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20text-anchor%3D%27middle%27%20fill%3D%27%231c1440%27%3E50%3C%2Ftext%3E%3Cellipse%20cx%3D%2788%27%20cy%3D%2766%27%20rx%3D%275%27%20ry%3D%2713%27%20fill%3D%27%23f5f0e8%27%2F%3E%3Cellipse%20cx%3D%27102%27%20cy%3D%2766%27%20rx%3D%275%27%20ry%3D%2713%27%20fill%3D%27%23f5f0e8%27%2F%3E%3Ccircle%20cx%3D%2795%27%20cy%3D%2788%27%20r%3D%2715%27%20fill%3D%27%23f5f0e8%27%2F%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%2786%27%20r%3D%272.4%27%20fill%3D%27%23241a12%27%2F%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%2786%27%20r%3D%272.4%27%20fill%3D%27%23241a12%27%2F%3E%3Cellipse%20cx%3D%2795%27%20cy%3D%2794%27%20rx%3D%276%27%20ry%3D%274.5%27%20fill%3D%27%23fffaf2%27%2F%3E%3Cellipse%20cx%3D%2795%27%20cy%3D%27116%27%20rx%3D%2713%27%20ry%3D%2712%27%20fill%3D%27%23f5f0e8%27%2F%3E%3Cpath%20d%3D%27M138%20120%20Q132%2092%20144%2084%20Q156%2092%20150%20120%20Z%27%20fill%3D%27%2317102a%27%2F%3E%3Ccircle%20cx%3D%27141%27%20cy%3D%2798%27%20r%3D%272.6%27%20fill%3D%27%23ff2e4d%27%2F%3E%3Ccircle%20cx%3D%27148%27%20cy%3D%2798%27%20r%3D%272.6%27%20fill%3D%27%23ff2e4d%27%2F%3E%3C%2Fsvg%3E", color:"#5b6ee1", dur:120000, durText:"约 90 秒", unit:"分",
+   desc:"🛗 最后的电梯 · 12 站约 90 秒：电梯从 50 楼降到 1 楼，全场 15 只小动物等你救！每站门自动打开，你只有一个「关门」按钮：小动物上车 +10/只（金色乘客 +25、老爷爷 +15，最后一位上车后 0.4 秒内关上是完美关门 +3）；走到一半变脸的是伪装怪（混在队伍里的也有），关在门外 +5，放进来 -15 且下一站故障跳过；发抖的不一定是怪，看脸！被追的小家伙一上车立刻关门；空走廊侧门可能有人，但天花板也可能掉伏击者（-10）。连续成功攒连击 ×2/×3，救满 8 只后超载关门变慢，还能用「捣乱」给对手丢烟雾。越往下变脸越晚、时限越短，还会门卡住、灯闪烁。同分比放怪次数、完美关门次数。"},
+  {id:"turf",     name:"抢地盘", img:"data:image/webp;base64,[BASE64_STRIPPED_6_49304chars]",   color:"#2ed573", dur:65000, durText:"约 60 秒", unit:"格",
    desc:"🚩 踩地板抢地盘 · 一局 60 秒：16×16 格大地板，踩过的格子就变成你的颜色，踩进别人的地盘也能抢过来！有人站在格子上时那格暂时抢不走（站超过 1.2 秒封堵失效），推人把对手推开；跳跃落地溅射染 3×3 一片，翻滚冲刺刷三格宽。最后 15 秒格数最少者狂热染色（刷得更宽），平局加时 10 秒先领先 5 格获胜！"},
-  {id:"liar",     name:"骗子马戏", img:"data:stripped",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
+  {id:"liar",     name:"骗子马戏", img:"data:image/webp;base64,[BASE64_STRIPPED_7_74736chars]",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
    desc:"🎭 骗子马戏：演技淘汰赛 · 3 轮共约 3 分半：马戏舞台下是水池，每轮一名破坏者接到秘密任务——把人推进水里、倒着走、站着发呆、跟在人身后、贴边走钢丝…其他人收集星星并观察微操，贴近按指认：抓对 +30 提前结束本轮（破坏者保留任务进度分），抓错 -10、对方 +5 且 AI 不再怀疑他。每轮只能指认一次；人数不足 4 人时 AI 演员补满舞台。演技和眼力缺一不可！"},
-  {id:"paparazzi", name:"狗仔大乱斗", img:"data:stripped", color:"#d90429", dur:160000, durText:"约 2 分半", unit:"粉丝",
+  {id:"paparazzi", name:"狗仔大乱斗", img:"data:image/webp;base64,[BASE64_STRIPPED_8_72736chars]", color:"#d90429", dur:160000, durText:"约 2 分半", unit:"粉丝",
    desc:"📸 别看镜头！狗仔大乱斗 · 一局 2 分半：4 人同场（真人优先，AI 只补位到 4 人）每人一台闪光灯相机，C 位聚光灯随机刷新，站进去涨粉丝（3.5 粉丝/秒，摆 Pose 2.6 倍）；长按快门蓄力扩大拍摄扇形，松开闪光拍中正脸的人定身 2.5 秒并抢走约三分之一粉丝（上限 40，一次最多拍中最近 2 人），背对镜头拍不到！最后 10 秒抢粉减半。结算生成全员黑历史丑照四宫格海报，还能下载。"},
-  {id:"snowball", name:"合体大雪球", img:"data:stripped", color:"#3867d6", dur:190000, durText:"约 3 分钟", unit:"米",
+  {id:"snowball", name:"合体大雪球", img:"data:image/webp;base64,[BASE64_STRIPPED_9_107312chars]", color:"#3867d6", dur:190000, durText:"约 3 分钟", unit:"米",
    desc:"🌀 黑洞吞噬：合体大雪球 · 一局 3 分钟：6 颗粘性史莱姆球在派对擂台翻滚（真人优先，AI 只补位到 6 颗），粘起椅子、桌子、路灯、汽车变大；比你小的对手会被粘在球表面当人肉护盾（能替你挡一次被大球吞噬），被粘住的疯狂点击挣脱，或推摇杆影响大球的方向！👑第一名戴王冠诅咒：跑得慢、吃不胖、零件一直掉，谁冲刺撞他都能抢零件；🔥最后一名燃起逆袭之火：跑得快、吃得多，还能冲刺撞大球抢零件，⭐逆袭星星还会定期掉在他附近。最后 30 秒决战围攻第一名，最大的雪球获胜！"},
-  {id:"rules",    name:"盲盒规则", img:"data:stripped",   color:"#f368e0", dur:185000, durText:"约 3 分钟", unit:"颗",
+  {id:"rules",    name:"盲盒规则制造机", img:"data:image/webp;base64,[BASE64_STRIPPED_10_57800chars]",   color:"#f368e0", dur:185000, durText:"约 3 分钟", unit:"颗",
    desc:"🎲 盲盒规则制造机 · 一局 3 分钟：4 人同场抢星星、推人下岛的乱斗（真人优先，AI 只补位到 4 人，投票全由真人主导），每约 38 秒弹出 3 张离谱的世界法则卡——地板变冰面、头变大近 3 倍、重力反转倒立打、跳跃变瞬移、摇杆反转、岛屿缩小…跑去踩场上的投票按钮决定下一阶段规则（投票期间不能推人）！落后时就投最离谱的那张掀翻领先者，星星最多获胜！"},
-  {id:"fish",     name:"湖上钓鱼", img:"data:stripped",   color:"#2e9bff", dur:185000, durText:"约 3 分钟", unit:"分",
+  {id:"fish",     name:"湖上钓鱼", img:"data:image/webp;base64,[BASE64_STRIPPED_11_92400chars]",   color:"#2e9bff", dur:185000, durText:"约 3 分钟", unit:"分",
    desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：每人固定在自己的小船上不用划船，推摇杆或倾斜手机选抛竿方向，按住抛竿蓄力、松开决定落点，落进彩色涟漪圈就抢到钓点！鱼上钩后弹出读条：鱼在读条里左右挣扎冲刺，按住左右键或倾斜手机移动绿色读条罩住鱼，保持在读条内进度就上涨、跑出去就下跌，进度满钓上来、掉光脱钩。难度越高读条越小、鱼挣扎越快。钓成功钓点消失。钓点被占可以改抛别的，也可以落进它的圈排队等——他失败后排队的人接上。绿简单12分、蓝普通20分、紫困难32分、金传说50分，分数最高获胜！排队后不能再抛竿（6 秒过期、按排队顺序接管，想改主意点放弃）；最后 15 秒只刷新绿/蓝钓点，进行中的对抗按进度折算一半分。"},
-  {id:"heist",    name:"绝对安静", img:"data:stripped",   color:"#4a7dd4", dur:185000, durText:"约 3 分钟", unit:"分",
+  {id:"heist",    name:"绝对安静", img:"data:image/webp;base64,[BASE64_STRIPPED_12_66344chars]",   color:"#4a7dd4", dur:185000, durText:"约 3 分钟", unit:"分",
    desc:"🤫 绝对安静！声控大劫案 · 一局 3 分钟：潜入博物馆抱走宝物送回面包车，全程不许出声！默认开启麦克风，你的真实音量就是噪音，笑出声震碎玻璃触发警报，保安就来抓你（设备不支持或拒绝授权时玩憋笑值）。蹲行钻激光、躲保安，凑到对手耳边挑衅逗他笑场掉宝物。🏺22 · 💎30 · 👑45 分，战利品最多获胜！每隔一会儿会突然想笑：3 秒内说话声噪音 +0.30，蹲下可以憋住。"},
-  {id:"domino",   name:"多米诺拆迁队", img:"data:stripped", color:"#fa8231", dur:125000, durText:"约 2 分钟", unit:"分",
+  {id:"domino",   name:"多米诺拆迁队", img:"data:image/webp;base64,[BASE64_STRIPPED_13_90520chars]", color:"#fa8231", dur:125000, durText:"约 2 分钟", unit:"分",
    desc:"🧨 连锁反应：多米诺拆迁队 · 6 回合：4 人同处易碎积木浮空岛（真人优先，AI 只补位到 4 人，真人互相埋机关），每回合 10 秒秘密布置期在脚下放弹簧、炸药桶、滑油或磁铁（每人 2 个，别人看不见），倒计时结束全员机关同时引爆，爆炸延迟引爆邻近机关形成连锁，积木地板被炸塌！把人送下岛 +30 分，存活者每人 +10 分。布置靠预判，引爆后靠走位活命；同一格最多 2 个机关、自己的两个机关要隔开。"},
-  {id:"robot",    name:"真假机器人", img:"data:stripped",    color:"#12a5a0", dur:160000, durText:"约 2 分半", unit:"分",
-   desc:"🤖 真假机器人：流水线大逃亡 · 一局 2 分半：4 名间谍混入动作完全一致的 NPC 机器人队列（真人优先，AI 只补位到 4 人），流水线发出指令（向左跳/举起双手/原地转圈），质检扫描瞬间必须卡准时机按对应动作按钮，慢半拍、做错或没做就被机械臂夹走扣心（3 心出局）；扫描间隙点屏幕偷偷破坏机器零件 +5 分（破坏后下一轮完美判定窗变窄），小心扫描时被抓现行！第一次按压就锁定不能改，出局后变幽灵操作员继续判定得分（按一半算）。"},
-  {id:"slap",     name:"甩巴掌对决", img:"data:stripped", color:"#ff8c42", dur:195000, durText:"轮流攻守", unit:"分",
+  {id:"robot",    name:"真假机器人", img:"data:image/webp;base64,[BASE64_STRIPPED_14_81324chars]",    color:"#12a5a0", dur:160000, durText:"约 2 分半", unit:"分",
+   desc:"🤖 真假机器人：流水线大逃亡 · 一局 2 分半：4 名间谍混入动作完全一致的 NPC 机器人队列（真人优先，AI 只补位到 4 人），流水线发出指令（向左跳/举起双手/原地转圈），质检扫描瞬间必须卡准时机按对应动作按钮，慢半拍、做错或没做就被机械臂夹走扣心（3 心出局）；扫描间隙点屏幕偷偷破坏机器零件 +5 分（破坏后下一轮完美判定窗变窄），小心扫描时被抓现行！第一次按压就锁定不能改，出局后变幽灵操作员继续判定得分（按一半算）。联机时房主会自动补偿客人的网络延迟（最多 0.15 秒），客人和房主同一标准判定。"},
+  {id:"slap",     name:"甩巴掌对决", img:"data:image/webp;base64,[BASE64_STRIPPED_15_48324chars]", color:"#ff8c42", dur:195000, durText:"轮流攻守", unit:"分",
    desc:"👋 脸部特写对决：3·2·1 后开打！攻击方巴掌冷却 5 秒（可选左右手、能假动作骗躲，假动作前半程和真巴掌一模一样），打中 +2 分；防守方看准时机往反方向躲：时机正好 +2 分、太晚擦边 +1 分，还能格挡反击让攻击方手麻。2-3 人每场 30 秒轮流攻守，4 人单循环 6 场每场 25 秒，人人交手！"}
 ];
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
 var GAME_ICONS = {beast:"🏰", hide:"🕵️", race:"🏁", turf:"🚩", liar:"🎭",
   paparazzi:"📸", snowball:"🌀", rules:"🎲", fish:"🎣", heist:"🤫",
-  domino:"🧨", robot:"🤖", slap:"👋"};
+  domino:"🧨", robot:"🤖", slap:"👋", elevator:"🛗"};
 function gameIcon(g){ return GAME_ICONS[g.id] || "⭐"; }
 function gameArtStyle(g){
   return "background:linear-gradient(160deg,"+g.color+"33,"+g.color+"99)";
@@ -2167,7 +2488,7 @@ var BADGES = [
   {id:"wins10",  icon:"💎", name:"传奇玩家", desc:"累计赢 10 局",       test:function(c){ return c.wins >= 10; }},
   {id:"streak3", icon:"🔥", name:"三连胜",   desc:"连赢 3 局",          test:function(c){ return c.bestStreak >= 3; }},
   {id:"explore", icon:"🗺️", name:"探索家",   desc:"玩过 10 种关卡",     test:function(c){ return Object.keys(c.games).filter(function(id){ return GAME_IDS.indexOf(id) >= 0; }).length >= 10; }},
-  {id:"allgames",icon:"🌈", name:"全图鉴",   desc:"13 关全部玩过",      test:function(c){ return Object.keys(c.games).filter(function(id){ return GAME_IDS.indexOf(id) >= 0; }).length >= GAMES.length; }},
+  {id:"allgames",icon:"🌈", name:"全图鉴",   desc:"14 关全部玩过",      test:function(c){ return Object.keys(c.games).filter(function(id){ return GAME_IDS.indexOf(id) >= 0; }).length >= GAMES.length; }},
 ];
 var BEST_GAMES = ["slap"];
 function recordCareer(results){
@@ -2244,8 +2565,8 @@ function gameCardHTML(g, selected, disabled){
     + '<span class="gdesc">'+esc(g.desc)+'</span></button>';
 }
 
-/* winding adventure-board map: 13 task nodes (best first) on a dotted path */
-var MAP_POS = [[18,7],[50,5.5],[82,7],[82,25],[50,23.5],[18,25],[18,43],[50,41.5],[82,43],[82,61],[50,59.5],[18,61],[50,82]];
+/* winding adventure-board map: 14 task nodes (best first) on a dotted path */
+var MAP_POS = [[18,6.5],[50,5],[82,6.5],[82,23],[50,21.5],[18,23],[18,39.5],[50,38],[82,39.5],[82,56],[50,54.5],[18,56],[34,74],[66,74]];
 function boardHTML(selectedMode, disabled, compact, matchLen){
   var pts = MAP_POS.slice(0, GAMES.length).map(function(p){ return p[0]+","+p[1]; }).join(" ");
   var decos = [["🌳",4,34],["🌼",34,27],["☁️",66,30],["🌲",94,36],["🌻",5,66],["🍄",36,64],["🌷",64,63],["🌳",94,67],["⭐",50,70]]
@@ -2364,12 +2685,12 @@ function renderAiBox(){
     return '<button type="button" class="seg-btn'+((room.aiLevel||"normal")===l.id?" selected":"")+'" data-ai-level="'+l.id+'"'
       + (isHost ? "" : " disabled") + '>' + l.label + '</button>';
   }).join("");
-  box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（擂台 / 竞速 / 抢地盘 / 钓鱼 / 谁是真人 / 大劫案 / 盲盒规则 / 骗子马戏 / 狗仔大乱斗 / 多米诺拆迁 / 真假机器人 / 合体大雪球）</h3>'
+  box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（擂台 / 谁是真人 / 竞速 / 最后的电梯 / 抢地盘 / 骗子马戏 / 狗仔大乱斗 / 合体大雪球 / 盲盒规则制造机 / 钓鱼 / 大劫案 / 多米诺拆迁 / 真假机器人 / 甩巴掌）</h3>'
     + '<div class="ai-row"><span class="ai-label">AI 数量</span><span class="seg">' + countBtns + '</span></div>'
     + '<div class="ai-row"><span class="ai-label">AI 难度</span><span class="seg">' + lvBtns + '</span></div>'
     + '<p class="ai-note">' + (isHost
         ? "AI 会和真人同台竞技（选大冒险时也会参加其他关卡），但有 2 名以上真人时 AI 只是陪练：成绩展示、不占名次分，真人之间单独排名（单人练习时 AI 正常排名）。房间最多 4 人含 AI，朋友要进来先把 AI 减下来。"
-        : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台打擂台、跑竞速、抢地盘、湖上钓鱼、谁是真人、声控大劫案、盲盒规则、骗子马戏、狗仔大乱斗、多米诺拆迁、真假机器人、合体大雪球。")
+        : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台打擂台、谁是真人、跑竞速、最后的电梯、抢地盘、骗子马戏、狗仔大乱斗、合体大雪球、盲盒规则制造机、湖上钓鱼、声控大劫案、多米诺拆迁、真假机器人、甩巴掌对决。")
     + '</p></div>';
   if(isHost){
     Array.prototype.forEach.call(box.querySelectorAll("[data-ai-count]"), function(el){
@@ -2415,7 +2736,7 @@ function renderLobby(){
   }).join("");
   var mh = '<button type="button" class="mode-all'+(room.mode==="all"?" selected":"")+'" data-mode="all"'+(isHost?"":" disabled")+'>'
     + '<span class="thumbs">'+thumbs+'</span>'
-    + '<span><span class="gname">🏁 全部轮流大冒险</span><br><span class="gdesc">随机抽关打完一整场（短程 5 / 标准 8 / 全程 13 关），总分定胜负；或点地图选单关练习</span></span></button>'
+    + '<span><span class="gname">🏁 全部轮流大冒险</span><br><span class="gdesc">随机抽关打完一整场（短程 5 / 标准 8 / 全程 14 关），总分定胜负；或点地图选单关练习</span></span></button>'
     + (room.mode==="all"
         ? '<div class="ai-row" style="margin:8px 2px"><span class="ai-label">局长</span><span class="seg">'+lenBtns+'</span></div>'
         : "")
@@ -2861,6 +3182,7 @@ function createRoom(attempt, keepCode){
         players:[{id:id, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
       enterRoomUI();
       startRelayHost(code, false);
+      rttStartTimer();
       addChatMsg({sys:true, text:"房间创建好了，把链接和房间码 "+code+" 发给朋友吧。⚠️ 房间在你的页面里运行，别关这个页面，不然朋友就进不来了。"});
     });
     p.on("connection", function(conn){ setupGuestConn(conn); });
@@ -2880,6 +3202,7 @@ function createRelayRoom(){
     players:[{id:myId, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
   enterRoomUI();
   startRelayHost(code, true);
+  rttStartTimer();
   addChatMsg({sys:true, text:"已用备用通道创建房间。把链接和房间码 "+code+" 发给朋友吧（加入可能要等几秒）。⚠️ 别关这个页面，关掉房间就解散了。"});
 }
 function setupGuestConn(conn){
@@ -2931,6 +3254,8 @@ function guestLeft(conn){
       roboHostDisconnect(conn.peer);
     } else if(currentGame && currentGame.id === "snowball" && typeof snowHostDisconnect === "function"){
       snowHostDisconnect(conn.peer);
+    } else if(currentGame && currentGame.id === "elevator" && typeof elevHostDisconnect === "function"){
+      elevHostDisconnect(conn.peer);
     } else {
       collectFinal(conn.peer, liveValues[conn.peer] || 0);
     }
@@ -2938,6 +3263,7 @@ function guestLeft(conn){
 }
 function handleGuestMsg(conn, msg){
   if(!allowGuestMessage(conn, msg)) return;
+  if(msg.type === "rttPong"){ rttRecordPong(conn, msg); return; }
   if(msg.type === "ping"){
     if(conn._relay && typeof msg.relayBroker === "number") conn._broker = msg.relayBroker;
     return;
@@ -2954,6 +3280,7 @@ function handleGuestMsg(conn, msg){
          was lost: point replies at this connection and resend. */
       conns[conn.peer] = conn;
       conn.send({type:"welcome", room:room, you:conn.peer});
+      rttPingGuest(conn);
       return;
     }
     if(room.phase !== "lobby"){ conn.send({type:"reject", reason:"游戏已经开始了，等下一局再进"}); return; }
@@ -2962,6 +3289,7 @@ function handleGuestMsg(conn, msg){
     room.players.push({id:conn.peer, name:name, color:COLORS[room.players.length], score:0, host:false, bot:false});
     conns[conn.peer] = conn;
     conn.send({type:"welcome", room:room, you:conn.peer});
+    rttPingGuest(conn);
     addChatMsg({sys:true, text:name+" 加入了房间"});
     broadcast({type:"sys", text:name+" 加入了房间"});
     renderLobby(); broadcastState();
@@ -2971,7 +3299,7 @@ function handleGuestMsg(conn, msg){
     if(!m.text) return;
     addChatMsg(m); broadcast({type:"chat", msg:m});
   } else if(msg.type === "live"){
-    if(room.phase !== "playing" || !currentGame || currentGame.id === "beast" || currentGame.id === "slap" || currentGame.id === "race" || currentGame.id === "turf" || currentGame.id === "fish" || currentGame.id === "hide" || currentGame.id === "heist" || currentGame.id === "rules" || currentGame.id === "liar" || currentGame.id === "paparazzi" || currentGame.id === "domino" || currentGame.id === "robot" || currentGame.id === "snowball") return; /* host sim is authoritative */
+    if(room.phase !== "playing" || !currentGame || currentGame.id === "beast" || currentGame.id === "slap" || currentGame.id === "race" || currentGame.id === "turf" || currentGame.id === "fish" || currentGame.id === "hide" || currentGame.id === "heist" || currentGame.id === "rules" || currentGame.id === "liar" || currentGame.id === "paparazzi" || currentGame.id === "domino" || currentGame.id === "robot" || currentGame.id === "snowball" || currentGame.id === "elevator") return; /* host sim is authoritative */
     var liveScore = safeScore(msg.value);
     if(liveScore === null || finals[conn.peer] !== undefined) return;
     liveValues[conn.peer] = liveScore;
@@ -3005,10 +3333,11 @@ function handleGuestMsg(conn, msg){
     else if(currentGame.id === "domino" && typeof domiHostAct === "function") domiHostAct(conn.peer, String(msg.act||""));
     else if(currentGame.id === "robot" && typeof roboHostAct === "function") roboHostAct(conn.peer, String(msg.act||""));
     else if(currentGame.id === "snowball" && typeof snowHostAct === "function") snowHostAct(conn.peer, String(msg.act||""));
+    else if(currentGame.id === "elevator" && typeof elevHostAct === "function") elevHostAct(conn.peer, String(msg.act||""));
   } else if(msg.type === "final"){
     var finalScore = safeScore(msg.value);
     if(finalScore === null || room.phase !== "playing" || !currentGame || finals[conn.peer] !== undefined) return;
-    if(currentGame.id === "beast" || currentGame.id === "slap" || currentGame.id === "race" || currentGame.id === "turf" || currentGame.id === "fish" || currentGame.id === "hide" || currentGame.id === "heist" || currentGame.id === "rules" || currentGame.id === "liar" || currentGame.id === "paparazzi" || currentGame.id === "domino" || currentGame.id === "robot" || currentGame.id === "snowball") return; /* host sim decides */
+    if(currentGame.id === "beast" || currentGame.id === "slap" || currentGame.id === "race" || currentGame.id === "turf" || currentGame.id === "fish" || currentGame.id === "hide" || currentGame.id === "heist" || currentGame.id === "rules" || currentGame.id === "liar" || currentGame.id === "paparazzi" || currentGame.id === "domino" || currentGame.id === "robot" || currentGame.id === "snowball" || currentGame.id === "elevator") return; /* host sim decides */
     collectFinal(conn.peer, finalScore);
   }
 }
@@ -3020,6 +3349,61 @@ function broadcastLive(){
   lastLiveBroadcast = now;
   broadcast({type:"liveAll", values:liveValues});
 }
+
+/* ---- host-measured RTT (from v22.6) ----
+   The host sends timestamped rttPing messages; the guest replies
+   rttPong immediately. RTT is computed on the host clock only
+   (no clock-sync assumption). The per-peer estimate is the
+   median of the last 16 samples, guarded by the 25th
+   percentile (estimate = min(median, p25 x 1.15), lightly
+   smoothed), so delaying some pongs cannot inflate it while
+   honest jitter still tracks the typical RTT. Compensation (used
+   only by the robot level's sync judging) is min(RTT/2, cap).
+   Fewer than 3 samples = no estimate = no compensation, i.e.
+   exactly today's behaviour. Works over PeerJS and the MQTT
+   relay alike: both route through conn.send / hostConn.send,
+   and older builds simply ignore the new message types. */
+var RTT_COMP_CAP = 0.15; /* seconds of one-way compensation, max */
+var rttTimer = null;
+function rttPingGuest(conn){
+  if(!conn || !conn.open) return;
+  conn._rttSeq = (conn._rttSeq || 0) + 1;
+  try{ conn.send({type:"rttPing", seq:conn._rttSeq, t0:Date.now()}); }catch(e){}
+}
+function rttRecordPong(conn, msg){
+  if(!conn || !msg) return;
+  if(msg.seq !== conn._rttSeq) return; /* stale or foreign pong */
+  var rtt = Date.now() - Number(msg.t0);
+  if(!(rtt >= 0 && rtt <= 2000)) return;
+  if(!conn._rttSamples) conn._rttSamples = [];
+  conn._rttSamples.push(rtt);
+  if(conn._rttSamples.length > 16) conn._rttSamples.shift();
+  if(conn._rttSamples.length < 3){ conn._rttEst = 0; return; }
+  var sorted = conn._rttSamples.slice().sort(function(a, b){ return a - b; });
+  var p25 = sorted[Math.floor(0.25 * (sorted.length - 1))];
+  var p50 = sorted[Math.floor(0.5 * (sorted.length - 1))];
+  var target = Math.min(p50, p25 * 1.15);
+  conn._rttEst = conn._rttEst ? (conn._rttEst * 0.5 + target * 0.5) : target;
+}
+function peerCompSec(id){
+  /* one-way latency compensation in seconds for a remote guest;
+     0 for the host's own player, bots and unmeasured peers */
+  if(!id || id === myId) return 0;
+  var conn = conns[id];
+  if(!conn || !conn._rttEst) return 0;
+  return Math.min(conn._rttEst / 2000, RTT_COMP_CAP);
+}
+function rttStartTimer(){
+  rttStopTimer();
+  rttTimer = setInterval(function(){
+    if(!isHost || solo) return;
+    Object.keys(conns).forEach(function(k){ rttPingGuest(conns[k]); });
+  }, 1500);
+}
+function rttStopTimer(){
+  if(rttTimer){ clearInterval(rttTimer); rttTimer = null; }
+}
+
 
 function joinRoom(attempt, guestId){
   readName();
@@ -3195,6 +3579,12 @@ function joinRoom(attempt, guestId){
 }
 function handleHostMsg(msg){
   if(!msg || !room) return;
+  if(msg.type === "rttPing"){
+    if(hostConn && hostConn.open){
+      try{ hostConn.send({type:"rttPong", seq:msg.seq, t0:msg.t0}); }catch(e){}
+    }
+    return;
+  }
   if(msg.type === "hostLeft"){
     if(room) settleHostLeft();
     return;
@@ -3243,6 +3633,8 @@ function handleHostMsg(msg){
     if(typeof roboOnSnapshot === "function") roboOnSnapshot(msg.snap);
   } else if(msg.type === "snowball"){
     if(typeof snowOnSnapshot === "function") snowOnSnapshot(msg.snap);
+  } else if(msg.type === "elevator"){
+    if(typeof elevOnSnapshot === "function") elevOnSnapshot(msg.snap);
   } else if(msg.type === "liveAll"){
     liveValues = {}; Object.keys(msg.values||{}).slice(0,8).forEach(function(k){ liveValues[String(k).slice(0,64)] = num(msg.values[k]); });
     if(playing) renderStandings();
@@ -3286,6 +3678,7 @@ function settleHostLeft(){
   }
 }
 function cleanupPeer(){
+  rttStopTimer();
   try{ if(hostConn) hostConn.close(); }catch(e){}
   try{ if(peer) peer.destroy(); }catch(e){}
   stopRelays();
@@ -3517,7 +3910,7 @@ function isFinalRound(){
 function buildQueue(matchLen){
   var cats = {
     duel: ["beast","race","turf","fish","snowball","slap"],
-    social: ["hide","liar","heist","robot"],
+    social: ["hide","liar","heist","robot","elevator"],
     chaos: ["rules","paparazzi","domino"]
   };
   function shuffled(a){
@@ -3550,6 +3943,7 @@ $("btn-start").addEventListener("click", function(){
     p.score = 0; p.wins = 0; p.rawNorm = 0; p.lastRank = 0;
   });
   room.catchStarId = null;
+  if(room.mode !== "all" && GAME_IDS.indexOf(room.mode) < 0) room.mode = "all";
   room.queue = room.mode === "all"
     ? buildQueue(room.matchLen || "std") : [room.mode];
   room.qIndex = 0;
@@ -3591,7 +3985,7 @@ function scheduleRoundEnd(){
    fatigue and (balloon) its own lock/pop decision. Nothing is
    pre-simulated, so standings only ever show what has happened. */
 var BOT_SIM_GAMES = ["beast","slap","race","turf","fish","hide","heist",
-                     "rules","liar","paparazzi","domino","robot","snowball"];
+                     "rules","liar","paparazzi","domino","robot","snowball","elevator"];
 function botRange(a, b){ return a + Math.random() * (b - a); }
 function botPick(table){
   var r = Math.random(), acc = 0;
@@ -3601,51 +3995,7 @@ function botPick(table){
   }
   return table[table.length - 1][1];
 }
-function botPlan(g, level){
-  var lv = level === "easy" ? 0 : (level === "hard" ? 2 : 1);
-  var P = {
-    shake:    {gap:[[300,460],[170,260],[130,200]],
-               gain:function(){ return Math.random() < 0.15 ? 2 : 1; },
-               fatigue:0.15},
-    tilt:     {gap:[[520,980],[430,820],[350,670]],
-               gain:function(){
-                 var goldP = lv === 0 ? 0.10 : (lv === 2 ? 0.20 : 0.15);
-                 return botPick([[0.75-goldP,10],[goldP,30],[0.08,-20],[0.09,0]]);
-               }},
-    coins:    {gap:[[520,980],[430,820],[350,670]],
-               gain:function(){ return botPick([[0.66,20],[0.14,40],[0.09,-40],[0.11,0]]); }},
-    hammer:   {gap:[[850,1350],[760,1180],[660,1020]],
-               gain:function(){ return botPick([[0.62,20],[0.2,30],[0.12,-20],[0.06,0]]); }},
-    rhythm:   {gap:[[600,760],[570,720],[550,700]],
-               gain:function(){ return botPick(lv === 0 ? [[0.18,100],[0.4,60],[0.28,30],[0.14,0]]
-                                          : lv === 2 ? [[0.45,100],[0.38,60],[0.13,30],[0.04,0]]
-                                          : [[0.3,100],[0.42,60],[0.2,30],[0.08,0]]); }},
-    mole:     {gap:[[820,1320],[680,1100],[420,700]],
-               gain:function(){
-                 var goldP = lv === 2 ? 0.12 : (lv === 0 ? 0.06 : 0.08);
-                 return botPick([[0.70-goldP,20],[goldP,50],[0.06,-40],[0.24,0]]);
-               }},
-    reaction: {gap:[[3400,5200],[3400,5200],[3400,5200]], events:5, first:[1800,3600],
-               bestOf:4,
-               gain:function(){
-                 if(Math.random() < (lv === 2 ? 0.03 : 0.08)) return -150;   /* 抢拍 */
-                 var ms = lv === 0 ? botRange(420, 760)
-                        : lv === 2 ? botRange(170, 330)
-                        : botRange(300, 520);
-                 return Math.max(60, Math.round(1000 - ms));
-               }},
-    balloon:  {gap:[[200,330],[175,295],[155,260]], balloon:true,
-               lockAt: lv === 0 ? [40,60] : (lv === 2 ? [64,84] : [56,74])}
-  };
-  var plan = P[g.id];
-  if(!plan) return null;
-  return {
-    gap: plan.gap[lv], gain: plan.gain, fatigue: plan.fatigue || 0,
-    events: plan.events || 0, first: plan.first || null,
-    bestOf: plan.bestOf || 0,
-    balloon: !!plan.balloon, lockAt: plan.lockAt || null
-  };
-}
+function botPlan(){ return null; } /* kept games: bots play inside host sims */
 var botTickFn = null, botTicking = false;
 function startBots(g, seed){
   clearInterval(botTimer);
@@ -3723,10 +4073,6 @@ function startBots(g, seed){
               top.reduce(function(s,v){ return s+v; }, 0) - st.penalty);
           } else {
             st.score = Math.max(0, st.score + gain);
-            if(g.id === "hammer" && gain < 0){
-              st.hearts--;
-              if(st.hearts <= 0) st.done = true;
-            }
           }
           if(st.plan.events && st.events >= st.plan.events) st.done = true;
         }
@@ -3788,7 +4134,8 @@ function endRoundHost(){
     : (g.id === "paparazzi" && typeof papaFinalValues === "function") ? papaFinalValues()
     : (g.id === "domino" && typeof domiFinalValues === "function") ? domiFinalValues()
     : (g.id === "robot" && typeof roboFinalValues === "function") ? roboFinalValues()
-    : (g.id === "snowball" && typeof snowFinalValues === "function") ? snowFinalValues() : null;
+    : (g.id === "snowball" && typeof snowFinalValues === "function") ? snowFinalValues()
+    : (g.id === "elevator" && typeof elevFinalValues === "function") ? elevFinalValues() : null;
   var rankedIds = {};
   rankedPlayers().forEach(function(p){ rankedIds[p.id] = true; });
   var allRows = room.players.map(function(p){
@@ -3959,6 +4306,7 @@ function renderStandings(){
           : currentGame && currentGame.id === "domino" ? "🧨 " + Math.floor(v / 100) + " 分"
           : currentGame && currentGame.id === "robot" ? "🤖 " + Math.floor(v / 100) + " 分"
           : currentGame && currentGame.id === "snowball" ? "🌀 " + (Math.floor(v / 1000) / 100).toFixed(1) + " 米"
+          : currentGame && currentGame.id === "elevator" && typeof elevDecode === "function" ? "🛗 " + elevDecode(v).rescued + " 只 · " + elevDecode(v).score + " 分"
           : v)
       + '</span></div>';
   }).join("");
@@ -4067,6 +4415,7 @@ function showResult(results, isFinal){
         : g.id==="domino" && typeof domiResultLabel === "function" ? domiResultLabel(r.value)
         : g.id==="robot" && typeof roboResultLabel === "function" ? roboResultLabel(r.value)
         : g.id==="snowball" && typeof snowResultLabel === "function" ? snowResultLabel(r.value)
+        : g.id==="elevator" && typeof elevResultLabel === "function" ? elevResultLabel(r.value)
         : num(r.value)+' '+g.unit)+'<br>总分 '+fmtPts(r.total)+'</span>'
       + '<span class="rpts">'+(r.ranked===false
           ? "陪练·不占分"
@@ -4099,13 +4448,8 @@ function showResult(results, isFinal){
 <script>
 "use strict";
 /* ================================================================
-   3D mini-games: every game is a small 3D stage where your
-   character physically interacts with props — catching falling
-   stars/coins in a basket, dodging slamming hammers, bonking
-   moles with a mallet, pumping a balloon, shaking a star tree,
-   slapping a reaction pad and drumming to the beat.
-   Each client plays its own seeded stage; scores stream live to
-   the room standings so everyone still competes at the same time.
+   Shared 3D prop/stage helpers used by the kept games
+   (e.g. miniStarMesh).
    ================================================================ */
 function miniMatTexture(base, ring, accentA, accentB){
   return beastCanvasTex(512, 640, function(ctx, w, h){
@@ -4646,1249 +4990,10 @@ function miniMoleMesh(gold){
 </script>
 <script>
 "use strict";
-/* ---------- 疯狂摇晃: shake the star tree ---------- */
-function miniGameShake(){
-  var area = $("game-area");
-  var ui = miniStage(area, {
-    hud: "⭐ 星星树",
-    status: "狂摇手机，或狂点按钮，把星星果摇下来！",
-    hint: "保持稳定节奏攒连击（每 10 连击奖励递增 +2/+4/+6…），乱点会断连击 · 10 秒计时",
-    halfX: 7.6, halfZ: 6.6,
-    matTexture: miniMatTexture("#69c24a", "rgba(255,255,255,.9)", "#2e9e4f", "#ffd93d"),
-    rimColor: 0x2ed573, rimEmissive: 0x1a9e4b,
-    controls: '<div class="btn-row" style="grid-template-columns:1fr">'
-      + '<button type="button" class="big-tap" id="shake-btn">摇起来！🌳</button></div>'
-  });
-  if(!ui){ gameCleanup = function(){}; return; }
-  /* star tree */
-  var tree = new THREE.Group();
-  tree.position.set(-0.4, 0, -1.3);
-  var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.72, 3.4, 12),
-    new THREE.MeshStandardMaterial({color: 0x6b4423, roughness: 0.9}));
-  trunk.position.y = 1.7; trunk.castShadow = true;
-  tree.add(trunk);
-  [[-0.9, 3.3, 0.5], [0.95, 3.5, -0.4], [0.1, 3.8, 0.7]].forEach(function(p){
-    var branch = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 1.7, 8),
-      new THREE.MeshStandardMaterial({color: 0x6b4423, roughness: 0.9}));
-    branch.position.set(p[0] * 0.55, p[1] - 0.5, p[2] * 0.55);
-    branch.rotation.z = -p[0] * 0.75;
-    branch.rotation.x = p[2] * 0.6;
-    tree.add(branch);
-  });
-  var canopy = new THREE.Group();
-  canopy.position.y = 4.6;
-  var leafMats = [0x2ed573, 0x27b463, 0x3ee08a].map(function(c){
-    return new THREE.MeshStandardMaterial({color: c, roughness: 0.85, flatShading: true});
-  });
-  [[0, 0.5, 0, 2.05], [-1.55, -0.25, 0.3, 1.45], [1.55, -0.2, -0.2, 1.5],
-   [-0.7, 0.15, 1.15, 1.3], [0.85, 0.3, 1.0, 1.35], [0, -0.35, -1.25, 1.4]
-  ].forEach(function(p, i){
-    var puff = new THREE.Mesh(new THREE.IcosahedronGeometry(p[3], 1), leafMats[i % 3]);
-    puff.position.set(p[0], p[1], p[2]);
-    puff.castShadow = true;
-    canopy.add(puff);
-  });
-  var hanging = [];
-  for(var hi = 0; hi < 15; hi++){
-    var a = hi / 15 * Math.PI * 2;
-    var star = miniStarMesh(hi % 4 === 0);
-    star.scale.multiplyScalar(0.62);
-    star.position.set(Math.cos(a) * (1.5 + (hi % 3) * 0.55),
-                      -0.5 + (hi % 4) * 0.42, Math.sin(a) * (1.5 + (hi % 3) * 0.5));
-    canopy.add(star);
-    hanging.push(star);
-  }
-  tree.add(canopy);
-  ui.scene.add(tree);
-  /* falling star-fruit pool */
-  var fruits = [];
-  for(var fi = 0; fi < 26; fi++){
-    var fm = miniStarMesh(fi % 5 === 0);
-    fm.scale.multiplyScalar(0.66);
-    fm.visible = false;
-    ui.scene.add(fm);
-    fruits.push({mesh: fm, live: false, vx: 0, vy: 0, vz: 0, age: 0, spin: 0});
-  }
-  ui.me.x = 2.35; ui.me.z = 1.05;
-  ui.me.yaw = Math.atan2(-0.4 - 2.35, -1.3 - 1.05);
-  var count = 0, treeShake = 0, charVy = 0, fruitNext = 0;
-  var combo = 0, bonus = 0, lastHitAt = 0;
-  function hit(){
-    if(!playing || ui.dead || gamePaused) return;
-    var nowMs = Date.now();
-    var gap = nowMs - lastHitAt;
-    if(lastHitAt && gap < 150) return;   /* anti-mash cooldown */
-    lastHitAt = nowMs;
-    /* steady rhythm (160-460ms between hits) builds combo;
-       frantic mashing or long pauses break it */
-    if(gap >= 160 && gap <= 460) combo++;
-    else combo = gap > 460 ? 1 : Math.max(0, combo - 2);
-    count++;
-    if(combo > 0 && combo % 10 === 0){
-      var comboGain = 2 * Math.floor(combo / 10);
-      bonus += comboGain;
-      ui.banner("🎵 " + combo + " 连击！额外 +" + comboGain + " 颗", "#ff6b9d");
-      ui.popup("+" + comboGain + " 连击", -0.4, 5.6, -1.3, "#ff6b9d");
-      beastSfx("combo");
-    } else beastSfx("pop");
-    setScore(count + bonus); buzz(15);
-    ui.me.punchT = 0.22;
-    ui.me.flashT = 0.05;
-    treeShake = Math.min(1.6, treeShake + 0.55);
-    charVy = 3.4;
-    var f = fruits[fruitNext];
-    fruitNext = (fruitNext + 1) % fruits.length;
-    f.live = true; f.age = 0;
-    f.mesh.visible = true;
-    f.mesh.position.set(-0.4 + (Math.random() - 0.5) * 3.4,
-                        4.3 + Math.random() * 1.1, -1.3 + (Math.random() - 0.5) * 2.6);
-    f.vx = (Math.random() - 0.5) * 2.4;
-    f.vy = 0.4; f.vz = (Math.random() - 0.5) * 2.0 + 0.7;
-    f.spin = (Math.random() - 0.5) * 9;
-    if(count % 6 === 0) ui.burst(-0.4, 4.6, -1.3, "#2ed573", 10, 2.6);
-    ui.hudEl.textContent = "⭐ " + (count + bonus) + " 颗" + (combo >= 4 ? " · 🎵" + combo + "连击" : "");
-    if(count === 20) ui.banner("手速不错！继续摇！", "#2ed573");
-    if(count + bonus === 45) ui.banner("星星雨啦！！🔥", "#ffc312");
-  }
-  shakeHandler = hit;
-  $("shake-btn").addEventListener("pointerdown", function(e){ e.preventDefault(); hit(); });
-  ui.stage.addEventListener("pointerdown", function(){ hit(); });
-  ui.loop(function(elapsed, dt, tNow){
-    treeShake = Math.max(0, treeShake - dt * 3.2);
-    tree.rotation.z = Math.sin(tNow * 34) * 0.055 * treeShake;
-    tree.rotation.x = Math.cos(tNow * 29) * 0.04 * treeShake;
-    canopy.position.y = 4.6 + Math.sin(tNow * 2.1) * 0.07
-      + Math.abs(Math.sin(tNow * 17)) * 0.12 * treeShake;
-    hanging.forEach(function(star, i){
-      star.rotation.y = tNow * 1.6 + i;
-      star.position.y += Math.sin(tNow * 6 + i * 2) * 0.0016 * (1 + treeShake * 3);
-    });
-    fruits.forEach(function(f){
-      if(!f.live) return;
-      f.age += dt;
-      f.vy -= 15 * dt;
-      var p = f.mesh.position;
-      p.x += f.vx * dt; p.y += f.vy * dt; p.z += f.vz * dt;
-      f.mesh.rotation.y += f.spin * dt;
-      f.mesh.rotation.x += f.spin * 0.6 * dt;
-      if(p.y < 0.36){
-        p.y = 0.36;
-        if(Math.abs(f.vy) > 2.2){
-          f.vy = -f.vy * 0.42; f.vx *= 0.7; f.vz *= 0.7;
-          ui.burst(p.x, 0.4, p.z, "#ffc312", 4, 1.5);
-        } else { f.vy = 0; f.vx *= 0.85; f.vz *= 0.85; }
-      }
-      if(f.age > 2.1){ f.live = false; f.mesh.visible = false; }
-    });
-    /* character hops with each shake */
-    if(charVy !== 0 || ui.me.y > BEAST.STAND_Y){
-      charVy -= 22 * dt;
-      ui.me.y += charVy * dt;
-      ui.me.vy = charVy;
-      ui.me.grounded = false;
-      if(ui.me.y <= BEAST.STAND_Y){
-        ui.me.y = BEAST.STAND_Y; charVy = 0;
-        ui.me.grounded = true; ui.me.landSquash = 0.45;
-      }
-    }
-    ui.syncChar(tNow, dt);
-    ui.render(tNow, dt, {x: 0, z: -0.4, lookY: 1.5});
-  });
-  gameCleanup = function(){ ui.cleanup(); };
-}
-
-/* ---------- 倾斜吃星 / 接金币: basket catcher ---------- */
-function miniCatcherGame(seed, kind){
-  var isCoins = kind === "coins";
-  var area = $("game-area");
-  var ui = miniStage(area, {
-    hud: isCoins ? "🪙 接金币" : "⭐ 倾斜吃星",
-    status: isCoins ? "举着篮子接金币，躲开炸弹！" : "举着篮子接星星，躲开黑球炸弹！",
-    hint: (isCoins
-      ? "倾斜手机或按住拖动移动 · 金币左右车道交替掉 · 金币 +20 · 大金币 +40 · 炸弹 -40 还会晕"
-      : "倾斜手机或按住拖动移动 · 越往后掉得越快越密 · 星星 +10 · 金星 +30 · 炸弹 -20")
-      + " · 键盘 A/D 也能动",
-    halfX: 8.8, halfZ: 7.4,
-    matTexture: isCoins
-      ? miniMatTexture("#f7d774", "rgba(255,255,255,.95)", "#e8a33d", "#ff8c42")
-      : miniMatTexture("#63d2c6", "rgba(255,255,255,.95)", "#12a5b8", "#ffd93d"),
-    rimColor: isCoins ? 0xffc312 : 0x12c2b8,
-    rimEmissive: isCoins ? 0xcc7a00 : 0x0a8a82
-  });
-  if(!ui){ gameCleanup = function(){}; return; }
-  ui.enableDragMove();
-  ui.me.z = 1.7;
-  ui.me.holdingKind = "prop"; /* arms up holding the basket */
-  var basket = miniBasketMesh();
-  ui.scene.add(basket);
-  var rng = mulberry32(seed);
-  var drops = [];
-  var t = isCoins ? 350 : 400;
-  var endAt = isCoins ? 19200 : 19500;
-  while(t < endAt){
-    var roll = rng();
-    var type;
-    if(isCoins) type = roll < 0.13 ? "bomb" : (roll < 0.23 ? "big" : "coin");
-    else type = roll < 0.14 ? "bomb" : (roll < 0.30 ? "gold" : "star");
-    var mesh = type === "bomb" ? miniBombMesh()
-      : isCoins ? miniCoinMesh(type === "big")
-      : miniStarMesh(type === "gold");
-    mesh.visible = false;
-    ui.scene.add(mesh);
-    /* coins fall in alternating left/right lanes (switch ~3s),
-       forcing long sideways runs; tilt is uniform but speeds up */
-    var dropX = isCoins
-      ? (Math.floor(t / 3000) % 2 === 0 ? -1 : 1) *
-        (1.2 + rng() * (ui.halfX - 2.3))
-      : (rng() * 2 - 1) * (ui.halfX - 1.1);
-    drops.push({
-      at: t, x: dropX,
-      z: 1.7 + (rng() - 0.5) * 0.7, y: 7.8,
-      speed: (isCoins ? 4.3 + rng() * 1.6 + (t / 20000) * 1.4
-                      : 3.9 + rng() * 1.7 + 1.5 * t / 20000),
-      type: type, mesh: mesh, live: false, done: false,
-      phase: rng() * 7, vy: 0, vx: 0, bounce: 0
-    });
-    t += isCoins ? (345 - (t / 20000) * 105) * (0.8 + rng() * 0.45)
-                 : (t > 10000 ? 340 : 420);
-  }
-  var score = 0, stunUntil = 0, basketPulse = 0, rimFlashUntil = 0;
-  ui.loop(function(elapsed, dt, tNow){
-    if(elapsed >= stunUntil) ui.moveX(dt, 10.5);
-    else ui.me.vx = 0;
-    var bx = ui.me.x, basketY = 2.78 + Math.sin(tNow * 7) * 0.045
-      + (elapsed < stunUntil ? Math.sin(elapsed / 26) * 0.09 : 0);
-    basketPulse = Math.max(0, basketPulse - dt * 5);
-    var bs = 1 + basketPulse * 0.16;
-    basket.scale.set(bs, 1 - basketPulse * 0.12, bs);
-    basket.position.set(bx, basketY, ui.me.z);
-    basket.rotation.z = beastClamp(-ui.me.vx * 0.035, -0.4, 0.4);
-    basket.userData.rim.material.emissive = new THREE.Color(
-      elapsed < rimFlashUntil ? 0xff4757 : 0x000000);
-    basket.userData.rim.material.emissiveIntensity = elapsed < rimFlashUntil ? 0.8 : 0;
-    drops.forEach(function(d){
-      if(!d.live && elapsed >= d.at){
-        d.live = true; d.y = 7.8; d.vy = 0;
-        d.mesh.visible = true;
-      }
-      if(!d.live || d.done) return;
-      /* fall position from real elapsed time, so slow frames
-         cannot leave drops hanging above the arena */
-      var prevY = d.y;
-      d.y = 7.8 - d.speed * Math.max(0, elapsed - d.at) / 1000;
-      if(d.y < 0.45){
-        var landAt = d.at + (7.8 - 0.45) / d.speed * 1000;
-        var bounceAge = (elapsed - landAt) / 1000;
-        if(bounceAge > 0.8){ d.done = true; d.mesh.visible = false; return; }
-        if(!d.landed){
-          d.landed = true;
-          d.vx = (Math.random() - 0.5) * 2.2;
-          ui.burst(d.x, 0.45, d.z, d.type === "bomb" ? "#ff4757" : "#b9bce8", 6, 1.7);
-          if(d.type === "bomb"){ ui.shake = Math.min(0.3, ui.shake + 0.12); beastSfx("punch"); }
-        }
-        d.mesh.position.set(d.x + d.vx * bounceAge,
-          0.42 + Math.abs(Math.sin(bounceAge * 9)) * 0.55 * (1 - bounceAge), d.z);
-        d.mesh.rotation.y += dt * 5;
-        return;
-      }
-      d.mesh.position.set(d.x, d.y, d.z);
-      d.mesh.rotation.y += dt * (d.type === "bomb" ? 1.6 : 4.2);
-      if(d.type === "bomb" && d.mesh.userData.spark){
-        var ss = 0.45 + Math.abs(Math.sin(elapsed / 55 + d.phase)) * 0.4;
-        d.mesh.userData.spark.scale.set(ss, ss, 1);
-      }
-      var rimY = basketY + 0.36;
-      if(prevY >= rimY - 0.2 && d.y < rimY + 0.3
-         && Math.abs(d.x - bx) < 1.02 && Math.abs(d.z - ui.me.z) < 1.0){
-        d.done = true; d.mesh.visible = false;
-        basketPulse = 1;
-        if(d.type === "bomb"){
-          var loss = isCoins ? 40 : 20;
-          score = Math.max(0, score - loss);
-          stunUntil = elapsed + (isCoins ? 550 : 450);
-          rimFlashUntil = elapsed + 420;
-          ui.me.stunT = 0.85; ui.me.flashT = 0.2;
-          ui.shake = Math.min(0.4, ui.shake + 0.26);
-          ui.burst(bx, rimY + 0.3, ui.me.z, "#ff4757", 26, 4.2);
-          ui.popup("💥 -" + loss, bx, rimY + 1.15, ui.me.z, "#ff8f9b");
-          ui.statusEl.textContent = "炸弹在篮子里爆了！晕了…";
-          beastSfx("boom"); buzz(140);
-        } else {
-          var gain = isCoins ? (d.type === "big" ? 40 : 20)
-                             : (d.type === "gold" ? 30 : 10);
-          score += gain;
-          ui.burst(bx, rimY + 0.25, ui.me.z, "#ffc312", d.type === "big" || d.type === "gold" ? 20 : 12, 3.0);
-          ui.popup("+" + gain, bx, rimY + 1.05, ui.me.z, "#ffc312");
-          beastSfx("grab"); buzz(20);
-        }
-        setScore(score);
-        ui.hudEl.textContent = (isCoins ? "🪙 " : "⭐ ") + score + " 分";
-      }
-    });
-    ui.syncChar(tNow, dt);
-    ui.charView.label.position.y = ui.me.y + 3.35;
-    ui.render(tNow, dt, {x: ui.me.x * 0.28, z: 0.2, lookY: 1.9, elev: 0.5, distScale: 1.1});
-  });
-  gameCleanup = function(){ ui.cleanup(); };
-}
-
-/* ---------- 反应抢拍: slap the pad ---------- */
-function miniGameReaction(seed){
-  var area = $("game-area");
-  var ui = miniStage(area, {
-    hud: "⚡ 反应抢拍",
-    status: "等大按钮变绿，立刻拍下去！",
-    hint: "共 5 轮取最好 4 轮 · 得分约 1000−反应毫秒 · 抢拍本轮 0 分并扣 150 · 也可以摇手机",
-    halfX: 7.4, halfZ: 6.6,
-    matTexture: miniMatTexture("#ff9d8a", "rgba(255,255,255,.95)", "#ff4757", "#ffd93d"),
-    rimColor: 0xff4757, rimEmissive: 0xb02030,
-    controls: '<div class="btn-row" style="grid-template-columns:1fr">'
-      + '<button type="button" class="big-tap" id="react-btn">拍！</button></div>'
-  });
-  if(!ui){ gameCleanup = function(){}; return; }
-  /* pedestal + big pad button */
-  var pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.05, 0.62, 28),
-    new THREE.MeshStandardMaterial({color: 0x2f7de1, roughness: 0.55}));
-  pedestal.position.set(-0.7, 0.31, -0.9);
-  pedestal.castShadow = true; pedestal.receiveShadow = true;
-  ui.scene.add(pedestal);
-  var padMat = new THREE.MeshStandardMaterial({
-    color: 0xc0392b, roughness: 0.35, emissive: 0xff4757, emissiveIntensity: 0.35
-  });
-  var pad = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.45, 0.52, 32), padMat);
-  pad.position.set(-0.7, 0.88, -0.9);
-  pad.castShadow = true;
-  ui.scene.add(pad);
-  var padTop = new THREE.Mesh(new THREE.SphereGeometry(1.32, 32, 14),
-    padMat);
-  padTop.scale.set(1, 0.28, 1);
-  padTop.position.set(-0.7, 1.12, -0.9);
-  ui.scene.add(padTop);
-  var ringMat = new THREE.MeshBasicMaterial({
-    color: 0xff4757, transparent: true, opacity: 0.75, side: THREE.DoubleSide
-  });
-  var ring = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.14, 44), ringMat);
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.set(-0.7, 0.04, -0.9);
-  ui.scene.add(ring);
-  ui.me.x = 2.65; ui.me.z = 1.35;
-  ui.me.yaw = Math.atan2(-0.7 - 2.65, -0.9 - 1.35);
-  var rng = mulberry32(seed);
-  var round = 0, score = 0, state = "wait", goAt = 0;
-  var roundScores = [], foulPenalty = 0;
-  function recomputeScore(){
-    var top = roundScores.slice().sort(function(a,b){ return b-a; })
-      .slice(0, 4);
-    score = Math.max(0,
-      top.reduce(function(s,v){ return s+v; }, 0) - foulPenalty);
-    setScore(score);
-  }
-  var padPress = 0, leap = null;
-  function setPad(color, emissive, intensity){
-    padMat.color.set(color);
-    padMat.emissive.set(emissive);
-    padMat.emissiveIntensity = intensity;
-    ringMat.color.set(emissive);
-  }
-  function startRound(){
-    if(!playing || ui.dead) return;
-    state = "wait";
-    setPad(0xc0392b, 0xff4757, 0.35);
-    ui.statusEl.textContent = "第 " + (round + 1) + " / 5 轮 · 等绿色…别抢拍！";
-    ui.hudEl.textContent = "⚡ " + score + " 分";
-    ui.timers.push(setTimeout(pauseDefer(function(){
-      if(!playing || ui.dead) return;
-      state = "go"; goAt = Date.now();
-      setPad(0x2ed573, 0x2ed573, 0.95);
-      ui.banner("🟢 拍！！", "#2ed573");
-      ui.statusEl.textContent = "快快快！拍下去！";
-      beastSfx("go"); buzz(40);
-    }), 1200 + rng() * 2400));
-  }
-  function hit(){
-    if(!playing || ui.dead) return;
-    if(state === "wait"){
-      ui.timers.forEach(clearTimeout); ui.timers = [];
-      foulPenalty += 150;
-      roundScores.push(0);
-      round++;
-      recomputeScore();
-      ui.me.stunT = 0.8; ui.me.flashT = 0.2;
-      padPress = 1;
-      ui.shake = Math.min(0.35, ui.shake + 0.2);
-      ui.burst(-0.7, 1.5, -0.9, "#ff4757", 18, 3.4);
-      ui.popup("抢拍！本轮 0 分 -150", -0.7, 2.9, -0.9, "#ff8f9b");
-      ui.statusEl.textContent = "抢拍了！本轮 0 分并扣 150" +
-        (round >= 5 ? " · 五轮打完！" : " · 下一轮稳住…");
-      ui.hudEl.textContent = "⚡ " + score + " 分";
-      beastSfx("elim"); buzz(120);
-      state = "pause";
-      if(round >= 5){
-        ui.timers.push(setTimeout(pauseDefer(function(){ finishLocal(); }), 1000));
-      } else {
-        ui.timers.push(setTimeout(pauseDefer(startRound), 1100));
-      }
-    } else if(state === "go"){
-      var ms = Math.max(0, Date.now() - goAt - pausedMsBetween(goAt, Date.now()));
-      var gain = Math.max(60, 1000 - ms);
-      roundScores.push(gain);
-      round++;
-      recomputeScore();
-      setPad(0x2ed573, 0x2ed573, 0.45);
-      padPress = 1;
-      ui.me.punchT = 0.22;
-      leap = {t: 0, dur: 0.62,
-              fx: ui.me.x, fz: ui.me.z, fy: ui.me.y,
-              tx: -0.7, tz: -0.9, ty: 1.95};
-      ui.burst(-0.7, 1.6, -0.9, "#2ed573", 30, 4.4);
-      ui.popup(ms + "ms +" + gain, -0.7, 3.2, -0.9, "#2ed573");
-      ui.statusEl.textContent = ms + " ms！+" + gain + (round >= 5 ? " · 五轮打完，取最好 4 轮！" : " · 下一轮准备…");
-      ui.hudEl.textContent = "⚡ " + score + " 分";
-      beastSfx("win"); buzz(60);
-      state = "pause";
-      if(round >= 5){
-        ui.timers.push(setTimeout(pauseDefer(function(){ finishLocal(); }), 1000));
-      } else {
-        ui.timers.push(setTimeout(pauseDefer(startRound), 1250));
-      }
-    }
-  }
-  shakeHandler = hit;
-  $("react-btn").addEventListener("pointerdown", function(e){ e.preventDefault(); hit(); });
-  ui.stage.addEventListener("pointerdown", function(){ hit(); });
-  startRound();
-  ui.loop(function(elapsed, dt, tNow){
-    padPress = Math.max(0, padPress - dt * 4.5);
-    var squash = Math.sin(Math.min(1, padPress) * Math.PI);
-    pad.position.y = 0.88 - squash * 0.24;
-    padTop.position.y = 1.12 - squash * 0.24;
-    pad.scale.set(1 + squash * 0.1, 1 - squash * 0.3, 1 + squash * 0.1);
-    var pulse = state === "go" ? 1 + Math.sin(tNow * 16) * 0.16
-              : 1 + Math.sin(tNow * 3.2) * 0.05;
-    ring.scale.set(pulse, pulse, 1);
-    ringMat.opacity = state === "go" ? 0.95 : 0.55;
-    if(leap){
-      leap.t += dt;
-      var k = Math.min(1, leap.t / leap.dur);
-      var back = k < 0.45 ? k / 0.45 : 1 - (k - 0.45) / 0.55;
-      ui.me.x = beastLerp(leap.fx, leap.tx, back);
-      ui.me.z = beastLerp(leap.fz, leap.tz, back);
-      ui.me.y = beastLerp(leap.fy, leap.ty, back)
-        + Math.sin(back * Math.PI) * 0.55;
-      ui.me.grounded = false;
-      ui.me.vy = back < 0.5 ? 4 : -4;
-      if(k >= 1){
-        ui.me.x = leap.fx; ui.me.z = leap.fz; ui.me.y = BEAST.STAND_Y;
-        ui.me.grounded = true; ui.me.landSquash = 0.6;
-        leap = null;
-      }
-    } else if(state === "wait"){
-      /* crouched, ready to pounce */
-      ui.me.y = BEAST.STAND_Y - 0.14 + Math.sin(tNow * 5) * 0.03;
-      ui.me.grabT = 0.12;
-    } else {
-      ui.me.y = BEAST.STAND_Y;
-    }
-    ui.syncChar(tNow, dt);
-    ui.render(tNow, dt, {x: -0.2, z: -0.3, lookY: 1.1});
-  });
-  gameCleanup = function(){ ui.cleanup(); };
-}
-
-/* ---------- 节奏挥拍: drum to the beat ---------- */
-function miniGameRhythm(){
-  var area = $("game-area");
-  var ui = miniStage(area, {
-    hud: "🥁 节奏大鼓",
-    status: "光圈缩到鼓面时敲下去！",
-    hint: "光圈与鼓面重合瞬间敲最准 · 敲太早整拍作废 · 连击每 8 拍 +30 · 后 8 拍加速",
-    halfX: 7.4, halfZ: 7.0,
-    matTexture: miniMatTexture("#ffc2dd", "rgba(255,255,255,.95)", "#ff6b9d", "#ffd93d"),
-    rimColor: 0xff6b9d, rimEmissive: 0xb03a63,
-    controls: '<div class="btn-row" style="grid-template-columns:1fr">'
-      + '<button type="button" class="big-tap" id="rhythm-btn" style="background:var(--pink);color:#3d0a20">敲鼓！🥁</button></div>'
-  });
-  if(!ui){ gameCleanup = function(){}; return; }
-  /* big taiko drum */
-  var drum = new THREE.Group();
-  drum.position.set(0, 1.7, -1.55);
-  drum.scale.setScalar(1.22);
-  var drumBody = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.42, 0.85, 36),
-    new THREE.MeshStandardMaterial({color: 0xd13a4a, roughness: 0.5}));
-  drumBody.rotation.x = Math.PI / 2;
-  drumBody.castShadow = true;
-  drum.add(drumBody);
-  var drumFaceMat = new THREE.MeshStandardMaterial({
-    color: 0xfff3d6, roughness: 0.65, emissive: 0xffc312, emissiveIntensity: 0
-  });
-  var drumFace = new THREE.Mesh(new THREE.CircleGeometry(1.3, 36), drumFaceMat);
-  drumFace.position.z = 0.44;
-  drum.add(drumFace);
-  var drumCore = new THREE.Mesh(new THREE.CircleGeometry(0.42, 28),
-    new THREE.MeshStandardMaterial({color: 0xff4757, roughness: 0.55}));
-  drumCore.position.z = 0.46;
-  drum.add(drumCore);
-  for(var si = 0; si < 12; si++){
-    var sa = si / 12 * Math.PI * 2;
-    var stud = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8),
-      new THREE.MeshStandardMaterial({color: 0x2f7de1, roughness: 0.4, metalness: 0.5}));
-    stud.position.set(Math.cos(sa) * 1.22, Math.sin(sa) * 1.22, 0.45);
-    drum.add(stud);
-  }
-  ui.scene.add(drum);
-  var standMat = new THREE.MeshStandardMaterial({color: 0x6b4423, roughness: 0.85});
-  [-0.95, 0.95].forEach(function(sx){
-    var leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.9, 0.22), standMat);
-    leg.position.set(sx, 0.75, -1.7);
-    leg.rotation.z = sx > 0 ? -0.32 : 0.32;
-    leg.castShadow = true;
-    ui.scene.add(leg);
-  });
-  var cross = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.18, 0.18), standMat);
-  cross.position.set(0, 0.42, -1.7);
-  ui.scene.add(cross);
-  /* shrinking approach ring */
-  var ringMat = new THREE.MeshBasicMaterial({
-    color: 0xff6b9d, transparent: true, opacity: 0.9, side: THREE.DoubleSide
-  });
-  var ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1.06, 48), ringMat);
-  ring.position.set(0, 1.55, -1.18);
-  ui.scene.add(ring);
-  /* note orbs flying in along the beat track */
-  var notes = [];
-  for(var ni = 0; ni < 6; ni++){
-    var note = miniStarMesh(ni % 2 === 0);
-    note.scale.multiplyScalar(0.8);
-    ui.scene.add(note);
-    notes.push(note);
-  }
-  /* character with drumsticks, facing the drum */
-  ui.me.x = 0; ui.me.z = 1.35; ui.me.yaw = Math.PI;
-  [ui.charView.armL, ui.charView.armR].forEach(function(arm){
-    var stick = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.85, 8),
-      new THREE.MeshStandardMaterial({color: 0xe8c98a, roughness: 0.7}));
-    stick.position.set(0, -0.72, 0.3);
-    stick.rotation.x = 1.15;
-    arm.add(stick);
-    var tip = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8),
-      new THREE.MeshStandardMaterial({color: 0xfff3d6, roughness: 0.6}));
-    tip.position.set(0, -0.98, 0.66);
-    arm.add(tip);
-  });
-  var BEAT = 650, score = 0, judged = {};
-  var combo = 0, comboChecked = -1;
-  /* 24 beats: 650ms, last 8 speed up to 580ms */
-  var beatTimes = [], beatCursor = Date.now() + BEAT;
-  for(var bi = 0; bi < 24; bi++){
-    beatTimes.push(beatCursor);
-    beatCursor += bi >= 15 ? 580 : 650;
-  }
-  var t0 = beatTimes[0];
-  var audio = null;
-  try{ audio = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
-  var lastBeat = -1, drumPulse = 0;
-  function tick(strong){
-    if(!audio || sfxMuted) return;
-    try{
-      if(audio.state === "suspended") audio.resume();
-      var o = audio.createOscillator(), gn = audio.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(strong ? 150 : 110, audio.currentTime);
-      o.frequency.exponentialRampToValueAtTime(55, audio.currentTime + 0.14);
-      gn.gain.setValueAtTime(strong ? 0.22 : 0.12, audio.currentTime);
-      gn.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.16);
-      o.connect(gn); gn.connect(audio.destination);
-      o.start(); o.stop(audio.currentTime + 0.18);
-    }catch(e){}
-  }
-  function hit(){
-    if(!playing || ui.dead) return;
-    var now = Date.now();
-    var beatIdx = -1, diff = 1e9;
-    beatTimes.forEach(function(bt, i){
-      var d = Math.abs(now - bt);
-      if(d < diff){ diff = d; beatIdx = i; }
-    });
-    if(beatIdx < 0 || judged[beatIdx]) return;
-    judged[beatIdx] = true;
-    var gain = 0, label = "Miss", color = "#ff8f9b";
-    if(diff < 90){ gain = 100; label = "Perfect! +100"; color = "#2ed573"; }
-    else if(diff < 180){ gain = 60; label = "Good +60"; color = "#ffc312"; }
-    else if(diff < 280){ gain = 30; label = "OK +30"; color = "#ffb26b"; }
-    if(gain >= 60){
-      combo++;
-      if(combo % 8 === 0){
-        gain += 30;
-        label += " · 🎵" + combo + "连击 +30";
-        beastSfx("combo");
-      }
-    } else combo = 0;
-    score += gain; setScore(score);
-    ui.me.punchT = 0.22;
-    drumPulse = 1;
-    drumFaceMat.emissiveIntensity = gain >= 100 ? 0.85 : (gain > 0 ? 0.4 : 0.05);
-    ui.popup(label, 0, 3.6, -1.7, color);
-    if(gain > 0) ui.burst(0, 1.7, -1.1, gain >= 100 ? "#2ed573" : "#ff6b9d",
-                         gain >= 100 ? 24 : 13, 3.4);
-    ui.statusEl.textContent = label;
-    ui.statusEl.style.color = color;
-    ui.hudEl.textContent = "🥁 " + score + " 分" +
-      (combo >= 3 ? " · 🎵" + combo + "连击" : "");
-    tick(true);
-    buzz(gain > 0 ? 30 : 70);
-  }
-  shakeHandler = hit;
-  $("rhythm-btn").addEventListener("pointerdown", function(e){ e.preventDefault(); hit(); });
-  ui.stage.addEventListener("pointerdown", function(){ hit(); });
-  var lastCbNow = Date.now();
-  ui.loop(function(elapsed, dt, tNow){
-    var now = Date.now();
-    if(now - lastCbNow > 400){  /* paused / tab switch: shift beats */
-      var shift = now - lastCbNow;
-      beatTimes = beatTimes.map(function(bt){ return bt + shift; });
-      t0 += shift;
-    }
-    lastCbNow = now;
-    var beatIdx = -1;
-    for(var bj = 0; bj < beatTimes.length; bj++)
-      if(now >= beatTimes[bj]) beatIdx = bj;
-    /* a beat that passed unjudged breaks the combo */
-    while(comboChecked < beatIdx){
-      comboChecked++;
-      if(comboChecked > 0 && !judged[comboChecked - 1]) combo = 0;
-    }
-    if(beatIdx !== lastBeat && beatIdx >= 0){
-      lastBeat = beatIdx; tick(false);
-    }
-    var nextBeat = beatTimes[Math.min(beatTimes.length - 1, beatIdx + 1)];
-    var prevBeat = beatIdx >= 0 ? beatTimes[beatIdx] : t0 - BEAT;
-    var phase = now - prevBeat;
-    var k = Math.max(0, Math.min(1,
-      phase / Math.max(1, nextBeat - prevBeat)));
-    var ringR = 1.42 + (1 - k) * 2.1;
-    ring.scale.set(ringR, ringR, 1);
-    ringMat.opacity = 0.3 + 0.65 * k;
-    notes.forEach(function(note, i){
-      var nk = ((beatIdx + i + 1) * BEAT - (now - t0)) / (BEAT * 4);
-      if(nk < 0 || nk > 1){ note.visible = false; return; }
-      note.visible = true;
-      var side = i % 2 ? 1 : -1;
-      note.position.set(side * (1 - nk) * 2.6,
-                        1.55 + Math.sin(nk * Math.PI) * 1.5,
-                        -1.2 - nk * 7.5);
-      note.rotation.y = tNow * 4 + i;
-      var sc = 0.55 + (1 - nk) * 0.5;
-      note.scale.setScalar(sc);
-    });
-    drumPulse = Math.max(0, drumPulse - dt * 5);
-    var ds = 1 + Math.sin(Math.min(1, drumPulse) * Math.PI) * 0.09;
-    drum.scale.set(ds, ds, 1 - Math.sin(Math.min(1, drumPulse) * Math.PI) * 0.14);
-    drumFaceMat.emissiveIntensity *= Math.max(0, 1 - dt * 6);
-    ui.me.y = BEAST.STAND_Y + Math.abs(Math.sin(k * Math.PI)) * 0.09;
-    ui.me.walk += dt * 3.2;
-    ui.syncChar(tNow, dt);
-    ui.render(tNow, dt, {x: 0, z: -0.5, lookY: 1.35});
-  });
-  gameCleanup = function(){
-    ui.cleanup();
-    if(audio){ try{ audio.close(); }catch(e){} }
-  };
-}
-
-/* ---------- 躲大锤: dodge the slamming hammers ---------- */
-function miniGameHammer(seed){
-  var area = $("game-area");
-  var ui = miniStage(area, {
-    hud: "🔨 躲大锤",
-    status: "红圈出现就快跑开！",
-    hint: "躲开红圈 · 擦边 +30 · 躲开 +20 · 躲太远只 +5 · 被砸 -20 掉一颗心 · 别站桩，大锤会瞄准你",
-    halfX: 8.8, halfZ: 7.2,
-    matTexture: miniMatTexture("#7ed957", "rgba(255,255,255,.95)", "#ff8c1a", "#ffd93d"),
-    rimColor: 0xff8c1a, rimEmissive: 0xb35a00
-  });
-  if(!ui){ gameCleanup = function(){}; return; }
-  ui.enableDragMove();
-  ui.me.z = 1.8;
-  var rng = mulberry32(seed);
-  var spawns = [], t = 900;
-  while(t < 19000){
-    var fx = 0.03 + rng() * 0.94;
-    spawns.push({at: t, x: (fx * 2 - 1) * (ui.halfX - 0.8),
-                 judged: false,
-                 aimed: t > 12000 && rng() < 0.3, locked: false});
-    if(t > 10500 && rng() < 0.38){
-      var fx2 = fx < 0.5 ? fx + 0.4 + rng() * 0.18 : fx - 0.4 - rng() * 0.18;
-      fx2 = Math.min(0.97, Math.max(0.03, fx2));
-      spawns.push({at: t, x: (fx2 * 2 - 1) * (ui.halfX - 0.8),
-                   judged: false, aimed: false, locked: false});
-    }
-    t += (1150 - (t / 20000) * 560) * (0.85 + rng() * 0.3);
-  }
-  spawns.forEach(function(s){
-    s.hammer = miniHammerMesh(1.25);
-    s.hammer.visible = false;
-    ui.scene.add(s.hammer);
-    s.ringMat = new THREE.MeshBasicMaterial({
-      color: 0xff4757, transparent: true, opacity: 0.7, side: THREE.DoubleSide
-    });
-    s.ring = new THREE.Mesh(new THREE.RingGeometry(1.02, 1.32, 40), s.ringMat);
-    s.ring.rotation.x = -Math.PI / 2;
-    s.ring.position.set(s.x, 0.04, 1.8);
-    s.ring.visible = false;
-    ui.scene.add(s.ring);
-    s.wave = null;
-  });
-  var score = 0, hearts = 3, invulnUntil = 0, dead = false;
-  function showHearts(){
-    var str = "";
-    for(var i = 0; i < 3; i++)
-      str += '<span style="color:' + (i < hearts ? "#ff4757" : "#c9d6e8") + '">♥</span>';
-    ui.statusEl.innerHTML = str
-      + ' <span style="color:var(--muted);font-size:13px">大锤越来越快，撑住！</span>';
-    ui.hudEl.textContent = "🔨 " + score + " 分";
-  }
-  showHearts();
-  ui.loop(function(elapsed, dt, tNow){
-    if(!dead && elapsed >= invulnUntil - 950 + 950) ui.moveX(dt, 10.5);
-    if(dead) ui.me.vx = 0;
-    spawns.forEach(function(s){
-      var local = elapsed - s.at;
-      if(s.aimed && !s.locked && local >= 0){
-        /* anti-camp: this hammer targets where you stand now */
-        s.locked = true;
-        s.x = beastClamp(ui.me.x + (Math.random() * 2 - 1) * 1.2,
-                         -(ui.halfX - 0.8), ui.halfX - 0.8);
-        s.ring.position.x = s.x;
-      }
-      if(local < 0 || local > 1400){
-        if(s.hammer.visible){ s.hammer.visible = false; s.ring.visible = false; }
-        return;
-      }
-      s.hammer.visible = true;
-      s.ring.visible = local < 900;
-      if(local < 850){
-        var pulse = 0.55 + 0.35 * Math.sin(elapsed / 70);
-        s.ringMat.opacity = pulse;
-        var rs = 1 + Math.sin(elapsed / 90) * 0.09;
-        s.ring.scale.set(rs, rs, 1);
-      }
-      var hy;
-      if(local < 700) hy = 3.9 + Math.sin(elapsed / 90 + s.at) * 0.22;
-      else if(local < 850){
-        var p = (local - 700) / 150;
-        hy = 3.9 * (1 - p * p) + 0.02;
-      } else if(local < 1080) hy = 0.02;
-      else hy = (local - 1080) * 0.014;
-      s.hammer.position.set(s.x, hy, 1.8);
-      s.hammer.rotation.z = local < 700 ? Math.sin(elapsed / 160 + s.at) * 0.14 : 0;
-      if(!s.judged && local >= 850){
-        s.judged = true;
-        ui.shake = Math.min(0.35, ui.shake + 0.13);
-        ui.burst(s.x, 0.35, 1.8, "#b9bce8", 14, 3.2);
-        beastSfx("punch");
-        /* shockwave ring */
-        var waveMat = new THREE.MeshBasicMaterial({
-          color: 0xffc312, transparent: true, opacity: 0.85, side: THREE.DoubleSide
-        });
-        var wave = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.5, 44), waveMat);
-        wave.rotation.x = -Math.PI / 2;
-        wave.position.set(s.x, 0.05, 1.8);
-        ui.scene.add(wave);
-        s.wave = {mesh: wave, age: 0};
-        if(dead) return;
-        var dist = Math.abs(ui.me.x - s.x);
-        if(dist < 1.18 && elapsed > invulnUntil){
-          hearts--;
-          score = Math.max(0, score - 20);
-          invulnUntil = elapsed + 950;
-          ui.me.stunT = 0.95; ui.me.flashT = 0.25; ui.me.landSquash = 1;
-          ui.me.y = BEAST.STAND_Y - 0.3;
-          ui.popup("砸中！-20", ui.me.x, 2.9, 1.8, "#ff8f9b");
-          ui.burst(ui.me.x, 1.4, 1.8, "#ff4757", 22, 3.8);
-          beastSfx("ko"); buzz(150);
-          showHearts(); setScore(score);
-          if(hearts <= 0){
-            dead = true;
-            ui.me.stunT = 3;
-            ui.banner("被砸扁了！💫", "#ff4757");
-            ui.statusEl.innerHTML = '<span style="color:#ff8f9b;font-weight:900">被砸扁了！</span>';
-            ui.timers.push(setTimeout(pauseDefer(function(){ finishLocal(); }), 850));
-          }
-        } else if(dist >= 1.18){
-          var gain = dist < 1.95 ? 30 : (dist <= 3.2 ? 20 : 5);
-          score += gain; setScore(score); buzz(18);
-          ui.popup(gain > 20 ? "擦边 +30"
-                   : gain === 5 ? "躲太远 +5" : "+" + gain,
-                   s.x, 2.7, 1.8,
-                   gain > 20 ? "#2ed573" : "#ffc312");
-          showHearts();
-        }
-      }
-      if(s.wave){
-        s.wave.age += dt;
-        var wk = 1 + s.wave.age * 5.5;
-        s.wave.mesh.scale.set(wk, wk, 1);
-        s.wave.mesh.material.opacity = Math.max(0, 0.85 - s.wave.age * 2.4);
-        if(s.wave.age > 0.4){
-          ui.scene.remove(s.wave.mesh);
-          s.wave.mesh.geometry.dispose();
-          s.wave.mesh.material.dispose();
-          s.wave = null;
-        }
-      }
-    });
-    if(!dead && ui.me.y < BEAST.STAND_Y)
-      ui.me.y = Math.min(BEAST.STAND_Y, ui.me.y + dt * 1.6);
-    ui.charView.group.visible = !(elapsed < invulnUntil && !dead
-      && Math.floor(elapsed / 110) % 2 === 0);
-    ui.syncChar(tNow, dt);
-    ui.render(tNow, dt, {x: ui.me.x * 0.3, z: 0.2, lookY: 1.7, elev: 0.52, distScale: 1.08});
-  });
-  gameCleanup = function(){ ui.cleanup(); };
-}
-
-/* ---------- 气球吹大: pump the balloon ---------- */
-function miniGameBalloon(seed){
-  var area = $("game-area");
-  var ui = miniStage(area, {
-    hud: "🎈 气球吹大",
-    status: "摇手机或狂点「吹气」，越大分越高",
-    hint: "全场同一个爆炸上限 · 吹爆归零 · 够大就停手锁定 · 🪡 针刺时完全停手躲过 +50，继续吹可能被扎漏气",
-    halfX: 6.6, halfZ: 5.9,
-    matTexture: miniMatTexture("#b8c6ff", "rgba(255,255,255,.95)", "#9b59d0", "#ff6b9d"),
-    rimColor: 0xe056fd, rimEmissive: 0x8e2fa8,
-    controls: '<div class="btn-row">'
-      + '<button type="button" class="big-tap" id="balloon-pump" style="background:var(--pink);color:#3d0a20">吹气！</button>'
-      + '<button type="button" class="btn btn-yellow" id="balloon-lock">停手锁定</button></div>'
-  });
-  if(!ui){ gameCleanup = function(){}; return; }
-  /* one shared pop threshold for the whole room (78-98 pumps):
-     same risk line for everyone, nerve decides */
-  var rng = mulberry32((seed ^ 0x9e3779b9) >>> 0);
-  var threshold = 78 + Math.floor(rng() * 21);
-  /* floor pump prop */
-  var pumpGroup = new THREE.Group();
-  pumpGroup.position.set(-1.15, 0, 0.55);
-  pumpGroup.scale.setScalar(1.3);
-  var pumpBase = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.32, 0.72),
-    new THREE.MeshStandardMaterial({color: 0x2f7de1, roughness: 0.55}));
-  pumpBase.position.y = 0.16; pumpBase.castShadow = true;
-  pumpGroup.add(pumpBase);
-  var pumpBody = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 1.35, 18),
-    new THREE.MeshStandardMaterial({color: 0xff6b9d, roughness: 0.45}));
-  pumpBody.position.y = 0.95; pumpBody.castShadow = true;
-  pumpGroup.add(pumpBody);
-  var pumpHandle = new THREE.Group();
-  var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.85, 10),
-    new THREE.MeshStandardMaterial({color: 0xb9bce8, roughness: 0.35, metalness: 0.6}));
-  rod.position.y = 0.42;
-  pumpHandle.add(rod);
-  var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.05, 12),
-    new THREE.MeshStandardMaterial({color: 0xffc312, roughness: 0.5}));
-  grip.rotation.z = Math.PI / 2;
-  grip.position.y = 0.88;
-  pumpHandle.add(grip);
-  pumpHandle.position.y = 1.55;
-  pumpGroup.add(pumpHandle);
-  ui.scene.add(pumpGroup);
-  /* balloon + hose/string */
-  var balloon = miniBalloonMesh(0xff6b9d);
-  ui.scene.add(balloon);
-  var hoseGeo = new THREE.BufferGeometry();
-  var hosePos = new Float32Array(24 * 3);
-  hoseGeo.setAttribute("position", new THREE.BufferAttribute(hosePos, 3));
-  var hose = new THREE.Line(hoseGeo, new THREE.LineBasicMaterial({color: 0xfff7e6}));
-  ui.scene.add(hose);
-  ui.me.x = -2.75; ui.me.z = 1.15;
-  ui.me.yaw = Math.atan2(-1.15 + 2.75, 0.55 - 1.15);
-  var pumps = 0, done = false, pumpAnim = 0, balloonPulse = 0;
-  var bonus = 0;
-  /* needle event: warning, then a strike window where pumping risks
-     a prick (lose 35% of size); holding still earns +50 */
-  var needleWarnAt = 4200 + rng() * 3800;
-  var needleStrikeAt = needleWarnAt + 1800;
-  var needleEndAt = needleStrikeAt + 1700;
-  var needleState = "wait";   /* wait -> warn -> strike -> passed/pricked */
-  var pumpedInStrike = false;
-  var shreds = [];
-  function balloonScale(){ return 0.74 + pumps * 0.023; }
-  function renderStatus(){
-    var ratio = pumps / threshold;
-    if(ratio >= 0.85) ui.statusEl.textContent = "随时会爆！！还敢吹吗？";
-    else if(ratio >= 0.7) ui.statusEl.textContent = "有点危险了，气球在抖…见好就收？";
-    else if(ratio >= 0.45) ui.statusEl.textContent = "已经很大了，小心点";
-    else if(pumps >= 20) ui.statusEl.textContent = "继续吹，越大分越高";
-    ui.statusEl.style.color = ratio >= 0.7 ? "#ff8f9b" : "";
-    ui.hudEl.textContent = "🎈 大小 " + (pumps * 10 + bonus);
-  }
-  renderStatus();
-  function pump(){
-    if(!playing || done || ui.dead || gamePaused) return;
-    if(needleState === "strike"){
-      pumpedInStrike = true;
-      if(Math.random() < 0.35){
-      needleState = "pricked";
-      pumps = Math.floor(pumps * 0.75);
-      setScore(pumps * 10 + bonus); buzz(160);
-      ui.shake = Math.min(0.45, ui.shake + 0.3);
-      ui.burst(balloon.position.x, balloon.position.y, balloon.position.z, "#b9bce8", 26, 4.2);
-      ui.popup("🪡 扎漏气了！", balloon.position.x, balloon.position.y + 1.2, balloon.position.z, "#ff8f9b");
-      ui.banner("🪡 被针扎漏气了！气球小了一圈", "#ff4757");
-      ui.statusEl.textContent = "漏气了…继续吹还能补回来";
-      beastSfx("boom");
-      renderStatus();
-      return;
-      }
-    }
-    pumps++;
-    pumpAnim = 1;
-    balloonPulse = 1;
-    ui.me.punchT = 0.2;
-    if(pumps >= threshold){
-      done = true;
-      setScore(0); buzz(220);
-      var bp = balloon.position.clone();
-      balloon.visible = false;
-      hose.visible = false;
-      ui.shake = Math.min(0.5, ui.shake + 0.4);
-      ui.burst(bp.x, bp.y, bp.z, "#ff6b9d", 46, 5.6);
-      ui.popup("砰！归零", bp.x, bp.y + 1.2, bp.z, "#ff8f9b");
-      ui.banner("💥 砰！吹爆了，归零！", "#ff4757");
-      ui.statusEl.textContent = "吹爆了！归零…";
-      ui.me.stunT = 1.1; ui.me.flashT = 0.3;
-      beastSfx("boom");
-      for(var si = 0; si < 12; si++){
-        var shred = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 6),
-          new THREE.MeshStandardMaterial({color: 0xff6b9d, roughness: 0.6, side: THREE.DoubleSide}));
-        shred.position.copy(bp);
-        ui.scene.add(shred);
-        shreds.push({mesh: shred,
-          vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4 + 1,
-          vz: (Math.random() - 0.5) * 6, spin: (Math.random() - 0.5) * 12});
-      }
-      ui.timers.push(setTimeout(pauseDefer(function(){ finishLocal(); }), 1100));
-      return;
-    }
-    setScore(pumps * 10 + bonus); buzz(12);
-    beastSfx("grab");
-    renderStatus();
-  }
-  function lock(){
-    if(!playing || done || ui.dead) return;
-    done = true; buzz(70);
-    ui.me.holdingKind = "prop";
-    ui.me.grabT = 0.25;
-    setScore(pumps * 10 + bonus);
-    ui.banner("🎈 锁定大小 " + (pumps * 10 + bonus) + "！", "#ffc312");
-    ui.statusEl.textContent = "锁定大小 " + (pumps * 10 + bonus) + "，等其他玩家…";
-    ui.burst(balloon.position.x, balloon.position.y, balloon.position.z,
-             "#ffc312", 22, 3.6);
-    beastSfx("win");
-    ui.timers.push(setTimeout(pauseDefer(function(){ finishLocal(); }), 520));
-  }
-  shakeHandler = pump;
-  $("balloon-pump").addEventListener("pointerdown", function(e){ e.preventDefault(); pump(); });
-  $("balloon-lock").addEventListener("click", lock);
-  ui.stage.addEventListener("pointerdown", function(){ pump(); });
-  ui.loop(function(elapsed, dt, tNow){
-    if(!done && needleState === "wait" && elapsed >= needleWarnAt){
-      needleState = "warn";
-      ui.banner("🪡 针要来了！停手躲开 +50，继续吹可能被扎", "#ff8c1a");
-      ui.statusEl.textContent = "🪡 针刺警告：停手 3 秒躲过 +50，或继续吹赌一把";
-      ui.statusEl.style.color = "#ff8c1a";
-      beastSfx("needle"); buzz(60);
-    } else if(!done && needleState === "warn" && elapsed >= needleStrikeAt){
-      needleState = "strike";
-      ui.statusEl.textContent = "🪡 针就在旁边！现在吹气很危险…";
-    } else if(!done && needleState === "strike" && elapsed >= needleEndAt){
-      needleState = "passed";
-      if(!pumpedInStrike){
-        bonus += 50;
-        setScore(pumps * 10 + bonus);
-        ui.banner("✨ 停手躲过针刺！+50", "#2ed573");
-        ui.popup("+50", balloon.position.x, balloon.position.y + 1.2, balloon.position.z, "#2ed573");
-        beastSfx("combo");
-      } else {
-        ui.banner("🪡 赌赢了没被扎，但针刺奖励没了", "#ff8c1a");
-      }
-      renderStatus();
-    }
-    pumpAnim = Math.max(0, pumpAnim - dt * 5.5);
-    var press = Math.sin(Math.min(1, pumpAnim) * Math.PI);
-    pumpHandle.position.y = 1.55 - press * 0.52;
-    ui.me.y = BEAST.STAND_Y + press * 0.22;
-    balloonPulse = Math.max(0, balloonPulse - dt * 4.5);
-    var s = balloonScale() * (1 + Math.sin(Math.min(1, balloonPulse) * Math.PI) * 0.07);
-    var wobble = Math.min(0.09, pumps * 0.0016);
-    balloon.scale.set(s * (1 + Math.sin(tNow * 7) * wobble), s, s);
-    balloon.position.set(1.45 + Math.sin(tNow * 1.4) * 0.14,
-                         0.55 + s * 1.22 + Math.sin(tNow * 2.2) * 0.08,
-                         -0.55 + Math.cos(tNow * 1.1) * 0.1);
-    balloon.rotation.z = Math.sin(tNow * 2.6) * (0.04 + wobble * 1.6);
-    balloon.userData.mat.color.setHSL(
-      (332 + pumps * 0.35) / 360, 0.88, Math.max(0.5, 0.64 - pumps * 0.0016));
-    balloon.userData.mat.emissive.copy(balloon.userData.mat.color);
-    /* hose from pump nozzle to balloon knot */
-    var from = new THREE.Vector3(-0.82, 0.75, 0.42);
-    var to = new THREE.Vector3(balloon.position.x,
-                               balloon.position.y - s * 1.28,
-                               balloon.position.z);
-    for(var hi2 = 0; hi2 < 24; hi2++){
-      var hk = hi2 / 23;
-      var hx = beastLerp(from.x, to.x, hk);
-      var hy = beastLerp(from.y, to.y, hk) - Math.sin(hk * Math.PI) * 0.55;
-      var hz = beastLerp(from.z, to.z, hk);
-      hosePos[hi2 * 3] = hx; hosePos[hi2 * 3 + 1] = hy; hosePos[hi2 * 3 + 2] = hz;
-    }
-    hoseGeo.attributes.position.needsUpdate = true;
-    shreds.forEach(function(sh){
-      sh.vy -= 11 * dt;
-      sh.mesh.position.x += sh.vx * dt;
-      sh.mesh.position.y += sh.vy * dt;
-      sh.mesh.position.z += sh.vz * dt;
-      if(sh.mesh.position.y < 0.15) sh.mesh.position.y = 0.15;
-      sh.mesh.rotation.x += sh.spin * dt;
-      sh.mesh.rotation.z += sh.spin * 0.7 * dt;
-    });
-    ui.syncChar(tNow, dt);
-    ui.render(tNow, dt, {x: -0.2, z: -0.2, lookY: 1.45});
-  });
-  gameCleanup = function(){ ui.cleanup(); };
-}
-
-/* ---------- 敲地鼠: bonk the moles ---------- */
-function miniGameMole(seed){
-  var area = $("game-area");
-  var ui = miniStage(area, {
-    hud: "🐹 敲地鼠",
-    status: "地鼠冒头就敲！金地鼠更值钱",
-    hint: "点冒头的地鼠敲它 · 地鼠 +20 · 金地鼠 +50 · 炸弹 -40 · 敲空锤子卡 0.3 秒 · 键盘 1-9 也能敲",
-    halfX: 8.4, halfZ: 7.8,
-    matTexture: miniMatTexture("#69c24a", "rgba(255,255,255,.9)", "#a9743a", "#ffd93d"),
-    rimColor: 0xe0a458, rimEmissive: 0x9e6a28
-  });
-  if(!ui){ gameCleanup = function(){}; return; }
-  var holePos = [];
-  for(var r = 0; r < 3; r++) for(var c = 0; c < 3; c++)
-    holePos.push({x: (c - 1) * 4.7, z: -4.4 + r * 3.7});
-  var dirtMat = new THREE.MeshStandardMaterial({color: 0x6b4423, roughness: 0.95});
-  var darkMat = new THREE.MeshBasicMaterial({color: 0x120f33});
-  var hitMeshes = [], critters = [];
-  holePos.forEach(function(pos, i){
-    var pit = new THREE.Mesh(new THREE.CircleGeometry(1.08, 28), darkMat);
-    pit.rotation.x = -Math.PI / 2;
-    pit.position.set(pos.x, 0.03, pos.z);
-    ui.scene.add(pit);
-    var mound = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.3, 10, 28), dirtMat);
-    mound.rotation.x = Math.PI / 2;
-    mound.scale.set(1, 1, 0.55);
-    mound.position.set(pos.x, 0.08, pos.z);
-    mound.castShadow = true; mound.receiveShadow = true;
-    ui.scene.add(mound);
-    for(var d = 0; d < 4; d++){
-      var clod = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17 + (d % 2) * 0.08, 0), dirtMat);
-      var ca = d * 1.7 + i;
-      clod.position.set(pos.x + Math.cos(ca) * 1.45, 0.12, pos.z + Math.sin(ca) * 1.45);
-      ui.scene.add(clod);
-    }
-    var hitBox = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 2.6, 10),
-      new THREE.MeshBasicMaterial({visible: false}));
-    hitBox.position.set(pos.x, 1.0, pos.z);
-    hitBox.userData.hole = i;
-    ui.scene.add(hitBox);
-    hitMeshes.push(hitBox);
-    var set = {
-      mole: miniMoleMesh(false),
-      gold: miniMoleMesh(true),
-      bomb: miniBombMesh()
-    };
-    Object.keys(set).forEach(function(k){
-      set[k].visible = false;
-      set[k].position.set(pos.x, -1.15, pos.z);
-      ui.scene.add(set[k]);
-    });
-    critters.push(set);
-  });
-  /* character + flying mallet */
-  ui.me.x = 0; ui.me.z = 5.9; ui.me.yaw = Math.PI;
-  var mallet = miniHammerMesh(0.72);
-  mallet.rotation.z = 0.5;
-  ui.scene.add(mallet);
-  var malletHome = new THREE.Vector3(1.75, 2.15, 5.1);
-  mallet.position.copy(malletHome);
-  var rng = mulberry32(seed);
-  var spawns = [], ends = [0,0,0,0,0,0,0,0,0], t = 500;
-  while(t < 19300){
-    var count = (t > 11500 && rng() < 0.42) ? 2 : 1;
-    for(var ci = 0; ci < count; ci++){
-      for(var tries = 0; tries < 6; tries++){
-        var hole = Math.floor(rng() * 9);
-        if(ends[hole] > t) continue;
-        var roll = rng();
-        var visible = 840 - (t / 20000) * 310 + rng() * 110;
-        spawns.push({at: t, hole: hole, visible: visible, started: false,
-          type: roll < 0.12 ? "bomb" : (roll < 0.22 ? "gold" : "mole")});
-        ends[hole] = t + visible + 160;
-        break;
-      }
-    }
-    t += (690 - (t / 20000) * 250) * (0.82 + rng() * 0.36);
-  }
-  var active = {}, score = 0, bonks = [], lockUntil = 0;
-  function bonk(hole){
-    if(!playing || ui.dead || Date.now() < lockUntil) return;
-    var pos = holePos[hole];
-    /* snapshot at click time: only a target visible right now
-       can be hit; an empty hole is an instant miss */
-    var entry = {t: 0, hole: hole, hitDone: false,
-      target: active[hole] || null,
-      from: mallet.position.clone(),
-      to: new THREE.Vector3(pos.x, 1.05, pos.z)};
-    if(bonks.length >= 2) bonks[1] = entry;  /* queue cap: keep last */
-    else bonks.push(entry);
-    ui.me.punchT = 0.22;
-    ui.me.yaw = Math.atan2(pos.x - ui.me.x, pos.z - ui.me.z);
-  }
-  function resolveBonk(b){
-    var s = b.target;
-    var hole = b.hole;
-    var pos = holePos[hole];
-    if(!s || s.bonked){
-      lockUntil = Date.now() + 300;
-      ui.burst(pos.x, 0.4, pos.z, "#a9743a", 7, 1.8);
-      ui.popup("敲空！锤子卡住了", pos.x, 2.4, pos.z, "#ff8f9b");
-      ui.statusEl.textContent = "敲空了！锤子卡住 0.3 秒…";
-      beastSfx("land"); buzz(8);
-      return;
-    }
-    s.bonked = true;
-    if(active[hole] === s) delete active[hole];
-    s.hitAt = Date.now();
-    if(s.type === "bomb"){
-      score = Math.max(0, score - 40); buzz(150);
-      ui.shake = Math.min(0.45, ui.shake + 0.32);
-      ui.me.stunT = 0.9; ui.me.flashT = 0.25;
-      ui.burst(pos.x, 1.1, pos.z, "#ff4757", 34, 5.0);
-      ui.popup("💥 -40", pos.x, 2.8, pos.z, "#ff8f9b");
-      ui.statusEl.textContent = "敲到炸弹了！-40";
-      beastSfx("elim");
-    } else {
-      var gain = s.type === "gold" ? 50 : 20;
-      score += gain; buzz(32);
-      ui.burst(pos.x, 1.5, pos.z, s.type === "gold" ? "#ffd32a" : "#ffc312",
-               s.type === "gold" ? 26 : 15, 3.6);
-      ui.popup("+" + gain, pos.x, 2.8, pos.z, "#ffc312");
-      ui.statusEl.textContent = (s.type === "gold" ? "金地鼠！" : "敲到了！") + " +" + gain;
-      beastSfx("punch");
-    }
-    setScore(score);
-    ui.hudEl.textContent = "🐹 " + score + " 分";
-  }
-  var raycaster = new THREE.Raycaster();
-  ui.stage.addEventListener("pointerdown", function(e){
-    if(!playing || ui.dead) return;
-    var rect = ui.stage.getBoundingClientRect();
-    var ndc = new THREE.Vector2(
-      ((e.clientX - rect.left) / rect.width) * 2 - 1,
-      -((e.clientY - rect.top) / rect.height) * 2 + 1);
-    raycaster.setFromCamera(ndc, ui.camera);
-    var hits = raycaster.intersectObjects(hitMeshes, false);
-    if(hits.length) bonk(hits[0].object.userData.hole);
-  });
-  ui.onKeyDown = function(e){
-    var n = parseInt(e.key, 10);
-    if(n >= 1 && n <= 9) bonk(n - 1);
-  };
-  window.addEventListener("keydown", ui.onKeyDown);
-  shakeHandler = null;
-  ui.loop(function(elapsed, dt, tNow){
-    spawns.forEach(function(s){
-      if(!s.started && elapsed >= s.at){
-        s.started = true;
-        if(active[s.hole]) return;
-        active[s.hole] = s;
-        s.bornAt = elapsed;
-      }
-    });
-    Object.keys(active).forEach(function(k){
-      var s = active[k];
-      if(elapsed > s.at + s.visible) delete active[k];
-    });
-    /* critter pop-up / squash animation */
-    critters.forEach(function(set, i){
-      var s = active[i];
-      Object.keys(set).forEach(function(type){
-        var mesh = set[type];
-        if(s && s.type === type){
-          mesh.visible = true;
-          var age = (elapsed - s.bornAt) / 1000;
-          var remain = (s.at + s.visible - elapsed) / 1000;
-          var pop = Math.min(1, age / 0.16);
-          var sink = remain < 0.14 ? Math.max(0, remain / 0.14) : 1;
-          var ease = 1 - Math.pow(1 - pop, 3);
-          mesh.position.y = beastLerp(-1.15, 0.62, ease) * sink
-            + (sink < 1 ? -1.15 * (1 - sink) : 0);
-          mesh.rotation.y = Math.sin(tNow * 6 + i * 2.2) * 0.22;
-          mesh.scale.set(1, 1, 1);
-          if(type === "bomb" && mesh.userData.spark){
-            var ss = 0.45 + Math.abs(Math.sin(elapsed / 50 + i)) * 0.45;
-            mesh.userData.spark.scale.set(ss, ss, 1);
-          }
-        } else if(mesh.visible){
-          /* recently bonked: squash down fast */
-          mesh.position.y -= dt * 7;
-          mesh.scale.y = Math.max(0.25, mesh.scale.y - dt * 5);
-          if(mesh.position.y < -1.2){ mesh.visible = false; mesh.scale.set(1, 1, 1); }
-        }
-      });
-    });
-    /* mallet flight */
-    if(bonks.length){
-      var b = bonks[0];
-      b.t += dt;
-      var dur = 0.34;
-      var k = Math.min(1, b.t / dur);
-      if(k < 0.5){
-        var kk = k / 0.5;
-        mallet.position.lerpVectors(b.from, b.to, kk);
-        mallet.position.y += Math.sin(kk * Math.PI) * 1.15;
-        mallet.rotation.x = -kk * 2.4;
-      } else {
-        if(!b.hitDone){ b.hitDone = true; resolveBonk(b); }
-        var rk = (k - 0.5) / 0.5;
-        mallet.position.lerpVectors(b.to, malletHome, rk);
-        mallet.position.y += Math.sin(rk * Math.PI) * 1.0;
-        mallet.rotation.x = -2.4 + rk * 2.4;
-      }
-      mallet.rotation.z = 0.5 * (1 - k);
-      if(k >= 1){
-        bonks.shift();
-        mallet.position.copy(malletHome);
-        mallet.rotation.set(0, 0, 0.5);
-        if(bonks.length) bonks[0].from = mallet.position.clone();
-      }
-    } else {
-      mallet.position.set(malletHome.x,
-        malletHome.y + Math.sin(tNow * 3.4) * 0.09, malletHome.z);
-      mallet.rotation.z = 0.5 + Math.sin(tNow * 3.4) * 0.12;
-    }
-    ui.me.y = BEAST.STAND_Y + Math.abs(Math.sin(tNow * 3.4)) * 0.05;
-    ui.syncChar(tNow, dt);
-    ui.render(tNow, dt, {x: 0, z: -0.4, lookY: 0.7});
-  });
-  gameCleanup = function(){ ui.cleanup(); };
-}
-
-var GAME_IMPL = {
-  shake: function(){ miniGameShake(); },
-  tilt: function(seed){ miniCatcherGame(seed, "tilt"); },
-  reaction: function(seed){ miniGameReaction(seed); },
-  rhythm: function(){ miniGameRhythm(); },
-  hammer: function(seed){ miniGameHammer(seed); },
-  coins: function(seed){ miniCatcherGame(seed, "coins"); },
-  balloon: function(seed){ miniGameBalloon(seed); },
-  mole: function(seed){ miniGameMole(seed); }
-};
+/* Delisted low-rated mini-games removed. Only the 13 games in GAMES
+   above can appear on the map or be drawn; kept games register
+   their implementations below. */
+var GAME_IMPL = {};
 
 </script>
 <script>
@@ -24601,7 +23706,8 @@ function roboInitSim(seed){
     pl.yaw = 0;
     pl.score = 0; pl.hearts = ROBO.HEARTS; pl.alive = true;
     pl.parts = 0; pl.perfects = 0;
-    pl.pressed = null; pl.pressAt = -99;
+    pl.pressed = null; pl.pressAt = -99; pl.pressArrive = -99;
+    pl._judged = false; pl._stampQ = [];
     pl.actAnim = null; pl.actAnimAt = -99;
     pl.sabotaging = 0; pl.sabotageProg = 0;
     pl.grabbedT = 0; pl.perfectAdj = 0;
@@ -24624,7 +23730,7 @@ function roboInitSim(seed){
   var sim = {
     t: 0, rng: rng, players: players,
     cmd: null, cmdAt: 3.2, scanAt: 0, cycle: 0,
-    scanFlashT: 0,
+    scanFlashT: 0, judgePhase: 0,
     events: [], eventSeq: 0,
     over: false, overT: 0, ended: false, winnerId: null,
     warned: {}, onEvent: null
@@ -24632,7 +23738,7 @@ function roboInitSim(seed){
   roboSim = sim;
   return sim;
 }
-function roboDoAct(sim, pl, act){
+function roboDoAct(sim, pl, act, stamp){
   if(sim.over || pl.gone || pl.grabbedT > 0) return;
   /* eliminated = ghost operator, still judged at half score */
   if(act === "sabotage"){
@@ -24645,7 +23751,9 @@ function roboDoAct(sim, pl, act){
   /* first press locks in — no changing your answer */
   if(sim.cmd && pl.pressed) return;
   pl.pressed = act;
-  pl.pressAt = sim.t;
+  /* press time = host receipt time (stamp), not the drain step */
+  pl.pressAt = (typeof stamp === "number") ? stamp : sim.t;
+  pl.pressArrive = pl.pressAt;
   pl.actAnim = act;
   pl.actAnimAt = sim.t;
   pl.sabotaging = 0;
@@ -24679,6 +23787,72 @@ function roboBotThink(sim, pl, dt){
     if(sim.rng() < 0.75) roboDoAct(sim, pl, "sabotage");
   }
 }
+/* Latency-compensated sync judging (from v22.6): a press is
+   stamped when the host receives it (pl.pressArrive); the judged
+   offset is eff = pressArrive - comp - scanAt, where
+   comp = peerCompSec(id) = min(RTT/2, RTT_COMP_CAP), 0 for the
+   host player, bots and unmeasured peers. Two phases: at scanAt
+   everyone who already pressed (plus host/bots/unmeasured) is
+   judged as before; a measured guest whose press is still in
+   flight is judged at scanAt + RTT_COMP_CAP and only counts if
+   it arrived by scanAt + comp (eff <= 0) — the host's effective
+   deadline shifted by the measured one-way latency. Windows,
+   scores (perfect 10 / ok 5, ghost half) and ghost rules are
+   unchanged from this build. */
+function roboJudgePlayer(sim, pl){
+  var cmd = sim.cmd;
+  var ghost = !pl.alive;
+  var comp = pl.bot ? 0 : peerCompSec(pl.id);
+  var arrive = pl.pressArrive > -99 ? pl.pressArrive : pl.pressAt;
+  var dtPress = pl.pressed ? (arrive - comp - sim.scanAt) : 999;
+  var ok = pl.pressed === cmd &&
+           dtPress <= 0.001 &&
+           Math.abs(dtPress) <= ROBO.WINDOW &&
+           pl.sabotaging <= 0;
+  if(ok){
+    var perfect = Math.abs(dtPress) <=
+      ROBO.PERFECT - (pl.perfectAdj || 0);
+    pl.score += ghost ? (perfect ? 5 : 2) : (perfect ? 10 : 5);
+    if(perfect) pl.perfects++;
+    pl.actAnim = cmd;
+    pl.actAnimAt = sim.t;
+    partyEmit(sim, perfect ? "perfect" : "ok",
+              pl.x, pl.y + 1.5, pl.z,
+              perfect ? "✨" : "", pl.color, pl.id);
+  } else if(ghost){
+    partyEmit(sim, "grabbed", pl.x, pl.y + 1.6, pl.z,
+              "👻 " + pl.name + " 幽灵判定没过，不扣分",
+              "#b9bce8", pl.id);
+  } else {
+    var wasSabotaging = pl.sabotaging > 0;
+    pl.hearts--;
+    pl.grabbedT = 1.5;
+    pl.sabotaging = 0;
+    pl.sabotageProg = 0;
+    var reason = wasSabotaging ? "破坏零件被抓现行"
+      : pl.pressed && pl.pressed !== cmd ? "动作做错了"
+      : pl.pressed
+        ? (dtPress < 0 ? "太早了！" : "慢了半拍！")
+        : "站着没动";
+    partyEmit(sim, "grabbed", pl.x, pl.y + 1.6, pl.z,
+              "🦾 " + pl.name + " " + reason + "，被机械臂夹走！" +
+              (pl.hearts > 0 ? "剩 " + pl.hearts + " 颗心" : "出局！"),
+              "#ff4757", pl.id);
+    if(pl.hearts <= 0){
+      pl.alive = false;
+      pl.score += Math.floor(sim.t / 10);
+    }
+  }
+  pl.pressed = null;
+  pl.pressAt = -99;
+  pl.pressArrive = -99;
+  pl.perfectAdj = 0;
+  pl._judged = true;
+}
+function roboFinishScan(sim){
+  sim.cmd = null;
+  sim.cmdAt = sim.scanAt + ROBO.CMD_EVERY - ROBO.WARN_T;
+}
 function roboJudgeScan(sim){
   var cmd = sim.cmd;
   var def = ROBO_CMDS.filter(function(c){ return c.id === cmd; })[0];
@@ -24686,53 +23860,27 @@ function roboJudgeScan(sim){
             "🔍 质检扫描：" + def.icon + " " + def.name + "！",
             "#12c2b8", "");
   sim.scanFlashT = 0.5;
+  var deferred = false;
   sim.players.forEach(function(pl){
-    if(pl.gone) return;
-    var ghost = !pl.alive;
-    var dtPress = pl.pressAt - sim.scanAt;
-    var ok = pl.pressed === cmd &&
-             Math.abs(dtPress) <= ROBO.WINDOW &&
-             pl.sabotaging <= 0;
-    if(ok){
-      var perfect = Math.abs(dtPress) <=
-        ROBO.PERFECT - (pl.perfectAdj || 0);
-      pl.score += ghost ? (perfect ? 5 : 2) : (perfect ? 10 : 5);
-      if(perfect) pl.perfects++;
-      pl.actAnim = cmd;
-      pl.actAnimAt = sim.t;
-      partyEmit(sim, perfect ? "perfect" : "ok",
-                pl.x, pl.y + 1.5, pl.z,
-                perfect ? "✨" : "", pl.color, pl.id);
-    } else if(ghost){
-      partyEmit(sim, "grabbed", pl.x, pl.y + 1.6, pl.z,
-                "👻 " + pl.name + " 幽灵判定没过，不扣分",
-                "#b9bce8", pl.id);
-    } else {
-      var wasSabotaging = pl.sabotaging > 0;
-      pl.hearts--;
-      pl.grabbedT = 1.5;
-      pl.sabotaging = 0;
-      pl.sabotageProg = 0;
-      var reason = wasSabotaging ? "破坏零件被抓现行"
-        : pl.pressed && pl.pressed !== cmd ? "动作做错了"
-        : pl.pressed
-          ? (dtPress < 0 ? "太早了！" : "慢了半拍！")
-          : "站着没动";
-      partyEmit(sim, "grabbed", pl.x, pl.y + 1.6, pl.z,
-                "🦾 " + pl.name + " " + reason + "，被机械臂夹走！" +
-                (pl.hearts > 0 ? "剩 " + pl.hearts + " 颗心" : "出局！"),
-                "#ff4757", pl.id);
-      if(pl.hearts <= 0){
-        pl.alive = false;
-        pl.score += Math.floor(sim.t / 10);
-      }
+    if(pl.gone || pl._judged) return;
+    var comp = pl.bot ? 0 : peerCompSec(pl.id);
+    /* measured guest, press still in flight: judge in phase 2 */
+    if(!pl.pressed && comp > 0 && pl.grabbedT <= 0){
+      deferred = true;
+      return;
     }
-    pl.pressed = null;
-    pl.pressAt = -99;
-    pl.perfectAdj = 0;
+    roboJudgePlayer(sim, pl);
   });
-  sim.cmd = null;
-  sim.cmdAt = sim.t + ROBO.CMD_EVERY - ROBO.WARN_T;
+  sim.judgePhase = deferred ? 1 : 2;
+  if(!deferred) roboFinishScan(sim);
+}
+function roboJudgeScanLate(sim){
+  sim.players.forEach(function(pl){
+    if(pl.gone || pl._judged) return;
+    roboJudgePlayer(sim, pl);
+  });
+  sim.judgePhase = 2;
+  roboFinishScan(sim);
 }
 function roboStep(sim, dt){
   if(sim.over){
@@ -24761,17 +23909,34 @@ function roboStep(sim, dt){
     partyEmit(sim, "cmd", 0, 3.4, 0,
               "📢 流水线指令：" + def.icon + " " + def.name +
               "！扫描倒计时…", "#ffc312", "");
+    sim.judgePhase = 0;
     sim.players.forEach(function(pl){
       pl.pressed = null;
       pl.pressAt = -99;
+      pl.pressArrive = -99;
+      pl._judged = false;
       if(pl.bot) pl.ai.actT = 0;
     });
   }
-  if(sim.cmd && sim.t >= sim.scanAt) roboJudgeScan(sim);
+  /* drain queued human acts before judging so a press received
+     just before the scan instant counts (stamps carry the true
+     receipt time); bots still think after judging, as before */
+  sim.players.forEach(function(pl){
+    while(pl.acts.length){
+      var act = pl.acts.shift();
+      var stamp = pl._stampQ && pl._stampQ.length
+        ? pl._stampQ.shift() : undefined;
+      roboDoAct(sim, pl, act, stamp);
+    }
+  });
+  if(sim.cmd && sim.judgePhase === 0 && sim.t >= sim.scanAt)
+    roboJudgeScan(sim);
+  else if(sim.cmd && sim.judgePhase === 1 &&
+          sim.t >= sim.scanAt + RTT_COMP_CAP)
+    roboJudgeScanLate(sim);
 
   sim.players.forEach(function(pl){
     if(pl.bot && !pl.gone) roboBotThink(sim, pl, dt);
-    while(pl.acts.length) roboDoAct(sim, pl, pl.acts.shift());
     if(pl.grabbedT > 0) pl.grabbedT -= dt;
     if(pl.sabotaging > 0){
       pl.sabotaging -= dt;
@@ -24834,8 +23999,18 @@ function roboHostInput(id, msg){
   partyHostInputBase(roboSim, id, msg);
 }
 function roboHostAct(id, act){
+  if(!roboSim) return;
+  var pl0 = partyPlayerById(roboSim, id);
+  var before = pl0 ? pl0.acts.length : 0;
   partyHostActBase(roboSim, id, act,
     ["left", "hands", "spin", "sabotage"]);
+  /* stamp queued acts with the host receipt time so judging uses
+     arrival time (minus latency compensation), not the next
+     sim step's time */
+  if(pl0 && pl0.acts.length > before){
+    if(!pl0._stampQ) pl0._stampQ = [];
+    pl0._stampQ.push(roboSim.t);
+  }
 }
 function roboHostDisconnect(id){
   partyHostDisconnectBase(roboSim, id, "有间谍掉线了，流水线继续");
@@ -25304,7 +24479,7 @@ GAME_IMPL.robot = function(seed){
     +   '<div class="robo-actions">' + cmdBtns + '</div>'
     + '</div>'
     + '<div class="beast-status" id="robo-status">等流水线指令，扫描瞬间和机器人做一样的动作！</div>'
-    + '<p class="hint" style="text-align:center">4 名间谍混入 NPC 机器人队列（真人优先，AI 只补位到 4 人）。指令出现后有扫描倒计时，<b>在扫描瞬间</b>按下对应动作按钮：越准分越高，慢半拍、做错或没做会被机械臂夹走扣 1 颗心，3 心出局。<br>'
+    + '<p class="hint" style="text-align:center">4 名间谍混入 NPC 机器人队列（真人优先，AI 只补位到 4 人）。指令出现后有扫描倒计时，<b>在扫描瞬间</b>按下对应动作按钮：越准分越高，慢半拍、做错或没做会被机械臂夹走扣 1 颗心，3 心出局。联机时房主会自动补偿客人的网络延迟（最多 0.15 秒），客人和房主同一标准判定。<br>'
     + '没有指令时<b>点一下舞台</b>偷偷破坏零件 +5 分（下轮完美窗变窄），但破坏要 1.8 秒，指令来了赶紧收手——扫描时还在破坏会被抓现行！存活到最后每颗心 +15 分。<br>'
     + '键盘：←/A 向左跳 · ↑/W 举手 · →/D 转圈 · 空格破坏零件</p>';
   var stage = $("robo-stage");
@@ -26756,6 +25931,1436 @@ GAME_IMPL.snowball = function(seed){
 };
 </script>
 
+<script>
+"use strict";
+/* ================================================================
+   最后的电梯 (elevator) — 50 楼降到 1 楼，只让小动物上车。
+   全员同乘一趟下降：12 站，每站门自动打开，你只有一个「关门」
+   按钮。小动物走进来就等他上车再关（+10/只，金色 +25，
+   老爷爷 +15）；走到一半变脸的是伪装怪，赶在他进来前关门
+   +5，放进来 -15 且下一站电梯故障跳过；发抖的不一定是怪，
+   看脸！有人被追时人进来瞬间关门，0.4 秒内关上是「完美
+   关门」+3；空走廊别急，侧门 2 秒后可能有人出来，但天花板
+   也可能掉下伏击者。连续成功攒连击倍率（×2/×3），救满
+   8 只后超载关门变慢；关门后还能用「捣乱」往对手走廊
+   丢烟雾。越往下伪装怪变脸越晚、时限越短，还会随机
+   门卡住 / 灯光闪烁。Host-authoritative: host 生成全场
+   共享的楼层序列并模拟每个人的关门时机，客人只发动作。
+   同分依次比放怪次数（少者胜）、完美关门次数。
+   ================================================================ */
+var ELEV = {
+  STOPS: 12, OPEN_T: 0.6, TIMEOUT: 8.0, TIMEOUT_LATE: 6.0,
+  TIMEOUT_SIDE_LATE: 7.5, TRAVEL: 1.4, LATE_FROM: 8,
+  PERFECT_WIN: 0.4, HUMAN_PTS: 10, GOLDEN_PTS: 25, ELDER_PTS: 15,
+  SHUTOUT_PTS: 5, MONSTER_PTS: -15, AMBUSH_PTS: -10, PERFECT_PTS: 3,
+  CLOSE_BASE: 0.20, JAM_EXTRA: 0.5, OVERLOAD_FROM: 8,
+  OVERLOAD_PER: 0.15, SCORE_CAP: 250, SABOTAGE_USES: 2,
+  /* mimic reveal fairness: tell at 45% of the walk (65% late-game),
+     post-reveal walk slows to x0.8 speed, with a raw post-reveal
+     window floor so the press window stays >= 1.45s after the
+     0.20s base close delay (1.67 raw absorbs 2dp rounding) */
+  MIMIC_TELL: 0.45, MIMIC_TELL_LATE: 0.65, MIMIC_SLOW: 0.8,
+  MIMIC_MIN_WINDOW: 1.67,
+  AI_REACT: {easy: [0.36, 0.70], normal: [0.26, 0.52], hard: [0.17, 0.33]},
+  /* misread rates nudged up in v22.3: the fairer reveal window made
+     bots near-perfect, so bots misjudge slightly more often to keep
+     Hard below perfect play (humans keep the full fairness gain) */
+  AI_MISREAD: {easy: 0.38, normal: 0.22, hard: 0.13},
+  AI_NERVOUS: {easy: 0.30, normal: 0.15, hard: 0.06},
+  AI_WAIT: {easy: 0.30, normal: 0.55, hard: 0.75},
+  AI_SAVE: {easy: 0.40, normal: 0.65, hard: 0.85},
+  AI_PANIC: {easy: 0.15, normal: 0.07, hard: 0.03},
+  AI_SAB: {easy: 0.20, normal: 0.35, hard: 0.50}
+};
+var ELEV_SPECIES = ["rabbit", "cat", "bear", "panda", "fox", "pig", "penguin"];
+var elevSim = null, elevView = null, elevUI = null;
+
+function elevFloorOf(stopIdx){
+  return Math.round(50 - stopIdx * 49 / (ELEV.STOPS - 1));
+}
+function elevShuffle(rng, a){
+  a = a.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(rng() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function elevMult(streak){
+  return streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
+}
+/* mimic timing from a base walk duration: reveal at `ratio` of the
+   walk, then the remaining walk runs at MIMIC_SLOW speed, floored so
+   the raw reveal->boarding window never drops below MIMIC_MIN_WINDOW */
+function elevMimicTiming(walk, ratio){
+  var tell = walk * ratio;
+  var rem = Math.max((walk - tell) / ELEV.MIMIC_SLOW,
+                     ELEV.MIMIC_MIN_WINDOW);
+  return {tellT: beastRound2(tell), t: beastRound2(tell + rem),
+          walkT: beastRound2(walk)};
+}
+/* v22.4 reveal guarantees, applied to every stop after the
+   late-game recompute: (a) reveal->boarding press window after the
+   base close delay is always >= 1.45s; (b) with passengers aboard
+   the reveal happens no later than 0.3s after the first passenger
+   boards; (c) the save-everyone press window (last passenger
+   boarded -> latest safe press) is always >= 0.8s. Extends the
+   mimic's boarding time (never the passengers') when needed. */
+function elevFixMimicWindows(enc, ratio){
+  var pass = elevPassengers(enc);
+  enc.figs.forEach(function(f){
+    if(f.type !== "mimic") return;
+    if(pass.length){
+      var firstP = Math.min.apply(null, pass.map(function(p){ return p.t; }));
+      var lastP = Math.max.apply(null, pass.map(function(p){ return p.t; }));
+      if(f.tellT > firstP + 0.3){
+        f.tellT = beastRound2(firstP + 0.3);
+        f.walkT = beastRound2(f.tellT / ratio);
+      }
+      var need = Math.max(f.tellT + ELEV.MIMIC_MIN_WINDOW,
+                          lastP + 0.8 + ELEV.CLOSE_BASE);
+      if(f.t < need) f.t = beastRound2(need);
+    } else if(f.t - f.tellT < ELEV.MIMIC_MIN_WINDOW){
+      f.t = beastRound2(f.tellT + ELEV.MIMIC_MIN_WINDOW);
+    }
+  });
+}
+function elevIsMonsterFig(f){ return f.type === "mimic" || f.type === "monster"; }
+function elevIsPassengerFig(f){ return !elevIsMonsterFig(f); }
+/* shared floor sequence: 12 stops, first two are fixed tutorials,
+   remaining 10 shuffled from a fixed composition. Exactly 15
+   passengers are available across the level. */
+function elevBuildSeq(rng){
+  function sp(){ return ELEV_SPECIES[Math.floor(rng() * ELEV_SPECIES.length)]; }
+  function F(type, t, o){
+    o = o || {};
+    return {type: type, t: beastRound2(t),
+            tellT: o.tellT ? beastRound2(o.tellT) : 0,
+            walkT: o.walkT ? beastRound2(o.walkT) : 0,
+            tellKind: o.tellKind || 0,
+            shakeT: o.shakeT ? beastRound2(o.shakeT) : 0,
+            worth: o.worth || ELEV.HUMAN_PTS,
+            startT: o.startT || 0, side: o.side ? 1 : 0,
+            species: o.species || sp()};
+  }
+  function enc(kind, figs, o){
+    o = o || {};
+    return {kind: kind, figs: figs, sideT: o.sideT || 0,
+            ambushDropT: o.ambushDropT || 0,
+            ambushReachT: o.ambushReachT || 0,
+            event: "", flickerT: 0, timeout: ELEV.TIMEOUT};
+  }
+  function humans(n){
+    var base = 2.2 + rng() * 1.1, figs = [];
+    for(var i = 0; i < n; i++) figs.push(F("human", base + i * 0.7));
+    return enc("human", figs);
+  }
+  function mimicFig(walk, o){
+    o = o || {};
+    var mt = elevMimicTiming(walk, ELEV.MIMIC_TELL);
+    return F("mimic", mt.t, {tellT: mt.tellT, walkT: mt.walkT,
+             tellKind: o.tellKind !== undefined ? o.tellKind
+               : Math.floor(rng() * 3),
+             worth: 0, species: o.species});
+  }
+  function mimic(){ return enc("mimic", [mimicFig(2.4 + rng() * 1.1)]); }
+  function mixed(){
+    /* mimic walks slower than the reals (boards ~4.4s vs reals
+       2.3/2.95) so its reveal lands before the first real boards
+       and the save-both press window stays >= 0.8s (v22.4) */
+    var mt = 3.85 + rng() * 0.15;
+    return enc("mixed", [F("human", 2.3), F("human", 2.95), mimicFig(mt)]);
+  }
+  function nervous(){
+    var nt = 3.0 + rng() * 0.3;
+    return enc("nervous", [F("human", 2.4),
+      F("nervous", nt, {shakeT: nt * 0.5})]);
+  }
+  function golden(){
+    return enc("golden", [
+      F("golden", 1.55, {startT: 0.6, worth: ELEV.GOLDEN_PTS, species: "rabbit"}),
+      F("human", 2.85)]);
+  }
+  function chase(double){
+    var run = 1.6 + rng() * 0.3;
+    var figs = [F("human", run),
+      F("monster", run + 0.7, {worth: 0, species: "beast"})];
+    if(double) figs.push(F("monster", run + 1.1, {worth: 0, species: "beast"}));
+    return enc(double ? "dchase" : "chase", figs);
+  }
+  function choice(){
+    return enc("choice", [
+      F("human", 1.8),
+      F("elder", 4.6, {worth: ELEV.ELDER_PTS, species: "bear"}),
+      F("monster", 5.15, {worth: 0, species: "beast"})]);
+  }
+  function side(ambush){
+    var drop = ambush ? 2.6 + rng() * 0.8 : 0;
+    return enc(ambush ? "sideambush" : "side",
+      [F("human", 5.2, {startT: 2.41, side: 1})],
+      {sideT: 2.0, ambushDropT: beastRound2(drop),
+       ambushReachT: ambush ? beastRound2(drop + 2.7) : 0});
+  }
+  var seq = [
+    enc("human", [F("human", 2.6, {species: "rabbit"})]),
+    enc("mimic", [mimicFig(3.0, {tellKind: 0, species: "cat"})])
+  ];
+  var pool = [humans(2), mixed(), nervous(), golden(), chase(false),
+              chase(true), choice(), side(false), side(true), mimic()];
+  return seq.concat(elevShuffle(rng, pool));
+}
+function elevHumanTotal(seq){
+  return seq.reduce(function(s, e){
+    return s + e.figs.filter(elevIsPassengerFig).length;
+  }, 0);
+}
+/* encoded final value: score dominates, then fewer monsters,
+   then more perfect closes (rescued rides along for the label) */
+function elevValue(pl){
+  var m = Math.min(9, pl.monsters || 0);
+  return (pl.score + 100) * 10000 + (10 - m) * 300 +
+         Math.min(12, pl.perfects || 0) * 20 +
+         Math.min(15, pl.rescued || 0);
+}
+function elevDecode(v){
+  v = Math.max(0, Math.round(num(v)));
+  var lo = v % 10000;
+  return {score: Math.floor(v / 10000) - 100,
+          monsters: 10 - Math.floor(lo / 300),
+          perfects: Math.floor((lo % 300) / 20),
+          rescued: lo % 20};
+}
+function elevResultLabel(value){
+  var d = elevDecode(value);
+  return "🛗 救了 " + d.rescued + " 只 · " + d.score +
+         " 分 · 放怪 " + d.monsters + " 次 · 完美 " + d.perfects + " 次";
+}
+function elevCloseDelay(pl, enc){
+  var over = Math.min(3, Math.max(0, (pl.rescued || 0) - ELEV.OVERLOAD_FROM));
+  var d = ELEV.CLOSE_BASE * (1 + ELEV.OVERLOAD_PER * over);
+  if(enc && enc.event === "jam") d += ELEV.JAM_EXTRA;
+  return beastRound2(d);
+}
+function elevMonsterT(enc){
+  var ts = enc.figs.filter(elevIsMonsterFig).map(function(f){ return f.t; });
+  return ts.length ? Math.min.apply(null, ts) : 0;
+}
+function elevPassengers(enc){ return enc.figs.filter(elevIsPassengerFig); }
+/* AI close-press-time plan for one stop, drawn from the sim rng */
+function elevAiPlan(sim, pl, enc){
+  var lv = (room && room.aiLevel) || "normal";
+  var rr = ELEV.AI_REACT[lv] || ELEV.AI_REACT.normal;
+  var react = rr[0] + sim.rng() * (rr[1] - rr[0]);
+  var pass = elevPassengers(enc);
+  var lastP = pass.length ? Math.max.apply(null, pass.map(function(f){ return f.t; })) : 0;
+  var mt = elevMonsterT(enc);
+  var delay = elevCloseDelay(pl, enc);
+  var press;
+  if(enc.kind === "human" || enc.kind === "golden"){
+    press = (lv === "easy" && sim.rng() < 0.10 && pass.length > 1)
+      ? pass[0].t + react : lastP + react;
+  } else if(enc.kind === "mimic"){
+    var mf = enc.figs[0];
+    press = sim.rng() < (ELEV.AI_MISREAD[lv] || 0.22)
+      ? mf.t + react : mf.tellT + react;
+  } else if(enc.kind === "mixed"){
+    var mf2 = enc.figs.filter(function(f){ return f.type === "mimic"; })[0];
+    if(sim.rng() < (ELEV.AI_MISREAD[lv] || 0.22)){
+      press = mf2.t + react; /* thinks the mimic is a passenger, waits for it */
+    } else {
+      press = Math.min(lastP + react, mf2.t - 0.05 - delay);
+      press = Math.max(press, mf2.tellT + react * 0.6);
+    }
+  } else if(enc.kind === "nervous"){
+    var nf = enc.figs.filter(function(f){ return f.type === "nervous"; })[0];
+    press = sim.rng() < (ELEV.AI_NERVOUS[lv] || 0.15)
+      ? nf.shakeT + react : lastP + react;
+  } else if(enc.kind === "chase" || enc.kind === "dchase"){
+    press = sim.rng() < (ELEV.AI_PANIC[lv] || 0.07)
+      ? ELEV.OPEN_T + react : lastP + react;
+  } else if(enc.kind === "choice"){
+    /* greedy AIs wait for the elder; cautious ones take the chased one */
+    var greedy = lv === "hard" ? 0.8 : lv === "normal" ? 0.55 : 0.35;
+    press = sim.rng() < greedy
+      ? Math.min(lastP + react, mt - delay - 0.03)
+      : pass[0].t + react;
+  } else if(enc.kind === "empty"){
+    press = ELEV.OPEN_T + react * 2;
+  } else { /* side / sideambush */
+    if(sim.rng() >= (ELEV.AI_WAIT[lv] || 0.55)){
+      press = ELEV.OPEN_T + react;
+    } else {
+      press = lastP + react;
+      if(enc.ambushReachT && enc.ambushReachT < press + delay &&
+         sim.rng() < (ELEV.AI_SAVE[lv] || 0.65))
+        press = enc.ambushReachT - delay - 0.05;
+    }
+  }
+  return Math.max(ELEV.OPEN_T + 0.05, beastRound2(press));
+}
+function elevInitSim(seed){
+  var rng = mulberry32(seed || 1);
+  var players = room.players.map(function(p, idx){
+    var pl = partyPlayerBase(p, idx, rng);
+    pl.score = 0; pl.rescued = 0; pl.monsters = 0; pl.perfects = 0;
+    pl.closed = true; pl.resolved = true; pl.sitOut = false;
+    pl.brokenNext = false; pl.gain = 0; pl.perfect = false;
+    pl.closeAt = -1; pl.aiCloseAt = -1; pl.lastKind = "";
+    pl.streak = 0; pl.mult = 1; pl.missed = 0; pl.goldenIn = 0;
+    pl.closing = false; pl.closePressT = -1; pl.closeEffT = -1;
+    pl.sabotageLeft = ELEV.SABOTAGE_USES; pl.smokeUntil = 0;
+    pl.aiSabAt = -1;
+    return pl;
+  });
+  var sim = {
+    t: 0, rng: rng, players: players, seq: elevBuildSeq(rng),
+    stopIdx: -1, phase: "travel", travelT: 0.8, stopT: 0,
+    events: [], eventSeq: 0,
+    over: false, overT: 0, ended: false, winnerId: null,
+    onEvent: null
+  };
+  elevSim = sim;
+  return sim;
+}
+function elevEnc(sim){ return sim.seq[sim.stopIdx]; }
+function elevStartStop(sim){
+  sim.stopIdx++;
+  sim.phase = "stop";
+  sim.stopT = 0;
+  var enc = elevEnc(sim);
+  /* escalation: late stops get later tells and shorter limits */
+  if(sim.stopIdx >= ELEV.LATE_FROM){
+    enc.figs.forEach(function(f){
+      if(f.type === "mimic"){
+        var lt = elevMimicTiming(f.walkT || f.t, ELEV.MIMIC_TELL_LATE);
+        f.tellT = lt.tellT;
+        f.t = lt.t;
+      }
+    });
+    enc.timeout = enc.sideT ? ELEV.TIMEOUT_SIDE_LATE : ELEV.TIMEOUT_LATE;
+  } else enc.timeout = ELEV.TIMEOUT;
+  elevFixMimicWindows(enc, sim.stopIdx >= ELEV.LATE_FROM
+    ? ELEV.MIMIC_TELL_LATE : ELEV.MIMIC_TELL);
+  /* random stop events (host-seeded, same for everyone) */
+  enc.event = "";
+  enc.flickerT = 0;
+  if(sim.stopIdx >= 2){
+    var r = sim.rng();
+    var jamOk = enc.kind !== "chase" && enc.kind !== "dchase" &&
+      enc.kind !== "choice"; /* jam on a chase would be unwinnable */
+    if(r < 0.22 && jamOk) enc.event = "jam";
+    else if(r < 0.44){
+      enc.event = "flicker";
+      var ft = 1.1 + sim.rng() * 2.2;
+      enc.figs.forEach(function(f){
+        if(f.type === "mimic" && ft > f.tellT - 1.0 && ft < f.tellT + 0.6)
+          ft = f.tellT + 0.7; /* never hide the tell frame */
+      });
+      enc.flickerT = beastRound2(Math.min(ft, enc.timeout - 1.0));
+    }
+  }
+  sim.players.forEach(function(pl){
+    pl.closed = false; pl.resolved = false; pl.closeAt = -1;
+    pl.closing = false; pl.closePressT = -1; pl.closeEffT = -1;
+    pl.gain = 0; pl.perfect = false; pl.lastKind = "";
+    pl.missed = 0; pl.goldenIn = 0; pl.aiSabAt = -1;
+    pl.sitOut = !!pl.brokenNext;
+    pl.brokenNext = false;
+    if(pl.gone || pl.sitOut){ pl.resolved = true; pl.closed = true; }
+    pl.aiCloseAt = pl.bot ? elevAiPlan(sim, pl, enc) : -1;
+  });
+  partyEmit(sim, "stop", 0, 3, 0,
+            "🛗 第 " + (sim.stopIdx + 1) + "/" + ELEV.STOPS +
+            " 站 · " + elevFloorOf(sim.stopIdx) + " 楼，门开了！" +
+            (enc.event === "jam" ? "（门有点卡…）" : ""),
+            "#ffc312", "");
+  if(enc.figs.some(function(f){ return f.type === "golden"; }))
+    partyEmit(sim, "golden", 0, 2, 0,
+              "✨ 金色乘客出现！跑得快，救下 +" + ELEV.GOLDEN_PTS + "！",
+              "#ffd32a", "");
+}
+function elevApplyGain(sim, pl, base, success){
+  var prevMult = pl.mult;
+  if(success && base > 0) pl.streak++;
+  pl.mult = elevMult(pl.streak);
+  var gain = base * pl.mult;
+  pl.score = Math.min(ELEV.SCORE_CAP, pl.score + gain);
+  pl.gain = gain;
+  if(pl.mult > prevMult)
+    partyEmit(sim, "combo", 0, 2, 0,
+              "🔥 " + pl.name + " 连击 ×" + pl.mult + "！",
+              "#ff8c42", pl.id);
+  return gain;
+}
+function elevMaybeAiSab(sim, pl){
+  if(!pl.bot || pl.sabotageLeft <= 0 || sim.over) return;
+  var lv = (room && room.aiLevel) || "normal";
+  if(sim.rng() < (ELEV.AI_SAB[lv] || 0.35))
+    pl.aiSabAt = sim.t + 0.3 + sim.rng() * 0.7;
+}
+function elevResolveClose(sim, pl, tc){
+  var enc = elevEnc(sim);
+  var pass = elevPassengers(enc);
+  var boardedFigs = pass.filter(function(f){ return f.t <= tc; });
+  var worth = boardedFigs.reduce(function(s, f){ return s + f.worth; }, 0);
+  var hasMimic = enc.figs.some(function(f){ return f.type === "mimic"; });
+  var base = worth;
+  if(hasMimic) base += ELEV.SHUTOUT_PTS;
+  var perfect = false;
+  if(pass.length && boardedFigs.length === pass.length &&
+     tc - Math.max.apply(null, pass.map(function(f){ return f.t; })) <= ELEV.PERFECT_WIN){
+    base += ELEV.PERFECT_PTS;
+    perfect = true;
+    pl.perfects++;
+  }
+  pl.rescued += boardedFigs.length;
+  pl.missed = pass.length - boardedFigs.length;
+  pl.goldenIn = boardedFigs.some(function(f){ return f.type === "golden"; }) ? 1 : 0;
+  pl.perfect = perfect;
+  pl.lastKind = hasMimic ? "shutout"
+    : perfect ? "perfect" : boardedFigs.length ? "board" : "empty";
+  pl.closed = true; pl.resolved = true; pl.closing = false; pl.closeAt = tc;
+  var gain = elevApplyGain(sim, pl, base, true);
+  if(perfect)
+    partyEmit(sim, "perfect", 0, 2, 0,
+              "✨ " + pl.name + " 完美关门！本层 +" + gain +
+              "，救了 " + boardedFigs.length + " 只", pl.color, pl.id);
+  else if(hasMimic)
+    partyEmit(sim, "shutout", 0, 2, 0,
+              "🚪 " + pl.name + " 把伪装怪关在门外 +" + gain + "！",
+              pl.color, pl.id);
+  else if(boardedFigs.length)
+    partyEmit(sim, "board", 0, 2, 0,
+              "🐾 " + pl.name + " 救了 " + boardedFigs.length +
+              " 只 +" + gain, pl.color, pl.id);
+  elevMaybeAiSab(sim, pl);
+}
+function elevResolveMonster(sim, pl, ambush, at){
+  var enc = elevEnc(sim);
+  var pass = elevPassengers(enc);
+  var boardedFigs = pass.filter(function(f){ return f.t <= at; });
+  var worth = boardedFigs.reduce(function(s, f){ return s + f.worth; }, 0);
+  var gain = worth * pl.mult + (ambush ? ELEV.AMBUSH_PTS : ELEV.MONSTER_PTS);
+  pl.score = Math.min(ELEV.SCORE_CAP, pl.score + gain);
+  pl.rescued += boardedFigs.length;
+  pl.missed = pass.length - boardedFigs.length;
+  pl.goldenIn = boardedFigs.some(function(f){ return f.type === "golden"; }) ? 1 : 0;
+  pl.monsters++;
+  pl.gain = gain;
+  pl.streak = 0; pl.mult = 1;
+  pl.lastKind = ambush ? "ambush" : "monster";
+  if(!ambush) pl.brokenNext = true;
+  pl.closed = true; pl.resolved = true; pl.closing = false; pl.closeAt = at;
+  partyEmit(sim, "monster", 0, 2, 0,
+            (ambush ? "😱 天花板的怪物扑进 " : "😱 怪物混进 ") +
+            pl.name + " 的电梯！" + gain +
+            (ambush ? " 分" : " 分，下一站故障维修"),
+            "#ff4757", pl.id);
+  elevMaybeAiSab(sim, pl);
+}
+function elevResolveTimeout(sim, pl){
+  var enc = elevEnc(sim);
+  var pass = elevPassengers(enc);
+  var boardedFigs = pass.filter(function(f){ return f.t <= enc.timeout; });
+  var worth = boardedFigs.reduce(function(s, f){ return s + f.worth; }, 0);
+  pl.rescued += boardedFigs.length;
+  pl.missed = pass.length - boardedFigs.length;
+  pl.goldenIn = boardedFigs.some(function(f){ return f.type === "golden"; }) ? 1 : 0;
+  pl.lastKind = "timeout";
+  pl.closed = true; pl.resolved = true; pl.closing = false;
+  pl.closeAt = enc.timeout;
+  elevApplyGain(sim, pl, worth, worth > 0);
+  elevMaybeAiSab(sim, pl);
+}
+function elevDoClose(sim, pl){
+  if(sim.over || sim.phase !== "stop" || pl.resolved || pl.sitOut ||
+     pl.gone || pl.closing) return;
+  if(sim.stopT < ELEV.OPEN_T) return;
+  pl.closing = true;
+  pl.closePressT = sim.stopT;
+  pl.closeEffT = beastRound2(sim.stopT + elevCloseDelay(pl, elevEnc(sim)));
+}
+function elevDoSabotage(sim, pl){
+  if(sim.over || pl.sabotageLeft <= 0 || pl.gone) return;
+  var targets = sim.players.filter(function(p){ return p !== pl && !p.gone; });
+  if(!targets.length) return;
+  var live = targets.filter(function(p){ return !p.resolved && !p.sitOut; });
+  var pool = live.length ? live : targets;
+  var target = pool[Math.floor(sim.rng() * pool.length)];
+  target.smokeUntil = sim.t + 0.6;
+  pl.sabotageLeft--;
+  partyEmit(sim, "smoke", 0, 2, 0,
+            "💨 " + pl.name + " 对 " + target.name + " 捣乱！烟雾弥漫！",
+            "#aab2d5", target.id);
+}
+function elevStep(sim, dt){
+  if(sim.over){ sim.overT -= dt; return; }
+  sim.t += dt;
+  sim.players.forEach(function(pl){
+    while(pl.acts.length){
+      var act = pl.acts.shift();
+      if(act === "close") elevDoClose(sim, pl);
+      else if(act === "sabotage") elevDoSabotage(sim, pl);
+    }
+    if(pl.bot && pl.aiSabAt > 0 && sim.t >= pl.aiSabAt){
+      pl.aiSabAt = -1;
+      elevDoSabotage(sim, pl);
+    }
+  });
+  if(sim.phase === "travel"){
+    sim.travelT -= dt;
+    if(sim.travelT <= 0) elevStartStop(sim);
+    return;
+  }
+  sim.stopT += dt;
+  var enc = elevEnc(sim);
+  var mt = elevMonsterT(enc);
+  sim.players.forEach(function(pl){
+    if(pl.resolved) return;
+    if(pl.bot && !pl.closing && sim.stopT >= pl.aiCloseAt) elevDoClose(sim, pl);
+    if(pl.resolved) return;
+    var closeT = pl.closing ? pl.closeEffT : Infinity;
+    if(mt && sim.stopT >= mt && mt <= closeT){
+      elevResolveMonster(sim, pl, false, mt);
+      return;
+    }
+    if(enc.ambushReachT && sim.stopT >= enc.ambushReachT &&
+       enc.ambushReachT <= closeT){
+      elevResolveMonster(sim, pl, true, enc.ambushReachT);
+      return;
+    }
+    if(pl.closing && sim.stopT >= pl.closeEffT){
+      elevResolveClose(sim, pl, pl.closeEffT);
+      return;
+    }
+    if(sim.stopT >= enc.timeout) elevResolveTimeout(sim, pl);
+  });
+  var allDone = sim.players.every(function(pl){ return pl.resolved; });
+  if(allDone){
+    if(sim.stopIdx >= ELEV.STOPS - 1){
+      sim.over = true;
+      sim.overT = 4;
+      var sorted = sim.players.slice().sort(function(a, b){
+        return elevValue(b) - elevValue(a);
+      });
+      var tied = sorted.length > 1 &&
+        elevValue(sorted[0]) === elevValue(sorted[1]);
+      sim.winnerId = tied ? null : sorted[0].id;
+      partyEmit(sim, "win", 0, 3, 0,
+                tied ? "🤝 分数、放怪次数和完美关门都一样，两部电梯一起抵达 1 楼！"
+                     : "🏆 " + sorted[0].name + " 救了 " +
+                       sorted[0].rescued + " 只安全抵达 1 楼，电梯之王！",
+                tied ? "#ffc312" : sorted[0].color, "");
+    } else {
+      sim.phase = "travel";
+      sim.travelT = ELEV.TRAVEL;
+    }
+  }
+}
+function elevFinalValues(){
+  if(!elevSim) return null;
+  var values = {};
+  elevSim.players.forEach(function(pl){ values[pl.id] = elevValue(pl); });
+  return values;
+}
+function elevHostAct(id, act){
+  partyHostActBase(elevSim, id, act, ["close", "sabotage"]);
+}
+function elevHostDisconnect(id){
+  partyHostDisconnectBase(elevSim, id, "有乘客掉线了，电梯继续下降");
+  if(elevSim){
+    var pl = partyPlayerById(elevSim, id);
+    if(pl){ pl.resolved = true; pl.closed = true; pl.closing = false; }
+  }
+}
+function elevSnapEnc(sim){
+  var enc = sim.stopIdx >= 0 ? elevEnc(sim) : null;
+  if(!enc) return null;
+  return {kind: enc.kind, figs: enc.figs, sideT: enc.sideT,
+          ambushDropT: enc.ambushDropT,
+          ambushReachT: enc.ambushReachT,
+          event: enc.event, flickerT: enc.flickerT,
+          timeout: enc.timeout};
+}
+function elevSnapExtras(sim, pl){
+  return {
+    score: pl.score, rescued: pl.rescued, monsters: pl.monsters,
+    perfects: pl.perfects, closed: pl.closed ? 1 : 0,
+    sitOut: pl.sitOut ? 1 : 0, brokenNext: pl.brokenNext ? 1 : 0,
+    gain: pl.gain, perfect: pl.perfect ? 1 : 0,
+    closeAt: beastRound2(pl.closeAt), lastKind: pl.lastKind,
+    streak: pl.streak, mult: pl.mult, missed: pl.missed,
+    goldenIn: pl.goldenIn, sabotageLeft: pl.sabotageLeft,
+    closing: pl.closing ? 1 : 0,
+    closePressT: beastRound2(pl.closePressT),
+    closeEffT: beastRound2(pl.closeEffT),
+    smokeLeft: beastRound2(Math.max(0, pl.smokeUntil - sim.t))};
+}
+function elevSnapshot(sim){
+  var events = sim.events.splice(0, sim.events.length);
+  return {
+    t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
+    stopIdx: sim.stopIdx, phase: sim.phase,
+    stopT: beastRound2(sim.stopT),
+    floor: sim.stopIdx >= 0 ? elevFloorOf(sim.stopIdx) : 50,
+    enc: elevSnapEnc(sim),
+    players: sim.players.map(function(pl){
+      return partySnapPlayer(pl, Object.assign(
+        {name: pl.name, color: pl.color}, elevSnapExtras(sim, pl)));
+    }),
+    events: events
+  };
+}
+function elevOnSnapshot(snap){
+  elevView = partyPushSnap(elevView, snap);
+  if(elevView && snap && snap.events){
+    snap.events.forEach(function(ev){
+      if(ev.seq > elevView.lastSeq){
+        elevView.lastSeq = ev.seq;
+        if(elevUI) elevApplyEvent(ev);
+      }
+    });
+  }
+  if(snap && snap.players){
+    snap.players.forEach(function(sp){
+      liveValues[sp.id] = elevValue(sp);
+    });
+  }
+}
+function elevGuestState(){ return partyGuestState(elevView); }
+function elevHostState(sim){
+  var pending = sim.events;
+  sim.events = [];
+  var snap = elevSnapshot(sim);
+  sim.events = pending;
+  snap.events = [];
+  snap.players = sim.players.map(function(pl){
+    return partyHostPlayer(pl, elevSnapExtras(sim, pl));
+  });
+  return snap;
+}
+function elevApplyEvent(ev){
+  if(!elevUI) return;
+  var ui = elevUI;
+  var mine = ev.pid === myId;
+  if(ev.kind === "smoke" && !mine) return;
+  partyBanner(ui, ev, ev.kind === "win" ? 4200
+    : ev.kind === "stop" ? 1800 : 2400);
+  if(ev.kind === "stop"){ beastSfx("ko"); buzz(40); }
+  else if(ev.kind === "perfect"){ if(mine){ beastSfx("combo"); buzz(60); } }
+  else if(ev.kind === "board"){ if(mine){ beastSfx("grab"); buzz(30); } }
+  else if(ev.kind === "shutout"){ if(mine){ beastSfx("slap"); buzz(45); } }
+  else if(ev.kind === "monster"){ beastSfx("elim"); if(mine) beastSfx("boom"); buzz(mine ? 130 : 50); }
+  else if(ev.kind === "combo"){ if(mine){ beastSfx("combo"); buzz(55); } }
+  else if(ev.kind === "golden"){ beastSfx("needle"); }
+  else if(ev.kind === "smoke"){ beastSfx("whoosh"); buzz(50); }
+  else if(ev.kind === "win"){ beastSfx("win"); buzz(140); }
+}
+/* ---------------- animal art (v22.5 refined) ---------------- */
+var ELEV_FUR = {
+  rabbit: {fur: "#f6f1e9", dark: "#d9cdbd", inner: "#ffb3c8", belly: "#fffaf2", nose: "#e87fa0"},
+  cat: {fur: "#f5a53a", dark: "#d97f1e", inner: "#ffd9a8", belly: "#ffe9c9", nose: "#d96a7a"},
+  bear: {fur: "#a06a3b", dark: "#7c4f27", inner: "#d9a86c", belly: "#e8c795", nose: "#3a2418"},
+  panda: {fur: "#f7f7f7", dark: "#2b2b33", inner: "#4a4a55", belly: "#ffffff", nose: "#2b2b33"},
+  fox: {fur: "#f07830", dark: "#c2541a", inner: "#ffe3c2", belly: "#fff3e2", nose: "#3a2418"},
+  pig: {fur: "#ffb3c8", dark: "#e87fa0", inner: "#ffd0dd", belly: "#ffe3ec", nose: "#b04a6e"},
+  penguin: {fur: "#3a4a6b", dark: "#26334d", inner: "#ffd32a", belly: "#f4f8ff", nose: "#ffb020"}
+};
+var ELEV_ACC_COLORS = ["#ff5b6e", "#12c2b8", "#ffd32a", "#7c4dff", "#ff8c42"];
+function elevAccOf(fig, species){
+  if(!fig || fig.type === "golden" || fig.type === "elder" ||
+     fig.type === "monster") return "none";
+  var seed = Math.round((fig.t || 0) * 97) +
+    Math.round((fig.startT || 0) * 131) + species.length * 17 +
+    (fig.tellKind || 0) * 29 + (fig.worth || 0) * 3;
+  var pool = ["scarf", "cap", "bow", "pack", "none", "scarf", "none", "cap"];
+  return pool[Math.abs(seed) % pool.length];
+}
+function elevAccColor(fig, species){
+  var seed = Math.round((fig && fig.t || 0) * 57) + species.length * 11;
+  return ELEV_ACC_COLORS[Math.abs(seed) % ELEV_ACC_COLORS.length];
+}
+function elevAnimalSVG(species, fig){
+  var c = ELEV_FUR[species] || ELEV_FUR.cat;
+  var gold = fig && fig.type === "golden";
+  var elder = fig && fig.type === "elder";
+  if(gold) c = {fur: "#ffd32a", dark: "#e0a800", inner: "#fff3c4", belly: "#fff7d6", nose: "#e87fa0"};
+  if(elder) c = {fur: "#b9b3a8", dark: "#8f887c", inner: "#d8d2c6", belly: "#e8e2d4", nose: "#3a2418"};
+  var gid = "egf-" + (gold ? "gold" : elder ? "elder" : species);
+  var acc = elevAccOf(fig, species);
+  var accC = elevAccColor(fig, species);
+  var OL = ' stroke="#2b2118" stroke-width="2.4" stroke-linejoin="round"';
+  var ears = "", tail = "", headExtra = "", muzzle = "", nose = "", mouthN = "", cheek = "";
+  /* ---- tails (behind body) ---- */
+  if(species === "rabbit")
+    tail = '<g class="a-tail"><circle cx="61" cy="97" r="6.5" fill="#fffaf2"' + OL + '/><circle cx="65" cy="93" r="4.5" fill="#fffaf2"/><circle cx="57" cy="93" r="4" fill="#fffaf2"/></g>';
+  else if(species === "cat")
+    tail = '<g class="a-tail"><path d="M59 94 Q76 92 77 74 Q77 64 70 62" fill="none" stroke="' + c.dark + '" stroke-width="6.5" stroke-linecap="round"/><path d="M73 78 l4 1 M75 70 l4 0" stroke="' + c.fur + '" stroke-width="2.2" stroke-linecap="round"/></g>';
+  else if(species === "fox")
+    tail = '<g class="a-tail"><path d="M58 98 Q82 96 80 72 Q78 58 68 56 Q74 74 66 84 Q60 90 54 88 Z" fill="' + c.fur + '"' + OL + '/><path d="M80 72 Q78 58 68 56 Q72 66 70 74 Q76 72 80 72 Z" fill="' + c.belly + '"/></g>';
+  else if(species === "pig")
+    tail = '<g class="a-tail"><path d="M60 90 q10 -2 9 -9 q-1 -5 -6 -4 q4 1 3 4" fill="none" stroke="' + c.dark + '" stroke-width="3" stroke-linecap="round"/></g>';
+  else if(species === "bear" || species === "panda")
+    tail = '<g class="a-tail"><circle cx="60" cy="96" r="5" fill="' + c.fur + '"' + OL + '/></g>';
+  /* ---- ears ---- */
+  if(species === "rabbit"){
+    ears = '<g class="a-ear a-ear-l"><ellipse cx="28" cy="12" rx="5.6" ry="14.5" fill="url(#' + gid + ')"' + OL + ' transform="rotate(-7 28 24)"/><ellipse cx="28" cy="13.5" rx="2.7" ry="9.5" fill="' + c.inner + '" transform="rotate(-7 28 24)"/></g>'
+      + '<g class="a-ear a-ear-r"><ellipse cx="52" cy="12" rx="5.6" ry="14.5" fill="url(#' + gid + ')"' + OL + ' transform="rotate(7 52 24)"/><ellipse cx="52" cy="13.5" rx="2.7" ry="9.5" fill="' + c.inner + '" transform="rotate(7 52 24)"/></g>';
+  } else if(species === "cat"){
+    ears = '<g class="a-ear a-ear-l"><path d="M21 30 L24.5 9 L39 22 Z" fill="url(#' + gid + ')"' + OL + '/><path d="M25 25 L27 15 L34 21.5 Z" fill="' + c.inner + '"/><path d="M24.5 9 l-2.5 -3 M26 11 l-1 -3.4" stroke="' + c.dark + '" stroke-width="1.6" stroke-linecap="round"/></g>'
+      + '<g class="a-ear a-ear-r"><path d="M59 30 L55.5 9 L41 22 Z" fill="url(#' + gid + ')"' + OL + '/><path d="M55 25 L53 15 L46 21.5 Z" fill="' + c.inner + '"/><path d="M55.5 9 l2.5 -3 M54 11 l1 -3.4" stroke="' + c.dark + '" stroke-width="1.6" stroke-linecap="round"/></g>';
+    cheek = '<path d="M20.5 44 l-6 2.5 5 2.5 -5 3 6.5 2 Z M59.5 44 l6 2.5 -5 2.5 5 3 -6.5 2 Z" fill="url(#' + gid + ')"' + OL + '/>';
+  } else if(species === "bear"){
+    ears = '<g class="a-ear a-ear-l"><circle cx="23" cy="23" r="8.6" fill="url(#' + gid + ')"' + OL + '/><circle cx="23" cy="23" r="4.2" fill="' + c.inner + '"/></g>'
+      + '<g class="a-ear a-ear-r"><circle cx="57" cy="23" r="8.6" fill="url(#' + gid + ')"' + OL + '/><circle cx="57" cy="23" r="4.2" fill="' + c.inner + '"/></g>';
+  } else if(species === "panda"){
+    ears = '<g class="a-ear a-ear-l"><circle cx="23" cy="23" r="8.6" fill="#2b2b33"' + OL + '/><circle cx="23" cy="23" r="4" fill="#4a4a55"/></g>'
+      + '<g class="a-ear a-ear-r"><circle cx="57" cy="23" r="8.6" fill="#2b2b33"' + OL + '/><circle cx="57" cy="23" r="4" fill="#4a4a55"/></g>';
+    headExtra = '<ellipse cx="31" cy="41" rx="6.2" ry="8.4" fill="#2b2b33" transform="rotate(-18 31 41)"/><ellipse cx="49" cy="41" rx="6.2" ry="8.4" fill="#2b2b33" transform="rotate(18 49 41)"/>'
+      + '<path d="M58 16 q7 -4 10 1 q-6 3 -10 -1 Z M60 18 q2 5 -1 8" fill="#5cb85c" stroke="#2e7d32" stroke-width="1.4"/>';
+  } else if(species === "fox"){
+    ears = '<g class="a-ear a-ear-l"><path d="M19 32 L22.5 5 L41 22 Z" fill="url(#' + gid + ')"' + OL + '/><path d="M22.5 5 L26 12.5 L20.5 15 Z" fill="' + c.dark + '"/><path d="M24 27 L26.5 13.5 L35 21.5 Z" fill="' + c.inner + '"/></g>'
+      + '<g class="a-ear a-ear-r"><path d="M61 32 L57.5 5 L39 22 Z" fill="url(#' + gid + ')"' + OL + '/><path d="M57.5 5 L54 12.5 L59.5 15 Z" fill="' + c.dark + '"/><path d="M56 27 L53.5 13.5 L45 21.5 Z" fill="' + c.inner + '"/></g>';
+    cheek = '<path d="M20 42 l-7 3 5.5 2.5 -5.5 3.5 8 2.5 Z M60 42 l7 3 -5.5 2.5 5.5 3.5 -8 2.5 Z" fill="url(#' + gid + ')"' + OL + '/>';
+  } else if(species === "pig"){
+    ears = '<g class="a-ear a-ear-l"><path d="M25 27 Q13 25 14.5 14 Q24 10 29 19 Q31 25 25 27 Z" fill="' + c.dark + '"' + OL + '/><path d="M23 23 Q17 22 17.5 16 Q22 15 25 19 Z" fill="' + c.inner + '"/></g>'
+      + '<g class="a-ear a-ear-r"><path d="M55 27 Q67 25 65.5 14 Q56 10 51 19 Q49 25 55 27 Z" fill="' + c.dark + '"' + OL + '/><path d="M57 23 Q63 22 62.5 16 Q58 15 55 19 Z" fill="' + c.inner + '"/></g>';
+  } else if(species === "penguin"){
+    ears = '<path d="M35 20.5 q1 -5.5 4.5 -6.5 M40.5 20 q2.5 -4.5 6 -4.5" fill="none" stroke="' + c.dark + '" stroke-width="2.2" stroke-linecap="round"/>';
+    headExtra = '<ellipse cx="40" cy="45" rx="13.5" ry="11.5" fill="' + c.belly + '"/>';
+  }
+  /* ---- muzzle / nose / normal mouth per species ---- */
+  if(species === "rabbit"){
+    muzzle = '<ellipse cx="35.5" cy="50" rx="4.6" ry="3.4" fill="' + c.belly + '"/><ellipse cx="44.5" cy="50" rx="4.6" ry="3.4" fill="' + c.belly + '"/>';
+    nose = '<path d="M37.6 46.8 h4.8 l-2.4 3 Z" fill="' + c.nose + '"/>';
+    mouthN = '<path d="M40 49.8 v2 M35.5 54 q2.2 2.4 4.5 0 q2.2 2.4 4.5 0" fill="none" stroke="#8a4b3a" stroke-width="2" stroke-linecap="round"/>'
+      + '<g class="a-buck"><rect x="37.5" y="53.5" width="5" height="4.8" rx="1" fill="#fff" stroke="#2b2118" stroke-width="1.2"/><path d="M40 53.5 v4.8" stroke="#c9b8a8" stroke-width="1"/></g>';
+  } else if(species === "cat"){
+    muzzle = '<ellipse cx="35.5" cy="50.5" rx="4.6" ry="3.2" fill="' + c.belly + '"/><ellipse cx="44.5" cy="50.5" rx="4.6" ry="3.2" fill="' + c.belly + '"/>'
+      + '<path d="M31 33 l2.5 4.5 M49 33 l-2.5 4.5 M40 31.5 v5" stroke="' + c.dark + '" stroke-width="2.2" stroke-linecap="round"/>'
+      + '<g stroke="rgba(60,40,30,.5)" stroke-width="1.1" stroke-linecap="round"><path d="M29 48 L17 45.5 M29.5 51.5 L18 52 M29 55 L19 58 M51 48 L63 45.5 M50.5 51.5 L62 52 M51 55 L61 58"/></g>';
+    nose = '<path d="M37.4 46.6 h5.2 l-2.6 3.2 Z" fill="' + c.nose + '"/>';
+    mouthN = '<path d="M40 49.8 v2 M35.5 54.2 q2.2 2.4 4.5 0 q2.2 2.4 4.5 0" fill="none" stroke="#8a4b3a" stroke-width="2" stroke-linecap="round"/>';
+  } else if(species === "bear" || species === "panda"){
+    muzzle = '<ellipse cx="40" cy="49.5" rx="10.5" ry="7.6" fill="' + c.belly + '"/>';
+    nose = '<ellipse cx="40" cy="46.2" rx="4.1" ry="2.9" fill="' + c.nose + '"/><circle cx="38.7" cy="45.3" r=".95" fill="#fff" opacity=".85"/>';
+    mouthN = '<path d="M40 49.2 v2.4 M35.5 54.2 q4.5 3 9 0" fill="none" stroke="#8a4b3a" stroke-width="2" stroke-linecap="round"/>';
+  } else if(species === "fox"){
+    muzzle = '<path d="M31 47 Q40 59 49 47 Q40 51.5 31 47 Z" fill="' + c.belly + '"/>';
+    nose = '<ellipse cx="40" cy="47.8" rx="3.4" ry="2.5" fill="' + c.nose + '"/><circle cx="38.9" cy="47" r=".8" fill="#fff" opacity=".85"/>';
+    mouthN = '<path d="M35.5 54.5 q4.5 2.8 9 0" fill="none" stroke="#8a4b3a" stroke-width="2" stroke-linecap="round"/>';
+  } else if(species === "pig"){
+    muzzle = '<ellipse cx="40" cy="49" rx="8.6" ry="6.4" fill="' + c.inner + '" stroke="#2b2118" stroke-width="2"/>'
+      + '<ellipse cx="36.7" cy="49" rx="1.5" ry="2.3" fill="' + c.nose + '"/><ellipse cx="43.3" cy="49" rx="1.5" ry="2.3" fill="' + c.nose + '"/>';
+    mouthN = '<path d="M36 57.5 q4 2.6 8 0" fill="none" stroke="#8a4b3a" stroke-width="2" stroke-linecap="round"/>';
+  } else if(species === "penguin"){
+    muzzle = '<path d="M33.5 47.5 L46.5 47.5 L40 56 Z" fill="#ffb020" stroke="#2b2118" stroke-width="1.8" stroke-linejoin="round"/><path d="M36 50.5 h8" stroke="#d97f1e" stroke-width="1.4" stroke-linecap="round"/>';
+    mouthN = "";
+  }
+  /* ---- accessories ---- */
+  var accHead = "", accBody = "";
+  if(gold){
+    accHead = '<g class="a-crown"><path d="M29 24 L31 13 L36 20 L40 11 L44 20 L49 13 L51 24 Z" fill="#ffd32a" stroke="#b8860b" stroke-width="1.8" stroke-linejoin="round"/>'
+      + '<circle cx="40" cy="19.5" r="2" fill="#ff5b6e"/><circle cx="33.5" cy="21" r="1.5" fill="#12c2b8"/><circle cx="46.5" cy="21" r="1.5" fill="#7c4dff"/></g>';
+  } else if(acc === "cap"){
+    accHead = '<g class="a-acc-cap"><path d="M24 27 Q26 13 40 12.5 Q54 13 56 27 Z" fill="' + accC + '"' + OL + '/><ellipse cx="40" cy="27.5" rx="19" ry="3.4" fill="' + accC + '" stroke="#2b2118" stroke-width="2"/><circle cx="40" cy="12.5" r="2.4" fill="#fff" stroke="#2b2118" stroke-width="1.4"/></g>';
+  } else if(acc === "bow"){
+    accHead = '<g class="a-acc-bow"><path d="M52 22 L62 16 L62 28 Z M52 22 L42 16 L42 28 Z" fill="' + accC + '"' + OL + '/><circle cx="52" cy="22" r="3" fill="#fff" stroke="#2b2118" stroke-width="1.6"/></g>';
+  } else if(acc === "scarf"){
+    accBody = '<g class="a-acc-scarf"><path d="M24 63 Q40 70 56 63 L56 69 Q40 76 24 69 Z" fill="' + accC + '"' + OL + '/><path d="M49 68 l3 11 l-7 1 l-2 -10 Z" fill="' + accC + '"' + OL + '/><path d="M44 75.5 l6.5 -1 M45 79 l5.5 -.8" stroke="rgba(255,255,255,.65)" stroke-width="1.6"/></g>';
+  } else if(acc === "pack"){
+    accBody = '<g class="a-acc-pack"><rect x="55" y="72" width="13" height="17" rx="4" fill="' + accC + '"' + OL + '/><path d="M55 79 h13" stroke="rgba(255,255,255,.6)" stroke-width="2"/><path d="M57 72 q4 -5 8 0" fill="none" stroke="#2b2118" stroke-width="2"/><path d="M56 76 Q44 70 34 74" fill="none" stroke="' + accC + '" stroke-width="3"/></g>';
+  }
+  var elderBits = "";
+  if(elder){
+    elderBits = '<path d="M64 66 L70 104 M64 66 Q60 58 54 62" fill="none" stroke="#7c4f27" stroke-width="4" stroke-linecap="round"/>'
+      + '<circle cx="31" cy="41" r="7.4" fill="rgba(255,255,255,.14)" stroke="#2b2118" stroke-width="1.9"/><circle cx="49" cy="41" r="7.4" fill="rgba(255,255,255,.14)" stroke="#2b2118" stroke-width="1.9"/><path d="M38.4 41 L41.6 41 M23.6 39 L19 36 M56.4 39 L61 36" stroke="#2b2118" stroke-width="1.7"/>';
+  }
+  var vest = elder
+    ? '<path d="M24 72 Q28 100 36 106 L38 74 Q30 70 24 72 Z M56 72 Q52 100 44 106 L42 74 Q50 70 56 72 Z" fill="#6b7f5e" stroke="#2b2118" stroke-width="2"/><circle cx="40" cy="80" r="1.7" fill="#3d4a34"/><circle cx="40" cy="88" r="1.7" fill="#3d4a34"/><circle cx="40" cy="96" r="1.7" fill="#3d4a34"/>'
+    : "";
+  var footFill = species === "penguin" ? "#ffb020" : c.dark;
+  var armFill = species === "penguin" ? c.dark : "url(#" + gid + ")";
+  var arms = species === "penguin"
+    ? '<g class="a-arm a-arm-l"><path d="M21 72 Q11 82 13 95 Q20 90 22 80 Z" fill="' + armFill + '"' + OL + '/></g>'
+      + '<g class="a-arm a-arm-r"><path d="M59 72 Q69 82 67 95 Q60 90 58 80 Z" fill="' + armFill + '"' + OL + '/></g>'
+    : '<g class="a-arm a-arm-l"><ellipse cx="19" cy="83" rx="4.4" ry="8.6" fill="' + armFill + '"' + OL + ' transform="rotate(14 19 76)"/></g>'
+      + '<g class="a-arm a-arm-r"><ellipse cx="61" cy="83" rx="4.4" ry="8.6" fill="' + armFill + '"' + OL + ' transform="rotate(-14 61 76)"/></g>';
+  return '<svg viewBox="0 0 80 112">'
+    + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="' + c.belly + '"/><stop offset=".35" stop-color="' + c.fur + '"/><stop offset="1" stop-color="' + c.dark + '"/></linearGradient>'
+    + '<radialGradient id="eg-throat" cx=".5" cy=".45" r=".65"><stop offset="0" stop-color="#5e1224"/><stop offset=".6" stop-color="#2a0612"/><stop offset="1" stop-color="#12030a"/></radialGradient></defs>'
+    + '<ellipse class="a-shadow" cx="40" cy="107.5" rx="16.5" ry="3.4" fill="rgba(0,0,0,.38)"/>'
+    + '<g class="a-bob">'
+    + tail
+    + '<g class="a-body-g">'
+    + '<g class="a-leg a-leg-l"><path d="M30.5 92 h8 l.8 12.5 q-4.8 2 -9.6 0 Z" fill="' + c.dark + '"/><ellipse cx="34" cy="107.8" rx="6.8" ry="3.1" fill="' + footFill + '"/></g>'
+    + '<g class="a-leg a-leg-r"><path d="M41.5 92 h8 l.8 12.5 q-4.8 2 -9.6 0 Z" fill="' + c.dark + '"/><ellipse cx="46" cy="107.8" rx="6.8" ry="3.1" fill="' + footFill + '"/></g>'
+    + '<path d="M40 64 C55 64 61.5 78 59.8 92 C58.2 102.5 50 107.5 40 107.5 C30 107.5 21.8 102.5 20.2 92 C18.5 78 25 64 40 64 Z" fill="url(#' + gid + ')" stroke="#2b2118" stroke-width="2.6" stroke-linejoin="round"/>'
+    + '<ellipse cx="40" cy="91.5" rx="11.5" ry="12.5" fill="' + c.belly + '"/>'
+    + '<path class="a-rim" d="M55.5 72 C59 80 59 92 56 99.5" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2.2" stroke-linecap="round"/>'
+    + vest
+    + arms
+    + accBody
+    + '</g>'
+    + '<ellipse class="a-neck" cx="40" cy="62" rx="7.5" ry="4.6" fill="' + c.fur + '" stroke="#2b2118" stroke-width="2"/>'
+    + '<g class="a-head">'
+    + ears
+    + '<circle cx="40" cy="41" r="21" fill="url(#' + gid + ')" stroke="#2b2118" stroke-width="2.6"/>'
+    + cheek
+    + '<ellipse cx="32" cy="26.5" rx="7" ry="3.2" fill="#fff" opacity=".16" transform="rotate(-16 32 26.5)"/>'
+    + '<path class="a-rim" d="M56.5 27.5 A21 21 0 0 1 57.5 50" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<g class="a-face">'
+    + headExtra
+    + muzzle
+    + nose
+    + '<path class="a-brow a-brow-l" d="M26.5 34.2 q4.2 -2.2 8.4 0" fill="none" stroke="#2b2118" stroke-width="1.9" stroke-linecap="round" opacity=".55"/>'
+    + '<path class="a-brow a-brow-r" d="M45.1 34.2 q4.2 -2.2 8.4 0" fill="none" stroke="#2b2118" stroke-width="1.9" stroke-linecap="round" opacity=".55"/>'
+    + '<g class="a-eye-n">'
+    + '<g class="a-eye-l-n"><ellipse cx="31" cy="41" rx="3.4" ry="4.5" fill="#2a1c12"/><circle cx="32.2" cy="39.3" r="1.25" fill="#fff"/><circle cx="29.9" cy="42.7" r=".6" fill="#fff" opacity=".85"/></g>'
+    + '<g class="a-eye-r-n"><ellipse cx="49" cy="41" rx="3.4" ry="4.5" fill="#2a1c12"/><circle cx="50.2" cy="39.3" r="1.25" fill="#fff"/><circle cx="47.9" cy="42.7" r=".6" fill="#fff" opacity=".85"/></g>'
+    + '</g>'
+    + '<g class="a-lid"><path d="M26.8 39.6 q4.2 -2.4 8.4 0 M44.8 39.6 q4.2 -2.4 8.4 0" fill="none" stroke="' + c.dark + '" stroke-width="2.6" stroke-linecap="round"/></g>'
+    + '<g class="a-eye-happy"><path d="M26.3 42.5 q4.7 -5.2 9.4 0 M44.3 42.5 q4.7 -5.2 9.4 0" fill="none" stroke="#2a1c12" stroke-width="2.7" stroke-linecap="round"/></g>'
+    + '<g class="a-eye-scared"><ellipse cx="31" cy="41" rx="4.9" ry="5.9" fill="#fff" stroke="#2a1c12" stroke-width="1.6"/><circle cx="31" cy="39.6" r="1.7" fill="#2a1c12"/><ellipse cx="49" cy="41" rx="4.9" ry="5.9" fill="#fff" stroke="#2a1c12" stroke-width="1.6"/><circle cx="49" cy="39.6" r="1.7" fill="#2a1c12"/></g>'
+    + '<path class="a-spiral a-spiral-l" d="M26.6 41 a4.4 4.4 0 1 1 4.4 4.4 a3 3 0 1 0 -3 -3 a1.6 1.6 0 1 1 1.6 1.6" fill="none" stroke="#ff2e4d" stroke-width="2.2" stroke-linecap="round"/>'
+    + '<path class="a-spiral a-spiral-r" d="M44.6 41 a4.4 4.4 0 1 1 4.4 4.4 a3 3 0 1 0 -3 -3 a1.6 1.6 0 1 1 1.6 1.6" fill="none" stroke="#ff2e4d" stroke-width="2.2" stroke-linecap="round"/>'
+    + '<g class="a-extra-eyes"><circle cx="33" cy="28.5" r="2.5" fill="#fff" stroke="#2b2118" stroke-width="1.2"/><circle cx="33" cy="28.5" r="1.15" fill="#ff2e4d"/><circle cx="47" cy="28.5" r="2.5" fill="#fff" stroke="#2b2118" stroke-width="1.2"/><circle cx="47" cy="28.5" r="1.15" fill="#ff2e4d"/></g>'
+    + '<g class="a-eye-red"><circle cx="31" cy="41" r="2.1" fill="#ff2e4d"/><circle cx="49" cy="41" r="2.1" fill="#ff2e4d"/></g>'
+    + '<ellipse class="a-blush" cx="24.3" cy="49" rx="3.9" ry="2.2" fill="#ff9db0" opacity=".5"/><ellipse class="a-blush" cx="55.7" cy="49" rx="3.9" ry="2.2" fill="#ff9db0" opacity=".5"/>'
+    + '<g class="a-mouth-n">' + mouthN + '</g>'
+    + '<g class="a-mouth-happy"><path d="M34 52 q6 7.5 12 0 q-1 5.5 -6 5.5 q-5 0 -6 -5.5 Z" fill="#7a2e35"/><ellipse cx="40" cy="55.8" rx="3" ry="1.7" fill="#ff8fa3"/></g>'
+    + '<g class="a-mouth-scared"><ellipse cx="40" cy="55" rx="3.2" ry="4.3" fill="#5e1f28"/><rect x="37.5" y="51.4" width="5" height="2" rx=".8" fill="#fff"/></g>'
+    + '<path class="a-mouth-nerv" d="M34 54.6 q1.8 -2.1 3.6 0 q1.8 2.1 3.6 0 q1.8 -2.1 3.6 0" fill="none" stroke="#8a4b3a" stroke-width="2" stroke-linecap="round"/>'
+    + '<g class="a-maw"><ellipse cx="40" cy="55" rx="12.5" ry="9.6" fill="url(#eg-throat)"/><ellipse cx="40" cy="57.5" rx="7.5" ry="5" fill="#4a0d1c"/>'
+    + '<g class="a-teeth"><path d="M28.8 48.4 l3.4 0 l-1.7 5.6 Z M35.4 47.6 l3.4 0 l-1.7 6.2 Z M42 47.6 l3.4 0 l-1.7 6.2 Z M48.6 48.4 l3.4 0 l-1.7 5.6 Z" fill="#fff"/></g>'
+    + '<g class="a-jaw"><path d="M28.5 59.5 Q40 68.5 51.5 59.5 L49.5 64.5 Q40 70.5 30.5 64.5 Z" fill="' + c.dark + '" stroke="#2b2118" stroke-width="1.8"/><path d="M32.8 61.8 l3 0 l-1.5 -4.6 Z M39.8 62.8 l3 0 l-1.5 -4.6 Z M46.8 61.8 l3 0 l-1.5 -4.6 Z" fill="#fff"/><ellipse cx="40" cy="60.5" rx="4.6" ry="2.2" fill="#a63a4d"/></g></g>'
+    + '</g>'
+    + accHead
+    + '</g>'
+    + elderBits
+    + '<g class="a-sweat"><path d="M14.5 32 q4.2 7.5 0 10.5 q-4.2 -3 0 -10.5" fill="#7fd4ff"/><path d="M65.5 27 q4.2 7.5 0 10.5 q-4.2 -3 0 -10.5" fill="#7fd4ff"/><path d="M60 44 q3.4 6 0 8.4 q-3.4 -2.4 0 -8.4" fill="#a8e4ff"/></g>'
+    + '<text class="a-alert" x="62" y="18" font-size="22" font-weight="900" fill="#ff4757" stroke="#fff" stroke-width="1">!</text>'
+    + '<g class="a-bonk-stars"><path d="M18 12 l2 5 5 0 -4 3 1.5 5 -4.5 -3 -4.5 3 1.5 -5 -4 -3 5 0 Z" fill="#ffd32a"/><path d="M56 6 l2 5 5 0 -4 3 1.5 5 -4.5 -3 -4.5 3 1.5 -5 -4 -3 5 0 Z" fill="#ffd32a"/></g>'
+    + '<g class="a-sparkle"><path d="M12 52 l1.8 4.6 4.6 0 -3.7 2.8 1.4 4.6 -4.1 -2.8 -4.1 2.8 1.4 -4.6 -3.7 -2.8 4.6 0 Z" fill="#ffd32a"/><path d="M64 44 l1.5 3.8 3.8 0 -3 2.3 1.2 3.8 -3.4 -2.3 -3.4 2.3 1.2 -3.8 -3 -2.3 3.8 0 Z" fill="#fff3c4"/><path d="M40 4 l1.3 3.2 3.2 0 -2.6 2 1 3.2 -2.9 -2 -2.9 2 1 -3.2 -2.6 -2 3.2 0 Z" fill="#ffe98a"/></g>'
+    + '</g></svg>';
+}
+function elevBeastSVG(){
+  return '<svg viewBox="0 0 80 112">'
+    + '<defs><radialGradient id="eg-smoke" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#2c1e52"/><stop offset=".65" stop-color="#1a1236"/><stop offset="1" stop-color="#0d0820"/></radialGradient></defs>'
+    + '<ellipse class="a-shadow" cx="40" cy="107.5" rx="18" ry="3.6" fill="rgba(0,0,0,.45)"/>'
+    + '<g class="a-bob">'
+    + '<path class="a-smoke-back" d="M40 8 C56 8 65 22 68 40 C74 60 73 82 66 97 C59 108 49 111 40 111 C31 111 21 108 14 97 C7 82 6 60 12 40 C15 22 24 8 40 8 Z" fill="#241840" opacity=".38"/>'
+    + '<path class="a-smoke-mid" d="M40 11 C54 11 62 24 65 40 C70 58 69 79 63 93 C57 103 48 107 40 107 C32 107 23 103 17 93 C11 79 10 58 15 40 C18 24 26 11 40 11 Z" fill="#1d143e" opacity=".62"/>'
+    + '<g class="a-puffs"><circle class="a-puff pf1" cx="14" cy="96" r="5" fill="#3a2a66" opacity=".5"/><circle class="a-puff pf2" cx="66" cy="94" r="6" fill="#3a2a66" opacity=".45"/><circle class="a-puff pf3" cx="40" cy="103" r="5.5" fill="#32245c" opacity=".5"/></g>'
+    + '<path d="M24 23 Q9 17 7 1 Q18 5 27 15 Q29 20 24 23 Z" fill="#241840" stroke="#000" stroke-width="2"/><path d="M17 14 Q13 9 12 5 M21 18 Q16 13 14 9" stroke="#453374" stroke-width="1.5" fill="none"/>'
+    + '<path d="M56 23 Q71 17 73 1 Q62 5 53 15 Q51 20 56 23 Z" fill="#241840" stroke="#000" stroke-width="2"/><path d="M63 14 Q67 9 68 5 M59 18 Q64 13 66 9" stroke="#453374" stroke-width="1.5" fill="none"/>'
+    + '<path d="M40 14 C52 14 60 24 63 38 C68 56 68 76 63 92 C58 102 48 106 40 106 C32 106 22 102 17 92 C12 76 12 56 17 38 C20 24 28 14 40 14 Z" fill="url(#eg-smoke)" stroke="#000" stroke-width="2.4"/>'
+    + '<path class="a-wisp" d="M24 103 q2 6 5 2 q3 5 6 1 q3 5 6 1 q3 5 6 1 q3 5 6 1 q3 4 5 0 l-1 -6 q-13 3 -27 1 Z" fill="#17102a"/>'
+    + '<ellipse class="a-core" cx="40" cy="84" rx="7" ry="9.5" fill="rgba(255,46,77,.16)"/>'
+    + '<g class="a-arm a-arm-l"><path d="M18 52 Q5 58 3 74 l4.5 -2.5 -1.2 6.5 5 -4.5 .2 6.5 5 -6.5 Q20 62 18 52 Z" fill="#17102a" stroke="#000" stroke-width="2"/><path d="M4 74 l-1.5 5 M8.5 76 l-.5 5.5 M13 75 l.5 5" stroke="#dfe6ff" stroke-width="1.8" stroke-linecap="round"/></g>'
+    + '<g class="a-arm a-arm-r"><path d="M62 52 Q75 58 77 74 l-4.5 -2.5 1.2 6.5 -5 -4.5 -.2 6.5 -5 -6.5 Q60 62 62 52 Z" fill="#17102a" stroke="#000" stroke-width="2"/><path d="M76 74 l1.5 5 M71.5 76 l.5 5.5 M67 75 l-.5 5" stroke="#dfe6ff" stroke-width="1.8" stroke-linecap="round"/></g>'
+    + '<path d="M23 33.5 L36 38 M57 33.5 L44 38" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>'
+    + '<circle cx="31" cy="43" r="8.4" fill="rgba(255,46,77,.2)"/><circle cx="49" cy="43" r="8.4" fill="rgba(255,46,77,.2)"/>'
+    + '<circle cx="31" cy="43" r="4.9" fill="#ff2e4d"/><circle cx="49" cy="43" r="4.9" fill="#ff2e4d"/>'
+    + '<g class="a-pupil"><circle cx="31" cy="43" r="2.1" fill="#4d0614"/><circle cx="49" cy="43" r="2.1" fill="#4d0614"/><circle cx="30.2" cy="42.2" r=".7" fill="#fff" opacity=".8"/><circle cx="48.2" cy="42.2" r=".7" fill="#fff" opacity=".8"/></g>'
+    + '<path d="M26 58 Q40 70.5 54 58 Q52.5 68.5 40 70.5 Q27.5 68.5 26 58 Z" fill="#0a0414"/>'
+    + '<path d="M29.5 59.5 l3.6 0 l-1.8 6.4 Z M46.9 59.5 l3.6 0 l-1.8 6.4 Z M36.5 61 l2.6 0 l-1.3 4 Z M41.5 61 l2.6 0 l-1.3 4 Z" fill="#fff"/>'
+    + '</g></svg>';
+}
+
+/* ---------------- rendering ---------------- */
+function elevFigHTML(fig, lane){
+  var cls = fig.type === "monster" ? "beast"
+    : fig.type === "mimic" ? "mimic"
+    : fig.type === "golden" ? "golden"
+    : fig.type === "elder" ? "elder"
+    : fig.type === "nervous" ? "nervous" : "human";
+  var inner = fig.type === "monster" ? elevBeastSVG()
+    : elevAnimalSVG(fig.species || "cat", fig);
+  return '<div class="elev-fig ' + cls + ' sp-' +
+    (fig.species || "cat") + '" data-lane="' + lane + '">' +
+    inner + '</div>';
+}
+function elevBuildFigs(ui, enc, stopIdx){
+  var html = "";
+  if(!enc){ ui.figsEl.innerHTML = ""; ui.figKey = ""; return; }
+  enc.figs.forEach(function(fig, i){ html += elevFigHTML(fig, i); });
+  ui.figsEl.innerHTML = html;
+  ui.figKey = enc.kind + ":" + enc.figs.map(function(f){
+    return f.type + f.t;
+  }).join(",");
+  ui._boardedSeen = {};
+  ui._tellPinged = false;
+  ui._goldPinged = false;
+  ui._dustPuffed = false;
+  ui._jamFloated = false;
+}
+/* walk progress 0..1; mimics move at full speed until the reveal,
+   then visibly slow (matches the sim's post-reveal slowdown) */
+function elevFigProg(fig, viewT){
+  var start = fig.startT || 0;
+  if(fig.type === "mimic" && fig.tellT > start){
+    var walk0 = fig.walkT ||
+      (fig.tellT + (fig.t - fig.tellT) * ELEV.MIMIC_SLOW);
+    var ratio = beastClamp((fig.tellT - start) /
+      Math.max(0.1, walk0 - start), 0, 1);
+    if(viewT <= fig.tellT)
+      return ratio * beastClamp((viewT - start) /
+        Math.max(0.1, fig.tellT - start), 0, 1);
+    return ratio + (1 - ratio) * beastClamp((viewT - fig.tellT) /
+      Math.max(0.1, fig.t - fig.tellT), 0, 1);
+  }
+  return (viewT - start) / Math.max(0.1, fig.t - start);
+}
+function elevPlaceFig(el, prog, lane, laneCount, fromSide){
+  var p = beastClamp(prog, 0, 1);
+  var scale = 0.34 + p * 0.92;
+  var laneOff = laneCount > 1 ? (lane - (laneCount - 1) / 2) * 14 : 0;
+  var x = fromSide ? (10 + p * 40 + laneOff) : (50 + laneOff);
+  el.style.left = x + "%";
+  el.style.bottom = (3 + (1 - p) * 32) + "%";
+  el.style.transform = "translateX(-50%) scale(" + scale.toFixed(3) + ")";
+  el.style.opacity = p <= 0 ? "0" : "1";
+  el.style.zIndex = String(3 + Math.round(p * 8));
+}
+/* boarded passengers settle inside the elevator, happy */
+function elevPlaceInside(el, slot, count){
+  var x = 50 + (slot - (count - 1) / 2) * 11;
+  el.style.left = x + "%";
+  el.style.bottom = "4.5%";
+  el.style.transform = "translateX(-50%) scale(.5)";
+  el.style.opacity = "1";
+  el.style.zIndex = "12";
+}
+function elevFloat(ui, text, cls, xPct, topPct){
+  var d = document.createElement("div");
+  d.className = "elev-float " + cls;
+  d.textContent = text;
+  d.style.left = (xPct || 50) + "%";
+  d.style.top = (topPct || 36) + "%";
+  ui.floatsEl.appendChild(d);
+  setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 1300);
+}
+function elevShakeScene(ui, big){
+  var cls = big ? "shake-lg" : "shake-sm";
+  ui.sceneEl.classList.remove("shake-sm", "shake-lg");
+  void ui.sceneEl.offsetWidth;
+  ui.sceneEl.classList.add(cls);
+  setTimeout(function(){ ui.sceneEl.classList.remove(cls); }, big ? 520 : 300);
+}
+function elevSync(ui, state, tNow, dt){
+  partyBannerTick(ui);
+  var me = partyMyPlayer(state);
+  ui.myState = me;
+  if(state.stopT !== ui._lastStopT || state.stopIdx !== ui._lastStopIdx){
+    ui._lastStopT = state.stopT;
+    ui._lastStopIdx = state.stopIdx;
+    ui._lastStopAt = performance.now();
+  }
+  var stopT = state.stopT +
+    Math.min(0.15, (performance.now() - ui._lastStopAt) / 1000);
+  var enc = state.enc;
+  var figKey = enc ? enc.kind + ":" + enc.figs.map(function(f){
+    return f.type + f.t;
+  }).join(",") : "";
+  if(figKey !== ui.figKey || state.stopIdx !== ui.figStopIdx){
+    ui.figStopIdx = state.stopIdx;
+    elevBuildFigs(ui, enc, state.stopIdx);
+    ui.floorEl.classList.remove("pop");
+    void ui.floorEl.offsetWidth;
+    ui.floorEl.classList.add("pop");
+    ui._prevMe = null;
+  }
+  var myClosed = !!(me && me.closed);
+  var mySitOut = !!(me && me.sitOut);
+  var viewT = myClosed && me && me.closeAt >= 0
+    ? Math.min(stopT, me.closeAt) : stopT;
+  /* doors */
+  var openFrac = 0;
+  if(state.phase === "stop" && !mySitOut){
+    if(myClosed) openFrac = 0;
+    else if(me && me.closing){
+      var span = Math.max(0.05, me.closeEffT - me.closePressT);
+      openFrac = 1 - beastClamp((stopT - me.closePressT) / span, 0, 1);
+    } else openFrac = beastClamp(stopT / ELEV.OPEN_T, 0, 1);
+  }
+  var jam = !!(enc && enc.event === "jam" && me && me.closing);
+  ui.doorL.style.transform = "translateX(" + (-openFrac * 94) + "%)";
+  ui.doorR.style.transform = "translateX(" + (openFrac * 94) + "%)";
+  ui.doorL.classList.toggle("jam", jam);
+  ui.doorR.classList.toggle("jam", jam);
+  ui.seamEl.classList.toggle("on", openFrac > 0.02 && openFrac < 0.98);
+  ui.wedgeEl.style.opacity = String(0.25 + openFrac * 0.75);
+  ui.floorEl.textContent = state.phase === "travel"
+    ? "▼" : String(state.floor);
+  ui.arrowEl.classList.toggle("lit",
+    state.phase === "travel" || (state.phase === "stop" && !myClosed));
+  ui.repairEl.style.display = mySitOut ? "flex" : "none";
+  ui.corridorEl.classList.toggle("lobby", state.stopIdx >= ELEV.STOPS - 1);
+  ui.corridorEl.classList.toggle("flicker",
+    !!(enc && enc.event === "flicker" && viewT >= enc.flickerT &&
+       viewT <= enc.flickerT + 0.8 && !myClosed));
+  if(jam && !ui._jamFloated){
+    ui._jamFloated = true;
+    elevFloat(ui, "门卡住了！", "info", 50, 30);
+    beastSfx("click");
+  }
+  /* figures + boarding feedback */
+  var aboard = 0;
+  if(enc){
+    var laneCount = Math.max(1, enc.figs.length);
+    var figs = ui.figsEl.children;
+    var isChaseKind = enc.kind === "chase" || enc.kind === "dchase" ||
+      enc.kind === "choice";
+    var boardedList = enc.figs.filter(function(f){
+      return elevIsPassengerFig(f) && viewT >= f.t;
+    });
+    var passLanes = enc.figs.map(function(f, i){
+      return elevIsPassengerFig(f) ? i : -1;
+    }).filter(function(i){ return i >= 0; });
+    enc.figs.forEach(function(fig, i){
+      var el = figs[i];
+      if(!el) return;
+      var prog = elevFigProg(fig, viewT);
+      var boardedNow = viewT >= fig.t;
+      var isPass = elevIsPassengerFig(fig);
+      if(isPass && boardedNow){
+        el.classList.remove("boarded");
+        el.classList.add("inside", "happy");
+        elevPlaceInside(el, boardedList.indexOf(fig), boardedList.length);
+      } else {
+        el.classList.remove("inside", "happy");
+        elevPlaceFig(el, prog, i, laneCount, !!fig.side);
+        el.classList.toggle("boarded", boardedNow);
+      }
+      el.classList.toggle("running", isChaseKind && fig.type === "human");
+      el.classList.toggle("swift", fig.type === "golden" && !boardedNow);
+      el.classList.toggle("scared",
+        isChaseKind && fig.type === "human" && !boardedNow);
+      if(fig.type === "monster"){
+        el.classList.toggle("lunging", isChaseKind && !boardedNow);
+        var dx = 0;
+        if(passLanes.length){
+          var near = passLanes.reduce(function(a, b){
+            return Math.abs(b - i) < Math.abs(a - i) ? b : a;
+          }, passLanes[0]);
+          dx = beastClamp((near - i) * 2.4, -2.6, 2.6);
+        }
+        el.querySelectorAll(".a-pupil").forEach(function(p){
+          p.style.transform = "translate(" + dx.toFixed(2) + "px,1.2px)";
+        });
+      }
+      if(fig.type === "mimic"){
+        var told = viewT >= fig.tellT;
+        el.classList.toggle("told", told);
+        el.classList.toggle("tell-" + fig.tellKind, told);
+        if(told && !ui._tellPinged && !myClosed){
+          ui._tellPinged = true;
+          beastSfx("needle");
+          buzz(35);
+        }
+        if(myClosed && me.lastKind === "shutout"){
+          el.classList.add("bonk");
+          elevPlaceFig(el, 0.96, i, laneCount, false);
+          el.classList.remove("boarded");
+          el.style.opacity = "1";
+        }
+      }
+      if(fig.type === "nervous")
+        el.classList.toggle("nervous-shake", viewT >= fig.shakeT && !boardedNow);
+      if(fig.type === "golden" && !ui._goldPinged && viewT >= (fig.startT || 0) && !myClosed){
+        ui._goldPinged = true;
+        partyBanner(ui, {text: "✨ 金色乘客！救下 +" + ELEV.GOLDEN_PTS + "！",
+                         color: "#ffd32a"}, 1800);
+        elevFloat(ui, "✨ 金色乘客 +25！", "goldbig", 50, 20);
+        beastSfx("combo");
+        buzz(40);
+      }
+      if(elevIsPassengerFig(fig)){
+        if(boardedNow && !myClosed) aboard++;
+        if(boardedNow && !ui._boardedSeen[i] && !myClosed && state.phase === "stop"){
+          ui._boardedSeen[i] = true;
+          el.classList.add("hop");
+          elevFloat(ui, "+" + fig.worth,
+            fig.type === "golden" ? "gold" : "pos",
+            50 + (laneCount > 1 ? (i - (laneCount - 1) / 2) * 14 : 0), 44);
+          beastSfx(fig.type === "golden" ? "combo" : "pop");
+          buzz(20);
+        }
+        if(myClosed && me.closeAt >= 0 && fig.t > me.closeAt &&
+           (me.lastKind === "board" || me.lastKind === "perfect" ||
+            me.lastKind === "shutout" || me.lastKind === "empty"))
+          el.classList.add("sad");
+      }
+    });
+    var goldActive = enc.figs.some(function(f){
+      return f.type === "golden" && viewT >= (f.startT || 0) &&
+        viewT < f.t && !myClosed;
+    });
+    if(ui.goldEl) ui.goldEl.classList.toggle("on", goldActive);
+    ui.corridorEl.classList.toggle("goldrush", goldActive);
+    ui.sideEl.classList.toggle("open",
+      enc.sideT > 0 && viewT >= enc.sideT);
+    var ventWarn = enc.ambushDropT > 0 && viewT >= enc.ambushDropT - 0.8 &&
+      viewT < enc.ambushReachT;
+    ui.ventEl.classList.toggle("crack", ventWarn);
+    if(enc.ambushDropT > 0 && viewT >= enc.ambushDropT && !ui._dustPuffed){
+      ui._dustPuffed = true;
+      ui.dustEl.classList.remove("puff");
+      void ui.dustEl.offsetWidth;
+      ui.dustEl.classList.add("puff");
+      beastSfx("land");
+    }
+    if(enc.ambushDropT > 0 && viewT >= enc.ambushDropT){
+      var ap = beastClamp((viewT - enc.ambushDropT) /
+        Math.max(0.1, enc.ambushReachT - enc.ambushDropT), 0, 1);
+      ui.ambushEl.style.display = "block";
+      ui.ambushEl.style.top = (ap * 50) + "%";
+      ui.ambushEl.style.transform = "translateX(-50%) scale(" +
+        (0.4 + ap * 0.95).toFixed(3) + ")";
+      ui.ambushEl.classList.toggle("boarded", viewT >= enc.ambushReachT);
+    } else {
+      ui.ambushEl.style.display = "none";
+    }
+  } else {
+    ui.sideEl.classList.remove("open");
+    ui.ambushEl.style.display = "none";
+    ui.ventEl.classList.remove("crack");
+    if(ui.goldEl) ui.goldEl.classList.remove("on");
+    ui.corridorEl.classList.remove("goldrush");
+  }
+  /* resolution feedback for me */
+  var prev = ui._prevMe;
+  if(me && prev && !prev.closed && me.closed){
+    var g = me.gain || 0;
+    if(me.lastKind === "perfect"){
+      elevFloat(ui, "✨ 完美关门 +" + g, "gold", 50, 30);
+      ui.doorL.classList.add("gold"); ui.doorR.classList.add("gold");
+      setTimeout(function(){
+        ui.doorL.classList.remove("gold"); ui.doorR.classList.remove("gold");
+      }, 650);
+    } else if(me.lastKind === "shutout"){
+      elevFloat(ui, "🚪 关对了！+" + g, "pos", 50, 32);
+      elevShakeScene(ui, false);
+    } else if(me.lastKind === "monster" || me.lastKind === "ambush"){
+      elevFloat(ui, "" + g, "neg", 50, 32);
+      elevShakeScene(ui, true);
+      ui.flashEl.classList.remove("on");
+      void ui.flashEl.offsetWidth;
+      ui.flashEl.classList.add("on");
+      ui.lungeEl.classList.remove("on");
+      void ui.lungeEl.offsetWidth;
+      ui.lungeEl.classList.add("on");
+    } else if(me.lastKind === "board" || me.lastKind === "timeout"){
+      elevFloat(ui, "+" + g, "pos", 50, 34);
+    } else if(me.lastKind === "empty"){
+      beastSfx("click");
+    }
+    if(me.missed > 0 && me.lastKind !== "monster" && me.lastKind !== "ambush")
+      elevFloat(ui, "错过了 " + me.missed + " 只…", "grey", 50, 46);
+    if(me.goldenIn) elevFloat(ui, "✨ 金色乘客救下啦！", "gold", 50, 22);
+    if((me.mult || 1) > (prev.mult || 1)){
+      elevFloat(ui, "🔥 连击 ×" + me.mult + "！", "gold", 26, 24);
+      ui.comboEl.classList.remove("pop");
+      void ui.comboEl.offsetWidth;
+      ui.comboEl.classList.add("pop");
+    }
+  }
+  if(me && prev && (me.rescued || 0) > ELEV.OVERLOAD_FROM &&
+     (prev.rescued || 0) <= ELEV.OVERLOAD_FROM)
+    elevFloat(ui, "⚠️ 超载！关门变慢", "neg", 50, 24);
+  ui._prevMe = me ? {closed: !!me.closed, mult: me.mult || 1,
+                     rescued: me.rescued || 0} : null;
+  /* combo + overload chips */
+  var mult = me ? (me.mult || 1) : 1;
+  ui.comboEl.classList.toggle("show", mult > 1);
+  if(mult > 1) ui.comboEl.textContent = "🔥 连击 ×" + mult + "（" + (me.streak || 0) + " 连）";
+  ui.warnEl.classList.toggle("show", !!(me && (me.rescued || 0) > ELEV.OVERLOAD_FROM));
+  /* smoke */
+  var smokeOn = !!(me && (me.smokeLeft || 0) > 0);
+  ui.smokeEl.classList.toggle("on", smokeOn);
+  if(smokeOn && !ui._smokeWas) elevFloat(ui, "💨 被捣乱了！", "info", 50, 28);
+  ui._smokeWas = smokeOn;
+  /* rescued passengers inside my elevator */
+  var rescued = me ? (me.rescued || 0) : 0;
+  var dotsKey = rescued + ":" + (myClosed ? 0 : aboard);
+  if(dotsKey !== ui._dotsKey){
+    var grew = rescued > (ui._rescuedShown || 0);
+    ui._dotsKey = dotsKey;
+    ui._rescuedShown = rescued;
+    var dots = "";
+    for(var i = 0; i < rescued; i++)
+      dots += '<span class="elev-pass' + (grew && i === rescued - 1 ? " pop" : "") + '"></span>';
+    if(!myClosed) for(var j = 0; j < aboard; j++)
+      dots += '<span class="elev-pass aboard"></span>';
+    ui.insideEl.innerHTML = dots;
+  }
+  /* close + sabotage buttons */
+  var canClose = state.phase === "stop" && !myClosed && !mySitOut &&
+    !(me && me.closing) && stopT >= ELEV.OPEN_T && !state.over;
+  ui.closeBtn.disabled = !canClose;
+  ui.closeBtn.classList.toggle("ready", canClose);
+  ui.closeBtn.querySelector("small").textContent =
+    mySitOut ? "维修中" : myClosed ? "已关门"
+    : me && me.closing ? (jam ? "门卡住了！" : "关门中…")
+    : state.phase !== "stop" ? "下降中…"
+    : stopT < ELEV.OPEN_T ? "门开中…" : "空格也能关";
+  var canSab = !!(me && me.closed && (me.sabotageLeft || 0) > 0 && !state.over);
+  ui.sabBtn.classList.toggle("show", canSab);
+  if(canSab) ui.sabBtn.querySelector("small").textContent =
+    "剩 " + me.sabotageLeft + " 次";
+  /* other players mini status with success/fail flashes */
+  var now = Date.now();
+  state.players.forEach(function(pl){
+    var p = ui._othersPrev[pl.id];
+    if(p && !p.closed && pl.closed)
+      ui._flashUntil[pl.id] = now + 1000;
+    ui._othersPrev[pl.id] = {closed: !!pl.closed};
+  });
+  var others = state.players.filter(function(pl){
+    return !me || pl.id !== me.id;
+  }).map(function(pl){
+    var doorState = pl.sitOut ? "sitout"
+      : pl.closed ? "closed"
+      : pl.closing ? "closing"
+      : state.phase === "stop" ? "open" : "closed";
+    var flash = "";
+    if((ui._flashUntil[pl.id] || 0) > now)
+      flash = (pl.lastKind === "monster" || pl.lastKind === "ambush")
+        ? " flash-bad" : " flash-good";
+    var dots = "";
+    for(var di = 0; di < Math.min(15, pl.rescued || 0); di++)
+      dots += "<i></i>";
+    return '<span class="elev-other elev-mini ' + doorState + flash +
+      '" style="border-color:' + safeColor(pl.color, 0) + '">' +
+      '<span class="elev-mini-doors"><i class="md-l"></i><i class="md-r"></i>' +
+      '<b class="elev-mini-light"></b>' +
+      '<b class="elev-mini-floor">' + (state.floor || 50) + "</b></span>" +
+      '<span class="elev-mini-name">' + (pl.sitOut ? "🔧 " : "") +
+      esc(pl.name) + "</span>" +
+      '<span class="elev-mini-dots">' + dots + "</span>" +
+      '<span class="elev-mini-score">🐾' + (pl.rescued || 0) + " · " +
+      (pl.score || 0) + " 分" +
+      ((pl.mult || 1) > 1 ? " 🔥×" + pl.mult : "") + "</span></span>";
+  }).join("");
+  if(others !== ui._othersHTML){
+    ui._othersHTML = others;
+    ui.othersEl.innerHTML = others;
+  }
+  ui._viewT = viewT;
+  ui._enc = enc;
+}
+function elevStatus(state){
+  var me = partyMyPlayer(state);
+  var statusEl = $("elev-status");
+  if(!me){ statusEl.textContent = "正在乘电梯下楼…"; return; }
+  var sorted = state.players.slice().sort(function(a, b){
+    return elevValue(b) - elevValue(a);
+  });
+  var rank = sorted.indexOf(me) + 1;
+  $("elev-hud").textContent = "🛗 " + state.floor + " 楼 · 第 " +
+    (state.stopIdx + 1) + "/" + ELEV.STOPS + " 站 · 🐾 " +
+    (me.rescued || 0) + "/15 · " + me.score + " 分 · 第 " +
+    rank + "/" + state.players.length + " 名" +
+    ((me.mult || 1) > 1 ? " · 🔥×" + me.mult : "");
+  $("my-score").textContent = me.score;
+  currentScore = elevValue(me);
+  if(state.over){
+    statusEl.textContent = state.winnerId === myId
+      ? "🏆 你救了 " + me.rescued + " 只抵达 1 楼，电梯之王！"
+      : "结算啦：你救了 " + me.rescued + " 只，得了 " +
+        me.score + " 分，第 " + rank + " 名";
+    return;
+  }
+  if(me.sitOut){
+    statusEl.textContent = "🔧 你的电梯故障维修中，这一站只能看着别人救小动物…";
+    return;
+  }
+  if(state.phase === "travel"){
+    statusEl.textContent = "🛗 电梯下行中，下一站 " +
+      elevFloorOf(state.stopIdx + 1) + " 楼…";
+    return;
+  }
+  var enc = state.enc;
+  var stopT = state.stopT;
+  if(me.closed){
+    statusEl.textContent = me.lastKind === "perfect"
+      ? "✨ 完美关门！本层 +" + me.gain + " 分"
+      : me.lastKind === "shutout"
+      ? "🚪 漂亮！伪装怪被关在门外 +" + me.gain + " 分"
+      : me.lastKind === "monster"
+      ? "😱 怪物进来了…" + me.gain + " 分，下一站故障跳过"
+      : me.lastKind === "ambush"
+      ? "😱 天花板掉下来的怪物扑进来了…" + me.gain + " 分"
+      : me.lastKind === "timeout"
+      ? "⏰ 门自动关上了，本层 +" + me.gain + " 分"
+      : "🚪 已关门，本层 +" + me.gain + " 分" +
+        ((me.sabotageLeft || 0) > 0 ? "，可以点「捣乱」给对手丢烟雾！" : "，等其他人…");
+    return;
+  }
+  if(me.closing){
+    statusEl.textContent = enc && enc.event === "jam"
+      ? "😬 门卡住了，正在使劲关…"
+      : "🚪 关门中…";
+    return;
+  }
+  if(!enc){ statusEl.textContent = "🛗 门开了…"; return; }
+  var toldMimic = enc.figs.some(function(f){
+    return f.type === "mimic" && stopT >= f.tellT;
+  });
+  var nervousFig = enc.figs.some(function(f){
+    return f.type === "nervous" && stopT >= f.shakeT;
+  });
+  var hasPass = enc.figs.some(elevIsPassengerFig);
+  var goldFig = enc.figs.some(function(f){
+    return f.type === "golden" && stopT >= (f.startT || 0) && stopT < f.t;
+  });
+  if(toldMimic)
+    statusEl.textContent = "⚠️ 脸变了！是伪装怪，快关门！";
+  else if(enc.ambushDropT && stopT >= enc.ambushDropT)
+    statusEl.textContent = "😱 天花板掉东西了！小动物上车就立刻关门！";
+  else if(enc.kind === "chase" || enc.kind === "dchase")
+    statusEl.textContent = "🏃 有小动物被怪物追着跑进来——它一上车立刻关门！";
+  else if(enc.kind === "choice")
+    statusEl.textContent = "👴 老爷爷走得慢，被追的小家伙先到——等老爷爷还是先保一个？";
+  else if(nervousFig)
+    statusEl.textContent = "🥺 它在发抖…抖不一定是怪，看脸！脸正常就等它上车";
+  else if(goldFig)
+    statusEl.textContent = "✨ 金色乘客来了！它跑得快，救下 +" + ELEV.GOLDEN_PTS + "，别错过！";
+  else if(enc.sideT && stopT >= enc.sideT)
+    statusEl.textContent = "👀 侧门开了，有小动物走出来…等它上车，但小心天花板！";
+  else if(hasPass)
+    statusEl.textContent = "🐾 有小动物走过来了，看清脸和走路姿势…";
+  else if(stopT < ELEV.OPEN_T)
+    statusEl.textContent = "🛗 门正在打开…";
+  else
+    statusEl.textContent = "🌫️ 走廊空荡荡的…立刻关门，还是等一等？";
+}
+GAME_IMPL.elevator = function(seed){
+  var area = $("game-area");
+  area.innerHTML =
+    '<div class="beast-stage elev-stage" id="elev-stage">'
+    +   '<div class="race-hud" id="elev-hud">🛗 50 楼</div>'
+    +   '<div class="beast-banner" id="elev-banner">🛗 电梯从 50 楼开始下降，只让小动物上车！</div>'
+    +   '<div class="elev-scene" id="elev-scene">'
+    +     '<div class="elev-corridor" id="elev-corridor">'
+    +       '<div class="elev-lightstrip"></div>'
+    +       '<div class="elev-wall-l"></div><div class="elev-wall-r"></div>'
+    +       '<div class="elev-floortiles"></div>'
+    +       '<div class="elev-lightwedge" id="elev-wedge"></div>'
+    +       '<div class="elev-goldspill" id="elev-goldspill"></div>'
+    +       '<div class="elev-side-door" id="elev-side"></div>'
+    +       '<div class="elev-vent" id="elev-vent"></div>'
+    +       '<div class="elev-dust" id="elev-dust"></div>'
+    +       '<div class="elev-figs" id="elev-figs"></div>'
+    +       '<div class="elev-ambush" id="elev-ambush"></div>'
+    +       '<div class="elev-vignette"></div>'
+    +     '</div>'
+    +     '<div class="elev-inner-l"></div><div class="elev-inner-r"></div>'
+    +     '<div class="elev-door elev-door-l" id="elev-door-l"></div>'
+    +     '<div class="elev-door elev-door-r" id="elev-door-r"></div>'
+    +     '<div class="elev-seam-glow" id="elev-seam"></div>'
+    +     '<div class="elev-frame"></div>'
+    +     '<div class="elev-display"><span class="elev-arrow" id="elev-arrow">▼</span><span class="elev-floor-sign" id="elev-floor">50</span></div>'
+    +     '<div class="elev-repair" id="elev-repair">🔧 电梯故障<br>维修中…<div class="elev-sparks"><i></i><i></i><i></i><i></i></div></div>'
+    +     '<div class="elev-inside" id="elev-inside"></div>'
+    +     '<div class="elev-combo" id="elev-combo"></div>'
+    +     '<div class="elev-warn" id="elev-warn">⚠️ 超载！关门变慢</div>'
+    +     '<div class="elev-smoke" id="elev-smoke"></div>'
+    +     '<div class="elev-flash" id="elev-flash"></div>'
+    +     '<div class="elev-floats" id="elev-floats"></div>'
+    +     '<div class="elev-lunge" id="elev-lunge"></div>'
+    +   '</div>'
+    +   '<div class="elev-others" id="elev-others"></div>'
+    +   '<div class="elev-actions">'
+    +     '<button type="button" class="beast-btn elev-sab" data-act="sabotage">捣乱 💨<small>剩 2 次</small></button>'
+    +     '<button type="button" class="beast-btn elev-close" data-act="close">关门<small>空格也能关</small></button>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="beast-status" id="elev-status">电梯从 50 楼下降，只让小动物上车！</div>'
+    + '<p class="hint" style="text-align:center">🛗 共 <b>12 站</b>，全场 15 只小动物等你救。每站门自动打开，门开到位后才能按<b>关门</b>（点按钮或空格），关门需要一点时间，救满 8 只后<b>超载</b>关门会变慢！<br>'
+    + '🐾 小动物走进来：等它上车再关，<b>+10/只</b>（✨金色乘客 +25、👴老爷爷 +15）；最后一位上车后 0.4 秒内关上是<b>完美关门 +3</b>。连续成功攒<b>连击</b>：3 连 ×2、5 连 ×3，放怪进来连击清零。<br>'
+    + '🎭 走到一半<b>变脸</b>（脖子扭、嘴裂开、脸打转）的是<b>伪装怪</b>：赶在他进来前关门 <b>+5</b>，放进来 <b>-15</b> 且下一站故障跳过。发抖的不一定是怪，<b>看脸！</b>混在队伍里的伪装怪也要等真伙伴上车再关。<br>'
+    + '🏃 有小动物被追：它一上车立刻关门；🌫️ 空走廊别急着关：侧门 2 秒后可能有人出来，但天花板也可能掉下伏击者（-10）。越往下变脸越晚、时限越短，还会门卡住、灯闪烁。<br>'
+    + '💨 关门后点<b>捣乱</b>（每局 2 次）给对手走廊丢烟雾。电梯只下不上，错过的回不去！同分依次比<b>放怪次数</b>（少者胜）、<b>完美关门次数</b>。</p>';
+  var stage = $("elev-stage");
+  var ui = {
+    dead: false, raf: 0, joy: {active: false, x: 0, y: 0},
+    keys: {}, camYaw: 0, input: {mx: 0, mz: 0},
+    bannerEl: $("elev-banner"), bannerUntil: Date.now() + 3600,
+    sceneEl: $("elev-scene"), corridorEl: $("elev-corridor"),
+    wedgeEl: $("elev-wedge"), ventEl: $("elev-vent"),
+    goldEl: $("elev-goldspill"),
+    dustEl: $("elev-dust"), seamEl: $("elev-seam"),
+    arrowEl: $("elev-arrow"), comboEl: $("elev-combo"),
+    warnEl: $("elev-warn"), smokeEl: $("elev-smoke"),
+    flashEl: $("elev-flash"), floatsEl: $("elev-floats"),
+    lungeEl: $("elev-lunge"),
+    figsEl: $("elev-figs"), sideEl: $("elev-side"),
+    ambushEl: $("elev-ambush"), doorL: $("elev-door-l"),
+    doorR: $("elev-door-r"), floorEl: $("elev-floor"),
+    repairEl: $("elev-repair"), insideEl: $("elev-inside"),
+    othersEl: $("elev-others"),
+    closeBtn: area.querySelector(".elev-close"),
+    sabBtn: area.querySelector(".elev-sab"),
+    figKey: null, figStopIdx: -1,
+    _lastStopT: -1, _lastStopIdx: -1, _lastStopAt: performance.now(),
+    _rescuedShown: 0, _dotsKey: "", _othersHTML: "", myState: null,
+    _boardedSeen: {}, _tellPinged: false, _goldPinged: false,
+    _dustPuffed: false, _jamFloated: false, _prevMe: null,
+    _othersPrev: {}, _flashUntil: {}, _smokeWas: false
+  };
+  ui.ambushEl.innerHTML = elevBeastSVG();
+  ui.lungeEl.innerHTML = elevBeastSVG();
+  elevUI = ui;
+  $("score-label").textContent = "我的分数";
+  $("score-unit").textContent = "分";
+  if(isHost){
+    elevInitSim(seed);
+    elevSim.onEvent = function(ev){ elevApplyEvent(ev); };
+  } else elevView = {snaps: [], lastSeq: 0};
+  function sendInput(){
+    if(!isHost && hostConn && hostConn.open)
+      hostConn.send({type: "input", mx: 0, mz: 0});
+  }
+  function doAct(act, down){
+    if(ui.dead || !down) return;
+    partySendAct(elevHostAct, act);
+    buzz(25);
+  }
+  var unbind = partyBindControls(ui, area, stage,
+    document.createElement("div"), document.createElement("div"),
+    ".elev-actions .beast-btn", {}, {" ": "close"},
+    function(){}, doAct);
+  partyRunGame(ui, {
+    getSim: function(){ return elevSim; },
+    step: elevStep,
+    hostState: elevHostState,
+    guestState: elevGuestState,
+    emptyState: function(){
+      return {t: 0, over: false, winnerId: null, stopIdx: -1,
+              phase: "travel", stopT: 0, floor: 50, enc: null,
+              players: []};
+    },
+    sync: elevSync,
+    status: elevStatus,
+    broadcastSnap: function(sim){
+      broadcast({type: "elevator", snap: elevSnapshot(sim)});
+    },
+    liveOf: function(sim){
+      var live = {};
+      sim.players.forEach(function(pl){ live[pl.id] = elevValue(pl); });
+      return live;
+    },
+    refreshInput: function(){},
+    sendInput: sendInput
+  });
+  gameCleanup = partyCleanup(ui, null, unbind, function(){
+    if(elevUI === ui) elevUI = null;
+  });
+};
+</script>
 </body>
 </html>
 
