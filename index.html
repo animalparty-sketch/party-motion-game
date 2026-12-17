@@ -2663,6 +2663,94 @@ body::after{
   .btn,.table-card,.hand-card,.bluff-card,.gem-card,.casino-card{transition:none}
 }
 
+
+/* ===== 首页园区大门 + 冒险地图动物园园区（默认开启，无开关） =====
+   叠加在当前美术之上：主视觉图、动物阵容、封面节点、地形与按钮光泽保留，
+   只加彩旗/木质招牌/门票/吉祥物与三园区色晕、招牌、地标、石板路。 */
+/* --- 园区大门 --- */
+.hero{position:relative;padding-top:38px}
+.hero::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(520px,92%);height:26px;
+  background:repeating-linear-gradient(90deg,#ff4757 0 26px,#ffc312 26px 52px,#12c2b8 52px 78px,#7c5cff 78px 104px,#2ed573 104px 130px);
+  clip-path:polygon(0 0,100% 0,100% 55%,97% 100%,93% 55%,88% 100%,84% 55%,79% 100%,75% 55%,70% 100%,66% 55%,61% 100%,57% 55%,52% 100%,48% 55%,43% 100%,39% 55%,34% 100%,30% 55%,25% 100%,21% 55%,16% 100%,12% 55%,7% 100%,3% 55%,0 100%);
+  border-radius:6px}
+.hero h1{display:block;width:fit-content;max-width:100%;margin:0 auto;
+  background:linear-gradient(180deg,#a9743f,#8a5a2e);color:#fff7e0;border:4px solid #24304d;border-radius:18px;
+  padding:10px 24px 12px;font-size:clamp(30px,5.6vw,46px);
+  box-shadow:0 6px 0 rgba(36,48,77,.4),inset 0 2px 0 rgba(255,255,255,.35);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hero h1 .hl{color:#ffd93d;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hero p{display:block;width:fit-content;max-width:100%;margin:12px auto 0;font-weight:800}
+.zoo-gate-posts{display:flex;justify-content:space-between;width:min(560px,94%);margin:8px auto 0}
+.zoo-gate-posts i{display:block;width:14px;height:44px;background:linear-gradient(90deg,#8a5a2e,#a9743f,#8a5a2e);border:3px solid #24304d;border-radius:6px}
+#zoo-mascot{display:flex;align-items:flex-end;gap:10px;justify-content:center;margin:10px auto 2px;padding:0 4px}
+#zoo-mascot .zm-face{width:74px;height:74px;flex:none;position:relative;animation:zmBob 2.2s ease-in-out infinite}
+#zoo-mascot .zm-face svg{width:100%;height:100%}
+#zoo-mascot .zm-expr{position:absolute;right:-6px;top:-8px;font-size:24px;filter:drop-shadow(0 2px 0 rgba(36,48,77,.3))}
+#zoo-mascot .zm-bubble{background:#fff;border:3px solid #24304d;border-radius:16px;padding:8px 14px;font-weight:900;font-size:14.5px;box-shadow:0 4px 0 rgba(36,48,77,.3);max-width:280px;min-width:0;text-align:left}
+@keyframes zmBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+/* 入园门票：左右票孔 + 小签，保留当前按钮阴影与光泽 */
+#btn-create{position:relative;padding-left:10px;padding-right:88px;
+  background:
+    radial-gradient(circle 7px at 0 50%,#fffbe9 6px,rgba(36,48,77,.35) 6.6px,transparent 7.6px),
+    radial-gradient(circle 7px at 100% 50%,#fffbe9 6px,rgba(36,48,77,.35) 6.6px,transparent 7.6px),
+    linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),
+    linear-gradient(180deg,#ffe979,#ffc312)}
+#btn-create::after{content:"🎟️ 入园门票";left:auto;right:10px;top:50%;height:auto;transform:translateY(-50%) rotate(-4deg);
+  font-size:11px;font-weight:900;background:#fff;border:2px dashed #24304d;border-radius:8px;padding:1px 6px;color:#24304d;white-space:nowrap}
+/* --- 冒险地图 → 动物园园区 --- */
+.board-map.zoo .path-base{stroke:#e9dcbc;stroke-width:42}
+.board-map.zoo .path-edge{fill:none;stroke:#c9b586;stroke-width:46;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 9}
+.board-map.zoo .path-joint{fill:none;stroke:#cbb98f;stroke-width:30;stroke-linecap:round;stroke-dasharray:1.5 10;opacity:.55}
+.board-map.zoo .path-dash{stroke:#a68d5f;stroke-width:3;stroke-dasharray:2 14;opacity:.8}
+.board-map.zoo .map-scenery,.board-map.zoo .map-region,.board-map.zoo .map-landmark,.board-map.zoo .map-deco{display:none}
+.zoo-zone{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+.zoo-zone.zs{background:radial-gradient(closest-side,rgba(255,170,60,.34),transparent 72%)}
+.zoo-zone.zb{background:radial-gradient(closest-side,rgba(255,110,160,.26),transparent 72%)}
+.zoo-zone.zm{background:radial-gradient(closest-side,rgba(110,80,220,.34),transparent 72%)}
+.zoo-sign{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;background:#8a5a2e;color:#fff7e0;border:3px solid #24304d;border-radius:12px;
+  padding:4px 12px;font-weight:900;font-size:13.5px;box-shadow:0 4px 0 rgba(36,48,77,.4);white-space:nowrap}
+.zoo-sign::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);width:6px;height:16px;background:#8a5a2e;border:2px solid #24304d;border-top:none}
+.zoo-sign.zm{background:#4b3a7a}
+.zoo-sign.zb{background:#a34a6e}
+.zoo-arch{position:absolute;z-index:4;transform:translate(-50%,-50%) scale(.86);pointer-events:none;text-align:center}
+.zoo-arch .za-board{background:linear-gradient(180deg,#a9743f,#8a5a2e);color:#fff7e0;border:3px solid #24304d;border-radius:12px;padding:4px 14px;font-weight:900;font-size:14px;box-shadow:0 4px 0 rgba(36,48,77,.4);white-space:nowrap}
+.zoo-arch .za-posts{display:flex;justify-content:space-between;padding:0 8px}
+.zoo-arch .za-posts i{display:block;width:8px;height:26px;background:#8a5a2e;border:2px solid #24304d;border-top:none}
+.zoo-castle{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 4px 0 rgba(36,48,77,.25))}
+.zoo-wheel{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none}
+.zoo-wheel .zw-spin{transform-origin:50% 50%;animation:zwSpin 26s linear infinite}
+@keyframes zwSpin{to{transform:rotate(360deg)}}
+.zoo-fountain{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none;text-align:center}
+.zoo-fountain .zf-drops{font-size:15px;color:#37b6ff;font-weight:900;animation:zfBob 1.6s ease-in-out infinite;text-shadow:0 1px 0 #fff}
+@keyframes zfBob{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-4px);opacity:1}}
+.zoo-lamp{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none;font-size:17px;filter:drop-shadow(0 2px 0 rgba(36,48,77,.3))}
+.zoo-stall{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none;font-size:26px;filter:drop-shadow(0 3px 0 rgba(36,48,77,.3))}
+.zoo-tree{position:absolute;z-index:1;transform:translate(-50%,-50%);pointer-events:none}
+.zoo-stroller{position:absolute;z-index:3;width:34px;height:34px;pointer-events:none;animation:zStroll 22s linear infinite}
+.zoo-stroller svg{width:100%;height:100%}
+.zoo-stroller.s2{animation-duration:30s;animation-delay:-12s}
+@keyframes zStroll{0%{left:16%;top:8%}25%{left:80%;top:22%}50%{left:20%;top:52%}75%{left:78%;top:68%}100%{left:16%;top:8%}}
+/* 场馆节点：园区主题框 + 屋顶 + 园区徽章，封面/编号/星星/选中态不变 */
+.board-map.zoo .map-node .tile{border-radius:20px}
+.board-map.zoo .map-node.zone-sport .tile{border-color:#ff8c42;background:repeating-linear-gradient(0deg,#fff 0 10px,#ffe9d6 10px 20px)}
+.board-map.zoo .map-node.zone-board .tile{border-color:#a9743f;background:linear-gradient(180deg,#fff8ec,#f3e2c2)}
+.board-map.zoo .map-node.zone-myst .tile{border-color:#7c5cff;background:linear-gradient(180deg,#f2ecff,#ddd0ff)}
+.board-map.zoo .map-node .tile::before{content:"";position:absolute;left:50%;top:-13px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:12px solid var(--gc,#ffd93d);filter:drop-shadow(0 -1px 0 #24304d)}
+.zoo-ribbon{position:absolute;left:-8px;bottom:-8px;z-index:3;font-size:16px;background:#fff;border:2.5px solid #24304d;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(36,48,77,.35)}
+.board-map.zoo .map-flag.start{background:#ffd93d;left:34%;top:6.4%}
+.board-map.zoo .map-flag.goal{background:#ff4757}
+@media(max-width:560px){
+  .hero h1{font-size:30px;padding:8px 16px 10px}
+  #zoo-mascot .zm-face{width:64px;height:64px}
+  #zoo-mascot .zm-bubble{font-size:14px}
+  .zoo-sign{font-size:12px;padding:3px 9px}
+  .zoo-arch{transform:translate(-50%,-50%) scale(.74)}
+  .zoo-wheel,.zoo-castle{transform:translate(-50%,-50%) scale(.78)}
+  .board-map.zoo .map-flag.start{top:9.8%}
+}
+@media (prefers-reduced-motion:reduce){
+  .zoo-wheel .zw-spin,.zoo-stroller,#zoo-mascot .zm-face,.zoo-fountain .zf-drops{animation:none}
+}
+
 </style>
 
 </head>
@@ -3458,6 +3546,100 @@ function gameCardHTML(g, selected, disabled){
 
 /* winding adventure-board map: 18 task nodes (best first) on a dotted path */
 var MAP_POS = [[18,5],[50,4.4],[82,5],[82,20.5],[50,19.9],[18,20.5],[18,36],[50,35.4],[82,36],[82,51.5],[50,50.9],[18,51.5],[18,67],[50,66.4],[82,67],[82,82.5],[50,81.9],[18,82.5]];
+/* ===== 动物园园区：三园区划分 + 地标 + 石板路（默认开启，无开关） =====
+   boardHTML 只做字符串后处理：加 zoo 类、注入色晕/招牌/地标/石板路描边、
+   给节点加园区类与徽章；选关行为、封面、编号、星星、选中态全部不变。
+   大厅 compact 地图走同一函数，自动带园区皮肤。 */
+var ZOO_ZONE_OF = {beast:"sport",dodge:"sport",race:"sport",turf:"sport",slap:"sport",fish:"sport",
+  bluff:"board",vegas:"board",kingdoms:"board",gem:"board",quest:"board",stuck:"board",athlete:"board",
+  hide:"myst",liar:"myst",paparazzi:"myst",rules:"myst",elevator:"myst"};
+/* sign 落在行间空隙，避免压住场馆封面与名字；色晕按该区节点重心 */
+var ZOO_ZONE_META = {sport:{cls:"zs",icon:"🏃",label:"🏃 竞技区",sign:[55,27.5]},
+  board:{cls:"zb",icon:"🎲",label:"🎲 桌游区",sign:[50,58.5]},
+  myst:{cls:"zm",icon:"🔮",label:"🔮 推理社交区",sign:[44,12.3]}};
+function zooCentroid(zone){
+  var sx=0, sy=0, n=0;
+  GAMES.forEach(function(g,i){ if(ZOO_ZONE_OF[g.id]===zone){ sx+=MAP_POS[i][0]; sy+=MAP_POS[i][1]; n++; } });
+  return n? [sx/n, sy/n] : [50,50];
+}
+function zooLandmarks(){
+  var wheel = '<svg class="zoo-wheel" style="left:88%;top:13%" width="86" height="86" viewBox="0 0 100 100" aria-hidden="true">'
+    + '<g class="zw-spin"><circle cx="50" cy="46" r="34" fill="none" stroke="#24304d" stroke-width="4"/>'
+    + '<circle cx="50" cy="46" r="5" fill="#ffd93d" stroke="#24304d" stroke-width="3"/>'
+    + [0,60,120,180,240,300].map(function(a){ var r=a*Math.PI/180, x=50+34*Math.cos(r), y=46+34*Math.sin(r);
+        return '<line x1="50" y1="46" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#24304d" stroke-width="3"/>'
+        + '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.5" fill="'+["#ff6b9d","#12c2b8","#ffc312","#7c5cff","#2ed573","#ff8c42"][a/60]+'" stroke="#24304d" stroke-width="2.5"/>'; }).join("")
+    + '</g><path d="M50 46 L34 96 M50 46 L66 96" stroke="#24304d" stroke-width="4" stroke-linecap="round"/></svg>';
+  var fountain = '<div class="zoo-fountain" style="left:50%;top:44%" aria-hidden="true"><div class="zf-drops">💦 ✦ 💦</div>'
+    + '<svg width="74" height="40" viewBox="0 0 74 40" aria-hidden="true"><ellipse cx="37" cy="30" rx="34" ry="8" fill="#7fd4ff" stroke="#24304d" stroke-width="3"/>'
+    + '<rect x="33" y="12" width="8" height="16" rx="3" fill="#dfe9f5" stroke="#24304d" stroke-width="2.5"/><circle cx="37" cy="9" r="5" fill="#ffd93d" stroke="#24304d" stroke-width="2.5"/></svg></div>';
+  var castle = '<svg class="zoo-castle" style="left:88%;top:90%" width="92" height="76" viewBox="0 0 92 76" aria-hidden="true">'
+    + '<rect x="26" y="34" width="40" height="38" fill="#f4ead2" stroke="#24304d" stroke-width="3"/>'
+    + '<rect x="8" y="26" width="16" height="46" fill="#f4ead2" stroke="#24304d" stroke-width="3"/><rect x="68" y="26" width="16" height="46" fill="#f4ead2" stroke="#24304d" stroke-width="3"/>'
+    + '<path d="M8 26 L16 8 L24 26 Z" fill="#4a7dd4" stroke="#24304d" stroke-width="3"/><path d="M68 26 L76 8 L84 26 Z" fill="#4a7dd4" stroke="#24304d" stroke-width="3"/>'
+    + '<path d="M34 34 L46 14 L58 34 Z" fill="#4a7dd4" stroke="#24304d" stroke-width="3"/>'
+    + '<path d="M40 72 v-14 a6 6 0 0 1 12 0 v14 Z" fill="#8a5a2e" stroke="#24304d" stroke-width="2.5"/>'
+    + '<path d="M46 14 v-8 l10 4 l-10 4" fill="#ff4757" stroke="#24304d" stroke-width="2"/></svg>';
+  var arch = '<div class="zoo-arch" style="left:29%;top:1.6%" aria-hidden="true"><div class="za-board">🎡 动物乐园入口</div><div class="za-posts"><i></i><i></i></div></div>';
+  var lamps = [[34,12],[66,28],[34,44],[66,60],[34,76]].map(function(p){
+    return '<span class="zoo-lamp" style="left:'+p[0]+'%;top:'+p[1]+'%" aria-hidden="true">🏮</span>'; }).join("");
+  var trees = [[6,20,30],[94,44,34],[6,58,30],[94,74,32],[50,96,28]].map(function(p){
+    return '<svg class="zoo-tree" style="left:'+p[0]+'%;top:'+p[1]+'%" width="'+p[2]+'" height="'+p[2]+'" viewBox="0 0 40 40" aria-hidden="true">'
+    + '<rect x="17" y="26" width="6" height="10" fill="#8a5a2e" stroke="#24304d" stroke-width="2"/><circle cx="20" cy="16" r="13" fill="#3fae4a" stroke="#24304d" stroke-width="2.5"/>'
+    + '<circle cx="12" cy="22" r="8" fill="#57c24e" stroke="#24304d" stroke-width="2"/><circle cx="28" cy="22" r="8" fill="#57c24e" stroke="#24304d" stroke-width="2"/></svg>'; }).join("");
+  var stall = '<span class="zoo-stall" style="left:8%;top:88%" aria-hidden="true">🎈</span><span class="zoo-stall" style="left:92%;top:58%" aria-hidden="true">🍦</span>';
+  var strollers = '<span class="zoo-stroller" aria-hidden="true">'+animalFaceSVG(COLORS[1])+'</span><span class="zoo-stroller s2" aria-hidden="true">'+animalFaceSVG(COLORS[3])+'</span>';
+  return arch + wheel + fountain + castle + lamps + trees + stall + strollers;
+}
+function zooDress(h){
+  h = h.replace('<div class="board-map', '<div class="board-map zoo');
+  /* 石板园区路：复用原路径点，加路缘与石缝描边层 */
+  h = h.replace('<polyline class="path-dash"', '<polyline class="path-edge" points="PTS" vector-effect="non-scaling-stroke"/><polyline class="path-joint" points="PTS" vector-effect="non-scaling-stroke"/><polyline class="path-dash"');
+  var ptsM = h.match(/class="path-base" points="([^"]+)"/);
+  if(ptsM) h = h.split('points="PTS"').join('points="'+ptsM[1]+'"');
+  /* 三园区地面色晕 + 木质招牌 */
+  var zones = ["sport","board","myst"].map(function(z){
+    var c = zooCentroid(z), m = ZOO_ZONE_META[z];
+    return '<div class="zoo-zone '+m.cls+'" style="left:'+c[0].toFixed(1)+'%;top:'+c[1].toFixed(1)+'%;width:62%;height:34%" aria-hidden="true"></div>'
+      + '<span class="zoo-sign '+m.cls+'" style="left:'+m.sign[0]+'%;top:'+m.sign[1]+'%" aria-hidden="true">'+m.label+'</span>';
+  }).join("");
+  h = h.replace('<div class="map-scenery"', zones + zooLandmarks() + '<div class="map-scenery"');
+  /* 场馆节点园区类 + 左下园区徽章 */
+  h = h.replace(/class="map-node( selected)?" data-game="([a-z_]+)"/g, function(m, sel, id){
+    return 'class="map-node'+(sel||"")+' zone-'+(ZOO_ZONE_OF[id]||"sport")+'" data-game="'+id+'"';
+  });
+  h = h.replace(/(<button[^>]*data-game="([a-z_]+)"[^>]*><span class="tile">)/g, function(m, pre, id){
+    return pre + '<span class="zoo-ribbon" aria-hidden="true">'+(ZOO_ZONE_META[ZOO_ZONE_OF[id]||"sport"].icon)+'</span>';
+  });
+  return h;
+}
+/* ---- 首页园区大门：门柱 + 狐狸吉祥物（表情/导览词轮换） ---- */
+function zooHomeDress(){
+  var hero = document.querySelector("#screen-home .hero");
+  if(!hero || document.getElementById("zoo-mascot")) return;
+  var posts = document.createElement("div"); posts.className = "zoo-gate-posts"; posts.setAttribute("aria-hidden","true");
+  posts.innerHTML = "<i></i><i></i>";
+  hero.appendChild(posts);
+  var mas = document.createElement("div"); mas.id = "zoo-mascot"; mas.setAttribute("aria-hidden","true");
+  mas.innerHTML = '<div class="zm-face">'+animalFaceSVG(COLORS[2])+'<span class="zm-expr">😊</span></div>'
+    + '<div class="zm-bubble">欢迎来到动物乐园！点地图上的场馆选一关，或者直接开大冒险 🎡</div>';
+  hero.appendChild(mas);
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var moods = [["😊","欢迎来到动物乐园！点地图上的场馆选一关，或者直接开大冒险 🎡"],
+    ["🤩","看场馆左下角的徽章找园区：🏃竞技、🎲桌游、🔮推理社交，逛逛看！"],
+    ["😮","最后的电梯在推理区的夜色塔里，小心拟态怪哦…"],
+    ["😴","玩累了就来喷泉广场坐坐，星星收集够了有王冠 👑"]];
+  var mi = 0;
+  setInterval(function(){
+    if(document.hidden) return;
+    var home = document.getElementById("screen-home");
+    if(!home || home.classList.contains("hidden")) return;
+    mi = (mi+1) % moods.length;
+    var ex = document.querySelector("#zoo-mascot .zm-expr"), bb = document.querySelector("#zoo-mascot .zm-bubble");
+    if(ex) ex.textContent = moods[mi][0];
+    if(bb) bb.textContent = moods[mi][1];
+  }, 4200);
+}
 function boardHTML(selectedMode, disabled, compact, matchLen){
   var pts = MAP_POS.slice(0, GAMES.length).map(function(p){ return p[0]+","+p[1]; }).join(" ");
   var decos = [["🌳",4,34],["🌼",34,27],["☁️",66,30],["🌲",94,36],["🌻",5,66],["🍄",36,64],["🌷",64,63],["🌳",94,67],["⭐",50,59]]
@@ -3487,7 +3669,7 @@ function boardHTML(selectedMode, disabled, compact, matchLen){
       + '<span class="mi-desc">'+esc(g2.desc)+'</span>'
       + '<span class="mi-meta">'+(g2.durText || (g2.dur>=120000 ? "约 "+Math.round(g2.dur/60000)+" 分钟" : "约 "+Math.round(g2.dur/1000)+" 秒"))+'</span></div>';
   }
-  return '<div class="board-map'+(compact?" compact":"")+'">'
+  return zooDress('<div class="board-map'+(compact?" compact":"")+'">'
     + '<svg class="board-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
     + '<polyline class="path-base" points="'+pts+'" vector-effect="non-scaling-stroke"/>'
     + '<polyline class="path-dash" points="'+pts+'" vector-effect="non-scaling-stroke"/></svg>'
@@ -3508,7 +3690,7 @@ function boardHTML(selectedMode, disabled, compact, matchLen){
     + '<span class="map-flag start">🚩 起点</span>'
     + '<span class="map-flag goal" style="left:88%;top:94.5%">🏰 终点</span>'
     + '<span class="map-region" style="left:50%;bottom:2%;transform:translateX(-50%)">✨ 收集星星 · 解锁派对王冠 ✨</span>'
-    + nodes + '</div>' + info;
+    + nodes + '</div>') + info;
 }
 function renderHomeGames(){
   $("home-games").innerHTML = boardHTML(preselectMode, false, false);
@@ -3530,6 +3712,7 @@ renderHomeGames();
       + '<span class="ha-tag">玩家 '+(i+1)+'</span></div>';
   }).join("");
 })();
+zooHomeDress();
 
 /* ---------------- arena AI fill (host picks count + difficulty) ----------------
    AI fighters are ordinary bot players in the room, so they show in the
