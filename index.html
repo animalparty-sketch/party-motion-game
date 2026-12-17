@@ -2104,6 +2104,220 @@ body.pseudo-fs #chat-drawer{
    .tt-seat .tt-name{max-width:84px}
  }
  
+/* ---------- 牌桌座位层 (all 7 tabletop games) ----------
+   Seats sit around the table on the stage itself: avatar + name,
+   hand-count card backs, public stats as icons, and a persistent
+   action bubble on whoever just played. The centre tray shows the
+   played card / dice / tokens big, so nobody has to read the
+   banner subtitle to know what happened. */
+.tt-shell.tt-on .table-stage{height:clamp(470px,58dvh,620px)}
+.tt-shell.tt-on .beast-stage{min-height:510px}
+.tt-shell.tt-on #bluff-stage{min-height:560px}
+.tt-shell.tt-on .bluff-hand{margin-bottom:10px}
+.tt-shell.tt-on .bluff-closeup{display:none!important}
+.tt-shell.tt-on .race-hud{font-size:13px;padding:5px 10px}
+.tt-shell.tt-on .party-role{display:none}
+.tt-shell.tt-on .beast-banner{display:none!important}
+#gem-banner,#quest-banner,#bluff-banner,#athlete-banner,
+#vegas-banner,#stuck-banner,#kingdoms-banner{
+  top:8px;font-size:13.5px;padding:5px 14px;line-height:1.25;
+  max-width:min(62%,520px);white-space:normal;border-radius:16px;z-index:9}
+.ts-layer{position:absolute;inset:0;z-index:7;pointer-events:none}
+.ts-felt{position:absolute;left:50%;top:53%;width:min(60%,560px);height:54%;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(ellipse at center,
+    color-mix(in srgb,var(--tt-felt) 20%,transparent) 0%,
+    color-mix(in srgb,var(--tt-felt) 34%,transparent) 68%,
+    color-mix(in srgb,var(--tt-wood2) 44%,transparent) 88%,
+    transparent 92%);
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--tt-accent) 55%,transparent),
+    inset 0 18px 34px rgba(255,255,255,.14),0 18px 34px rgba(0,0,0,.35)}
+.ts-seat{position:absolute;transform:translate(-50%,-50%);width:142px;z-index:2;
+  background:var(--tt-panel);color:var(--tt-paper);
+  border:3px solid var(--tt-ink);border-radius:18px;padding:6px 8px 7px;
+  box-shadow:0 6px 0 rgba(0,0,0,.38);text-align:center;
+  font-family:inherit;transition:transform .18s,box-shadow .18s,border-color .18s}
+button.ts-seat{pointer-events:auto;cursor:pointer}
+button.ts-seat:active{transform:translate(-50%,-50%) scale(.97)}
+.ts-seat.me{outline:3px solid var(--tt-accent);outline-offset:1px}
+.ts-seat.turn{border-color:var(--tt-accent);z-index:4;
+  transform:translate(-50%,-54%) scale(1.07);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--tt-glow) 65%,transparent),
+    0 10px 0 rgba(0,0,0,.38)}
+.ts-seat.actor{border-color:var(--tt-glow)}
+.ts-seat.sel{background:var(--yellow);color:#24304d;border-color:var(--tt-ink)}
+.ts-seat.team{box-shadow:0 0 0 3px #2fe0c8,0 6px 0 rgba(0,0,0,.38)}
+.ts-seat.out{filter:grayscale(1);opacity:.55}
+.ts-head{display:flex;align-items:center;justify-content:center;gap:3px;min-height:30px}
+.ts-ava{width:26px;height:26px;flex:none;border-radius:50%;overflow:hidden;
+  background:#fff7ea;border:2px solid var(--tt-ink)}
+.ts-ava svg{width:100%;height:100%;display:block}
+.ts-name{font-weight:900;font-size:13.5px;line-height:1.1;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:70px}
+.ts-me-badge{flex:none;background:var(--tt-accent);color:#1c1440;border:2px solid var(--tt-ink);
+  border-radius:99px;font-size:10px;font-weight:900;padding:0 5px;line-height:1.5}
+.ts-turn-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-2deg);
+  background:var(--tt-accent);color:#1c1440;border:2.5px solid var(--tt-ink);
+  border-radius:99px;font-size:12px;font-weight:900;padding:1px 10px;white-space:nowrap;z-index:5;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);animation:tsTurnBob 1s ease-in-out infinite alternate}
+@keyframes tsTurnBob{from{margin-top:0}to{margin-top:-4px}}
+.ts-stats{font-size:12.5px;font-weight:900;line-height:1.35;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;color:var(--tt-glow)}
+.ts-seat.sel .ts-stats{color:#5a4300}
+.ts-visual{display:flex;align-items:center;justify-content:center;gap:3px;
+  min-height:32px;margin-top:2px;flex-wrap:nowrap}
+.ts-visual:empty{display:none}
+.ts-backs{position:relative;display:inline-flex;align-items:center;height:32px}
+.ts-back{width:21px;height:30px;border-radius:5px;border:2px solid var(--tt-ink);
+  background:repeating-linear-gradient(45deg,#7a4df0 0 6px,#5a34c4 6px 12px);
+  box-shadow:0 3px 0 rgba(0,0,0,.35);margin-left:-9px;flex:none}
+.ts-back:first-child{margin-left:0}
+.ts-back:nth-child(odd){transform:rotate(-5deg)}
+.ts-back:nth-child(even){transform:rotate(4deg) translateY(2px)}
+.ts-count-badge{position:relative;z-index:2;margin-left:5px;background:#fff7ea;color:#24304d;
+  border:2.5px solid var(--tt-ink);border-radius:99px;font-size:13px;font-weight:900;
+  padding:0 8px;line-height:1.45;white-space:nowrap}
+.ts-empty-hand{font-size:12px;font-weight:900;opacity:.75;border:2px dashed currentColor;
+  border-radius:8px;padding:2px 9px}
+.ts-pip{width:21px;height:21px;border-radius:50%;border:2px solid var(--tt-ink);flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.5);
+  box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.ts-minicard{min-width:24px;height:30px;border-radius:6px;border:2.5px solid var(--tt-ink);
+  background:linear-gradient(160deg,#fffdf4,#f3ead2);color:#24304d;flex:none;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:15px;line-height:1.05;box-shadow:0 3px 0 rgba(0,0,0,.32);padding:0 2px}
+.ts-minicard small{font-size:9.5px;font-weight:900;line-height:1.1}
+.ts-minicard.used{filter:grayscale(.9);opacity:.45}
+.ts-minicard.runner{outline:3px solid var(--tt-accent);transform:translateY(-3px) scale(1.08)}
+.ts-minicard.bonus{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.ts-dice-mini{width:20px;height:24px;border-radius:5px;border:2px solid var(--tt-ink);background:#fffdf4;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-left:-7px;box-shadow:0 3px 0 rgba(0,0,0,.32)}
+.ts-dice-mini:first-child{margin-left:0}
+.ts-hearts{font-size:14px;letter-spacing:1px;white-space:nowrap}
+.ts-forehead{position:absolute;left:50%;top:-19px;transform:translateX(-50%) rotate(-3deg);
+  background:#fffdf4;color:#24304d;border:3px solid var(--tt-ink);border-radius:10px;
+  font-size:14px;font-weight:900;padding:2px 11px;white-space:nowrap;z-index:5;
+  box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.ts-bubble{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);
+  background:#fffdf4;color:#24304d;border:3px solid var(--tt-ink);border-radius:14px;
+  font-size:13px;font-weight:900;padding:3px 10px;white-space:nowrap;z-index:6;
+  max-width:196px;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 5px 0 rgba(0,0,0,.35);animation:tsBubblePop .34s cubic-bezier(.2,1.6,.4,1) both}
+.ts-bubble:after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;
+  background:#fffdf4;border-right:3px solid var(--tt-ink);border-bottom:3px solid var(--tt-ink);
+  transform:translateX(-50%) rotate(45deg)}
+.ts-bubble.below{bottom:auto;top:calc(100% + 7px)}
+.ts-bubble.below:after{bottom:auto;top:-9px;transform:translateX(-50%) rotate(225deg)}
+.ts-bubble.align-l{left:-4px;transform:none}
+.ts-bubble.align-l:after{left:34px}
+.ts-bubble.align-r{left:auto;right:-4px;transform:none}
+.ts-bubble.align-r:after{left:auto;right:26px}
+@keyframes tsBubblePop{from{scale:.55;opacity:0}to{scale:1;opacity:1}}
+.ts-center{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+  z-index:1;width:min(50%,356px);text-align:center;pointer-events:none}
+.ts-tray{background:var(--tt-panel);border:3.5px solid var(--tt-accent);border-radius:22px;
+  padding:9px 12px 10px;color:var(--tt-paper);
+  box-shadow:0 8px 0 rgba(0,0,0,.4),inset 0 0 26px rgba(255,201,138,.16)}
+.ts-center-title{font-weight:900;font-size:15.5px;line-height:1.3;color:var(--tt-glow)}
+.ts-center-sub{font-weight:800;font-size:12.5px;line-height:1.4;opacity:.94;margin-top:3px}
+.ts-center-cards{display:flex;justify-content:center;align-items:center;gap:8px;
+  margin:7px 0 2px;flex-wrap:wrap}
+.ts-bigcard{position:relative;width:64px;height:90px;border-radius:13px;flex:none;
+  background:linear-gradient(160deg,#fffdf4,#f3ead2);border:4px solid var(--tt-ink);
+  color:#24304d;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 3px #fff,0 4px 0 #cfc4a8,0 12px 20px rgba(0,0,0,.45);
+  animation:tsCardIn .4s cubic-bezier(.2,1.5,.4,1) both}
+.ts-bigcard .ts-bc-icon{font-size:36px;line-height:1.1}
+.ts-bigcard .ts-bc-name{font-size:15px;font-weight:900;line-height:1.15}
+.ts-bigcard .ts-bc-sub{font-size:11px;font-weight:900;opacity:.8;line-height:1.2}
+.ts-bigcard.back{background:repeating-linear-gradient(45deg,#7a4df0 0 11px,#5a34c4 11px 22px);
+  border-color:#3a2c72;color:#ffd93d}
+.ts-bigcard.truth{border-color:#1d8a4c}
+.ts-bigcard.fake{border-color:#e84118;background:#fff1ec;color:#c22e0e}
+.ts-bigcard.joker{background:linear-gradient(160deg,#fff3c4,#ffd93d)}
+@keyframes tsCardIn{from{transform:translateY(34px) scale(.6) rotate(-5deg);opacity:0}}
+.ts-die-big{width:52px;height:52px;border-radius:14px;background:#fffdf4;color:#24304d;
+  border:3.5px solid var(--tt-ink);display:inline-flex;align-items:center;justify-content:center;
+  font-size:36px;box-shadow:0 5px 0 rgba(0,0,0,.38);
+  animation:tsCardIn .4s cubic-bezier(.2,1.5,.4,1) both}
+.ts-die-big.hot{background:var(--yellow);outline:3px solid #fff}
+.ts-token-big{width:46px;height:46px;border-radius:50%;border:3.5px solid var(--tt-ink);
+  display:inline-flex;align-items:center;justify-content:center;font-size:21px;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 5px 0 rgba(0,0,0,.38);
+  animation:tsCardIn .4s cubic-bezier(.2,1.5,.4,1) both}
+.ts-arrow{font-size:26px;font-weight:900;color:var(--tt-glow)}
+.ts-track{display:flex;justify-content:center;gap:6px;margin:6px 0 2px;flex-wrap:wrap}
+.ts-track-pip{width:40px;height:40px;border-radius:50%;border:3px solid var(--tt-ink);
+  background:#fffdf4;color:#24304d;display:inline-flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:16px;font-weight:900;line-height:1.05}
+.ts-track-pip small{font-size:9.5px}
+.ts-track-pip.ok{background:#2ed573;color:#fff}
+.ts-track-pip.bad{background:#ff4757;color:#fff}
+.ts-track-pip.cur{outline:3.5px solid var(--yellow);transform:scale(1.12)}
+/* board chips duplicate the seat layer for non-interactive games */
+.tt-shell.tt-on .gem-players{display:none}
+.tt-shell.tt-on .table-players.tp-athlete,
+.tt-shell.tt-on .table-players.tp-vegas,
+.tt-shell.tt-on .table-players.tp-stuck{display:none}
+@media(max-width:560px){
+  .tt-shell.tt-on .beast-stage{min-height:520px}
+  .tt-shell.tt-on #bluff-stage{min-height:560px}
+  .tt-shell.tt-on .table-stage{height:clamp(500px,62dvh,600px)}
+  .ts-seat{width:116px;padding:5px 5px 6px;border-radius:15px}
+  .ts-ava{width:25px;height:25px}
+  .ts-name{font-size:12.5px;max-width:58px}
+  .ts-stats{font-size:11.5px}
+  .ts-visual{min-height:28px}
+  .ts-back{width:18px;height:26px;margin-left:-8px}
+  .ts-count-badge{font-size:12px;padding:0 6px}
+  .ts-pip{width:18px;height:18px;font-size:10px}
+  .ts-minicard{min-width:21px;height:27px;font-size:13px}
+  .ts-forehead{font-size:12.5px;top:-17px;padding:1px 8px}
+  .ts-bubble{font-size:12px;max-width:158px;padding:2px 8px}
+  .ts-center{width:min(52%,300px)}
+  .ts-tray{padding:8px 8px 9px;border-radius:18px}
+  .ts-center-title{font-size:14px}
+  .ts-center-sub{font-size:11.5px}
+  .ts-bigcard{width:52px;height:74px;border-width:3.5px}
+  .ts-bigcard .ts-bc-icon{font-size:29px}
+  .ts-bigcard .ts-bc-name{font-size:13px}
+  .ts-die-big{width:42px;height:42px;font-size:29px}
+  .ts-token-big{width:39px;height:39px;font-size:18px}
+  .ts-track-pip{width:34px;height:34px;font-size:14px}
+  #gem-banner,#quest-banner,#bluff-banner,#athlete-banner,
+  #vegas-banner,#stuck-banner,#kingdoms-banner{font-size:12.5px;max-width:66%}
+  .tt-shell.tt-on .party-role{top:48px;font-size:11.5px;max-width:46%}
+}
+:is(:fullscreen,body.landscape-game,body.pseudo-fs) .tt-shell.tt-on .beast-stage{
+  flex:1.35 1 0;min-height:0}
+:is(:fullscreen,body.landscape-game,body.pseudo-fs) .tt-shell.tt-on .gem-board,
+:is(:fullscreen,body.landscape-game,body.pseudo-fs) .tt-shell.tt-on .quest-board{
+  flex:1 1 0;min-height:0;overflow-y:auto}
+@media(orientation:landscape) and (max-height:640px){
+  .ts-seat{width:126px;padding:4px 6px 5px}
+  .ts-head{min-height:24px}
+  .ts-ava{width:23px;height:23px}
+  .ts-name{font-size:12.5px;max-width:62px}
+  .ts-stats{font-size:11.5px}
+  .ts-visual{min-height:25px}
+  .ts-back{width:18px;height:25px}
+  .ts-minicard{min-width:22px;height:26px;font-size:13px}
+  .ts-hearts{font-size:12px}
+  .ts-center{width:min(44%,330px)}
+  .ts-tray{padding:7px 10px 8px}
+  .ts-center-title{font-size:14px}
+  .ts-bigcard{width:52px;height:72px}
+  .ts-bigcard .ts-bc-icon{font-size:28px}
+  .ts-die-big{width:42px;height:42px;font-size:29px}
+  .ts-token-big{width:38px;height:38px;font-size:18px}
+}
+:is(:fullscreen,body.landscape-game,body.pseudo-fs) .ts-seat{width:124px}
+@media(prefers-reduced-motion:reduce){
+  .ts-seat,.ts-bigcard,.ts-die-big,.ts-token-big,.ts-bubble{animation:none;transition:none}
+  .ts-turn-badge{animation:none}
+}
+
+:is(:fullscreen,body.landscape-game,body.pseudo-fs) .tt-shell.tt-on .bluff-hand{bottom:126px}
 /* ---------- 18 games / 6 players ---------- */
 .board-map{height:2110px}
 .board-map.compact{height:2010px}
@@ -26084,6 +26298,693 @@ function bluffApplyEvent(ev){
      '<div class="tt-claim">' + claim + '</div></div>';
  }
  
+ /* ---------- 牌桌座位层: seats + hands + plays on the table ----------
+    One renderer for all 7 tabletop games. Every seat shows who is
+    sitting there, their public hand/card count as card backs, and
+    their public stats as icons; whoever just played keeps a bubble
+    on their seat and their card/dice/tokens stay big in the centre
+    tray until the next action. Only public snapshot fields are
+    read, so hidden hands/identities/forehead cards stay hidden. */
+ function tsPlayer(state, id){
+   var ps = (state && state.players) || [];
+   for(var i = 0; i < ps.length; i++)
+     if(ps[i].id === id) return ps[i];
+   return null;
+ }
+ function tsName(state, id){
+   var p = tsPlayer(state, id);
+   return p ? p.name : "有人";
+ }
+ function tsBacks(n, label){
+   n = Math.max(0, n || 0);
+   if(!n) return '<span class="ts-empty-hand">' + label + ' 0</span>';
+   var h = '<span class="ts-backs" aria-label="' + label + ' ' + n + ' 张">';
+   for(var i = 0; i < Math.min(n, 7); i++)
+     h += '<i class="ts-back"></i>';
+   return h + '</span><span class="ts-count-badge">' + label +
+     ' ×' + n + '</span>';
+ }
+ function tsBigCard(icon, name, sub, cls, style){
+   return '<div class="ts-bigcard ' + (cls || "") + '"' +
+     (style ? ' style="' + style + '"' : "") + '>' +
+     '<span class="ts-bc-icon">' + icon + '</span>' +
+     '<span class="ts-bc-name">' + esc(name) + '</span>' +
+     (sub ? '<span class="ts-bc-sub">' + esc(sub) + '</span>' : "") +
+     '</div>';
+ }
+ function tsDieFace(d){
+   return ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][d] || "🎲";
+ }
+ function tsActorId(kind, state){
+   if(kind === "bluff"){
+     if((state.phase === "drink" || state.phase === "suspense") &&
+        state.loserId) return state.loserId;
+     return state.lastPlay ? state.lastPlay.pid : null;
+   }
+   if(state.lastAction && state.lastAction.pid)
+     return state.lastAction.pid;
+   if(kind === "quest")
+     return state.phase === "propose" ? state.leaderId : null;
+   if(kind === "stuck" && state.lastQA) return state.lastQA.pid;
+   return state.lastActorId || null;
+ }
+ function tsBubble(kind, state, p, ui){
+   var la = state.lastAction || null;
+   var mine = p.id === myId;
+   if(kind === "bluff"){
+     if((state.phase === "drink" || state.phase === "suspense") &&
+        state.loserId === p.id)
+       return state.phase === "drink" ? "🍺 挑一杯酒喝！" : "😱 喝下去了…";
+     if(state.phase === "reveal" && state.loserId === p.id)
+       return "😵 输家要喝酒";
+     if(state.lastPlay && state.lastPlay.pid === p.id &&
+        (state.phase === "play" || state.phase === "reveal"))
+       return "🃏 扣出 " + state.lastPlay.count + " 张 · 声称 " +
+         state.target;
+     if(mine && state.turnId === myId && state.phase === "play"){
+       var sel = ui && ui.selected
+         ? Object.keys(ui.selected).filter(function(k){
+             return ui.selected[k];
+           }).length : 0;
+       if(sel) return "✋ 已选 " + sel + " 张";
+       if(state.forced) return "⚔️ 必须质疑！";
+     }
+     return "";
+   }
+   if(kind === "gem"){
+     if(!la || la.pid !== p.id) return "";
+     if(la.kind === "take")
+       return "💎 拿了 " + (la.picks || []).map(function(c){
+         return GEM.COLORS[c] ? GEM.COLORS[c].name : "";
+       }).join("、");
+     if(la.kind === "buy")
+       return "🛠️ 买下" + GEM.COLORS[la.bonus].name + "卡" +
+         (la.prestige ? " ★+" + la.prestige : "") +
+         (la.noble ? " 👑贵客+3" : "");
+     if(la.kind === "reserve")
+       return "📌 预留 1 张" + (la.gold ? " +🪙金币" : "") +
+         (la.noble ? " 👑贵客+3" : "");
+     return "";
+   }
+   if(kind === "quest"){
+     if(ui && ui.selTeam && ui.selTeam.indexOf(p.id) >= 0 &&
+        state.phase === "propose" && state.leaderId === myId)
+       return "✅ 已选入队伍";
+     if(ui && ui.selTarget === p.id && state.phase === "assassin")
+       return "🎯 猜他是星语者";
+     if(state.lastVotes && state.lastVotes[p.id] !== undefined &&
+        (state.phase === "voteReveal" || state.phase === "mission" ||
+         state.phase === "result"))
+       return state.lastVotes[p.id] ? "👍 同意这队出发" : "👎 反对这队";
+     if(state.phase === "propose" && state.leaderId === p.id)
+       return "👑 挑 " + state.teamSizes[state.questIdx] + " 人出发";
+     if(state.phase === "assassin" && p.role === "assassin")
+       return "🗡️ 正在找星语者…";
+     if(state.phase === "mission" && mine &&
+        state.team.indexOf(myId) >= 0 && state.myMission !== null)
+       return "🃏 任务牌已投";
+     return "";
+   }
+   if(kind === "athlete"){
+     if(state.phase === "pick" && mine && state.myPick)
+       return "✅ 已秘密派选手";
+     if(!la || la.pid !== p.id) return "";
+     if(la.kind === "draft" && typeof ATHLETES !== "undefined")
+       return "🏅 选了 " + ATHLETES[la.athleteType].icon + " " +
+         ATHLETES[la.athleteType].name;
+     if(la.kind === "roll")
+       return "🎲 掷出 " + la.die + " · 前进 " + la.move + " 格" +
+         (la.medal ? " 🥇+" + la.medal + "分" : "");
+     return "";
+   }
+   if(kind === "vegas"){
+     if(!la || la.pid !== p.id || la.kind !== "place") return "";
+     return "🎲 押 " + la.count + " 颗 " + la.face + " 点 → " +
+       la.face + " 号馆";
+   }
+   if(kind === "stuck"){
+     if(la && la.pid === p.id && la.kind === "guess" &&
+        typeof STUCK_CARDS !== "undefined")
+       return (la.correct ? "🎉 猜对了 " : "💥 猜了 ") +
+         STUCK_CARDS[la.idx].icon + " " + STUCK_CARDS[la.idx].name;
+     if(state.lastQA && state.lastQA.pid === p.id &&
+        typeof stuckQuestion === "function"){
+       var q = stuckQuestion(state.lastQA.qid);
+       if(q) return "「" + q.text + "」→ " +
+         (state.lastQA.answer ? "✅ 是" : "❌ 不是");
+     }
+     if(p.doneState === "correct") return "🎉 本轮猜对了";
+     if(p.doneState === "wrong") return "💥 猜错出局";
+     if(p.doneState === "out") return "⏰ 问满 4 题";
+     return "";
+   }
+   if(kind === "kingdoms"){
+     if(state.pending && state.pending.targetId === p.id)
+       return "⚠️ 被斩了！出闪吗？";
+     if(!la) return "";
+     if(la.targetId === p.id && la.kind === "damage")
+       return "💥 受伤 " + la.damage + " · ❤️" + Math.max(0, p.hp || 0);
+     if(la.pid !== p.id) return "";
+     if(la.kind === "death") return "☠️ 阵亡";
+     if(la.kind === "damage")
+       return "⚔️ 斩命中 " + tsName(state, la.targetId);
+     if(la.kind === "dodge") return "💨 出闪躲开了";
+     if(la.kind === "armor") return "🪵 木甲挡下伤害";
+     if(la.kind === "play" && typeof KINGDOM_CARDS !== "undefined"){
+       var def = KINGDOM_CARDS[la.cardType];
+       if(!def) return "";
+       return def.icon + " 出「" + def.name + "」" +
+         (la.targetId ? " → " + tsName(state, la.targetId) : "");
+     }
+     return "";
+   }
+   return "";
+ }
+ function tsSeatInner(kind, state, p, ui){
+   var mine = p.id === myId;
+   var stats = "", visual = "", forehead = "";
+   if(kind === "bluff"){
+     var ex = ttExpression(state, p);
+     stats = "🥤×" + ((p.cups || []).length) + " " +
+       ex.icon + ex.label;
+     visual = tsBacks(p.handCount, "手牌");
+   } else if(kind === "gem"){
+     stats = "★" + (p.prestige || 0) + "/" +
+       (state.target || GEM.TARGET) + " · 🃏" + (p.cards || 0) +
+       "卡 · 📌" + (p.reserveCount || 0);
+     var toks = "";
+     (p.tokens || []).forEach(function(n, i){
+       if(!n) return;
+       var c = i < 5 ? GEM.COLORS[i] : GEM.GOLD;
+       toks += '<span class="ts-pip" title="' + c.name + '" style="background:' +
+         c.css + '">' + n + '</span>';
+     });
+     var bonus = "";
+     (p.bonus || []).forEach(function(n, i){
+       if(!n) return;
+       bonus += '<span class="ts-minicard bonus" title="' +
+         GEM.COLORS[i].name + '折扣卡" style="background:' +
+         GEM.COLORS[i].css + '">' + GEM.COLORS[i].icon +
+         '<small>×' + n + '</small></span>';
+     });
+     visual = (toks || '<span class="ts-empty-hand">💎 还没宝石</span>') +
+       (bonus ? '</div><div class="ts-visual">' + bonus : "");
+   } else if(kind === "quest"){
+     var bits = [];
+     if(state.leaderId === p.id && !state.over) bits.push("👑 队长");
+     if(state.team.indexOf(p.id) >= 0 &&
+        state.phase !== "propose" && state.phase !== "reveal")
+       bits.push("🧭 队伍");
+     if(mine && state.myRole && QUEST.ROLES[state.myRole])
+       bits.push(QUEST.ROLES[state.myRole].icon +
+         QUEST.ROLES[state.myRole].name);
+     else if(state.over && p.role && QUEST.ROLES[p.role])
+       bits.push(QUEST.ROLES[p.role].icon + " " +
+         QUEST.ROLES[p.role].name);
+     else if(p.role === "assassin") bits.push("🗡️ 暗影刺客");
+     if((state.knowledge || []).indexOf(p.id) >= 0 && !state.over)
+       bits.push("🌑 暗影");
+     stats = bits.join(" · ") || "🛡️ 圆桌骑士";
+     var icons = "";
+     if(state.leaderId === p.id && !state.over)
+       icons += '<span class="ts-minicard">👑<small>队长</small></span>';
+     if(state.team.indexOf(p.id) >= 0 &&
+        state.phase !== "propose" && state.phase !== "reveal")
+       icons += '<span class="ts-minicard">🧭<small>队伍</small></span>';
+     if(state.lastVotes && state.lastVotes[p.id] !== undefined &&
+        (state.phase === "voteReveal" || state.phase === "mission" ||
+         state.phase === "result"))
+       icons += '<span class="ts-minicard">' +
+         (state.lastVotes[p.id] ? "👍" : "👎") + '<small>' +
+         (state.lastVotes[p.id] ? "同意" : "反对") + '</small></span>';
+     if(state.phase === "mission" &&
+        state.team.indexOf(p.id) >= 0)
+       icons += mine && state.myMission !== null
+         ? '<span class="ts-minicard">✅<small>已投牌</small></span>'
+         : '<span class="ts-backs"><i class="ts-back"></i></span>' +
+           '<span class="ts-count-badge">任务牌</span>';
+     visual = icons || '<span class="ts-empty-hand">🌙 等待中</span>';
+   } else if(kind === "athlete"){
+     stats = "🏅" + (p.points || 0) + "分" +
+       (p.gold ? " 🥇×" + p.gold : "") +
+       (p.silver ? " 🥈×" + p.silver : "") +
+       ((state.phase === "race" || state.phase === "raceEnd")
+         ? " · 🏁" + (p.pos || 0) + "/15" : "");
+     var team = p.teamCards || [];
+     visual = team.map(function(c){
+       var a = ATHLETES[c.type];
+       var isRunner = (state.phase === "race" ||
+         state.phase === "raceEnd") && p.runnerType === c.type &&
+         c.used;
+       return '<span class="ts-minicard' + (c.used && !isRunner
+         ? " used" : "") + (isRunner ? " runner" : "") +
+         '" title="' + a.name + '">' + a.icon + '<small>' +
+         (isRunner ? "出场" : c.used ? "用过" : a.name) +
+         '</small></span>';
+     }).join("");
+     for(var s = team.length; s < 3; s++)
+       visual += '<span class="ts-minicard used">❓<small>待选</small></span>';
+   } else if(kind === "vegas"){
+     var placed = 0;
+     (state.casinos || []).forEach(function(cas){
+       placed += (cas.counts && cas.counts[p.id]) || 0;
+     });
+     stats = "💰" + (p.money || 0) + "万 · 已押" + placed + "颗";
+     if(p.diceLeft > 0){
+       visual = '<span class="ts-backs">';
+       for(var d = 0; d < Math.min(p.diceLeft, 8); d++)
+         visual += '<span class="ts-dice-mini">🎲</span>';
+       visual += '</span><span class="ts-count-badge">剩骰 ×' +
+         p.diceLeft + '</span>';
+     } else {
+       visual = '<span class="ts-empty-hand">🎲 骰子押完了</span>';
+     }
+   } else if(kind === "stuck"){
+     var fcard = p.secretPublic >= 0 && typeof STUCK_CARDS !== "undefined"
+       ? STUCK_CARDS[p.secretPublic] : null;
+     forehead = '<span class="ts-forehead">' +
+       (fcard ? fcard.icon + " " + esc(fcard.name)
+              : mine ? "❓ 我的卡" : "❓") + '</span>';
+     stats = "🤔" + (p.points || 0) + "分 · 问" + (p.asked || 0) +
+       "/4" + (p.doneState === "correct" ? " ✅" :
+               p.doneState ? " 💥" : "");
+     visual = "";
+     for(var qi = 0; qi < 4; qi++)
+       visual += '<span class="ts-pip" style="background:' +
+         (qi < (p.asked || 0) ? "#ff5d8f" : "#8a93b8") + '">' +
+         (qi < (p.asked || 0) ? "?" : "·") + '</span>';
+     visual += '<span class="ts-count-badge">已问 ' +
+       (p.asked || 0) + '/4</span>';
+   } else if(kind === "kingdoms"){
+     var hero = typeof KINGDOM_HEROES !== "undefined"
+       ? KINGDOM_HEROES[p.heroIdx] : null;
+     if(p.publicRole && typeof KINGDOM_ROLES !== "undefined")
+       forehead = '<span class="ts-forehead">' +
+         KINGDOM_ROLES[p.publicRole].icon + " " +
+         KINGDOM_ROLES[p.publicRole].name + '</span>';
+     stats = (hero ? hero.icon + " " + hero.name : "⚔️ 萌将") +
+       (p.weapon ? " 🔱" : "") + (p.armor ? " 🪵" : "") +
+       (p.wine ? " 🍶" : "") + (p.kills ? " ☠️×" + p.kills : "");
+     var hearts = "";
+     if(p.dead) hearts = "☠️ 已阵亡";
+     else {
+       for(var hi = 0; hi < (p.maxHp || 4); hi++)
+         hearts += hi < (p.hp || 0) ? "❤️" : "🖤";
+     }
+     visual = '<span class="ts-hearts">' + hearts + '</span></div>' +
+       '<div class="ts-visual">' + tsBacks(p.handCount, "手牌");
+   }
+   return {stats: stats, visual: visual, forehead: forehead};
+ }
+ function tsCenterHTML(kind, state, ui){
+   var la = state.lastAction || null;
+   var turnName = esc(tsName(state, state.turnId));
+   var title = "", sub = "", cards = "";
+   if(state.over && kind !== "quest"){
+     var w = tsPlayer(state, state.winnerId);
+     title = "🏆 " + (w ? esc(w.name) : "冠军") + " 获胜！";
+   }
+   if(kind === "bluff"){
+     title = "🃏 声称全是 " + esc(state.target) +
+       " <small>★万能 · 第 " + state.round + " 轮</small>";
+     if(state.phase === "reveal" && state.revealCards &&
+        state.revealCards.length){
+       cards = state.revealCards.map(function(c){
+         var truth = c === state.target || c === "★";
+         return tsBigCard(esc(c), truth ? "真" : "假",
+           c === "★" ? "万能牌" : "声称 " + state.target,
+           (truth ? "truth" : "fake") + (c === "★" ? " joker" : ""));
+       }).join("");
+       sub = state.revealTruth ? "⚔️ 全是真的！质疑者喝酒"
+         : "⚔️ 掺了假牌！出牌者喝酒";
+     } else if(state.lastPlay &&
+               (state.phase === "play" || state.phase === "drink" ||
+                state.phase === "suspense")){
+       for(var i = 0; i < state.lastPlay.count; i++)
+         cards += tsBigCard("🍻", "声称 " + state.target, "扣着的牌",
+           "back");
+       sub = esc(tsName(state, state.lastPlay.pid)) + " 扣出 " +
+         state.lastPlay.count + " 张 · 桌面共 " + (state.pile || 0) +
+         " 张" + (state.phase === "play"
+           ? " · ▶ " + turnName + " 跟牌或质疑" : "");
+     } else {
+       cards = tsBigCard("🍻", "牌堆", "桌面 " + (state.pile || 0) +
+         " 张", "back");
+       sub = state.phase === "deal" ? "发牌中，看清自己的手牌"
+         : "▶ " + turnName + " 先出 1-3 张";
+     }
+     if(state.phase === "drink" || state.phase === "suspense")
+       sub = "🍺 " + esc(tsName(state, state.loserId)) +
+         (state.phase === "drink" ? " 挑一杯酒喝" : " 喝下去了…");
+   } else if(kind === "gem"){
+     if(la && la.kind === "take"){
+       title = "💎 " + esc(tsName(state, la.pid)) + " 拿宝石";
+       cards = (la.picks || []).map(function(c){
+         return '<span class="ts-token-big" style="background:' +
+           GEM.COLORS[c].css + '">' + GEM.COLORS[c].icon + '</span>';
+       }).join("");
+       sub = (la.picks || []).map(function(c){
+         return GEM.COLORS[c].name;
+       }).join("、");
+     } else if(la && la.kind === "buy"){
+       title = "🛠️ " + esc(tsName(state, la.pid)) + " 买下卡牌";
+       cards = tsBigCard(GEM.COLORS[la.bonus].icon,
+         GEM.COLORS[la.bonus].name + "卡",
+         la.prestige ? "★+" + la.prestige + " 分" : "折扣 +1", "",
+         "border-color:" + GEM.COLORS[la.bonus].css);
+       sub = "永久折扣：" + GEM.COLORS[la.bonus].name + " +1" +
+         (la.noble ? " · 👑 贵客上门 +3 分" : "");
+     } else if(la && la.kind === "reserve"){
+       title = "📌 " + esc(tsName(state, la.pid)) + " 预留卡牌";
+       cards = tsBigCard("💎", "预留卡", "扣下待买", "back") +
+         (la.gold ? '<span class="ts-token-big" style="background:' +
+           GEM.GOLD.css + '">' + GEM.GOLD.icon + '</span>' : "");
+       sub = la.gold ? "拿走 1 颗万能金币" : "金币已被拿完";
+     } else {
+       title = "💎 " + turnName + " 行动中";
+       sub = "拿宝石 / 买卡 / 预留";
+     }
+     if(!state.over)
+       sub += (sub ? " · " : "") + (state.finalRound
+         ? "🔥 最后一轮" : "▶ " + turnName + " 行动");
+   } else if(kind === "quest"){
+     var teamNames = (state.team || []).map(function(id){
+       return esc(tsName(state, id));
+     }).join("、");
+     if(state.over)
+       title = state.winnerSide === "good" ? "🏆 骑士阵营胜利！"
+         : "🌑 暗影阵营胜利！";
+     else if(state.phase === "reveal") title = "🌙 身份确认中";
+     else if(state.phase === "propose")
+       title = "👑 " + esc(tsName(state, state.leaderId)) + " 组队中";
+     else if(state.phase === "vote")
+       title = "🗳️ 投票中 " + state.votesCast + "/" +
+         state.players.length;
+     else if(state.phase === "voteReveal") title = "🗳️ 投票揭晓";
+     else if(state.phase === "mission")
+       title = "🌫️ 任务执行中 " + state.missionCast + "/" +
+         state.team.length;
+     else if(state.phase === "result")
+       title = state.failCount === 0 ? "🎉 任务成功！"
+         : "💥 任务失败！";
+     else if(state.phase === "assassin") title = "🗡️ 刺客猜星语者";
+     if(state.phase === "result"){
+       var fail = state.failCount || 0;
+       var okN = Math.max(0, state.team.length - fail);
+       for(var mi = 0; mi < okN; mi++)
+         cards += tsBigCard("✅", "成功", "任务牌", "truth");
+       for(var fi = 0; fi < fail; fi++)
+         cards += tsBigCard("💥", "失败", "任务牌", "fake");
+       sub = fail ? "雾里有 " + fail + " 张失败牌" : "全员投了成功";
+     } else if(state.phase === "mission"){
+       for(var ci = 0; ci < state.team.length; ci++)
+         cards += tsBigCard(ci < state.missionCast ? "🃏" : "🌫️",
+           ci < state.missionCast ? "已投" : "等待", "任务牌",
+           ci < state.missionCast ? "back" : "");
+       sub = "队伍：" + teamNames;
+     } else if(state.phase === "vote" ||
+               state.phase === "voteReveal"){
+       var yes = 0, no = 0;
+       if(state.lastVotes)
+         Object.keys(state.lastVotes).forEach(function(id){
+           if(state.lastVotes[id]) yes++; else no++;
+         });
+       cards = state.phase === "voteReveal"
+         ? tsBigCard("👍", yes + " 票", "同意", "truth") +
+           tsBigCard("👎", no + " 票", "反对", "fake")
+         : tsBigCard("🧭", state.team.length + " 人", "出发队伍", "");
+       sub = "队伍：" + teamNames;
+     } else {
+       sub = state.phase === "propose"
+         ? "挑 " + state.teamSizes[state.questIdx] +
+           " 人出发（点座位选人）"
+         : state.phase === "assassin" ? "猜中星语者，暗影翻盘"
+         : state.over ? "身份全部揭晓，看座位牌"
+         : "记住你的身份和线索";
+     }
+     var track = '<div class="ts-track">' +
+       (state.teamSizes || []).map(function(size, i){
+         var cls = i < state.results.length
+           ? (state.results[i] ? " ok" : " bad")
+           : (i === state.questIdx && !state.over ? " cur" : "");
+         var icon = i < state.results.length
+           ? (state.results[i] ? "✅" : "💥") : "🧭";
+         return '<span class="ts-track-pip' + cls + '">' + icon +
+           '<small>' + size + '人</small></span>';
+       }).join("") + '</div>';
+     return '<div class="ts-tray"><div class="ts-center-title">' +
+       title + '</div>' + track +
+       (cards ? '<div class="ts-center-cards">' + cards + '</div>' : "") +
+       '<div class="ts-center-sub">' + sub + " · 🚫否决 " +
+       state.rejects + "/5</div></div>";
+   } else if(kind === "athlete"){
+     if(la && la.kind === "draft"){
+       var a = ATHLETES[la.athleteType];
+       if(!state.over)
+         title = "🏅 " + esc(tsName(state, la.pid)) + " 选秀";
+       cards = tsBigCard(a.icon, a.name, a.desc, "");
+       sub = state.phase === "draft"
+         ? "▶ " + turnName + " 挑选手" : "选秀完成";
+     } else if(state.phase === "pick"){
+       if(!state.over)
+         title = "🏁 第 " + state.round + " 场 · 秘密派选手";
+       for(var pi = 0; pi < state.players.length; pi++)
+         cards += tsBigCard(pi < (state.picksDone || 0) ? "✅" : "❓",
+           pi < (state.picksDone || 0) ? "已派" : "等待", "选手卡",
+           pi < (state.picksDone || 0) ? "back" : "");
+       sub = "已派 " + (state.picksDone || 0) + "/" +
+         state.players.length + " 人，全员派完一起亮相";
+     } else if(la && la.kind === "roll"){
+       var ra = ATHLETES[la.athleteType];
+       if(!state.over)
+         title = "🎲 " + esc(tsName(state, la.pid)) + " 掷骰";
+       cards = tsBigCard(ra.icon, ra.name, "第 " + la.pos + " 格", "") +
+         '<span class="ts-die-big hot">' + tsDieFace(la.die) +
+         '</span>';
+       sub = "掷出 " + la.die + " · 前进 " + la.move + " 格" +
+         (la.note ? " · " + esc(la.note) : "") +
+         (state.phase === "race" ? " · ▶ " + turnName : "");
+     } else {
+       if(!state.over)
+         title = state.phase === "raceEnd"
+           ? "🏁 第 " + state.round + " 场结束"
+           : "🏅 怪兽运动会";
+       sub = state.phase === "raceEnd" && state.finishedOrder &&
+         state.finishedOrder.length
+         ? "🥇 " + esc(tsName(state, state.finishedOrder[0])) +
+           " 拿下金牌"
+         : "▶ " + turnName + " 行动";
+     }
+   } else if(kind === "vegas"){
+     var turnP = tsPlayer(state, state.turnId);
+     var roll = turnP && turnP.roll ? turnP.roll : [];
+     if(state.phase === "payout"){
+       if(!state.over) title = "💰 第 " + state.round + " 轮结算";
+       sub = (state.payoutLog || []).slice(0, 3).map(esc)
+         .join("<br>") || "平局互相抵消，奖金发放中";
+     } else if(roll.length){
+       if(!state.over) title = "🎲 " + turnName + " 掷出的骰子";
+       cards = roll.map(function(d){
+         return '<span class="ts-die-big">' + tsDieFace(d) +
+           '</span>';
+       }).join("");
+       sub = la && la.kind === "place"
+         ? esc(tsName(state, la.pid)) + " 刚押 " + la.count +
+           " 颗 " + la.face + " 点到 " + la.face + " 号馆 · ▶ " +
+           turnName + " 选点数"
+         : "▶ " + turnName + " 选一个点数全部押出";
+     } else {
+       if(!state.over) title = "🎲 霓虹骰场";
+       sub = "▶ " + turnName + " 行动";
+     }
+   } else if(kind === "stuck"){
+     if(la && la.kind === "guess"){
+       var gc = STUCK_CARDS[la.idx];
+       if(!state.over)
+         title = (la.correct ? "🎉 " : "💥 ") +
+           esc(tsName(state, la.pid)) +
+           (la.correct ? " 猜对了！" : " 猜错了");
+       cards = tsBigCard(gc.icon, gc.name,
+         la.correct ? "就是这张" : "猜的是这张",
+         la.correct ? "truth" : "fake");
+       sub = "▶ " + turnName + " 继续";
+     } else if(state.lastQA){
+       var q = stuckQuestion(state.lastQA.qid);
+       if(!state.over)
+         title = "🤔 " + esc(tsName(state, state.lastQA.pid)) +
+           " 提问";
+       cards = tsBigCard(state.lastQA.answer ? "✅" : "❌",
+         state.lastQA.answer ? "是！" : "不是", q ? q.text : "",
+         state.lastQA.answer ? "truth" : "fake");
+       sub = "▶ " + turnName + " 扣卡或猜测";
+     } else {
+       if(!state.over)
+         title = state.phase === "reveal" ? "🎴 本轮揭晓"
+           : "🤔 " + turnName + " 提问中";
+       sub = state.phase === "reveal"
+         ? "看每个座位额头上的卡"
+         : "别人额头上的卡都在座位上，自己的看不见";
+     }
+   } else if(kind === "kingdoms"){
+     if(state.pending){
+       if(!state.over)
+         title = "⚔️ " + esc(tsName(state, state.pending.sourceId)) +
+           " → " + esc(tsName(state, state.pending.targetId));
+       cards = tsBigCard("⚔️", "斩", "伤害 " +
+         state.pending.damage, "fake") +
+         '<span class="ts-arrow">➜</span>' +
+         tsBigCard("💨", "闪？", "等待回应", "");
+       sub = esc(tsName(state, state.pending.targetId)) +
+         " 要出闪吗？";
+     } else if(la && la.cardType && KINGDOM_CARDS[la.cardType]){
+       var def = KINGDOM_CARDS[la.cardType];
+       if(!state.over)
+         title = def.icon + " " + esc(tsName(state, la.pid)) +
+           (la.kind === "dodge" ? " 出闪" :
+            la.kind === "damage" ? " 斩击命中" :
+            la.kind === "armor" ? " 木甲挡伤" :
+            la.kind === "death" ? " 阵亡" : " 出牌") +
+           (la.targetId ? " → " + esc(tsName(state, la.targetId))
+                        : "");
+       cards = tsBigCard(def.icon, def.name, def.desc,
+         la.kind === "damage" || la.kind === "death" ? "fake" : "");
+       sub = "牌堆剩 " + (state.deckCount || 0) + " 张 · ▶ " +
+         turnName + " 行动";
+     } else {
+       if(!state.over) title = "⚔️ " + turnName + " 行动中";
+       sub = "牌堆剩 " + (state.deckCount || 0) +
+         " 张 · 点座位选目标";
+     }
+   }
+   return '<div class="ts-tray"><div class="ts-center-title">' +
+     title + '</div>' +
+     (cards ? '<div class="ts-center-cards">' + cards + '</div>' : "") +
+     (sub ? '<div class="ts-center-sub">' + sub + '</div>' : "") +
+     '</div>';
+ }
+ var TS_POS = {
+   2: [[50, 85], [50, 19]],
+   3: [[50, 85], [16, 32], [84, 32]],
+   4: [[50, 85], [14, 52], [50, 19], [86, 52]],
+   5: [[50, 85], [14, 63], [22, 23], [78, 23], [86, 63]],
+   6: [[50, 85], [14, 65], [15, 30], [50, 19], [85, 30], [86, 65]]
+ };
+ function tsRenderSeats(ui, kind, state){
+   var layer = ui && ui.tsLayerEl;
+   if(!layer || !state || !state.players || !state.players.length)
+     return;
+   var fields = ["id", "name", "color", "slot", "bot", "virtual",
+     "gone", "alive", "handCount", "cups", "prestige", "cards",
+     "tokens", "bonus", "reserveCount", "nobles", "role", "points",
+     "money", "teamCards", "runnerType", "pos", "finished", "skip",
+     "gold", "silver", "diceLeft", "roll", "secretPublic",
+     "doneState", "asked", "askedQ", "correct", "heroIdx",
+     "publicRole", "hp", "maxHp", "weapon", "armor", "wine", "dead",
+     "kills", "suspicion", "attacksUsed"];
+   var key = JSON.stringify([kind, state.phase, state.round,
+     state.turnId, state.leaderId, state.team, state.results,
+     state.rejects, state.lastVotes, state.votesCast,
+     state.missionCast, state.failCount, state.over,
+     state.winnerId, state.winnerSide, state.target, state.pile,
+     state.lastPlay, state.revealCards, state.revealTruth,
+     state.loserId, state.forced, state.lastAction, state.lastQA,
+     state.lastActorId, state.pending, state.casinos,
+     state.payoutLog, state.picksDone, state.myPick,
+     state.finishedOrder, state.finalRound, state.deckCount,
+     state.knowledge, state.myRole, state.myVote, state.myMission,
+     ui.selTeam, ui.selTarget, ui.selTargetId,
+     ui.selected ? Object.keys(ui.selected).filter(function(k){
+       return ui.selected[k];
+     }) : null,
+     state.players.map(function(p){
+       return fields.map(function(f){ return p[f]; });
+     })]);
+   if(key === ui.tsKey) return;
+   ui.tsKey = key;
+   var n = state.players.length;
+   var myIdx = 0;
+   state.players.forEach(function(p, i){
+     if(p.id === myId) myIdx = i;
+   });
+   var pos = TS_POS[Math.max(2, Math.min(6, n))] || TS_POS[6];
+   var actorId = tsActorId(kind, state);
+   var seats = state.players.map(function(p, i){
+     var rel = ((i - myIdx) % n + n) % n;
+     var xy = pos[Math.min(rel, pos.length - 1)].slice();
+     if(kind === "bluff" && rel === 0) xy[1] = 72;
+     var mine = p.id === myId;
+     var isTurn = !state.over && (
+       (kind === "quest"
+         ? state.phase === "propose" && state.leaderId === p.id
+         : kind === "kingdoms" && state.phase === "response"
+           ? state.pending && state.pending.targetId === p.id
+           : state.turnId === p.id &&
+             (kind !== "bluff" || state.phase === "play") &&
+             (kind !== "athlete" || state.phase === "draft" ||
+              state.phase === "race") &&
+             (kind !== "stuck" || state.phase === "ask" ||
+              state.phase === "answer")));
+     var out = (kind === "bluff" && !p.alive) ||
+       (kind === "kingdoms" && p.dead);
+     var sel = (kind === "quest" && ui.selTeam &&
+                ui.selTeam.indexOf(p.id) >= 0) ||
+       (kind === "quest" && ui.selTarget === p.id) ||
+       (kind === "kingdoms" && ui.selTargetId === p.id);
+     var selectable = !state.over && (
+       (kind === "quest" && state.phase === "propose" &&
+        state.leaderId === myId) ||
+       (kind === "quest" && state.phase === "assassin" &&
+        state.myRole === "assassin" && !mine) ||
+       (kind === "kingdoms" && !mine && !p.dead));
+     var inner = tsSeatInner(kind, state, p, ui);
+     var bubble = tsBubble(kind, state, p, ui);
+     var bubCls = "ts-bubble" + (xy[1] < 34 ? " below" : "") +
+       (xy[0] < 30 ? " align-l" : xy[0] > 70 ? " align-r" : "");
+     var turnLabel = kind === "quest" ? "▶ 组队中"
+       : kind === "kingdoms" && state.phase === "response"
+         ? "▶ 出闪吗？" : mine ? "▶ 轮到你" : "▶ 行动中";
+     var html =
+       (inner.forehead || "") +
+       (isTurn ? '<span class="ts-turn-badge">' + turnLabel +
+         '</span>' : "") +
+       (bubble ? '<span class="' + bubCls + '">' + esc(bubble) +
+         '</span>' : "") +
+       '<span class="ts-head"><span class="ts-ava">' +
+       animalFaceSVG(p.color) + '</span>' +
+       '<span class="ts-name">' + esc(p.name) + '</span>' +
+       (mine ? '<span class="ts-me-badge">我</span>' : "") +
+       (p.bot || p.virtual ? '<span class="ts-me-badge">AI</span>'
+                           : "") + '</span>' +
+       '<div class="ts-stats">' + esc(inner.stats) + '</div>' +
+       '<div class="ts-visual">' + inner.visual + '</div>';
+     var cls = "ts-seat" + (mine ? " me" : "") +
+       (isTurn ? " turn" : "") +
+       (actorId === p.id && bubble ? " actor" : "") +
+       (sel ? " sel" : "") +
+       (kind === "quest" && state.team.indexOf(p.id) >= 0 &&
+        state.phase !== "propose" && state.phase !== "reveal"
+         ? " team" : "") + (out ? " out" : "");
+     var style = ' style="left:' + xy[0] + '%;top:' + xy[1] + '%"';
+     if(selectable)
+       return '<button type="button" class="' + cls + '"' + style +
+         ' data-ts-pid="' + esc(p.id) + '" aria-label="选择 ' +
+         esc(p.name) + '">' + html + '</button>';
+     return '<div class="' + cls + '"' + style + '>' + html + '</div>';
+   }).join("");
+   layer.innerHTML = '<div class="ts-felt"></div>' +
+     '<div class="ts-center"' +
+     (kind === "bluff" ? ' style="top:45%"' : "") + '>' +
+     tsCenterHTML(kind, state, ui) + '</div>' + seats;
+   if(ui.tsPick){
+     Array.prototype.forEach.call(
+       layer.querySelectorAll("[data-ts-pid]"), function(btn){
+         btn.addEventListener("click", function(){
+           if(!ui.dead) ui.tsPick(btn.dataset.tsPid);
+         });
+       });
+   }
+ }
+
  /* ---------- shared tabletop dressing for table/gem/quest scenes ---------- */
  function ttSkinTexture(skin, part){
    if(skin === "neon") return ttTexture(512, 512, function(ctx, w, h){
@@ -26614,7 +27515,7 @@ function bluffSyncScene(ui, state, tNow, dt){
      }
     var view = partyPosePlayer(ui, pose, tNow, dt, 1.95);
     view.group.visible = true;
-    view.label.visible = true;
+    view.label.visible = false; /* seat card shows name/stats */
     var isTurn = state.turnId === pl.id && state.phase === "play";
     partyDrawLabel(view, (isTurn ? "▶ " : "") + pl.name,
       pl.alive ? "🃏×" + (pl.handCount || 0) + " · 🥤×" +
@@ -26689,8 +27590,7 @@ GAME_IMPL.bluff = function(seed){
      '<div class="tt-shell tt-on" id="bluff-shell" data-tt-skin="tavern">'
      + '<div class="beast-stage" id="bluff-stage">'
      +   '<div class="tt-vignette"></div>'
-     +   '<div class="tt-seats" id="tt-seats"></div>'
-     +   '<div class="tt-center" id="tt-center"></div>'
+     +   '<div class="ts-layer" id="bluff-seats"></div>'
     +   '<div class="race-hud" id="bluff-hud">🃏 吹牛酒馆</div>'
     +   '<div class="beast-banner" id="bluff-banner">🍻 酒馆开局，看看谁最会吹牛！</div>'
     +   '<div class="party-role" id="bluff-target">本轮声称：K（★万能）</div>'
@@ -26724,6 +27624,7 @@ GAME_IMPL.bluff = function(seed){
   ui.handKey = "";
   ui.cupsKey = "";
   ui.closeupKey = "";
+  ui.tsLayerEl = $("bluff-seats"); ui.tsKey = "";
   ui.lastState = null;
   beastInitParticles(ui);
   bluffUI = ui;
@@ -26914,7 +27815,7 @@ GAME_IMPL.bluff = function(seed){
     renderHand(state);
     renderCups(state);
     renderCloseup(state);
-     ttRenderTabletop(ui, state);
+     tsRenderSeats(ui, "bluff", state);
     if(!me){ statusEl.textContent = "正在进酒馆…"; return; }
     var targetEl = $("bluff-target");
     if(targetEl)
@@ -27134,6 +28035,7 @@ function gemInitSim(seed){
     nobles: noblePatterns.slice(0, Math.min(5, n + 1))
       .map(function(req){ return {req: req, prestige: 3}; }),
     turnIdx: 0, turnT: GEM.TURN_T, finalRound: false,
+    lastAction: null, actSeq: 0,
     target: [0, 0, 12, 12, 11, 10, 9][n] || 11,
     players: room.players.map(function(p, i){
       var pl = partyPlayerBase(p, i, rng);
@@ -27192,6 +28094,8 @@ function gemEndTurn(sim, pl){
       sim.nobles.splice(i, 1);
       pl.prestige += nb.prestige;
       pl.nobles++;
+      if(sim.lastAction && sim.lastAction.pid === pl.id)
+        sim.lastAction.noble = true;
       partyEmit(sim, "noble", pl.x, pl.y + 1.4, pl.z,
                 "👑 贵客光临 " + pl.name + " 的工坊，+" +
                 nb.prestige + " 分声望！", "#ffd32a", pl.id);
@@ -27250,6 +28154,8 @@ function gemDoTake(sim, pl, picks){
       if(sim.bank[picks[k]] <= 0) return false;
   }
   picks.forEach(function(c){ sim.bank[c]--; pl.tokens[c]++; });
+  sim.lastAction = {pid: pl.id, kind: "take",
+    picks: picks.slice(), seq: ++sim.actSeq};
   var returned = gemReturnExcess(sim, pl);
   partyEmit(sim, "take", pl.x, pl.y + 1.3, pl.z,
             "💎 " + pl.name + " 拿了 " +
@@ -27289,6 +28195,8 @@ function gemDoBuy(sim, pl, src, tier, idx){
   pl.bonus[card.bonus]++;
   pl.prestige += card.prestige;
   pl.cards++;
+  sim.lastAction = {pid: pl.id, kind: "buy", bonus: card.bonus,
+    prestige: card.prestige, seq: ++sim.actSeq};
   partyEmit(sim, "buy", pl.x, pl.y + 1.3, pl.z,
             "🛠️ " + pl.name + " 买下" + GEM.COLORS[card.bonus].name +
             "卡（+" + card.prestige + " 分，声望 " + pl.prestige +
@@ -27308,6 +28216,8 @@ function gemDoReserve(sim, pl, tier, idx){
     sim.market[tier].splice(idx, 0, sim.decks[tier].shift());
   var gold = sim.bank[5] > 0;
   if(gold){ sim.bank[5]--; pl.tokens[5]++; }
+  sim.lastAction = {pid: pl.id, kind: "reserve", gold: gold,
+    seq: ++sim.actSeq};
   var returned = gemReturnExcess(sim, pl);
   partyEmit(sim, "reserve", pl.x, pl.y + 1.3, pl.z,
             "📌 " + pl.name + " 预留了一张卡" +
@@ -27438,6 +28348,7 @@ function gemSnapshotFor(sim, pid){
       return {req: nb.req.slice(), prestige: nb.prestige};
     }),
     turnId: gemTurnPlayer(sim) ? gemTurnPlayer(sim).id : null,
+    lastAction: sim.lastAction,
     turnT: beastRound2(Math.max(0, sim.turnT)),
     finalRound: sim.finalRound, target: sim.target,
     myReserved: me ? me.reserved.map(function(card){
@@ -27717,7 +28628,7 @@ function gemSyncScene(ui, state, tNow, dt){
     if(state.turnId === pl.id && !state.over) pose.punchT = 0.16;
     var view = partyPosePlayer(ui, pose, tNow, dt, 1.95);
     view.group.visible = true;
-    view.label.visible = true;
+    view.label.visible = false; /* seat card shows name/stats */
     var isTurn = state.turnId === pl.id && !state.over;
     partyDrawLabel(view, (isTurn ? "▶ " : "") + pl.name,
       "★" + (pl.prestige || 0) + " · 🃏×" + (pl.cards || 0),
@@ -27743,6 +28654,7 @@ GAME_IMPL.gem = function(seed){
      '<div class="tt-shell tt-on" id="gem-shell" data-tt-skin="gem">'
      + '<div class="beast-stage" id="gem-stage">'
      +   '<div class="tt-vignette"></div>'
+     +   '<div class="ts-layer" id="gem-seats"></div>'
     +   '<div class="race-hud" id="gem-hud">💎 彩宝工坊</div>'
     +   '<div class="beast-banner" id="gem-banner">💎 工坊开张，攒声望当大亨！</div>'
     +   '<div class="party-role" id="gem-role">轮流行动：拿宝石 / 买卡 / 预留</div>'
@@ -27772,6 +28684,7 @@ GAME_IMPL.gem = function(seed){
   ui.hudEl = $("gem-hud");
   ui.selTokens = [];
   ui.selCard = null;
+  ui.tsLayerEl = $("gem-seats"); ui.tsKey = "";
   ui.boardKey = "";
   ui.lastState = null;
   beastInitParticles(ui);
@@ -27997,6 +28910,7 @@ GAME_IMPL.gem = function(seed){
   function updateStatus(state){
     ui.lastState = state;
     renderBoard(state);
+    tsRenderSeats(ui, "gem", state);
     var me = partyMyPlayer(state);
     var statusEl = $("gem-status");
     if(!me){ statusEl.textContent = "正在进工坊…"; return; }
@@ -28061,6 +28975,7 @@ GAME_IMPL.gem = function(seed){
       return {t: 0, over: false, winnerId: null, bank: [0,0,0,0,0,0],
               market: [[], [], []], deckCounts: [0, 0, 0], nobles: [],
               turnId: null, turnT: 0, finalRound: false, target: 12,
+              lastAction: null,
               myReserved: [], players: []};
     },
     sync: gemSyncScene,
@@ -28860,7 +29775,7 @@ function questSyncScene(ui, state, tNow, dt){
                   state.phase === "vote")) pose.punchT = 0.16;
     var view = partyPosePlayer(ui, pose, tNow, dt, 1.95);
     view.group.visible = true;
-    view.label.visible = true;
+    view.label.visible = false; /* seat card shows name/stats */
     var marks = "";
     if(state.leaderId === pl.id && !state.over) marks += "👑";
     if(onTeam && state.phase !== "propose" &&
@@ -28903,6 +29818,7 @@ GAME_IMPL.quest = function(seed){
      '<div class="tt-shell tt-on" id="quest-shell" data-tt-skin="mist">'
      + '<div class="beast-stage" id="quest-stage">'
      +   '<div class="tt-vignette"></div>'
+     +   '<div class="ts-layer" id="quest-seats"></div>'
     +   '<div class="race-hud" id="quest-hud">🌙 雾湖圆桌</div>'
     +   '<div class="beast-banner" id="quest-banner">🌙 看清你的身份，别声张…</div>'
     +   '<div class="party-role" id="quest-role">身份确认中…</div>'
@@ -28929,10 +29845,28 @@ GAME_IMPL.quest = function(seed){
   ui.hudEl = $("quest-hud");
   ui.selTeam = [];
   ui.selTarget = null;
+  ui.tsLayerEl = $("quest-seats"); ui.tsKey = "";
   ui.boardKey = "";
   ui.lastState = null;
   beastInitParticles(ui);
   questUI = ui;
+  ui.tsPick = function(pid){
+    if(ui.dead || !ui.lastState) return;
+    if(ui.lastState.phase === "propose"){
+      var at = ui.selTeam.indexOf(pid);
+      if(at >= 0) ui.selTeam.splice(at, 1);
+      else if(ui.selTeam.length <
+              ui.lastState.teamSizes[ui.lastState.questIdx])
+        ui.selTeam.push(pid);
+      else toast("队伍人数已满，先取消一个人");
+    } else if(ui.lastState.phase === "assassin"){
+      if(pid === myId){ toast("不能猜自己"); return; }
+      ui.selTarget = pid;
+    } else return;
+    ui.boardKey = "";
+    beastSfx("click");
+    updateStatus(ui.lastState);
+  };
    ui.setTabletop(true);
   $("score-label").textContent = "任务成功";
   $("score-unit").textContent = "次";
@@ -29133,6 +30067,7 @@ GAME_IMPL.quest = function(seed){
   function updateStatus(state){
     ui.lastState = state;
     renderBoard(state);
+    tsRenderSeats(ui, "quest", state);
     var statusEl = $("quest-status");
     var successes = state.results.filter(function(r){
       return r;
@@ -29293,8 +30228,16 @@ function tableAlive(sim){
 }
 function tableEmit(sim, text, color, pl){
   sim.lastLog = text;
+  sim.lastActorId = pl ? pl.id : "";
   partyEmit(sim, "banner", pl ? pl.x : 0, (pl ? pl.y : 1.4) + 1.5,
             pl ? pl.z : 0, text, color || "#ffc312", pl ? pl.id : "");
+}
+/* structured public record of the last play, shown on the
+   table (seat bubble + centre tray) instead of only in text */
+function tableAct(sim, pl, action){
+  action.pid = pl ? pl.id : "";
+  action.seq = ++sim.actSeq;
+  sim.lastAction = action;
 }
 function tableFinish(sim, winnerId, text){
   if(sim.over) return;
@@ -29331,6 +30274,7 @@ function tableBaseSim(kind, seed){
     winnerId: null, winnerSide: null, eventSeq: 0, events: [],
     onEvent: null, rng: rng, phase: "start", phaseT: 10,
     round: 1, turnIdx: 0, botT: 1, lastLog: "",
+    lastAction: null, lastActorId: "", actSeq: 0,
     players: room.players.map(function(p, i){
       var pl = partyPlayerBase(p, i, rng);
       pl.points = 0; pl.money = 0;
@@ -29412,6 +30356,7 @@ function athleteDraftPick(sim, pl, uid){
   if(!card) return false;
   sim.pool = sim.pool.filter(function(c){ return c.uid !== uid; });
   pl.team.push({uid: card.uid, type: card.type, used: false});
+  tableAct(sim, pl, {kind: "draft", athleteType: card.type});
   tableEmit(sim, "🏅 " + pl.name + " 选了 " +
             ATHLETES[card.type].icon + " " + ATHLETES[card.type].name +
             "（" + ATHLETES[card.type].desc + "）", pl.color, pl);
@@ -29429,6 +30374,7 @@ function athleteStartPick(sim, race){
   sim.round = race;
   sim.phase = "pick";
   sim.phaseT = 16;
+  sim.lastAction = null;
   sim.picks = {};
   sim.finishedOrder = [];
   sim.players.forEach(function(pl){
@@ -29527,6 +30473,9 @@ function athleteRoll(sim, pl){
     }
     text += "，冲线！" + (place === 1 ? "🥇 金牌 +" + medal + " 分" :
             place === 2 ? "🥈 银牌 +" + medal + " 分" : "");
+    tableAct(sim, pl, {kind: "roll", die: die, move: move,
+      pos: pl.pos, athleteType: type, medal: medal,
+      note: notes.join("；")});
     tableEmit(sim, text, pl.color, pl);
     tableSyncPositions(sim);
     athleteAfterTurn(sim);
@@ -29568,6 +30517,9 @@ function athleteRoll(sim, pl){
       }
     });
   }
+  tableAct(sim, pl, {kind: "roll", die: die, move: move,
+    pos: pl.pos, athleteType: type, medal: 0,
+    note: notes.join("；")});
   tableEmit(sim, text, pl.color, pl);
   tableSyncPositions(sim);
   athleteAfterTurn(sim);
@@ -29653,6 +30605,7 @@ function vegasStartRound(sim, round){
     return {num: num, prizes: [big, small], counts: {}};
   });
   sim.payoutLog = [];
+  sim.lastAction = null;
   var dice = sim.players.length <= 3 ? 8 : 6;
   sim.players.forEach(function(pl){
     pl.diceLeft = dice; pl.roll = [];
@@ -29677,6 +30630,7 @@ function vegasPlace(sim, pl, face){
   var casino = sim.casinos[face - 1];
   casino.counts[pl.id] = (casino.counts[pl.id] || 0) + count;
   pl.diceLeft -= count;
+  tableAct(sim, pl, {kind: "place", face: face, count: count});
   pl.roll = [];
   tableEmit(sim, "🎲 " + pl.name + " 把 " + count + " 颗 " + face +
             " 点骰子押到 " + face + " 号场馆（头奖 " +
@@ -29836,6 +30790,7 @@ function stuckStartRound(sim, round){
   sim.round = round;
   sim.correctOrder = 0;
   sim.lastQA = null;
+  sim.lastAction = null;
   var order = tableShuffle(sim.rng,
     STUCK_CARDS.map(function(_, i){ return i; }));
   sim.players.forEach(function(pl, i){
@@ -29877,6 +30832,7 @@ function stuckAsk(sim, pl, qid){
   pl.askedQ.push(q.id);
   var answer = q.test(STUCK_CARDS[pl.secretIdx]);
   sim.lastQA = {pid: pl.id, qid: q.id, answer: answer};
+  tableAct(sim, pl, {kind: "ask", qid: q.id, answer: answer});
   sim.phase = "answer";
   sim.phaseT = 26;
   sim.botT = tableBotDelay(sim) + 0.5;
@@ -29913,6 +30869,7 @@ function stuckGuess(sim, pl, idx){
     pl.doneState = "correct";
     pl.correct++;
     sim.correctOrder++;
+    tableAct(sim, pl, {kind: "guess", idx: idx, correct: true});
     var gain = Math.max(3, 8 - (sim.correctOrder - 1) - pl.asked);
     pl.points += gain;
     tableEmit(sim, "🎉 " + pl.name + " 猜对了！额头上是 " +
@@ -29920,6 +30877,7 @@ function stuckGuess(sim, pl, idx){
               "#2ed573", pl);
   } else {
     pl.doneState = "wrong";
+    tableAct(sim, pl, {kind: "guess", idx: idx, correct: false});
     tableEmit(sim, "💥 " + pl.name + " 猜了 " +
               STUCK_CARDS[idx].icon + " " + STUCK_CARDS[idx].name +
               "，猜错出局！其实是 " + card.icon + " " + card.name,
@@ -30133,22 +31091,26 @@ function kingdomsPlay(sim, pl, cardIdx, targetId){
     kingdomsTakeCard(sim, pl, cardIdx);
     var heal = kingdomsHero(pl).skill === "medic" ? 2 : 1;
     pl.hp = Math.min(pl.maxHp, pl.hp + heal);
+    tableAct(sim, pl, {kind: "play", cardType: "peach"});
     tableEmit(sim, "🍑 " + pl.name + " 吃桃回复，体力 " + pl.hp +
               "/" + pl.maxHp, "#2ed573", pl);
   } else if(type === "draw"){
     kingdomsTakeCard(sim, pl, cardIdx);
     kingdomsDraw(sim, pl, 2);
+    tableAct(sim, pl, {kind: "play", cardType: "draw"});
     tableEmit(sim, "📜 " + pl.name + " 打开锦囊，摸了 2 张牌",
               pl.color, pl);
   } else if(type === "wine"){
     if(pl.wine) return false;
     kingdomsTakeCard(sim, pl, cardIdx);
     pl.wine = true;
+    tableAct(sim, pl, {kind: "play", cardType: "wine"});
     tableEmit(sim, "🍶 " + pl.name + " 喝下烈酒，下一斩伤害 +1！",
               "#e8860b", pl);
   } else if(type === "weapon" || type === "armor"){
     kingdomsTakeCard(sim, pl, cardIdx);
     if(type === "weapon") pl.weapon = true; else pl.armor = true;
+    tableAct(sim, pl, {kind: "play", cardType: type});
     tableEmit(sim, KINGDOM_CARDS[type].icon + " " + pl.name +
               " 装备了" + KINGDOM_CARDS[type].name, pl.color, pl);
   } else if(type === "dismantle"){
@@ -30156,6 +31118,8 @@ function kingdomsPlay(sim, pl, cardIdx, targetId){
     if(!target.hand.length && !target.weapon && !target.armor)
       return false;
     kingdomsTakeCard(sim, pl, cardIdx);
+    tableAct(sim, pl, {kind: "play", cardType: "dismantle",
+      targetId: target.id});
     if(target.hand.length){
       var at = Math.floor(sim.rng() * target.hand.length);
       var stolen = target.hand.splice(at, 1)[0];
@@ -30189,6 +31153,8 @@ function kingdomsPlay(sim, pl, cardIdx, targetId){
     if(target.role === "lord") pl.suspicion += 3;
     sim.pending = {sourceId: pl.id, targetId: target.id,
                    damage: damage};
+    tableAct(sim, pl, {kind: "play", cardType: "slash",
+      targetId: target.id, damage: damage});
     sim.phase = "response";
     sim.phaseT = 12;
     sim.botT = tableBotDelay(sim) * 0.55;
@@ -30216,6 +31182,8 @@ function kingdomsRespond(sim, pl, choice){
   });
   if(choice === "dodge" && dodgeAt >= 0){
     kingdomsTakeCard(sim, pl, dodgeAt);
+    tableAct(sim, pl, {kind: "dodge", cardType: "dodge",
+      targetId: source ? source.id : ""});
     tableEmit(sim, "💨 " + pl.name + " 出闪，躲开了这一斩！",
               "#12c2b8", pl);
   } else {
@@ -30232,12 +31200,16 @@ function kingdomsDamage(sim, source, target, damage){
     target.armorUsed = true;
     target.armor = false;
     damage -= 1;
+    tableAct(sim, target, {kind: "armor", cardType: "armor",
+      targetId: source ? source.id : ""});
     tableEmit(sim, "🪵 " + target.name + " 的木甲挡下 1 点伤害后损坏",
               "#8a6a4a", target);
     if(damage <= 0) return;
   }
   target.hp -= damage;
   if(source) source.dmg += damage;
+  tableAct(sim, source || target, {kind: "damage",
+    cardType: "slash", targetId: target.id, damage: damage});
   tableEmit(sim, "💥 " + target.name + " 受伤 " + damage +
             " 点，体力 " + Math.max(0, target.hp) + "/" +
             target.maxHp, "#ff4757", target);
@@ -30265,6 +31237,8 @@ function kingdomsDamage(sim, source, target, damage){
     target.weapon = false;
     target.armor = false;
     if(source) source.kills++;
+    tableAct(sim, target, {kind: "death", cardType: "slash",
+      targetId: source ? source.id : ""});
     var role = KINGDOM_ROLES[target.role];
     tableEmit(sim, "☠️ " + target.name + " 阵亡！身份是 " +
               role.icon + " " + role.name, "#24304d", target);
@@ -30547,6 +31521,7 @@ function tableSnapshotFor(sim, pid){
     round: sim.round,
     turnId: tableTurn(sim) ? tableTurn(sim).id : null,
     lastLog: sim.lastLog,
+    lastAction: sim.lastAction, lastActorId: sim.lastActorId,
     pool: sim.pool ? sim.pool.map(function(c){
       return {uid: c.uid, type: c.type};
     }) : [],
@@ -31132,7 +32107,7 @@ function tableSyncScene(ui, state, tNow, dt){
     if(state.turnId === pl.id && !state.over) pose.punchT = 0.16;
     var view = partyPosePlayer(ui, pose, tNow, dt, 1.95);
     view.group.visible = !pl.dead;
-    view.label.visible = true;
+    view.label.visible = false; /* seat card shows name/stats */
     var sub = "";
     if(ui.kind === "athlete")
       sub = "🏅" + (pl.points || 0) + " 分" +
@@ -31520,7 +32495,8 @@ function tableRenderBoard(ui, state){
     roundText + " · " + phaseText + '</div>' +
     '<div class="tc-sub">' + esc(state.lastLog || TABLE_DEFS[ui.kind].role) +
     "</div></div></div>";
-  html += '<div class="table-players">' + (state.players || []).map(
+  html += '<div class="table-players tp-' + ui.kind + '">' +
+    (state.players || []).map(
     function(pl){
       return tablePlayerChip(state, pl, ui.kind === "kingdoms" &&
         pl.id !== myId && !pl.dead, ui.selTargetId);
@@ -31541,6 +32517,7 @@ function makeTableGame(kind){
        '<div class="tt-shell tt-on" id="table-shell" data-tt-skin="' + ttSkin + '">' +
       '<div class="beast-stage table-stage" id="table-stage">' +
        '  <div class="tt-vignette"></div>' +
+       '  <div class="ts-layer" id="table-seats"></div>' +
       '  <div class="race-hud" id="table-hud">' + def.title + "</div>" +
       '  <div class="beast-banner" id="' + kind + '-banner">' +
            def.title + "开局！</div>" +
@@ -31564,6 +32541,7 @@ function makeTableGame(kind){
     ui.bannerUntil = Date.now() + 3600;
     ui.hudEl = $("table-hud");
     ui.boardEl = $("table-board");
+    ui.tsLayerEl = $("table-seats"); ui.tsKey = "";
     ui.boardKey = "";
     ui.selKey = "";
     ui.guessMode = false;
@@ -31572,6 +32550,13 @@ function makeTableGame(kind){
     ui.lastState = null;
     beastInitParticles(ui);
     tableUI = ui;
+    ui.tsPick = function(pid){
+      if(ui.dead || kind !== "kingdoms") return;
+      ui.selTargetId = pid;
+      ui.boardKey = "";
+      beastSfx("click");
+      if(ui.lastState) tableRenderBoard(ui, ui.lastState);
+    };
      ui.setTabletop(true);
     $("score-label").textContent = def.scoreLabel;
     $("score-unit").textContent = def.scoreUnit;
@@ -31685,7 +32670,8 @@ function makeTableGame(kind){
       emptyState: function(){
         return {kind: kind, t: 0, over: false, winnerId: null,
                 phase: "start", phaseT: 0, round: 1, turnId: null,
-                lastLog: "开局中…", pool: [], picksDone: 0,
+                lastLog: "开局中…", lastAction: null,
+                lastActorId: "", pool: [], picksDone: 0,
                 casinos: [], payoutLog: [], lastQA: null,
                 pending: null, deckCount: 0, myPick: null,
                 myEliminated: [], myHand: [], myRole: "",
@@ -31695,6 +32681,7 @@ function makeTableGame(kind){
         ui.lastState = state;
         tableSyncScene(ui, state, tNow, dt);
         tableRenderBoard(ui, state);
+        tsRenderSeats(ui, kind, state);
       },
       status: updateStatus,
       broadcastSnap: function(sim){
