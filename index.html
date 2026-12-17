@@ -3120,6 +3120,52 @@ body::after{
   .podium .crown,.map-node.selected .tile{animation:none}
   #hit-flash{display:none}
 }
+
+/* ===== 续航第三轮：浮层遮挡 / 排名 / 横幅 / 反馈 ===== */
+/* toast 不再盖住顶部工具栏，也不再拦截点击 */
+#toast{top:calc(66px + env(safe-area-inset-top,0px));pointer-events:none;
+  max-width:calc(100vw - 24px);z-index:65}
+#pause-chip{pointer-events:none}
+.score-line{gap:10px}
+#timer-text{font-family:"Baloo 2",sans-serif;font-weight:800;color:var(--muted);
+  font-size:15px;white-space:nowrap}
+#timer-text.low{color:#ff4757}
+#my-score{display:inline-block}
+#my-score.pop{animation:scorePop .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes scorePop{0%{transform:scale(1.28)}100%{transform:scale(1)}}
+@media(orientation:portrait) and (max-width:760px){
+  /* 所有屏（首页/大厅/结算/游戏中）工具栏都收紧，320px 宽也不出屏 */
+  #btn-exit,#btn-orient,#btn-fullscreen,#btn-sound{
+    top:calc(8px + env(safe-area-inset-top,0px));
+    padding:6px 10px;font-size:13px;min-height:38px}
+  #btn-exit{left:8px}
+  #btn-fullscreen{right:8px}
+  #btn-orient{right:92px}
+  #btn-sound{right:166px;padding:6px 9px}
+  .wrap{padding-top:60px;padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.in-game .wrap{padding-top:52px;padding-bottom:6px}
+  #chat-fab{width:52px;height:52px;font-size:13px;right:10px;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.in-game #chat-fab{width:48px;height:48px;right:8px;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* 横幅长提示换行两行，不再省略号截断关键规则 */
+  body.in-game .beast-banner{white-space:normal;line-height:1.3;
+    border-radius:18px;max-width:96%;padding:6px 12px}
+  /* 排名三列两行：6 人全看得见，不再第三行被裁 */
+  body.in-game .standings{grid-template-columns:1fr 1fr 1fr;gap:3px 8px;
+    max-height:56px;padding-right:54px}
+  body.in-game .stand-row{font-size:11.5px;gap:4px}
+  body.in-game .stand-row .avatar{width:19px;height:19px;border-radius:6px}
+  body.in-game .stand-row .sname{max-width:44px;font-size:11.5px}
+  body.in-game .stand-val{min-width:38px!important;font-size:11.5px}
+  body.in-game .score-line .big{font-size:22px}
+  #timer-text{font-size:13.5px}
+  /* 桌游板内部滚动不带动整页、不被舞台 touch-action 吞掉 */
+  body.in-game #game-area .table-board,body.in-game #game-area .gem-board,
+  body.in-game #game-area .quest-board{touch-action:pan-y;overscroll-behavior:contain}
+  body.in-game .tt-shell.tt-on .bluff-hand{max-width:96vw}
+}
+@media(prefers-reduced-motion:reduce){#my-score.pop{animation:none}}
 </style>
 
 </head>
@@ -3207,6 +3253,7 @@ body::after{
       <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
       <div class="score-line">
         <span class="unit" id="score-label">我的成绩</span>
+        <span id="timer-text"></span>
         <span><span class="big" id="my-score">0</span> <span class="unit" id="score-unit"></span></span>
       </div>
       <div id="game-area"></div>
@@ -5688,10 +5735,13 @@ function beginRound(gameId, seed){
         " 追赶中：本局名次分额外 +2（夺冠 +3）！ " : "")
     + g.desc;
   $("score-label").textContent = "我的成绩";
-  $("score-unit").textContent = g.unit;
+  $("score-unit").textContent =
+    ["slap","fish","liar","elevator","dodge","gem","rules","paparazzi"]
+      .indexOf(g.id) >= 0 ? g.unit : "";
   $("my-score").textContent = "0";
   $("timer-fill").style.width = "100%";
   $("timer-fill").classList.remove("low");
+  $("timer-text").textContent = ""; $("timer-text").classList.remove("low");
   $("game-area").innerHTML = "";
   showScreen("game");
   renderStandings();
@@ -5719,9 +5769,39 @@ function beginRound(gameId, seed){
     }
   }, 850);
 }
+function scoreDisplay(g, v){
+  if(!g) return String(v);
+  if(g.id === "beast") return "\u2764\uFE0F\u00D7" + Math.floor(v / 1000);
+  if(g.id === "race") return v >= 400000 ? "\uD83C\uDFC1" :
+    Math.min(100, Math.floor(v / ((typeof raceBuildCourse === "function") ? raceBuildCourse().length : 836) * 100)) + "%";
+  if(g.id === "turf") return v + " \u683C";
+  if(g.id === "fish" || g.id === "paparazzi") return Math.floor(v / 100);
+  if(g.id === "hide" && typeof hideDecode === "function")
+    return "\u2764\uFE0F\u00D7" + hideDecode(v).hearts;
+  if(g.id === "rules") return Math.floor(v / 100);
+  if(g.id === "liar") return v - 1000;
+  if(g.id === "elevator" && typeof elevDecode === "function")
+    return elevDecode(v).score;
+  if(g.id === "dodge" && typeof dodgeDecode === "function")
+    return dodgeDecode(v).score;
+  if(g.id === "bluff" && typeof bluffDecode === "function")
+    return bluffDecode(v).alive ? "\uD83E\uDD64\u00D7" + bluffDecode(v).cups : "\uD83D\uDC80";
+  if(g.id === "gem" && typeof gemDecode === "function")
+    return gemDecode(v).prestige;
+  if(g.id === "quest" && typeof questDecode === "function")
+    return questDecode(v).label;
+  if(["athlete","vegas","stuck","kingdoms"].indexOf(g.id) >= 0 &&
+     typeof tableStandLabel === "function") return tableStandLabel(g.id, v);
+  return v;
+}
 function setScore(v){
+  var prev = currentScore;
   currentScore = Math.max(0, Math.round(v));
-  $("my-score").textContent = currentScore;
+  var el = $("my-score");
+  el.textContent = scoreDisplay(currentGame, currentScore);
+  if(currentScore !== prev){
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  }
   liveValues[myId] = currentScore;
   renderStandings();
   if(isHost) broadcastLive();
@@ -5774,6 +5854,10 @@ function runGame(g, seed){
     var left = 1 - (Date.now()-roundT0)/g.dur;
     $("timer-fill").style.width = Math.max(0, left*100) + "%";
     $("timer-fill").classList.toggle("low", left > 0 && left * g.dur < 10000);
+    var tt = $("timer-text"), secs = Math.max(0, Math.ceil(left * g.dur / 1000));
+    tt.textContent = secs >= 60 ? Math.floor(secs / 60) + ":" +
+      ("0" + (secs % 60)).slice(-2) : secs + " 秒";
+    tt.classList.toggle("low", secs <= 10 && secs > 0);
     if(left <= 0) finishLocal();
   }, 100);
   liveIv = setInterval(function(){
@@ -5792,7 +5876,7 @@ function finishLocal(){
   $("timer-fill").style.width = "0%";
   $("game-area").innerHTML = '<div class="panel" style="text-align:center;margin-top:0">'
     + '<div class="game-art" style="width:110px;height:110px;font-size:62px;margin:0 auto;'+gameArtStyle(currentGame)+'">'+gameIcon(currentGame)+'</div>'
-    + '<h2 style="margin:10px 0 4px">成绩 '+currentScore+' '+currentGame.unit+'</h2>'
+    + '<h2 style="margin:10px 0 4px">成绩 '+scoreDisplay(currentGame, currentScore)+(['slap','fish','liar','elevator','dodge','gem','rules','paparazzi'].indexOf(currentGame.id)>=0?' '+currentGame.unit:'')+'</h2>'
     + '<p class="hint" style="margin:0">等其他玩家完成…想退出点左上角「退出」。</p></div>';
   buzz(120);
   if(typeof beastSfx === "function") beastSfx("pop");
@@ -6569,7 +6653,7 @@ function beastNewFighter(p, i, n, rng){
     : [{x:-7.5, z:-9.5}, {x:7.5, z:-9.5}, {x:-7.5, z:9.5}, {x:7.5, z:9.5}];
   var s = spots[i % spots.length];
   var aiLv = (room && room.aiLevel) || "normal";
-  var aiSkill = aiLv === "easy" ? 0.29 + rng() * 0.15
+  var aiSkill = aiLv === "easy" ? 0.25 + rng() * 0.13
               : aiLv === "hard" ? 1.02 + rng() * 0.22
               : 0.53 + rng() * 0.22;
   return {
@@ -9723,7 +9807,7 @@ function slapWindupDur(sim, fast){
     + (SLAP.WINDUP_END - SLAP.WINDUP_START) * slapPace(sim);
   /* warm-up: the first two slaps of a duel are slow reads so a
      new defender gets to actually play before the pace bites */
-  if(sim.slapCount < 2) d *= 1.45;
+  if(sim.slapCount <= 2) d *= 1.45;
   return fast ? d * 0.68 : d;
 }
 function slapNextFast(sim){ return (sim.slapCount + 1) % 3 === 0; }
@@ -9824,6 +9908,9 @@ function slapDoAct(sim, id, act){
       var fast = slapNextFast(sim);
       sim.slapCount++;
       var dur = slapWindupDur(sim, fast);
+      var def0 = slapPlayer(sim, sim.defenderId);
+      if(pl.bot && def0 && !def0.bot)
+        dur *= sim.aiLevel === "easy" ? 1.28 : sim.aiLevel === "hard" ? 1.05 : 1.16;
       sim.windup = {hand: hand, t: dur, total: dur, feint: false, fast: fast};
       sim.lastHand = hand;
       var def = slapPlayer(sim, sim.defenderId);
@@ -24913,7 +25000,7 @@ function dodgeBotThink(sim, pl){
   if(pl.botObs !== obs.idx){
     pl.botObs = obs.idx;
     var lv = (room && room.aiLevel) || "normal";
-    var missBase = lv === "easy" ? 0.17 : (lv === "hard" ? 0.05 : 0.095);
+    var missBase = lv === "easy" ? 0.20 : (lv === "hard" ? 0.05 : 0.11);
     var miss = missBase + dodgePhase(sim.t) * 0.012 +
       (obs.kind === "feint" ? 0.030 : obs.kind === "boost" ? 0.020 :
        obs.kind === "duo" ? 0.014 : obs.kind === "sway" ? 0.012 : 0);
@@ -25467,7 +25554,7 @@ function dodgeCreateScene(stage, seed, nFloors){
     hemiSky: 0xeaf7ff, hemiGround: 0x6fbf6a, hemiI: 1.38,
     sunColor: 0xfff2d0, sunI: 2.3, shadowBox: 17
   });
-  ui.viewScale = 1.45; /* 竖屏角色放大一档 */
+  ui.viewScale = 1.55; /* 竖屏角色放大一档 */
   ui.nFloors = nFloors;
   ui.obsViews = {};
   ui.dashes = [];
