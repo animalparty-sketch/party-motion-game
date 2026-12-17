@@ -435,7 +435,7 @@ body{
 .map-node.selected .star-badge{opacity:1;transform:scale(1) rotate(12deg);animation:star-bob 1s ease-in-out infinite alternate}
 .map-node.selected .nname{background:var(--yellow)}
 .map-node:disabled{cursor:default;opacity:1}
-@keyframes star-bob{from{margin-top:0}to{margin-top:-6px}}
+@keyframes star-bob{from{translate:0 0}to{translate:0 -6px}}
 .map-info{
   display:flex;align-items:center;gap:14px;margin-top:14px;background:#eaf7ff;
   border:3px solid var(--line);border-radius:20px;padding:13px 16px;
@@ -1567,7 +1567,7 @@ body.pseudo-fs #chat-drawer{
 .elev-fig.golden .a-sparkle{opacity:1;animation:elevSparkle 1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes elevSparkle{from{transform:scale(.6) rotate(0deg);opacity:.5}to{transform:scale(1.25) rotate(35deg);opacity:1}}
 .elev-fig.hop{animation:elevHop .45s cubic-bezier(.3,1.5,.5,1)}
-@keyframes elevHop{0%{margin-bottom:0}35%{margin-bottom:16px}100%{margin-bottom:0}}
+@keyframes elevHop{0%{translate:0 0}35%{translate:0 -16px}100%{translate:0 0}}
 .elev-fig.boarded{opacity:0;transform:translateX(-50%) scale(.35) translateY(26px) !important;transition:opacity .3s,transform .3s}
 .elev-fig.sad .a-head{transform:rotate(9deg) translateY(5px)}
 .elev-fig.sad .a-ear{animation:none}
@@ -1576,7 +1576,7 @@ body.pseudo-fs #chat-drawer{
 .elev-fig.sad .a-mouth-n{transform:scaleY(-1)}
 .elev-fig.sad .a-blush{opacity:.15}
 .elev-fig.bonk{animation:elevBonk .5s cubic-bezier(.3,1.8,.5,1)}
-@keyframes elevBonk{0%{margin-left:-44px}30%{margin-left:-30px}55%{margin-left:-52px}75%{margin-left:-38px}100%{margin-left:-44px}}
+@keyframes elevBonk{0%{translate:0 0}30%{translate:14px 0}55%{translate:-8px 0}75%{translate:6px 0}100%{translate:0 0}}
 .elev-fig .a-bonk-stars{opacity:0}
 .elev-fig.bonk .a-bonk-stars{opacity:1}
 .elev-fig .a-alert{opacity:0;transform-box:fill-box;transform-origin:center}
@@ -1626,7 +1626,7 @@ body.pseudo-fs #chat-drawer{
 .elev-door-r{right:26.5%;border-radius:0 8px 8px 0}
 .elev-door.gold{box-shadow:inset 0 0 0 3px #ffd32a,0 0 26px rgba(255,211,42,.95)}
 .elev-door.jam{animation:elevJam .14s linear infinite}
-@keyframes elevJam{0%{margin-left:0}50%{margin-left:2px}100%{margin-left:0}}
+@keyframes elevJam{0%{translate:0 0}50%{translate:2px 0}100%{translate:0 0}}
 .elev-seam-glow{position:absolute;left:50%;top:4.5%;height:82%;width:3px;transform:translateX(-50%);z-index:9;background:rgba(255,240,190,.0);transition:background .15s;pointer-events:none}
 .elev-seam-glow.on{background:rgba(255,240,190,.85);box-shadow:0 0 14px rgba(255,240,190,.9)}
 .elev-repair{position:absolute;inset:0;z-index:12;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;
@@ -2159,7 +2159,7 @@ button.ts-seat:active{transform:translate(-50%,-50%) scale(.97)}
   background:var(--tt-accent);color:#1c1440;border:2.5px solid var(--tt-ink);
   border-radius:99px;font-size:12px;font-weight:900;padding:1px 10px;white-space:nowrap;z-index:5;
   box-shadow:0 4px 0 rgba(0,0,0,.35);animation:tsTurnBob 1s ease-in-out infinite alternate}
-@keyframes tsTurnBob{from{margin-top:0}to{margin-top:-4px}}
+@keyframes tsTurnBob{from{translate:0 0}to{translate:0 -4px}}
 .ts-stats{font-size:12.5px;font-weight:900;line-height:1.35;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;color:var(--tt-glow)}
 .ts-seat.sel .ts-stats{color:#5a4300}
@@ -3251,6 +3251,17 @@ body.in-game input,body.in-game textarea{
 img.img-broken{display:none!important}
 button:focus-visible,input:focus-visible{
   outline:3px solid #ffc312;outline-offset:2px}
+/* 续航第九轮·保流畅：毛玻璃压在移动的 3D 画布上每帧都要重模糊，
+   手机上关掉（底色本就近不透明，观感几乎不变）；地图滚出屏幕后
+   暂停其全部动画 */
+@media(pointer:coarse){
+  .beast-banner,.beast-hud,.race-hud,.countdown,.map-flag,.map-region{
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .beast-joy{backdrop-filter:none;-webkit-backdrop-filter:none;
+    background:radial-gradient(circle,rgba(255,255,255,.36),rgba(255,255,255,.6))}
+  .countdown{background:radial-gradient(ellipse at 50% 38%,rgba(70,150,220,.64),rgba(24,40,90,.88))}
+}
+#home-games.anim-paused,#home-games.anim-paused *{animation-play-state:paused!important}
 </style>
 
 </head>
@@ -3262,7 +3273,7 @@ button:focus-visible,input:focus-visible{
     <div class="hero">
       <h1>动物派对<span class="hl">大冒险！</span></h1>
       <p>🐼 熊猫 · 🐰 兔子 · 🦊 狐狸 · 🐧 企鹅 · 🐱 小猫 · 🐶 柴犬 — 2–6 人同台竞技</p>
-      <figure class="hero-keyart"><img src="data:stripped" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
+      <figure class="hero-keyart"><img src="data:stripped" width="1280" height="720" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
       <div class="hero-animals" id="hero-animals"></div>
     </div>
 
@@ -3662,6 +3673,7 @@ function showScreen(name){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
   document.body.classList.toggle("in-game", name === "game");
+  if(typeof qualityWatchdogSync === "function") qualityWatchdogSync();
   if(typeof wakeLockSync === "function") wakeLockSync(name);
   if(typeof updateNetChip === "function") updateNetChip();
   updateLandscapeClass();
@@ -4515,6 +4527,8 @@ function ensureThreeLib(cb){
 }
 function preloadThreeIdle(){
   if(typeof THREE !== "undefined" || threeWaiters) return;
+  var conn = navigator.connection;
+  if(conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
   var go = function(){ ensureThreeLib(function(){}); };
   if(window.requestIdleCallback) requestIdleCallback(go, {timeout: 1200});
   else setTimeout(go, 400);
@@ -4547,48 +4561,84 @@ function wakeLockSync(screen){
    frame-time watchdog steps it down further if play is not smooth ---- */
 var activeRenderers = [], qualityStep = 0, qualityToastShown = false;
 var QUALITY_SCALES = [1, 0.82, 0.68, 0.55];
-function initialPixelRatio(){
+/* device tier drives pixel ratio, antialias and shadow cost together:
+   a 2048 PCFSoft shadow map + MSAA is the usual phone frame-killer */
+function deviceTier(){
   var mem = navigator.deviceMemory || 8;
   var cores = navigator.hardwareConcurrency || 8;
-  var cap = (mem <= 2 || cores <= 4) ? 1.15 : (mem <= 4 ? 1.35 : 1.6);
+  if(mem <= 2 || cores <= 4) return 0;               /* weak */
+  if(mem <= 4 || ((window.devicePixelRatio || 1) >= 2.5 && cores <= 6)) return 1;
+  return 2;                                          /* strong */
+}
+function initialPixelRatio(){
+  var cap = [1.15, 1.35, 1.6][deviceTier()];
   return Math.min(cap, window.devicePixelRatio || 1);
+}
+function threeRendererOpts(){
+  return {antialias: deviceTier() > 0, powerPreference: "high-performance"};
+}
+function shadowMapSize(){
+  var size = [512, 1024, 2048][deviceTier()];
+  if(qualityStep >= 2) size = Math.min(size, 512);
+  else if(qualityStep === 1) size = Math.min(size, 1024);
+  return size;
+}
+function shadowMapType(){
+  return deviceTier() === 0 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 }
 function registerRenderer(r){
   r.setPixelRatio(Math.max(0.6, initialPixelRatio() * QUALITY_SCALES[qualityStep]));
+  activeRenderers = activeRenderers.filter(function(x){
+    return x.domElement && x.domElement.isConnected;
+  });
   activeRenderers.push(r);
 }
-(function qualityWatchdog(){
-  var last = 0, frames = 0, total = 0;
-  function tick(t){
-    requestAnimationFrame(tick);
-    if(!document.body.classList.contains("in-game")){ last = 0; frames = 0; total = 0; return; }
-    if(last){
-      var dt = t - last;
-      if(dt > 0 && dt < 100){ frames++; total += dt; }
-    }
-    last = t;
-    if(frames >= 110){
-      var avg = total / frames;
-      frames = 0; total = 0;
-      if(avg > 25 && qualityStep < QUALITY_SCALES.length - 1){
-        qualityStep++;
-        activeRenderers = activeRenderers.filter(function(r){
-          return r.domElement && r.domElement.isConnected;
-        });
-        activeRenderers.forEach(function(r){
-          try{
-            r.setPixelRatio(Math.max(0.6, initialPixelRatio() * QUALITY_SCALES[qualityStep]));
-            r.setSize(r.domElement.clientWidth || 300, r.domElement.clientHeight || 200, false);
-          }catch(e){}
-        });
-        if(!qualityToastShown){
-          qualityToastShown = true;
-          toast("🐢 检测到有点卡，已自动降低画质保流畅");
-        }
-      }
-    }
+/* watchdog only burns rAF while a game is actually on screen;
+   severe jank drops two steps at once instead of crawling down */
+var qwRaf = 0, qwLast = 0, qwFrames = 0, qwTotal = 0;
+function qualityWatchdogSync(){
+  var want = document.body.classList.contains("in-game") &&
+             document.visibilityState === "visible" &&
+             qualityStep < QUALITY_SCALES.length - 1;
+  if(want && !qwRaf){ qwLast = 0; qwFrames = 0; qwTotal = 0; qwRaf = requestAnimationFrame(qwTick); }
+  else if(!want && qwRaf){ cancelAnimationFrame(qwRaf); qwRaf = 0; }
+}
+function qwTick(t){
+  qwRaf = requestAnimationFrame(qwTick);
+  if(qwLast){
+    var dt = t - qwLast;
+    if(dt > 0 && dt < 100){ qwFrames++; qwTotal += dt; }
   }
-  requestAnimationFrame(tick);
+  qwLast = t;
+  if(qwFrames < 90) return;
+  var avg = qwTotal / qwFrames;
+  qwFrames = 0; qwTotal = 0;
+  if(avg <= 25) return;
+  qualityStep = Math.min(QUALITY_SCALES.length - 1,
+                         qualityStep + (avg > 42 ? 2 : 1));
+  activeRenderers = activeRenderers.filter(function(r){
+    return r.domElement && r.domElement.isConnected;
+  });
+  activeRenderers.forEach(function(r){
+    try{
+      r.setPixelRatio(Math.max(0.6, initialPixelRatio() * QUALITY_SCALES[qualityStep]));
+      r.setSize(r.domElement.clientWidth || 300, r.domElement.clientHeight || 200, false);
+    }catch(e){}
+  });
+  if(!qualityToastShown){
+    qualityToastShown = true;
+    toast("🐢 检测到有点卡，已自动降低画质保流畅");
+  }
+  qualityWatchdogSync(); /* stops itself once fully degraded */
+}
+document.addEventListener("visibilitychange", qualityWatchdogSync);
+/* home map: pause its ~40 looping animations while scrolled away */
+(function(){
+  var map = document.getElementById("home-games");
+  if(!map || !window.IntersectionObserver) return;
+  new IntersectionObserver(function(es){
+    map.classList.toggle("anim-paused", !es[0].isIntersecting);
+  }, {rootMargin: "120px"}).observe(map);
 })();
 /* Transient signaling failures (server-error / socket-error / network)
    are common on mobile networks: retry quietly instead of failing once. */
@@ -9303,10 +9353,10 @@ function beastBuildPropMesh(pr){
 }
 function beastCreateScene(stage, opts){
   opts = opts || {};
-  var renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
+  var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = shadowMapType();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.14;
@@ -9409,7 +9459,7 @@ function beastCreateScene(stage, opts){
   var sun = new THREE.DirectionalLight(0xfff3d6, 2.35);
   sun.position.set(15, 27, 11);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadowMapSize(), shadowMapSize());
   sun.shadow.camera.left = -21; sun.shadow.camera.right = 21;
   sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
   sun.shadow.camera.near = 4; sun.shadow.camera.far = 70;
@@ -12996,10 +13046,10 @@ function raceTextSprite(text, bg){
 }
 function raceCreateScene(stage){
   var course = raceBuildCourse();
-  var renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
+  var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = shadowMapType();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -13033,7 +13083,7 @@ function raceCreateScene(stage){
   scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x5da85a, 1.05));
   var sun = new THREE.DirectionalLight(0xfff3d6, 2.3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadowMapSize(), shadowMapSize());
   sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
   sun.shadow.camera.top = 26; sun.shadow.camera.bottom = -26;
   sun.shadow.camera.near = 2; sun.shadow.camera.far = 90;
@@ -14860,11 +14910,10 @@ function turfApplyEvent(ev){
 
 /* ---------------- 3D scene ---------------- */
 function turfCreateScene(stage){
-  var renderer = new THREE.WebGLRenderer(
-    {antialias: true, powerPreference: "high-performance"});
+  var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = shadowMapType();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -14898,7 +14947,7 @@ function turfCreateScene(stage){
   scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x5da85a, 1.05));
   var sun = new THREE.DirectionalLight(0xfff3d6, 2.3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadowMapSize(), shadowMapSize());
   sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
   sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
   sun.shadow.camera.near = 2; sun.shadow.camera.far = 90;
@@ -16634,11 +16683,10 @@ function fishSpotLabel(view, spot, state){
   view.labelTex.needsUpdate = true;
 }
 function fishCreateScene(stage){
-  var renderer = new THREE.WebGLRenderer(
-    {antialias: true, powerPreference: "high-performance"});
+  var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = shadowMapType();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -16672,7 +16720,7 @@ function fishCreateScene(stage){
   scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x3d8a6a, 1.05));
   var sun = new THREE.DirectionalLight(0xfff3d6, 2.3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadowMapSize(), shadowMapSize());
   sun.shadow.camera.left = -21; sun.shadow.camera.right = 21;
   sun.shadow.camera.top = 21; sun.shadow.camera.bottom = -21;
   sun.shadow.camera.near = 2; sun.shadow.camera.far = 95;
@@ -19516,11 +19564,10 @@ function hideStripeTexture(colorA, colorB){
   });
 }
 function hideCreateScene(stage){
-  var renderer = new THREE.WebGLRenderer(
-    {antialias: true, powerPreference: "high-performance"});
+  var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = shadowMapType();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -19553,7 +19600,7 @@ function hideCreateScene(stage){
   scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x8a9a6a, 1.05));
   var sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadowMapSize(), shadowMapSize());
   sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
   sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
   sun.shadow.camera.near = 2; sun.shadow.camera.far = 90;
@@ -20253,11 +20300,10 @@ function partySkyDome(scene, top, mid, low){
 }
 function partyScene(stage, opts){
   opts = opts || {};
-  var renderer = new THREE.WebGLRenderer(
-    {antialias: true, powerPreference: "high-performance"});
+  var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = shadowMapType();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = opts.exposure || 1.12;
@@ -20273,7 +20319,7 @@ function partyScene(stage, opts){
   var sun = new THREE.DirectionalLight(
     opts.sunColor || 0xfff3d6, opts.sunI === undefined ? 2.3 : opts.sunI);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadowMapSize(), shadowMapSize());
   var sb = opts.shadowBox || 20;
   sun.shadow.camera.left = -sb; sun.shadow.camera.right = sb;
   sun.shadow.camera.top = sb; sun.shadow.camera.bottom = -sb;
