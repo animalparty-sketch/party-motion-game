@@ -3605,10 +3605,24 @@ var unread = 0, chatOpen = false;
    sheet freezes the whole round instead of letting AI run away. */
 var gamePaused = false, pauseStartedAt = 0, pauseSpans = [], pauseHolders = {};
 var pauseUsed = {}, pauseLastTrigger = {}, pauseCapIv = null;
+var pauseForced = {};   /* holders exempt from the cap (solo background pause) */
+var pauseChipText = null;
 var PAUSE_CAP_MS = 20000;   /* per player per round (M7) */
 var roundT0 = 0, roundEndsAt = 0;
 var sfxMuted = false;
 var careerRecorded = false;
+
+/* device prefs (name / sound / last mode): same guarded localStorage
+   pattern as career stats, so private mode just means session-only */
+var PREFS_KEY = "animalPartyPrefsV1";
+var prefs = {};
+try{ prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {}; }catch(e){ prefs = {}; }
+function savePrefs(){
+  try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){}
+}
+if(typeof prefs.name === "string" && prefs.name) myName = prefs.name.slice(0, 8);
+if(prefs.muted) sfxMuted = true;
+if(prefs.mode === "all" || GAME_IDS.indexOf(prefs.mode) >= 0) preselectMode = prefs.mode;
 
 $("name-input").value = myName;
 (function(){
@@ -3802,8 +3816,10 @@ document.addEventListener("pointerdown", function(e){
     beastSfx("click");
 }, true);
 document.addEventListener("keydown", unlockAudio, true);
+$("btn-sound").textContent = sfxMuted ? "🔇" : "🔊";
 $("btn-sound").addEventListener("click", function(){
   sfxMuted = !sfxMuted;
+  prefs.muted = sfxMuted; savePrefs();
   $("btn-sound").textContent = sfxMuted ? "🔇" : "🔊";
   toast(sfxMuted ? "音效已关" : "音效已开");
   if(!sfxMuted && typeof beastSfx === "function") beastSfx("go");
@@ -3823,7 +3839,7 @@ function setGamePaused(on){
     pauseStartedAt = Date.now();
     clearTimeout(roundTimer);   /* rescheduled on resume */
     if(chip){
-      chip.textContent = "⏸ 已暂停（有人打开了退出菜单）";
+      chip.textContent = pauseChipText || "⏸ 已暂停（有人打开了退出菜单或切到后台）";
       chip.classList.remove("hidden");
     }
   } else {
@@ -3862,6 +3878,7 @@ function refreshPauseHolders(){
     pauseCapIv = setInterval(function(){
       var now = Date.now(), changed = false;
       Object.keys(pauseHolders).forEach(function(id){
+        if(pauseForced[id]) return;
         if((pauseUsed[id]||0) + (now - pauseHolders[id]) >= PAUSE_CAP_MS){
           pauseUsed[id] = PAUSE_CAP_MS;
           delete pauseHolders[id];
@@ -3882,8 +3899,14 @@ function refreshPauseHolders(){
   }
 }
 /* host-side pause gate: 20s cumulative cap + 10s re-trigger lockout */
-function hostPauseRequest(id, on){
+function hostPauseRequest(id, on, force){
   var now = Date.now();
+  if(on && force){
+    if(!pauseHolders[id]) pauseHolders[id] = now;
+    pauseForced[id] = 1;
+    refreshPauseHolders();
+    return;
+  }
   if(on){
     if(pauseHolders[id]) return;
     if((pauseUsed[id]||0) >= PAUSE_CAP_MS ||
@@ -3902,16 +3925,18 @@ function hostPauseRequest(id, on){
     pauseLastTrigger[id] = now;
     pauseHolders[id] = now;
   } else if(pauseHolders[id]){
-    pauseUsed[id] = (pauseUsed[id]||0) + (now - pauseHolders[id]);
+    if(!pauseForced[id])
+      pauseUsed[id] = (pauseUsed[id]||0) + (now - pauseHolders[id]);
     delete pauseHolders[id];
+    delete pauseForced[id];
   }
   refreshPauseHolders();
 }
 /* local player opened/closed the exit sheet */
-function requestPause(on){
+function requestPause(on, force){
   if(!room || room.phase !== "playing") return;
   if(isHost){
-    hostPauseRequest(myId, on);
+    hostPauseRequest(myId, on, force);
   } else if(hostConn && hostConn.open){
     hostConn.send({type:"pauseReq", on:!!on});
     setGamePaused(on);   /* freeze locally right away, host confirms */
@@ -3919,6 +3944,8 @@ function requestPause(on){
 }
 function clearAllPauses(){
   pauseHolders = {};
+  pauseForced = {};
+  pauseChipText = null;
   clearInterval(pauseCapIv); pauseCapIv = null;
   setGamePaused(false);
 }
@@ -4189,6 +4216,7 @@ function renderHomeGames(){
   Array.prototype.forEach.call($("home-games").querySelectorAll(".map-node"),function(el){
     el.addEventListener("click",function(){
       preselectMode = (preselectMode===el.dataset.game) ? "all" : el.dataset.game;
+      prefs.mode = preselectMode; savePrefs();
       if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[preselectMode]) preloadThreeIdle();
       renderHomeGames();
       toast(preselectMode==="all" ? "已选：大冒险（默认标准 8 关）" : "已选单项：" + gameById(preselectMode).name);
@@ -4794,9 +4822,17 @@ function allowGuestMessage(conn, msg){
   if(!playerById(conn.peer) || conns[conn.peer] !== conn) return false;
   return true;
 }
+var connToastAt = 0;
+function connLostToast(){
+  var now = Date.now();
+  if(now - connToastAt < 15000) return;
+  connToastAt = now;
+  toast("📡 连接闪断，正在自动重连…别关这个页面");
+}
 function readName(){
   myName = cleanPlayerName($("name-input").value || myName);
   $("name-input").value = myName;
+  prefs.name = myName; savePrefs();
 }
 function homeErr(msg){ $("home-err").textContent = msg || ""; }
 function setBusy(busy){
@@ -4853,7 +4889,13 @@ function createRoom(attempt, keepCode){
     });
     p.on("connection", function(conn){ setupGuestConn(conn); });
     p.on("disconnected", function(){
-      if(settled && peer === p && !p.destroyed){ try{ p.reconnect(); }catch(e){} }
+      if(settled && peer === p && !p.destroyed){
+        p.__wasDown = true; connLostToast();
+        try{ p.reconnect(); }catch(e){}
+      }
+    });
+    p.on("open", function(){
+      if(p.__wasDown){ p.__wasDown = false; toast("✅ 已重新连接"); }
     });
     p.on("error", function(err){
       if(!settled) retryOrFail(err);
@@ -4879,6 +4921,7 @@ function setupGuestConn(conn){
 function guestLeft(conn){
   if(pauseHolders[conn.peer]){
     delete pauseHolders[conn.peer];
+    delete pauseForced[conn.peer];
     refreshPauseHolders();
   }
   /* A superseded connection (guest retried on another channel) closing
@@ -5235,7 +5278,13 @@ function joinRoom(attempt, guestId){
       conn.on("error", function(){ if(!settled) retryOrFail({type:"network"}); });
     });
     p.on("disconnected", function(){
-      if(settled && peer === p && !p.destroyed){ try{ p.reconnect(); }catch(e){} }
+      if(settled && peer === p && !p.destroyed){
+        p.__wasDown = true; connLostToast();
+        try{ p.reconnect(); }catch(e){}
+      }
+    });
+    p.on("open", function(){
+      if(p.__wasDown){ p.__wasDown = false; toast("✅ 已重新连接"); }
     });
     p.on("error", function(err){
       if(!settled) retryOrFail(err);
@@ -5453,17 +5502,53 @@ function soloRoom(){
   }, 600);
 }
 $("btn-create").addEventListener("click", function(){ createRoom(0); });
-document.addEventListener("visibilitychange", function(){
-  if(document.visibilityState === "visible" && wakeWanted) acquireWake();
-  if(document.visibilityState === "visible" && peer && peer.disconnected && !peer.destroyed){
+/* 切后台自动暂停: a call / lock screen / app switch mid-round used to
+   let the wall-clock round timer run on, so coming back could mean the
+   round had already ended. Solo pauses are exempt from the 20s cap
+   (nobody to grief); multiplayer goes through the normal capped
+   request so one absent phone cannot freeze everyone else. */
+var bgAutoPaused = false, bgResumeTimer = null;
+function onAppHidden(){
+  if(!room || room.phase !== "playing" || gamePaused) return;
+  if(!$("exit-sheet").classList.contains("hidden")) return; /* sheet owns the pause */
+  bgAutoPaused = true;
+  pauseChipText = "⏸ 已暂停（切到后台了，回来自动继续）";
+  requestPause(true, solo);
+}
+function onAppVisible(){
+  if(wakeWanted) acquireWake();
+  if(peer && peer.disconnected && !peer.destroyed){
     try{ peer.reconnect(); }catch(e){}
   }
+  unlockAudio();
+  if(!bgAutoPaused) return;
+  bgAutoPaused = false;
+  if(!room || room.phase !== "playing") return;
+  if(!$("exit-sheet").classList.contains("hidden")) return;
+  /* short grace to re-grip the phone before the action resumes */
+  clearTimeout(bgResumeTimer);
+  bgResumeTimer = setTimeout(function(){
+    if(document.visibilityState !== "visible"){ bgAutoPaused = true; return; }
+    if(!room || room.phase !== "playing" || !gamePaused) return;
+    if(!$("exit-sheet").classList.contains("hidden")) return;
+    pauseChipText = null;
+    requestPause(false, solo);
+    toast("👋 欢迎回来，继续！");
+    if(typeof buzz === "function") buzz(40);
+  }, 700);
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "hidden") onAppHidden();
+  else onAppVisible();
 });
+window.addEventListener("pagehide", onAppHidden);
+window.addEventListener("pageshow", function(e){ if(e.persisted) onAppVisible(); });
 $("btn-join").addEventListener("click", function(){ joinRoom(0); });
 $("join-code").addEventListener("keydown", function(e){ if(e.key === "Enter") joinRoom(0); });
 $("btn-solo").addEventListener("click", soloRoom);
 $("btn-random").addEventListener("click", function(){
   preselectMode = randomGameId(null);
+  prefs.mode = preselectMode; savePrefs();
   soloRoom();
   toast("🎲 随机抽到：" + gameById(preselectMode).name);
   $("btn-start").click();
