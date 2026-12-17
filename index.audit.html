@@ -1205,8 +1205,12 @@ body.pseudo-fs #chat-drawer{
 .hide-actions .beast-btn.hide-punch{background:var(--red);color:#fff;grid-column:span 2;width:auto;height:76px;font-size:21px}
 .beast-btn.hide-emote{background:var(--yellow);color:var(--ink)}
 .beast-btn.hide-sprint{background:var(--teal);color:#06302c}
+#hide-hud{white-space:nowrap;max-width:calc(100% - 24px)}
+#hide-pulse{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 6px rgba(255,45,64,.85),inset 0 0 54px 18px rgba(255,45,64,.55);border-radius:22px}
+#hide-heart{position:absolute;left:12px;top:54px;z-index:6;pointer-events:none;background:rgba(255,255,255,.94);border:3px solid #ff2d40;color:#c62828;border-radius:99px;padding:4px 11px;font-weight:900;font-size:14px;opacity:0;transform-origin:left center}
 @media(max-width:560px){
   #hide-banner{top:68px;font-size:13px}
+  #hide-heart{top:112px;font-size:13px}
   .hide-actions{right:12px;bottom:14px;gap:8px}
   .hide-actions .beast-btn{width:60px;height:60px;font-size:15px}
   .hide-actions .beast-btn.hide-punch{height:70px;font-size:20px}
@@ -4513,8 +4517,8 @@ html,body{overflow-x:clip}
 var GAMES = [
   {id:"beast",    name:"兽人擂台", img:"data:stripped",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
    desc:"🏰 5 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕对方：每条命第一次只晕 2.2 秒，之后每次被打晕多晕 0.9 秒、最多 6 秒（狂按挣扎最多提前四成），举起人会变重变慢，转圈蓄力再甩出去飞得更远！2 分半后擂台开始缩小，3 分钟后命数领先者戴👑王冠、被打飞得更远；出局者变观众捣乱者，每 20 秒能往场内扔香蕉皮。时间到按命数→击倒数→血量排名！"},
-  {id:"hide",     name:"谁是真人", img:"data:stripped",   color:"#7c5cff", dur:185000, durText:"约 3 分钟", unit:"颗心",
-   desc:"🕵️ 谁是真人 · 一局 3 分钟：广场上二十多只熊猫长得一模一样、没有名字，真人玩家就藏在路人熊猫中间！观察谁疾跑、急转弯、尾随别人、站着发呆，贴身出拳——打中真人扣 1 颗心（2 心出局），打错路人你会被晕住并头顶 ❗ 暴露。路人熊猫很聪明：会做动作、疾跑、跟在你后面走、学你刚刚的动作甚至假出拳，还会慢慢学你们的走路习惯。2 分钟后人群散场（至少留 4 只路人）。活到最后获胜；超时按心数、击倒、命中排名——主动出击击倒 2 人比满心苟活更值钱！出局后变观众侦探：每 15 秒可标记一个嫌疑人（只有你看得见）。"},
+  {id:"hide",     name:"谁是真人", img:"data:stripped",   color:"#7c5cff", dur:95000, durText:"约 90 秒", unit:"分",
+   desc:"🕵️ 谁是真人 · 一局 90 秒：二十多只熊猫长得一模一样，真人藏在路人中间！每 20 秒刷一颗星星任务点，踩到 +12 分，路人也会慢吞吞绕路去抢；靠近真人时心跳和红圈越跳越强（不标方向），贴身试探出拳——打中真人 +20 分并扣 1 颗心（2 心出局，击倒再 +10），打错路人只短晕一下，但头顶 ❗ 暴露 2 秒。每 30 秒全场事件：冻结、跳舞或朝箭头跑，路人反应慢还会做错；你静止或匀速走太久会冒汗闪烁，必须变速转弯装路人。最后 30 秒红圈缩场把所有人挤到一起，时间到按剩余爱心（30/颗）+命中+星星总分判胜！"},
   {id:"race",     name:"糖果障碍竞速", img:"data:stripped",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
    desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——落后 25 单位以上的最后一名必拿强力道具，落后太远还会自动补给加速/翅膀（故意垫底刷不到闪电换位）。换位门只和前一名差距不大时才换位，差距太大改为向前传送。第一个冲线后其他人还有 25 秒，完赛者可每 10 秒往赛道扔香蕉皮捣乱。"},
     {id:"elevator", isNew:true, name:"最后的电梯", img:"data:stripped", color:"#5b6ee1", dur:120000, durText:"约 90 秒", unit:"分",
@@ -7289,7 +7293,7 @@ $("btn-leave-result").addEventListener("click", openExitSheet);
 /* 一句话操作提示：倒计时先看这个，规则长文慢慢读 */
 var GAME_TIPS = {
   beast:"🕹️ 摇杆移动 · 重拳打晕 · 举起对手转圈甩出擂台！",
-  hide:"🕵️ 混在熊猫群里观察，贴身出拳打真人，打错路人会暴露！",
+  hide:"🕵️ 90秒：抢星星、听心跳贴身出拳，最后30秒缩圈决战！",
   race:"🏁 一直往前跑，跳过扫荡棒和大锤，落后有强力道具！",
   elevator:"🛗 只有一个关门键：等小动物上车，看脸分辨伪装怪！",
   turf:"🚩 踩过的格子变你的色，跳跃落地染一片，推开对手！",
@@ -7319,6 +7323,8 @@ function scoreNumeric(g, v){
     return dodgeDecode(v).score;
   if(g.id === "gem" && typeof gemDecode === "function")
     return gemDecode(v).prestige;
+  if(g.id === "hide" && typeof hideDecode === "function")
+    return hideDecode(v).score;
   return v;
 }
 function beginRound(gameId, seed){
@@ -7413,7 +7419,7 @@ function scoreDisplay(g, v){
   if(g.id === "turf") return v + " \u683C";
   if(g.id === "fish" || g.id === "paparazzi") return Math.floor(v / 100);
   if(g.id === "hide" && typeof hideDecode === "function")
-    return "\u2764\uFE0F\u00D7" + hideDecode(v).hearts;
+    return hideDecode(v).score;
   if(g.id === "rules") return Math.floor(v / 100);
   if(g.id === "liar") return v - 1000;
   if(g.id === "elevator" && typeof elevDecode === "function")
@@ -7524,8 +7530,8 @@ function renderStandings(){
           : currentGame && currentGame.id === "turf" ? v + " 格"
           : currentGame && currentGame.id === "fish" ? Math.floor(v / 100) + " 分"
           : currentGame && currentGame.id === "hide" && typeof hideDecode === "function"
-          ? (hideDecode(v).hearts > 0 ? "❤️×" + hideDecode(v).hearts + " 👊" + hideDecode(v).kos
-                                      : "💀 👊" + hideDecode(v).kos)
+          ? (hideDecode(v).score + "分 ❤️" + hideDecode(v).hearts +
+             " ⭐" + hideDecode(v).stars)
           : currentGame && currentGame.id === "rules" ? "⭐ " + Math.floor(v / 100) + " 颗"
           : currentGame && currentGame.id === "liar" ? "🎭 " + (v - 1000) + " 分"
           : currentGame && currentGame.id === "paparazzi" ? "❤️ " + Math.floor(v / 100) + " 粉丝"
@@ -19297,9 +19303,15 @@ GAME_IMPL.fish = function(seed){
    hidden among ~18 crowd NPCs. Spot a rival by how they move,
    walk up and punch them — two hits and they are out (and float
    around as a ghost only they can see). Punch a crowd NPC by
-   mistake and YOU are stunned and marked with a big "!" for
-   everyone to see. Last player standing wins; after 2 minutes
-   the crowd starts leaving, so hiding gets harder and harder.
+   mistake and YOU are briefly stunned and marked with a big "!"
+   for 2 seconds. A round is 90s: a star task point every 20s
+   (+12, crowd/bots also go but react slowly and route badly),
+   a whole-plaza event every ~30s (freeze / dance / run with the
+   arrow — crowd reacts late or wrong), a heartbeat + red pulse
+   that strengthens near a real player (no direction), sweat +
+   flicker if a player stands still or walks too uniformly, and
+   a shrinking red circle over the last 30s. Time-up winner is
+   hearts*30 + hits*20 + kos*10 + stars*12.
 
    The crowd is smart and copies the players: NPCs wander between
    stalls / benches / the fountain, pause, look around, wave, hop,
@@ -19324,12 +19336,14 @@ GAME_IMPL.fish = function(seed){
    theirs. An eliminated player's ghost is only sent to themselves.
    ================================================================ */
 var HIDE = {
-  HX: 15, HZ: 11, TIME: 180, NPCS: 18, HEARTS: 2,
+  HX: 15, HZ: 11, TIME: 90, NPCS: 18, HEARTS: 2,
   WALK: 4.35, SPRINT: 6.5, STAND_Y: 0.82,
   PUNCH_R: 2.05, PUNCH_CD: 1.05, HIT_CD: 1.45,
-  WRONG_STUN: 1.8, WRONG_EXPOSED: 3.0,
-  PARTY_AT: [42, 88, 132], PARTY_T: 9,
-  LEAVE_AT: 118
+  WRONG_STUN: 0.65, WRONG_EXPOSED: 2.0,
+  STAR_AT: [10, 30, 50, 70], STAR_TTL: 16, STAR_R: 1.15,
+  EVENT_AT: [24, 54, 84], EVENT_T: 3.6,
+  SHRINK_AT: 60, SHRINK_R0: 15.2, SHRINK_R1: 7.0,
+  HEART_SCORE: 30, HIT_SCORE: 20, KO_SCORE: 10, STAR_SCORE: 12
 };
 /* plaza props: collision + steering avoidance share this list.
    kind "c" = circle {x,z,r}; kind "b" = box {x,z,hx,hz} */
@@ -19429,7 +19443,8 @@ function hideNewChar(sim, kind, id, name, slot, rng){
     x: p.x, z: p.z, yaw: rng() * Math.PI * 2, vx: 0, vz: 0,
     moveX: 0, moveZ: 0, walk: rng() * 10, speedNow: 0,
     input: {mx: 0, mz: 0, sp: false}, acts: [],
-    hearts: HIDE.HEARTS, kos: 0, hits: 0,
+    hearts: HIDE.HEARTS, kos: 0, hits: 0, stars: 0, bonus: 0,
+    suspicion: 0, uniformT: 0, lastSpeed: 0, varT: 0,
     alive: true, gone: false, ghost: false,
     punchT: 0, punchCd: 0, stunT: 0, exposedT: 0, flashT: 0,
     invulnT: 0, emote: 0, emoteT: 0, emoteDur: 1, lastEmoteAt: -9,
@@ -19444,6 +19459,11 @@ function hideNewChar(sim, kind, id, name, slot, rng){
       followId: null, followDelay: 2.5, followT: 0, pairAnon: 0,
       copyQueue: [], danceSpot: null, leaving: false,
       suspect: {}, targetAnon: 0, reactT: 0, layLowT: 0, stalkT: 0,
+      speedMul: 0.78 + rng() * 0.42, speedT: rng() * 3,
+      wobblePh: rng() * 6.28, bumpT: 0, bumpCd: 3 + rng() * 7,
+      bumpX: 0, bumpZ: 0, starGo: false, starDelay: 0,
+      starOffX: 0, starOffZ: 0, starViaX: 0, starViaZ: 0, starViaT: 0,
+      eventDelay: 0, eventWrong: false, eventDone: false, eventActT: 0,
       skill: aiLv === "easy" ? 0.62 : (aiLv === "hard" ? 1.0 : 0.78),
       /* personality: how this panda likes to behave */
       baseSpeed: 0.62 + rng() * 0.34,       /* fraction of player walk */
@@ -19462,11 +19482,20 @@ function hideInitSim(seed){
     tellEvents: [], over: false, overT: 0, ended: false, winnerId: null,
     look: Math.floor(rng() * 4),
     partyT: 0, partyIdx: 0, leaveT: 0, warned: {},
+    starIdx: 0, star: null,
+    eventIdx: 0, eventKind: "", eventT: 0, eventAge: 0,
+    eventDirX: 1, eventDirZ: 0,
+    eventOrder: ["freeze", "dance", "arrow"],
     sentSeq: {}, profileT: 0,
     /* learned human behaviour profile the crowd blends toward */
     profile: {speed: 0.82, sprint: 0.16, still: 0.22, emote: 0.5, samples: 0},
     stats: {speedSum: 0, sprintSum: 0, stillSum: 0, n: 0, emotes: 0}
   };
+  for(var ei = sim.eventOrder.length - 1; ei > 0; ei--){
+    var ej = Math.floor(rng() * (ei + 1));
+    var et = sim.eventOrder[ei];
+    sim.eventOrder[ei] = sim.eventOrder[ej]; sim.eventOrder[ej] = et;
+  }
   room.players.forEach(function(p, i){
     var ch = hideNewChar(sim, p.bot ? "bot" : "human", p.id, p.name, i, rng);
     sim.chars.push(ch); sim.players.push(ch);
@@ -19507,6 +19536,122 @@ function hideCharByAnon(sim, anon){
 }
 function hideAlivePlayers(sim){
   return sim.players.filter(function(p){ return p.alive && !p.gone; });
+}
+function hideShrinkR(sim){
+  if(!sim || sim.t < HIDE.SHRINK_AT) return 0;
+  var k = beastClamp((sim.t - HIDE.SHRINK_AT) /
+    (HIDE.TIME - HIDE.SHRINK_AT), 0, 1);
+  return beastLerp(HIDE.SHRINK_R0, HIDE.SHRINK_R1, k);
+}
+function hideScore(pl){
+  var hearts = pl.alive ? Math.max(0, pl.hearts) : 0;
+  return hearts * HIDE.HEART_SCORE + (pl.hits || 0) * HIDE.HIT_SCORE +
+    (pl.kos || 0) * HIDE.KO_SCORE + (pl.stars || 0) * HIDE.STAR_SCORE +
+    (pl.bonus || 0);
+}
+/* heartbeat: strength only, never direction or identity */
+function hidePulseFor(sim, me){
+  if(!me || !me.alive || me.ghost) return 0;
+  var best = 1e9;
+  sim.players.forEach(function(o){
+    if(o === me || !o.alive || o.gone || o.ghost) return;
+    var dx = o.x - me.x, dz = o.z - me.z;
+    var d = Math.sqrt(dx * dx + dz * dz);
+    if(d < best) best = d;
+  });
+  if(best >= 7.5) return 0;
+  return Math.pow(beastClamp((7.5 - best) / 6, 0, 1), 1.25);
+}
+function hideClampToShrink(sim, pt, pad){
+  var R = hideShrinkR(sim);
+  if(!R) return pt;
+  var lim = Math.max(2.5, R - (pad || 0.8));
+  var d = Math.sqrt(pt.x * pt.x + pt.z * pt.z);
+  if(d > lim && d > 0.01){ pt.x *= lim / d; pt.z *= lim / d; }
+  return pt;
+}
+function hideSpawnStar(sim){
+  var rng = sim.rng, best = null, bestScore = -1;
+  for(var i = 0; i < 36; i++){
+    var pt = hideClampToShrink(sim, hideRandPoint(rng), 1.0);
+    if(hideInsideObstacle(pt.x, pt.z, 1.0)) continue;
+    var minD = 1e9;
+    sim.players.forEach(function(pl){
+      if(!pl.alive) return;
+      var dx = pl.x - pt.x, dz = pl.z - pt.z;
+      minD = Math.min(minD, Math.sqrt(dx * dx + dz * dz));
+    });
+    /* prefer reachable-but-not-free: not on top of a player */
+    var score = Math.min(minD, 9) + rng() * 2.5;
+    if(score > bestScore){ bestScore = score; best = pt; }
+  }
+  if(!best) best = {x: 5.5, z: 5.5};
+  sim.star = {x: best.x, z: best.z, ttl: HIDE.STAR_TTL};
+  /* crowd + bots also go, but react late and route via a dumb
+     offset waypoint, so a watching human usually wins the race
+     and the rush itself is the tell */
+  sim.chars.forEach(function(ch){
+    if(ch.gone || ch.ghost) return;
+    if(ch.kind === "npc"){
+      ch.ai.starGo = rng() < 0.58;
+      ch.ai.starDelay = 1.8 + rng() * 2.8;
+      ch.ai.starOffX = (rng() - 0.5) * 4.4;
+      ch.ai.starOffZ = (rng() - 0.5) * 4.4;
+      ch.ai.starViaT = 0;
+    } else if(ch.kind === "bot"){
+      var lv = (room && room.aiLevel) || "normal";
+      ch.ai.starGo = rng() < 0.62;
+      ch.ai.starDelay = (lv === "easy" ? 3.2 : (lv === "hard" ? 1.8 : 2.5)) +
+        rng() * 1.6;
+      ch.ai.starOffX = (rng() - 0.5) * 4.6;
+      ch.ai.starOffZ = (rng() - 0.5) * 4.6;
+      ch.ai.starViaX = best.x + ch.ai.starOffX;
+      ch.ai.starViaZ = best.z + ch.ai.starOffZ;
+      ch.ai.starViaT = 3.0 + rng() * 2.0;
+    }
+  });
+  hideEmit(sim, "starSpawn", best.x, best.z,
+    "⭐ 星星任务点出现！踩到 +" + HIDE.STAR_SCORE +
+    " 分——路人也会去抢，看谁跑得不像路人", "#ffd93d", "");
+}
+function hideStartEvent(sim){
+  var rng = sim.rng;
+  var kind = sim.eventOrder[sim.eventIdx % sim.eventOrder.length];
+  sim.eventIdx++;
+  sim.eventKind = kind;
+  sim.eventT = HIDE.EVENT_T;
+  sim.eventAge = 0;
+  var dirs = [[1,0],[-1,0],[0,1],[0,-1],
+              [0.71,0.71],[-0.71,0.71],[0.71,-0.71],[-0.71,-0.71]];
+  var dir = dirs[Math.floor(rng() * dirs.length)];
+  sim.eventDirX = dir[0]; sim.eventDirZ = dir[1];
+  sim.chars.forEach(function(ch){
+    ch.ai.eventDone = false;
+    ch.ai.eventActT = 0;
+    if(ch.kind === "npc"){
+      ch.ai.eventDelay = 0.45 + rng() * 1.05;
+      ch.ai.eventWrong = rng() < 0.28;
+    } else if(ch.kind === "bot"){
+      var lv = (room && room.aiLevel) || "normal";
+      ch.ai.eventDelay = (lv === "easy" ? 0.65 : (lv === "hard" ? 0.3 : 0.45)) +
+        rng() * 0.65;
+      ch.ai.eventWrong = rng() <
+        (lv === "easy" ? 0.34 : (lv === "hard" ? 0.12 : 0.22));
+    } else {
+      ch.ai.eventDelay = 0; ch.ai.eventWrong = false;
+    }
+  });
+  var arrowTxt = (Math.abs(dir[0]) > 0.5 && Math.abs(dir[1]) > 0.5)
+    ? (dir[0] > 0 ? (dir[1] > 0 ? "↘️" : "↗️")
+                  : (dir[1] > 0 ? "↙️" : "↖️"))
+    : (dir[0] > 0.5 ? "➡️" : (dir[0] < -0.5 ? "⬅️" :
+      (dir[1] > 0.5 ? "⬇️" : "⬆️")));
+  var text = kind === "freeze"
+    ? "🧊 全场事件：冻结！所有熊猫别动——谁还在走谁可疑"
+    : (kind === "dance"
+      ? "💃 全场事件：跳舞！按「动作」键一起跳——不跳的更像真人"
+      : "🧭 全场事件：朝箭头 " + arrowTxt + " 方向跑！反应慢/跑错的露馅了");
+  hideEmit(sim, "plazaEvent", 0, 0, text, "#7c5cff", "");
 }
 function hideEmit(sim, kind, x, z, text, color, pid){
   var ev = {seq: ++sim.eventSeq, kind: kind,
@@ -19570,6 +19715,8 @@ function hideDoEmote(sim, ch, kindIdx){
   var idx = (typeof kindIdx === "number")
     ? kindIdx : Math.floor(sim.rng() * HIDE_EMOTES.length);
   ch.emote = idx + 1;
+  if(sim.eventKind === "dance" && sim.eventT > 0) ch.ai.eventDone = true;
+  if(ch.kind !== "npc") ch.suspicion = Math.max(0, ch.suspicion - 14);
   ch.emoteDur = idx === 1 ? 0.62 : (idx === 2 ? 0.95 : 1.25);
   ch.emoteT = ch.emoteDur;
   if(idx === 1) ch.hopT = 0.62;
@@ -19637,13 +19784,13 @@ function hideDoPunch(sim, ch, fake){
   }
   if(best.kind === "npc"){
     /* wrong panda! it goes down, you are stunned and marked */
-    best.stunT = 3.6; best.flashT = 0.3; best.emoteT = 0;
+    best.stunT = 2.4; best.flashT = 0.3; best.emoteT = 0;
     best.vx = fx * 3.2; best.vz = fz * 3.2;
     ch.stunT = HIDE.WRONG_STUN;
     ch.exposedT = HIDE.WRONG_EXPOSED;
-    ch.punchCd = HIDE.WRONG_STUN + 1.2;
+    ch.punchCd = HIDE.WRONG_STUN + 0.55;
     hideEmit(sim, "wrong", best.x, best.z,
-      "😵 打错了！那是路人熊猫——出拳的人被标记了，快看头顶的 ❗",
+      "😵 打错了！那是路人——出拳的人只短晕一下，但头顶 ❗ 暴露 2 秒",
       "#ff4757", ch.id);
     hideCrowdReact(sim, best.x, best.z, ch);
     return;
@@ -19651,7 +19798,7 @@ function hideDoPunch(sim, ch, fake){
   /* a real player! */
   ch.punchCd = HIDE.HIT_CD;
   ch.hits++;
-  ch.exposedT = Math.max(ch.exposedT, 1.4);
+  ch.exposedT = Math.max(ch.exposedT, 1.2);
   best.hearts--;
   best.flashT = 0.35;
   best.stunT = Math.max(best.stunT, 0.75);
@@ -19666,11 +19813,13 @@ function hideDoPunch(sim, ch, fake){
     ch.kos++;
     var left = hideAlivePlayers(sim).length;
     hideEmit(sim, "elim", best.x, best.z,
-      "💀 " + best.name + " 被 " + ch.name + " 击倒出局！还剩 " + left + " 位玩家",
+      "💀 " + best.name + " 被 " + ch.name + " 击倒出局！还剩 " + left +
+      " 位玩家（命中+击倒共 +" + (HIDE.HIT_SCORE + HIDE.KO_SCORE) + " 分）",
       "#ff4757", ch.id);
   } else {
     hideEmit(sim, "hit", best.x, best.z,
-      "💥 " + best.name + " 被打中了！还剩 ❤️×" + best.hearts + "，快跑混进人群！",
+      "💥 " + best.name + " 被打中了！出拳者 +" + HIDE.HIT_SCORE +
+      " 分，还剩 ❤️×" + best.hearts + "，快跑混进人群！",
       "#ffc312", ch.id);
   }
   hideCrowdReact(sim, best.x, best.z, ch);
@@ -19682,94 +19831,29 @@ function hideCheckWin(sim){
   if(alive.length <= 1){
     sim.over = true; sim.overT = 3.4;
     sim.winnerId = alive.length ? alive[0].id : null;
+    if(alive.length){
+      /* last-standing bonus: the early winner must also top the
+         score table, even if an eliminated player farmed points */
+      var topOther = 0;
+      sim.players.forEach(function(p){
+        if(p !== alive[0]) topOther = Math.max(topOther, hideScore(p));
+      });
+      alive[0].bonus = Math.max(0, topOther - hideScore(alive[0]) + 5);
+    }
     sim.players.forEach(function(p){
       if(p.alive) p.survival = Math.floor(sim.t);
     });
     hideEmit(sim, "win", alive.length ? alive[0].x : 0,
       alive.length ? alive[0].z : 0,
       alive.length
-        ? "🏆 " + alive[0].name + " 藏到最后，谁都没找到！"
+        ? "🏆 " + alive[0].name + " 是最后站着的玩家，提前获胜！" +
+          (alive[0].bonus ? "（最后站着奖励 +" + alive[0].bonus + " 分）" : "")
         : "🤝 全部出局，平局！",
       "#ffd93d", sim.winnerId || "");
   }
 }
 function hideValue(pl){
-  /* hearts 60 / kos 40 / hits 3: 1 heart + 2 kos beats 2-heart
-     camping. Low digits pack the label data. */
-  var hearts = pl.alive ? pl.hearts : 0;
-  var survival = Math.min(999,
-    pl.alive ? Math.floor(hideSim ? hideSim.t : 0) : pl.survival);
-  var rank = hearts * 60 + pl.kos * 40 + pl.hits * 3;
-  return rank * 1000000 + hearts * 100000 + pl.kos * 10000 +
-    Math.min(9, pl.hits) * 1000 + survival;
-}
-
-/* ---------------- steering helpers ---------------- */
-/* desired velocity toward a point, with obstacle + crowd avoidance */
-function hideSteer(sim, ch, tx, tz, speed){
-  var dx = tx - ch.x, dz = tz - ch.z;
-  var dist = Math.sqrt(dx * dx + dz * dz);
-  if(dist < 0.05) return {x:0, z:0, dist:dist};
-  var vx = dx / dist, vz = dz / dist;
-  HIDE_OBSTACLES.forEach(function(ob){
-    var c = hideClosestOnObstacle(ob, ch.x, ch.z);
-    if(c.d < 1.35){
-      var ax = ch.x - c.x, az = ch.z - c.z;
-      var ad = Math.sqrt(ax * ax + az * az) || 0.001;
-      var w = (1.35 - Math.max(0, c.d)) * 1.15;
-      vx += ax / ad * w; vz += az / ad * w;
-    }
-  });
-  sim.chars.forEach(function(o){
-    if(o === ch || o.gone || o.ghost) return;
-    var ox = ch.x - o.x, oz = ch.z - o.z;
-    var d2 = ox * ox + oz * oz;
-    if(d2 > 0.0001 && d2 < 1.44){
-      var d = Math.sqrt(d2), w = (1.2 - d) * 0.85;
-      vx += ox / d * w; vz += oz / d * w;
-    }
-  });
-  /* keep off the walls unless leaving */
-  if(!ch.ai.leaving){
-    if(ch.x < -HIDE.HX + 2.2) vx += 0.7;
-    if(ch.x > HIDE.HX - 2.2) vx -= 0.7;
-    if(ch.z < -HIDE.HZ + 2.2) vz += 0.7;
-    if(ch.z > HIDE.HZ - 2.2) vz -= 0.7;
-  }
-  var len = Math.sqrt(vx * vx + vz * vz) || 1;
-  var sp = speed * Math.min(1, dist / 1.1 + 0.25);
-  return {x: vx / len * sp, z: vz / len * sp, dist: dist};
-}
-function hidePickPoi(sim, ch){
-  var poi = HIDE_POIS[Math.floor(sim.rng() * HIDE_POIS.length)];
-  ch.ai.tx = poi[0] + (sim.rng() - 0.5) * 1.5;
-  ch.ai.tz = poi[1] + (sim.rng() - 0.5) * 1.5;
-  ch.ai.faceYaw = poi[2] + (sim.rng() - 0.5) * 0.7;
-}
-function hideTrailPoint(ch, atTime){
-  var tr = ch.trail;
-  if(!tr.length) return null;
-  var best = tr[0];
-  for(var i = 0; i < tr.length; i++){
-    if(tr[i].t <= atTime) best = tr[i]; else break;
-  }
-  return best;
-}
-
-/* ---------------- crowd NPC brain ----------------
-   A little state machine with a personality, blended toward the
-   learned human profile: go to a place, hang around looking at
-   things, emote, pair up, shadow a player, copy what it saw,
-   scatter when startled, dance at party time, leave at the end. */
-function hideNpcThink(sim, ch, dt){
-  var ai = ch.ai, prof = sim.profile, rng = sim.rng;
-  /* scheduled copycat actions */
-  for(var i = ai.copyQueue.length - 1; i >= 0; i--){
-    if(sim.t >= ai.copyQueue[i].at){
-      var kind = ai.copyQueue[i].kind;
-      ai.copyQueue.splice(i, 1);
-      if(ch.stunT <= 0 && !ai.leaving){
-        if(kind === "punch") hideDoPunch(sim, ch, true);
+  /* score primary; low digits pack label data:stripped"punch") hideDoPunch(sim, ch, true);
         else if(kind === "hop") hideDoEmote(sim, ch, 1);
         else if(kind === "sprint") ai.sprintT = Math.max(ai.sprintT, 1.1);
         else if(kind === "stop"){
@@ -19779,9 +19863,113 @@ function hideNpcThink(sim, ch, dt){
     }
   }
   if(ch.stunT > 0){ ch.moveX = 0; ch.moveZ = 0; return; }
-  var speedBase = HIDE.WALK * ai.baseSpeed *
+  /* crowd flaws: each panda keeps changing pace, so a perfectly
+     uniform walker stands out by contrast */
+  ai.speedT -= dt;
+  if(ai.speedT <= 0){
+    ai.speedT = 1.6 + rng() * 2.8;
+    ai.speedMul = 0.66 + rng() * 0.56;
+  }
+  var wobble = 0.88 + 0.24 * Math.sin(sim.t * 1.7 + ai.wobblePh);
+  var speedBase = HIDE.WALK * ai.baseSpeed * ai.speedMul * wobble *
     beastClamp(prof.speed / 0.82, 0.8, 1.28);
   ai.thinkT -= dt;
+  if(ai.bumpCd > 0) ai.bumpCd -= dt;
+  /* whole-plaza event: crowd reacts late, some do it wrong */
+  if(sim.eventT > 0 && sim.eventAge >= ai.eventDelay){
+    if(sim.eventKind === "freeze"){
+      if(ai.eventWrong && sim.eventAge < ai.eventDelay + 1.15){
+        ch.moveX = Math.sin(ch.yaw) * speedBase * 0.8;
+        ch.moveZ = Math.cos(ch.yaw) * speedBase * 0.8;
+      } else { ch.moveX = 0; ch.moveZ = 0; }
+      return;
+    }
+    if(sim.eventKind === "dance"){
+      ch.moveX = 0; ch.moveZ = 0;
+      ai.eventActT -= dt;
+      if(ai.eventWrong){
+        if(ai.eventActT <= 0){
+          ai.eventActT = 1.1 + rng();
+          ai.faceYaw = ch.yaw + (rng() - 0.5) * 2;
+          ch.yaw = beastAngLerp(ch.yaw, ai.faceYaw, Math.min(1, dt * 4));
+        }
+      } else if(ai.eventActT <= 0){
+        ai.eventActT = 0.65 + rng() * 0.8;
+        hideDoEmote(sim, ch, [1, 2, 0, 3][Math.floor(rng() * 4)]);
+      }
+      return;
+    }
+    if(sim.eventKind === "arrow"){
+      var edx = sim.eventDirX, edz = sim.eventDirZ;
+      if(ai.eventWrong && sim.eventAge < ai.eventDelay + 1.1){
+        var tmpD = edx; edx = -edz; edz = tmpD; /* wrong way first */
+      }
+      ch.moveX = edx * HIDE.WALK * (0.72 + ai.baseSpeed * 0.3);
+      ch.moveZ = edz * HIDE.WALK * (0.72 + ai.baseSpeed * 0.3);
+      return;
+    }
+  }
+  /* star task: slow reaction, dumb offset route, slower pace.
+     Crowd pandas gather around it but never collect it. */
+  if(sim.star && ai.starGo){
+    if(ai.starDelay > 0){ ai.starDelay -= dt; }
+    else {
+      var stx = sim.star.x + ai.starOffX, stz = sim.star.z + ai.starOffZ;
+      var sdx = stx - ch.x, sdz = stz - ch.z;
+      var sdist = Math.sqrt(sdx * sdx + sdz * sdz);
+      if(sdist < 0.8){
+        ch.moveX = 0; ch.moveZ = 0;
+        ai.actT -= dt;
+        if(ai.actT <= 0){
+          ai.actT = 0.9 + rng() * 1.4;
+          if(rng() < 0.65) hideDoEmote(sim, ch, rng() < 0.5 ? 1 : 0);
+          ai.starOffX = (rng() - 0.5) * 3.4;
+          ai.starOffZ = (rng() - 0.5) * 3.4;
+        }
+      } else {
+        var ssteer = hideSteer(sim, ch, stx, stz, speedBase * 0.78);
+        ch.moveX = ssteer.x; ch.moveZ = ssteer.z;
+        if(rng() < dt * 0.16){ ai.stopT = 0.5 + rng() * 0.9; }
+      }
+      if(ai.stopT > 0){
+        ai.stopT -= dt; ch.moveX = 0; ch.moveZ = 0;
+      }
+      return;
+    }
+  }
+  /* occasional wall/obstacle bump, then a visible correction */
+  if(ai.bumpT > 0){
+    ai.bumpT -= dt;
+    ch.moveX = ai.bumpX * speedBase * 0.9;
+    ch.moveZ = ai.bumpZ * speedBase * 0.9;
+    if(ai.bumpT <= 0){
+      ai.state = "idle"; ai.waitT = 0.45 + rng() * 0.7;
+      ai.faceYaw = ch.yaw + Math.PI * (0.6 + rng() * 0.7);
+      ai.bumpCd = 6 + rng() * 8;
+    }
+    return;
+  }
+  if(ai.bumpCd <= 0 && ch.speedNow > 1.2){
+    for(var obi = 0; obi < HIDE_OBSTACLES.length; obi++){
+      var obc = hideClosestOnObstacle(HIDE_OBSTACLES[obi], ch.x, ch.z);
+      if(obc.d > 0.35 && obc.d < 1.05 && rng() < dt * 0.35){
+        var bdx = obc.x - ch.x, bdz = obc.z - ch.z;
+        var bl = Math.sqrt(bdx * bdx + bdz * bdz) || 1;
+        ai.bumpX = bdx / bl; ai.bumpZ = bdz / bl;
+        ai.bumpT = 0.34 + rng() * 0.22;
+        break;
+      }
+    }
+    if(!ai.bumpT && (Math.abs(ch.x) > HIDE.HX - 1.5 ||
+        Math.abs(ch.z) > HIDE.HZ - 1.5) && rng() < dt * 0.3){
+      ai.bumpX = Math.abs(ch.x) > HIDE.HX - 1.5 ? Math.sign(ch.x) : 0;
+      ai.bumpZ = Math.abs(ch.z) > HIDE.HZ - 1.5 ? Math.sign(ch.z) : 0;
+      var bl2 = Math.sqrt(ai.bumpX * ai.bumpX + ai.bumpZ * ai.bumpZ) || 1;
+      ai.bumpX /= bl2; ai.bumpZ /= bl2;
+      ai.bumpT = 0.34 + rng() * 0.22;
+    }
+    if(ai.bumpT > 0) return;
+  }
 
   if(ai.leaving){
     var exitX = ch.x >= 0 ? HIDE.HX + 2 : -HIDE.HX - 2;
@@ -19880,8 +20068,8 @@ function hideNpcThink(sim, ch, dt){
   } else if(ai.thinkT <= 0){
     ai.thinkT = 0.5 + rng() * 0.8;
     var roll = rng();
-    if(roll < 0.05 * ai.pauseRate * (0.5 + prof.still * 2)){
-      ai.stopT = 0.8 + rng() * 1.7;               /* sudden stop */
+    if(roll < 0.11 * ai.pauseRate * (0.5 + prof.still * 2)){
+      ai.stopT = 0.45 + rng() * 1.5;              /* random pause */
     } else if(roll < 0.085){
       hideNpcChoose(sim, ch);                     /* changed its mind */
     } else if(roll < 0.085 + 0.045 * ai.sprintRate * (0.4 + prof.sprint * 2.4)){
@@ -19918,7 +20106,7 @@ function hideNpcChoose(sim, ch){
     } else { ai.state = "go"; hidePickPoi(sim, ch); }
   } else if(roll < 0.42){
     ai.state = "go";
-    var p = hideRandPoint(rng);
+    var p = hideClampToShrink(sim, hideRandPoint(rng), 0.9);
     ai.tx = p.x; ai.tz = p.z; ai.faceYaw = rng() * Math.PI * 2;
   } else {
     ai.state = "go"; hidePickPoi(sim, ch);
@@ -19942,7 +20130,7 @@ function hideBotThink(sim, ch, dt){
   /* suspicion decays; forget the gone and the downed */
   Object.keys(ai.suspect).forEach(function(k){
     ai.suspect[k] -= par.decay * dt * 3.0 *
-      (sim.t > 145 ? 0.3 : (sim.t > 120 ? 0.55 : 1));
+      (sim.t > 78 ? 0.3 : (sim.t > 62 ? 0.55 : 1));
     var o = hideCharByAnon(sim, Number(k));
     if(ai.suspect[k] <= 0 || !o || o.gone || o.ghost ||
        (o.kind === "npc" && o.stunT > 0)) delete ai.suspect[k];
@@ -19953,27 +20141,30 @@ function hideBotThink(sim, ch, dt){
     if(o === ch || o.gone || o.ghost) return;
     var dx = o.x - ch.x, dz = o.z - ch.z;
     if(dx * dx + dz * dz > par.see * par.see) return;
-    if(o.exposedT > 1.6 && dx * dx + dz * dz < 110)
+    if(o.exposedT > 0.9 && dx * dx + dz * dz < 110)
       ai.suspect[o.anon] = Math.max(ai.suspect[o.anon] || 0, par.threshold + 34);
-    else if(sim.t > 150 && o.stunT <= 0)
+    else if(o.kind !== "npc" && o.suspicion > 45 && o.stunT <= 0)
+      ai.suspect[o.anon] = Math.min(150,
+        (ai.suspect[o.anon] || 0) + dt * 26);
+    else if(sim.t > 76 && o.stunT <= 0)
       ai.suspect[o.anon] = Math.min(130,
-        (ai.suspect[o.anon] || 0) + dt * (sim.t > 165 ? 1.3 : 0.8));
+        (ai.suspect[o.anon] || 0) + dt * (sim.t > 84 ? 1.3 : 0.8));
   });
   ai.thinkT -= dt;
   if(ai.thinkT <= 0){
     ai.thinkT = 0.22 + rng() * 0.15;
-    var lateScale = sim.t > 118
-      ? Math.max(0.5, 1 - (sim.t - 118) / 130) : 1;
+    var lateScale = sim.t > 56
+      ? Math.max(0.5, 1 - (sim.t - 56) / 68) : 1;
     var bestAnon = 0, bestScore = par.threshold * lateScale;
     Object.keys(ai.suspect).forEach(function(k){
       if(ai.suspect[k] > bestScore){ bestScore = ai.suspect[k]; bestAnon = Number(k); }
     });
-    if(sim.t < 12) bestAnon = 0;   /* opening grace: blend first */
+    if(sim.t < 6) bestAnon = 0;    /* opening grace: blend first */
     if(bestAnon !== ai.targetAnon){
       ai.targetAnon = bestAnon;
       ai.reactT = par.react * (0.7 + rng() * 0.7);
     }
-    if(!ai.targetAnon && sim.t > 20 && rng() < 0.012){
+    if(!ai.targetAnon && sim.t > 12 && rng() < 0.012){
       /* curiosity: go and watch some panda for a while */
       var near = sim.chars.filter(function(o){
         if(o === ch || o.gone || o.ghost || o.stunT > 0) return false;
@@ -19993,6 +20184,59 @@ function hideBotThink(sim, ch, dt){
   }
   if(ai.layLowT > 0) ai.layLowT -= dt;
   if(ai.reactT > 0) ai.reactT -= dt;
+  if(ch.suspicion > 34 && rng() < dt * 1.4){
+    ai.state = "idle"; ai.waitT = 0.5 + rng() * 0.8;
+    ai.faceYaw = ch.yaw + (rng() - 0.5) * 2.6;
+    ai.speedMul = 0.7 + rng() * 0.5;
+    ch.suspicion = Math.max(0, ch.suspicion - 22);
+  }
+  if(sim.eventT > 0 && sim.eventAge >= ai.eventDelay){
+    if(sim.eventKind === "freeze"){
+      if(ai.eventWrong && sim.eventAge < ai.eventDelay + 1.0){
+        ch.moveX = Math.sin(ch.yaw) * HIDE.WALK * 0.75;
+        ch.moveZ = Math.cos(ch.yaw) * HIDE.WALK * 0.75;
+      } else { ch.moveX = 0; ch.moveZ = 0; }
+      return;
+    }
+    if(sim.eventKind === "dance"){
+      ch.moveX = 0; ch.moveZ = 0;
+      ai.eventActT -= dt;
+      if(!ai.eventWrong && ai.eventActT <= 0){
+        ai.eventActT = 0.8 + rng() * 0.7;
+        hideDoEmote(sim, ch, [1, 2, 0][Math.floor(rng() * 3)]);
+      }
+      return;
+    }
+    if(sim.eventKind === "arrow"){
+      var bdx2 = sim.eventDirX, bdz2 = sim.eventDirZ;
+      if(ai.eventWrong && sim.eventAge < ai.eventDelay + 1.0){
+        var btmp = bdx2; bdx2 = bdz2; bdz2 = -btmp;
+      }
+      ch.moveX = bdx2 * HIDE.WALK * par.speed;
+      ch.moveZ = bdz2 * HIDE.WALK * par.speed;
+      return;
+    }
+  }
+  if(sim.star && ai.starGo && !ai.targetAnon){
+    if(ai.starDelay > 0) ai.starDelay -= dt;
+    else {
+      var gx2 = sim.star.x, gz2 = sim.star.z;
+      if(ai.starViaT > 0){
+        ai.starViaT -= dt;
+        gx2 = ai.starViaX; gz2 = ai.starViaZ;
+        var vdx = gx2 - ch.x, vdz = gz2 - ch.z;
+        if(vdx * vdx + vdz * vdz < 1.2) ai.starViaT = 0;
+      }
+      if(ai.stopT > 0){
+        ai.stopT -= dt; ch.moveX = 0; ch.moveZ = 0; return;
+      }
+      var gsteer = hideSteer(sim, ch, gx2, gz2,
+        HIDE.WALK * par.speed * (0.66 + ai.baseSpeed * 0.18));
+      ch.moveX = gsteer.x; ch.moveZ = gsteer.z;
+      if(rng() < dt * 0.2) ai.stopT = 0.4 + rng() * 0.7;
+      return;
+    }
+  }
 
   var target = ai.targetAnon ? hideCharByAnon(sim, ai.targetAnon) : null;
   if(!target && ai.layLowT <= 0 && ch.exposedT <= 0.4){
@@ -20076,7 +20320,13 @@ function hideBotThink(sim, ch, dt){
     }
     return;
   }
-  var speed = HIDE.WALK * par.speed * (0.72 + ai.baseSpeed * 0.3);
+  ai.speedT -= dt;
+  if(ai.speedT <= 0){
+    ai.speedT = 1.8 + rng() * 2.6;
+    ai.speedMul = 0.68 + rng() * 0.52;
+  }
+  var speed = HIDE.WALK * par.speed * (0.72 + ai.baseSpeed * 0.3) *
+    ai.speedMul * (0.9 + 0.18 * Math.sin(sim.t * 1.9 + ai.wobblePh));
   if(ai.sprintT > 0){ ai.sprintT -= dt; speed = HIDE.SPRINT * 0.85; }
   var st2 = hideSteer(sim, ch, ai.tx, ai.tz, speed);
   ch.moveX = st2.x; ch.moveZ = st2.z;
@@ -20084,8 +20334,8 @@ function hideBotThink(sim, ch, dt){
     ai.state = "idle";
     ai.waitT = 1.2 + rng() * 3.2;
     ai.actT = 0.6 + rng() * 1.4;
-  } else if(rng() < dt * 0.05){
-    ai.state = "idle"; ai.waitT = 0.8 + rng() * 1.6;  /* sudden stop */
+  } else if(rng() < dt * 0.09){
+    ai.state = "idle"; ai.waitT = 0.5 + rng() * 1.4;  /* random pause */
   } else if(rng() < dt * 0.035){
     ai.sprintT = 0.8 + rng();                          /* rare burst */
   }
@@ -20109,49 +20359,70 @@ function hideStep(sim, dt){
   }
   sim.t += dt;
 
-  /* dance parties: half the crowd gathers and dances */
-  if(sim.partyIdx < HIDE.PARTY_AT.length && sim.t >= HIDE.PARTY_AT[sim.partyIdx]){
-    sim.partyIdx++;
-    sim.partyT = HIDE.PARTY_T;
-    var dancers = sim.chars.filter(function(ch){
-      return !ch.gone && ch.kind !== "human" && rng() < 0.62;
-    });
-    dancers.forEach(function(ch, i){
-      var ang = i / Math.max(1, dancers.length) * Math.PI * 2;
-      var rad = 1.6 + (i % 3) * 0.95;
-      ch.ai.danceSpot = {x: Math.cos(ang) * rad, z: 7.1 + Math.sin(ang) * rad * 0.72};
-      ch.ai.actT = rng();
-    });
-    hideEmit(sim, "party", 0, 7.1,
-      "🎵 舞蹈时间！熊猫们聚到南边跳舞了，混进去一起跳最安全", "#ff6b9d", "");
+  /* star task point every 20s */
+  if(sim.starIdx < HIDE.STAR_AT.length && sim.t >= HIDE.STAR_AT[sim.starIdx]){
+    sim.starIdx++;
+    hideSpawnStar(sim);
   }
-  if(sim.partyT > 0){
-    sim.partyT -= dt;
-    if(sim.partyT <= 0)
-      sim.chars.forEach(function(ch){ ch.ai.danceSpot = null; });
-  }
-  /* crowd leaves late-game so hiding gets harder */
-  if(sim.t >= HIDE.LEAVE_AT){
-    if(!sim.warned.leave){
-      sim.warned.leave = true;
-      hideEmit(sim, "banner", 0, 0,
-        "🌆 天快黑了，路人熊猫开始散场——藏身之处越来越少！", "#ffc312", "");
-    }
-    sim.leaveT -= dt;
-    var crowdLeft = sim.chars.filter(function(ch){
-      return ch.kind === "npc" && !ch.gone && !ch.ai.leaving;
-    });
-    var wantLeft = sim.t > 162 ? 4 : (sim.t > 145 ? 6 : 9);
-    if(sim.leaveT <= 0 && crowdLeft.length > wantLeft){
-      sim.leaveT = sim.t > 145 ? 2.2 : 3.6;
-      crowdLeft[Math.floor(rng() * crowdLeft.length)].ai.leaving = true;
+  if(sim.star){
+    sim.star.ttl -= dt;
+    if(sim.star.ttl <= 0){
+      hideEmit(sim, "banner", sim.star.x, sim.star.z,
+        "⭐ 星星消失了——下一颗 20 秒后刷新", "#ffd93d", "");
+      sim.star = null;
     }
   }
-  [60, 30, 10].forEach(function(mark){
+  /* whole-plaza event every ~30s */
+  if(sim.eventIdx < HIDE.EVENT_AT.length &&
+     sim.t >= HIDE.EVENT_AT[sim.eventIdx] && sim.eventT <= 0){
+    hideStartEvent(sim);
+  }
+  if(sim.eventT > 0){
+    sim.eventAge += dt;
+    sim.eventT -= dt;
+    /* player compliance: doing the wrong thing is a visible tell.
+       Grace period first, stunned players are exempt. */
+    if(sim.eventAge > 0.65){
+      sim.players.forEach(function(pl){
+        if(!pl.alive || pl.gone || pl.ghost || pl.stunT > 0) return;
+        var bad = false;
+        if(sim.eventKind === "freeze") bad = pl.speedNow > 0.85;
+        else if(sim.eventKind === "arrow"){
+          var along = pl.vx * sim.eventDirX + pl.vz * sim.eventDirZ;
+          bad = along < 0.7;
+        }
+        if(bad){
+          pl.suspicion = Math.min(100, pl.suspicion + dt * 30);
+          if(rng() < dt * 3) hideTell(sim, pl, 5);
+        } else if(sim.eventKind !== "dance"){
+          pl.suspicion = Math.max(0, pl.suspicion - dt * 16);
+        }
+      });
+    }
+    if(sim.eventT <= 0){
+      if(sim.eventKind === "dance"){
+        sim.players.forEach(function(pl){
+          if(pl.alive && !pl.ghost && pl.stunT <= 0 && !pl.ai.eventDone){
+            pl.suspicion = Math.min(100, pl.suspicion + 38);
+            hideTell(sim, pl, 16);
+          }
+        });
+      }
+      sim.eventKind = ""; sim.eventAge = 0;
+    }
+  }
+  /* last 30s: shrinking red circle squeezes everyone together */
+  if(sim.t >= HIDE.SHRINK_AT && !sim.warned.shrink){
+    sim.warned.shrink = true;
+    hideEmit(sim, "shrink", 0, 0,
+      "🔴 最后 30 秒缩圈！红圈把所有人挤到一起，贴身决战——按爱心+命中+星星总分判胜",
+      "#ff2d40", "");
+  }
+  [15, 10].forEach(function(mark){
     if(!sim.warned[mark] && HIDE.TIME - sim.t <= mark){
       sim.warned[mark] = true;
       hideEmit(sim, "banner", 0, 0,
-        "⏰ 还剩 " + mark + " 秒！活到最后、或心和击倒最多的人获胜",
+        "⏰ 还剩 " + mark + " 秒！时间到按剩余爱心+命中+星星总分判胜",
         "#ffc312", "");
     }
   });
@@ -20264,6 +20535,43 @@ function hideStep(sim, dt){
   sim.chars.forEach(function(ch){
     if(!ch.gone && !ch.ghost) hideCollide(ch, 0.42);
   });
+  /* shrink squeeze: push anyone outside the red circle inward */
+  var shrinkR = hideShrinkR(sim);
+  if(shrinkR){
+    sim.chars.forEach(function(ch){
+      if(ch.gone || ch.ghost) return;
+      var cd = Math.sqrt(ch.x * ch.x + ch.z * ch.z);
+      if(cd > shrinkR && cd > 0.01){
+        var excess = cd - shrinkR;
+        var move = Math.min(excess, dt * (2.4 + excess * 1.8));
+        ch.x -= ch.x / cd * move;
+        ch.z -= ch.z / cd * move;
+        var outward = ch.vx * ch.x / cd + ch.vz * ch.z / cd;
+        if(outward > 0){
+          ch.vx -= outward * ch.x / cd;
+          ch.vz -= outward * ch.z / cd;
+        }
+        hideCollide(ch, 0.42);
+      }
+    });
+  }
+  /* star collect: only real players (human or bot) score it */
+  if(sim.star){
+    for(var spi = 0; spi < sim.players.length; spi++){
+      var spl = sim.players[spi];
+      if(!spl.alive || spl.gone || spl.ghost || spl.stunT > 0) continue;
+      var sdx2 = spl.x - sim.star.x, sdz2 = spl.z - sim.star.z;
+      if(sdx2 * sdx2 + sdz2 * sdz2 <= HIDE.STAR_R * HIDE.STAR_R){
+        spl.stars++;
+        hideTell(sim, spl, 26); /* rushing the star is a tell */
+        hideEmit(sim, "starGet", sim.star.x, sim.star.z,
+          "⭐ 星星被踩到了 +" + HIDE.STAR_SCORE +
+          " 分！刚才是谁冲过去的？", "#ffd93d", spl.id);
+        sim.star = null;
+        break;
+      }
+    }
+  }
 
   if(sim.t >= HIDE.TIME && !sim.over){
     sim.over = true; sim.overT = 3.4;
@@ -20274,8 +20582,10 @@ function hideStep(sim, dt){
     var tied = sorted.length > 1 && hideValue(sorted[0]) === hideValue(sorted[1]);
     sim.winnerId = tied ? null : sorted[0].id;
     hideEmit(sim, "win", sorted[0].x, sorted[0].z,
-      tied ? "🤝 时间到，平局！"
-           : "🏆 时间到！" + sorted[0].name + " 藏得最好，获胜！",
+      tied ? "🤝 时间到，总分相同，平局！"
+           : "🏆 时间到！" + sorted[0].name + " 以 " + hideScore(sorted[0]) +
+             " 分获胜（❤️×" + Math.max(0, sorted[0].hearts) +
+             " · 命中 " + sorted[0].hits + " · ⭐" + sorted[0].stars + "）！",
       "#ffd93d", sim.winnerId || "");
   }
 }
@@ -20317,6 +20627,41 @@ function hidePhysics(sim, ch, dt, celebrating){
   if(!celebrating && ch.stunT <= 0 && !ch.ghost){
     if(ch.speedNow > HIDE.WALK * 1.18) hideTell(sim, ch, dt * 8);
     else if(ch.stillT > 4.5) hideTell(sim, ch, dt * 6);
+  }
+  /* lazy-player suspicion: standing still or walking at one
+     uniform speed in one direction for too long makes a player
+     sweat + flicker. Varying speed / turning / pausing like the
+     crowd brings it back down. Crowd pandas never sweat. */
+  if(ch.kind !== "npc" && ch.alive && !ch.ghost && !celebrating){
+    var speedDelta = Math.abs(ch.speedNow - (ch.lastSpeed || 0));
+    if(ch.speedNow < 0.4){
+      ch.uniformT = 0;
+      if(ch.stillT > 2.6 && sim.eventKind !== "freeze" &&
+         sim.eventKind !== "dance")
+        ch.suspicion = Math.min(100, ch.suspicion + dt * 18);
+      else ch.suspicion = Math.max(0, ch.suspicion - dt * 7);
+    } else {
+      var dirDot = ch.dirX * (ch.lastDirX || 0) +
+        ch.dirZ * (ch.lastDirZ || 0);
+      if(speedDelta > 0.055 || dirDot < 0.985){
+        ch.varT = 0.55; /* recently changed pace or direction */
+      } else if(ch.varT > 0) ch.varT -= dt;
+      if(ch.varT > 0){
+        ch.uniformT = 0;
+        ch.suspicion = Math.max(0, ch.suspicion - dt * 20);
+      } else {
+        ch.uniformT += dt;
+        if(ch.uniformT > 3.2)
+          ch.suspicion = Math.min(100, ch.suspicion + dt * 17);
+        else ch.suspicion = Math.max(0, ch.suspicion - dt * 4);
+      }
+      ch.lastDirX = ch.dirX; ch.lastDirZ = ch.dirZ;
+    }
+    ch.lastSpeed = ch.speedNow;
+    if(ch.suspicion > 45 && sim.rng() < dt * 2.2)
+      hideTell(sim, ch, 4.5);
+  } else if(ch.kind !== "npc"){
+    ch.suspicion = Math.max(0, (ch.suspicion || 0) - dt * 10);
   }
   /* trail for shadow-copy NPCs (players only) */
   if(ch.kind !== "npc" && ch.alive){
@@ -20376,7 +20721,8 @@ function hideSnapshotFor(sim, playerId){
       emoteDur: ch.emoteDur,
       hopT: beastRound2(Math.max(0, ch.hopT)),
       lookYaw: beastRound2(ch.lookYaw),
-      ghost: ch.ghost ? 1 : 0
+      ghost: ch.ghost ? 1 : 0,
+      sweat: (ch.kind !== "npc" && ch.suspicion > 45) ? 1 : 0
     });
   });
   /* shuffle order every snapshot */
@@ -20393,15 +20739,26 @@ function hideSnapshotFor(sim, playerId){
   sim.sentSeq[playerId] = sim.eventSeq;
   return {
     t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
-    look: sim.look, party: sim.partyT > 0 ? 1 : 0,
+    look: sim.look, party: (sim.eventKind === "dance" && sim.eventT > 0) ? 1 : 0,
+    shrinkR: beastRound2(hideShrinkR(sim)),
+    star: sim.star ? {x: beastRound2(sim.star.x),
+      z: beastRound2(sim.star.z), ttl: beastRound2(sim.star.ttl)} : null,
+    eventKind: sim.eventT > 0 ? sim.eventKind : "",
+    eventT: beastRound2(Math.max(0, sim.eventT)),
+    eventDirX: sim.eventDirX, eventDirZ: sim.eventDirZ,
     me: me ? me.anon : 0,
     myHearts: me ? Math.max(0, me.hearts) : 0,
     myKos: me ? me.kos : 0, myHits: me ? me.hits : 0,
+    myStars: me ? (me.stars || 0) : 0,
+    myScore: me ? hideScore(me) : 0,
+    myPulse: beastRound2(hidePulseFor(sim, me)),
+    mySuspicion: me ? Math.round(me.suspicion || 0) : 0,
     myGhost: me && me.ghost ? 1 : 0,
     myPunchCd: me ? beastRound2(Math.max(0, me.punchCd)) : 0,
     myStun: me ? beastRound2(Math.max(0, me.stunT)) : 0,
     myExposed: me && me.exposedT > 0 ? 1 : 0,
-    myTell: me ? Math.round(me.tellRecent || 0) : 0,
+    myTell: me ? Math.round(Math.max(me.tellRecent || 0,
+      me.suspicion || 0)) : 0,
     myMark: me ? (me.markAnon || 0) : 0,
     myMarkCd: me ? beastRound2(Math.max(0, me.markCd || 0)) : 0,
     myMarks: me ? (me.marks || 0) : 0,
@@ -20456,19 +20813,22 @@ function hideFinalValues(){
   return values;
 }
 function hideDecode(value){
-  var v = Math.max(0, Math.round(num(value))) % 1000000;
+  var v = Math.max(0, Math.round(num(value)));
+  var low = v % 100000;
   return {
-    hearts: Math.floor(v / 100000),
-    kos: Math.floor(v % 100000 / 10000),
-    hits: Math.floor(v % 10000 / 1000),
-    survival: v % 1000
+    score: Math.floor(v / 100000),
+    hearts: Math.floor(low / 10000),
+    hits: Math.floor(low % 10000 / 1000),
+    stars: Math.floor(low % 1000 / 100),
+    kos: Math.floor(low % 100 / 10),
+    alive: low % 10,
+    survival: 0
   };
 }
 function hideResultLabel(value){
   var d = hideDecode(value);
-  if(d.hearts > 0)
-    return "🕵️ 存活 · ❤️×" + d.hearts + " · 击倒 " + d.kos;
-  return "💀 出局 · 击倒 " + d.kos + " · 存活 " + beastFmtTime(d.survival);
+  return (d.alive ? "🕵️ " : "💀 ") + d.score + "分 · ❤️×" + d.hearts +
+    " · 命中 " + d.hits + " · 击倒 " + d.kos + " · ⭐" + d.stars;
 }
 function hideApplyEvent(ev){
   if(!hideUI) return;
@@ -20502,9 +20862,21 @@ function hideApplyEvent(ev){
   } else if(ev.kind === "shield"){
     burst(8, "#7fe8e0", 2.0, 2.4, 0.45, 11);
     if(ev.mine) beastSfx("dodge");
-  } else if(ev.kind === "party"){
+  } else if(ev.kind === "party" || ev.kind === "plazaEvent"){
     burst(30, "#ff6b9d", 4.6, 6.5, 1.0, 15);
-    beastSfx("win");
+    beastSfx("go");
+    if(ev.mine) buzz(50);
+  } else if(ev.kind === "starSpawn"){
+    burst(24, "#ffd93d", 3.4, 6.0, 0.9, 15);
+    beastSfx("pop");
+  } else if(ev.kind === "starGet"){
+    burst(30, "#ffd93d", 4.2, 6.4, 0.9, 16);
+    beastSfx(ev.mine ? "win" : "pop");
+    if(ev.mine){ buzz(70); ui.shake = Math.max(ui.shake, 0.22); }
+  } else if(ev.kind === "shrink"){
+    burst(36, "#ff2d40", 5.2, 5.0, 1.0, 15);
+    beastSfx("elim");
+    buzz(90);
   } else if(ev.kind === "win"){
     burst(46, "#ffd93d", 5.4, 7.5, 1.2, 17);
     burst(28, "#ff6b9d", 4.4, 6.0, 1.0, 15);
@@ -20661,10 +21033,29 @@ function hideBuildChar(lookIdx){
     stars.add(sp);
   }
   stars.visible = false;
+  /* sweat drops: lazy-player tell */
+  var sweatTex = beastCanvasTex(128, 96, function(ctx){
+    function drop(x, y, r){
+      ctx.fillStyle = "#35b6ff";
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r * 1.7);
+      ctx.quadraticCurveTo(x + r, y - r * 0.2, x + r * 0.82, y + r * 0.55);
+      ctx.quadraticCurveTo(x + r * 0.4, y + r * 1.15, x, y + r * 1.15);
+      ctx.quadraticCurveTo(x - r * 0.4, y + r * 1.15, x - r * 0.82, y + r * 0.55);
+      ctx.quadraticCurveTo(x - r, y - r * 0.2, x, y - r * 1.7);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    drop(34, 42, 17); drop(66, 30, 21); drop(97, 44, 15);
+  });
+  var sweat = new THREE.Sprite(new THREE.SpriteMaterial(
+    {map: sweatTex, transparent: true, depthWrite: false}));
+  sweat.scale.set(0.95, 0.71, 1);
+  sweat.visible = false;
   return {
     group: group, head: head, armL: armL, armR: armR,
     legL: legL, legR: legR, bodyMat: bodyMat,
-    bang: bang, ring: ring, stars: stars, blob: blob,
+    bang: bang, ring: ring, stars: stars, blob: blob, sweat: sweat,
     phase: Math.random() * Math.PI * 2,
     pitch: 0, yOff: 0, spin: 0,
     armPose: {lx: 0, lz: -0.25, rx: 0, rz: 0.25}
@@ -20740,7 +21131,15 @@ function hidePoseChar(view, c, tNow, dt){
     view.legL.rotation.x = -swing * 1.0;
     view.legR.rotation.x = swing * 1.0;
   }
-  view.bodyMat.emissiveIntensity = Math.min(0.85, (c.flashT || 0) * 4.5);
+  var flicker = c.sweat
+    ? (Math.sin(tNow * 13 + view.phase) > 0 ? 0.42 : 0.05) : 0;
+  view.bodyMat.emissiveIntensity =
+    Math.min(0.85, Math.max((c.flashT || 0) * 4.5, flicker));
+  view.sweat.visible = !!c.sweat && !stunned;
+  if(view.sweat.visible){
+    view.sweat.position.set(c.x + 0.42,
+      HIDE.STAND_Y + 1.52 + Math.sin(tNow * 8 + view.phase) * 0.07, c.z);
+  }
   view.bang.visible = !!c.exposed || !!c.marked;
   if(c.exposed){
     view.bang.position.set(c.x, HIDE.STAND_Y + 1.85 + Math.sin(tNow * 7) * 0.1, c.z);
@@ -21047,12 +21446,83 @@ function hideCreateScene(stage){
     new THREE.MeshBasicMaterial({color: 0xffc312}));
   myArrow.rotation.x = Math.PI;
   scene.add(myArrow);
+  /* heartbeat pulse rings around me (strength only, no direction) */
+  var pulseRings = [];
+  for(var pri = 0; pri < 2; pri++){
+    var pring = new THREE.Mesh(
+      new THREE.TorusGeometry(1, 0.055, 8, 40),
+      new THREE.MeshBasicMaterial({color: 0xff2d40, transparent: true,
+        opacity: 0, depthWrite: false}));
+    pring.rotation.x = Math.PI / 2;
+    pring.visible = false;
+    scene.add(pring);
+    pulseRings.push(pring);
+  }
+  /* star task point */
+  var starGroup = new THREE.Group();
+  var starMesh = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.62, 0),
+    new THREE.MeshStandardMaterial({color: 0xffd93d, roughness: 0.25,
+      emissive: 0xffaa00, emissiveIntensity: 0.75}));
+  starMesh.position.y = 1.35;
+  starMesh.castShadow = true;
+  starGroup.add(starMesh);
+  var starRing = new THREE.Mesh(
+    new THREE.TorusGeometry(HIDE.STAR_R, 0.09, 8, 36),
+    new THREE.MeshBasicMaterial({color: 0xffd93d, transparent: true,
+      opacity: 0.95}));
+  starRing.rotation.x = Math.PI / 2;
+  starRing.position.y = 0.09;
+  starGroup.add(starRing);
+  var starBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.34, 0.62, 5.2, 16, 1, true),
+    new THREE.MeshBasicMaterial({color: 0xffd93d, transparent: true,
+      opacity: 0.28, side: THREE.DoubleSide, depthWrite: false}));
+  starBeam.position.y = 2.6;
+  starGroup.add(starBeam);
+  starGroup.visible = false;
+  scene.add(starGroup);
+  /* shrinking red circle: ground ring + translucent wall */
+  var shrinkRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1, 0.035, 8, 72),
+    new THREE.MeshBasicMaterial({color: 0xff2d40, transparent: true,
+      opacity: 0.95, depthWrite: false}));
+  shrinkRing.rotation.x = Math.PI / 2;
+  shrinkRing.position.y = 0.12;
+  shrinkRing.visible = false;
+  scene.add(shrinkRing);
+  var shrinkWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(1, 1, 2.6, 72, 1, true),
+    new THREE.MeshBasicMaterial({color: 0xff2d40, transparent: true,
+      opacity: 0.16, side: THREE.DoubleSide, depthWrite: false}));
+  shrinkWall.position.y = 1.3;
+  shrinkWall.visible = false;
+  scene.add(shrinkWall);
+  /* whole-plaza arrow event indicator */
+  var eventArrow = new THREE.Group();
+  var eaShaft = new THREE.Mesh(
+    new THREE.BoxGeometry(0.55, 0.55, 2.6),
+    new THREE.MeshBasicMaterial({color: 0x7c5cff}));
+  eaShaft.position.z = -0.4;
+  eventArrow.add(eaShaft);
+  var eaHead = new THREE.Mesh(
+    new THREE.ConeGeometry(1.05, 1.7, 4),
+    new THREE.MeshBasicMaterial({color: 0xffd93d}));
+  eaHead.rotation.x = Math.PI / 2;
+  eaHead.position.z = 1.65;
+  eventArrow.add(eaHead);
+  eventArrow.position.set(0, 4.6, 0);
+  eventArrow.visible = false;
+  scene.add(eventArrow);
 
   return {
     renderer: renderer, scene: scene, camera: camera, sun: sun,
     clouds: clouds, water: water, spray: spray,
     danceRing: danceRing, dance: dance,
     myRing: myRing, myArrow: myArrow,
+    pulseRings: pulseRings, starGroup: starGroup, starMesh: starMesh,
+    starRing: starRing, shrinkRing: shrinkRing, shrinkWall: shrinkWall,
+    eventArrow: eventArrow,
     charViews: {}, look: -1,
     camPos: new THREE.Vector3(0, 20, 18), camSnap: true,
     camYaw: Math.PI, shake: 0
@@ -21073,6 +21543,7 @@ function hideSyncScene(ui, state, tNow, dt){
       ui.scene.add(view.bang);
       ui.scene.add(view.ring);
       ui.scene.add(view.stars);
+      ui.scene.add(view.sweat);
       if(c.ghost){
         view.group.traverse(function(o){
           if(o.material){
@@ -21093,6 +21564,7 @@ function hideSyncScene(ui, state, tNow, dt){
       var v = ui.charViews[k];
       v.group.visible = false;
       v.bang.visible = false; v.ring.visible = false; v.stars.visible = false;
+      if(v.sweat) v.sweat.visible = false;
     }
   });
   /* my marker */
@@ -21107,6 +21579,67 @@ function hideSyncScene(ui, state, tNow, dt){
   } else {
     ui.myRing.visible = false; ui.myArrow.visible = false;
   }
+  /* heartbeat pulse: red rings + screen-edge vignette + badge.
+     Strength only — it never points at anyone. */
+  var pulse = beastClamp(state.myPulse || 0, 0, 1);
+  ui.pulseRings.forEach(function(pring, pri){
+    if(!me || pulse <= 0.03 || state.over){ pring.visible = false; return; }
+    var beatRate = 1.1 + pulse * 2.3;
+    var ph = (tNow * beatRate + pri * 0.5) % 1;
+    var pr = 0.85 + ph * (1.1 + pulse * 1.7);
+    pring.visible = true;
+    pring.position.set(me.x, 0.1, me.z);
+    pring.scale.set(pr, pr, 1);
+    pring.material.opacity = (1 - ph) * (0.25 + pulse * 0.7);
+  });
+  if(ui.pulseEl){
+    var beat = 0.72 + 0.28 * Math.sin(tNow * (4 + pulse * 9));
+    ui.pulseEl.style.opacity = String(pulse <= 0.03 || state.over
+      ? 0 : pulse * beat);
+  }
+  if(ui.heartEl){
+    if(pulse > 0.08 && !state.over){
+      ui.heartEl.style.opacity = "1";
+      var hs = 1 + pulse * 0.22 *
+        Math.max(0, Math.sin(tNow * (4 + pulse * 9)));
+      ui.heartEl.style.transform = "scale(" + hs.toFixed(3) + ")";
+      ui.heartEl.textContent = pulse > 0.72 ? "💓💓 真人就在身边！"
+        : (pulse > 0.42 ? "💓 心跳变强了" : "💓 附近有真人");
+    } else ui.heartEl.style.opacity = "0";
+  }
+  /* star task point */
+  if(state.star && !state.over){
+    ui.starGroup.visible = true;
+    ui.starGroup.position.set(state.star.x, 0, state.star.z);
+    ui.starMesh.rotation.y = tNow * 2.6;
+    ui.starMesh.position.y = 1.35 + Math.sin(tNow * 3.4) * 0.18;
+    var ss = 1 + Math.sin(tNow * 5.2) * 0.1;
+    ui.starRing.scale.set(ss, ss, 1);
+    ui.starRing.material.opacity =
+      state.star.ttl < 3 ? (Math.sin(tNow * 10) > 0 ? 0.95 : 0.3) : 0.95;
+  } else ui.starGroup.visible = false;
+  /* shrinking circle */
+  if(state.shrinkR > 0 && !state.over){
+    ui.shrinkRing.visible = true;
+    ui.shrinkWall.visible = true;
+    ui.shrinkRing.scale.set(state.shrinkR, state.shrinkR, 1);
+    ui.shrinkWall.scale.set(state.shrinkR, 1, state.shrinkR);
+    ui.shrinkWall.material.opacity =
+      0.13 + 0.06 * Math.sin(tNow * 4.5);
+  } else {
+    ui.shrinkRing.visible = false;
+    ui.shrinkWall.visible = false;
+  }
+  /* arrow event */
+  if(state.eventKind === "arrow" && state.eventT > 0){
+    ui.eventArrow.visible = true;
+    ui.eventArrow.rotation.y =
+      Math.atan2(state.eventDirX || 0, state.eventDirZ || 0);
+    ui.eventArrow.position.y = 4.6 + Math.sin(tNow * 5) * 0.22;
+    var eoff = Math.sin(tNow * 5) * 0.35;
+    ui.eventArrow.position.x = (state.eventDirX || 0) * eoff;
+    ui.eventArrow.position.z = (state.eventDirZ || 0) * eoff;
+  } else ui.eventArrow.visible = false;
   /* ambient animation */
   ui.water.rotation.y += dt * 0.25;
   ui.spray.rotation.y -= dt * 1.4;
@@ -21151,8 +21684,10 @@ GAME_IMPL.hide = function(seed){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage" id="hide-stage">'
-    +   '<div class="race-hud" id="hide-hud">❤️❤️ · 存活玩家 ?/? · ⏰ 3:00</div>'
-    +   '<div class="beast-banner" id="hide-banner">🕵️ 金圈是你！混进人群，找真人出拳</div>'
+    +   '<div id="hide-pulse"></div>'
+    +   '<div class="race-hud" id="hide-hud">❤️❤️ · 60分 · 存活 ?/? · ⏰ 1:30</div>'
+    +   '<div id="hide-heart">💓 附近有真人</div>'
+    +   '<div class="beast-banner" id="hide-banner">🕵️ 90秒！金圈是你，抢星星、听心跳找真人</div>'
     +   '<div class="beast-joy" id="hide-joy" aria-label="移动摇杆"><div class="beast-knob" id="hide-knob">✥</div></div>'
     +   '<div class="hide-actions">'
     +     '<button type="button" class="beast-btn hide-emote" data-act="emote">动作</button>'
@@ -21160,10 +21695,10 @@ GAME_IMPL.hide = function(seed){
     +     '<button type="button" class="beast-btn hide-punch" data-act="punch" id="hide-punch-btn">出拳</button>'
     +   '</div>'
     + '</div>'
-    + '<div class="beast-status" id="hide-status">先混进人群，观察谁走得不像路人…</div>'
-    + '<p class="hint" style="text-align:center">摇杆走动（<b>拖动画面</b>转视角，倾斜手机也能走）。所有熊猫<b>长得完全一样、没有名字</b>，只有你脚下有金圈。<br>'
-    + '盯住可疑的熊猫：<b>疾跑、急转弯、尾随别人、站着不动、乱做动作</b>的更像真人。贴身按<b>出拳</b>：打中真人扣 1 颗心（2 心出局），<b>打错路人你会被晕住并头顶 ❗ 暴露</b>。<br>'
-    + '路人熊猫会学你们：做动作、疾跑、跟在你后面走、甚至假出拳，别被骗了！<b>动作</b>键挥手/跳/转圈/鞠躬，混在人群里做最安全。2 分钟后人群散场（至少留 4 只），超时按心数/击倒/命中排名，击倒 2 人比满心苟活更值钱。出局变观众侦探可标记嫌疑人。状态栏有你的破绽值，太高就学路人慢慢走。<br>'
+    + '<div class="beast-status" id="hide-status">先混进人群：10 秒后第一颗星星刷新，听心跳找真人…</div>'
+    + '<p class="hint" style="text-align:center">摇杆走动（<b>拖动画面</b>转视角）。所有熊猫<b>长得完全一样</b>，只有你脚下有金圈。一局 <b>90 秒</b>，计分：剩余爱心 30/颗 + 命中真人 20 + 击倒奖励 10 + 星星 12。<br>'
+    + '⭐ 每 20 秒刷<b>星星任务点</b>，踩到 +12；路人也会慢吞吞绕路去抢，看谁冲得不像路人。💓 <b>靠近真人心跳/红圈越强</b>（不标方向），贴身试探<b>出拳</b>：打中扣 1 心（2 心出局），<b>打错只短晕一下，但头顶 ❗ 暴露 2 秒</b>。<br>'
+    + '每 30 秒<b>全场事件</b>：🧊冻结别动 / 💃跳舞按动作键 / 🧭朝箭头跑，路人反应慢还会做错。路人有破绽：随机停顿、速度忽快忽慢、偶尔撞墙再修正；你<b>静止或匀速走太久会冒汗闪烁</b>，要变速、转弯、停顿装路人。🔴 最后 30 秒<b>缩圈</b>把所有人挤到一起，时间到按总分判胜。<br>'
     + '键盘：WASD 移动 · J 出拳 · K/空格 动作 · Shift 疾跑 · 摇手机做动作</p>';
 
   var stage = $("hide-stage");
@@ -21176,6 +21711,8 @@ GAME_IMPL.hide = function(seed){
   ui.bannerEl = $("hide-banner");
   ui.bannerUntil = Date.now() + 4200;
   ui.hudEl = $("hide-hud");
+  ui.pulseEl = $("hide-pulse");
+  ui.heartEl = $("hide-heart");
   ui.reducedMotion = window.matchMedia
     && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   ui.joy = {x: 0, y: 0, active: false, pointerId: null};
@@ -21185,8 +21722,8 @@ GAME_IMPL.hide = function(seed){
   ui.raf = null; ui.dead = false;
   beastInitParticles(ui);
   hideUI = ui;
-  $("score-label").textContent = "我的生命";
-  $("score-unit").textContent = "颗心";
+  $("score-label").textContent = "我的分数";
+  $("score-unit").textContent = "分";
 
   if(isHost) hideInitSim(seed);
   else hideView = {snaps: [], lastSeq: 0};
@@ -21360,9 +21897,11 @@ GAME_IMPL.hide = function(seed){
     if(ui.hudEl){
       var hearts = state.myGhost ? "💀"
         : (state.myHearts >= 2 ? "❤️❤️" : (state.myHearts === 1 ? "❤️🖤" : "🖤🖤"));
-      ui.hudEl.textContent = hearts + " · 存活玩家 " + state.aliveCount +
-        "/" + state.totalPlayers + " · 👊击倒 " + state.myKos +
-        " · ⏰ " + beastFmtTime(timeLeft);
+      ui.hudEl.textContent = hearts + " " + (state.myScore || 0) +
+        "分 👊" + (state.myHits || 0) + " ⭐" + (state.myStars || 0) +
+        " 👥" + state.aliveCount + "/" + state.totalPlayers +
+        (state.shrinkR ? " 🔴" : "") +
+        " ⏰" + beastFmtTime(timeLeft);
     }
     var punchBtn = $("hide-punch-btn");
     if(punchBtn){
@@ -21382,29 +21921,44 @@ GAME_IMPL.hide = function(seed){
         "░".repeat(5 - filled) + " " + tv +
         (tv >= 60 ? "（太明显了，学路人！）" : "");
     }
-    $("my-score").textContent = state.myHearts;
-    currentScore = state.myHearts;
+    $("my-score").textContent = state.myScore || 0;
+    currentScore = hideValue({alive: !state.myGhost,
+      hearts: state.myHearts, hits: state.myHits || 0,
+      kos: state.myKos || 0, stars: state.myStars || 0});
     if(state.over){
       statusEl.textContent = state.winnerId === myId
-        ? "🏆 你藏到最后，谁都没找到你！"
-        : "结算啦，看谁藏得最好";
+        ? "🏆 你赢了！总分 " + (state.myScore || 0) + " 分"
+        : "结算啦：按爱心+命中+星星总分排名";
+    } else if(state.eventKind === "freeze" && state.eventT > 0){
+      statusEl.textContent = "🧊 冻结事件：别动！盯住还在走的熊猫";
+    } else if(state.eventKind === "dance" && state.eventT > 0){
+      statusEl.textContent = "💃 跳舞事件：按「动作」键一起跳，不跳的更像真人";
+    } else if(state.eventKind === "arrow" && state.eventT > 0){
+      statusEl.textContent = "🧭 箭头事件：朝大箭头方向跑，跑错/反应慢的露馅了";
     } else if(state.myGhost){
       statusEl.textContent = "👻 观众侦探：飘到可疑熊猫身边按🔍标记（每 15 秒一次，只有你看得见）· 已标记 " +
         (state.myMarks || 0) + " 次猜中 " + (state.myMarksHit || 0) + " 次";
     } else if(state.myStun > 0.05){
-      statusEl.textContent = "💫 你被晕住了！头顶 ❗ 时所有人都看得见你";
+      statusEl.textContent = "💫 短晕中！头顶 ❗ 暴露时所有人都看得见你";
     } else if(state.myExposed){
-      statusEl.textContent = "❗ 你暴露了！快混进人群，学路人慢慢走";
-    } else if(state.party){
-      statusEl.textContent = "🎵 舞蹈时间：去南边舞池和熊猫们一起跳，最安全";
+      statusEl.textContent = "❗ 你暴露了！快混进人群，变速转弯装路人";
+    } else if((state.mySuspicion || 0) > 45){
+      statusEl.textContent = "💦 你冒汗闪烁了！立刻变速、转弯或停顿，别再匀速直走";
+    } else if((state.mySuspicion || 0) > 28){
+      statusEl.textContent = "⚠️ 你走得太规律了，快变速转弯装路人，不然要冒汗";
+    } else if((state.myPulse || 0) > 0.72){
+      statusEl.textContent = "💓💓 真人就在身边！看准最可疑的，贴身出拳试探";
+    } else if(state.star){
+      statusEl.textContent = "⭐ 星星任务点在场上（" +
+        Math.ceil(state.star.ttl) + " 秒后消失）：踩到 +12，冲过去也会露馅";
+    } else if(state.shrinkR){
+      statusEl.textContent = "🔴 缩圈中！所有人被挤到一起，听心跳贴身决战";
     } else if(state.myHearts === 1){
-      statusEl.textContent = "只剩 1 颗心！别疾跑、别尾随，学路人逛摊子";
-    } else if(timeLeft < 62){
-      statusEl.textContent = "人群散场中，藏身处变少了——盯紧剩下的熊猫";
+      statusEl.textContent = "只剩 1 颗心！抢星星补分，别匀速直走冒汗";
     } else if(state.aliveCount <= 2){
-      statusEl.textContent = "只剩你和最后一位玩家了…谁先露出马脚？";
+      statusEl.textContent = "只剩你和最后一位玩家了…心跳最强时出拳！";
     } else {
-      statusEl.textContent = "观察：疾跑、急转弯、尾随、发呆的熊猫更像真人";
+      statusEl.textContent = "观察路人破绽：随机停顿、速度忽快忽慢、撞墙修正；不像路人的就是真人";
     }
     if(tellBar) statusEl.textContent += tellBar;
   }
@@ -21460,7 +22014,10 @@ GAME_IMPL.hide = function(seed){
       }
       if(!state){
         state = {t: 0, over: false, winnerId: null, look: 0, party: 0,
-                 me: 0, myHearts: 2, myKos: 0, myHits: 0, myGhost: 0,
+                 shrinkR: 0, star: null, eventKind: "", eventT: 0,
+                 eventDirX: 1, eventDirZ: 0,
+                 me: 0, myHearts: 2, myKos: 0, myHits: 0, myStars: 0,
+                 myScore: 60, myPulse: 0, mySuspicion: 0, myGhost: 0,
                  myPunchCd: 0, myStun: 0, myExposed: 0,
                  aliveCount: room.players.length,
                  totalPlayers: room.players.length, chars: []};
