@@ -3983,6 +3983,135 @@ button{touch-action:manipulation}
   .countdown .cname{font-size:21px}
   .countdown .cnum{font-size:46px}
 }
+/* ===== 续航第十三轮：横屏操作页也进桌面 + 全屏去卡顿 =====
+   前三轮把游戏内操作叠进画面，但首页/大厅/结算横屏时仍是竖排
+   长页面：工具栏压标题、聊天钮压吸底操作条、开始/下一局要滚
+   到底。这一层让三个操作页在横屏也是一屏桌面：左操作列 +
+   右内容列，各自在画面内滚动，主操作吸底常驻；聊天并入顶部
+   工具栏。另：全屏毛玻璃（backdrop-filter）是手机全屏卡顿的
+   大头，横屏/全屏下关掉；工具栏视觉不变、触控热区扩到 44px；
+   浮层跟随 visualViewport 偏移，键盘弹起/工具栏伸缩不被裁。 */
+@media(orientation:landscape) and (max-height:700px) and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (hover:none){
+  /* 工具栏：所有页面同一行紧凑排布，热区扩到 44px 不占视觉 */
+  #btn-exit,#btn-orient,#btn-fullscreen,#btn-sound{
+    top:calc(6px + var(--st) + var(--app-top,0px));padding:6px 11px;
+    font-size:13px;min-height:36px;z-index:42}
+  #btn-exit{left:calc(8px + var(--sl))}
+  #btn-fullscreen{right:calc(8px + var(--sr))}
+  #btn-orient{right:calc(108px + var(--sr))}
+  #btn-sound{right:calc(184px + var(--sr));padding:6px 9px}
+  #btn-exit::after,#btn-orient::after,#btn-fullscreen::after,
+  #btn-sound::after,#chat-fab::after{
+    content:"";position:absolute;inset:-5px -2px;border-radius:99px}
+  #chat-fab{
+    top:calc(4px + var(--st) + var(--app-top,0px));
+    right:calc(236px + var(--sr));bottom:auto;left:auto;
+    width:44px;height:44px;font-size:12px;z-index:42}
+  /* 操作页一屏桌面：整页不滚，面板内滚 */
+  body:not(.in-game) .wrap{
+    max-width:none;height:var(--app-h,100dvh);overflow:hidden;
+    padding:calc(50px + var(--st)) calc(8px + var(--sr))
+      calc(8px + var(--sb)) calc(8px + var(--sl))}
+  body:not(.in-game) #screen-home,
+  body:not(.in-game) #screen-lobby,
+  body:not(.in-game) #screen-result{height:100%;padding-top:0}
+  #screen-home .panel,#screen-lobby .panel,#screen-result .panel{
+    margin-top:0;min-height:0;overflow-y:auto;
+    overscroll-behavior:contain;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  /* 首页：左标题+开局操作+生涯，右冒险地图 */
+  #screen-home{
+    display:grid;gap:10px;align-items:stretch;
+    grid-template-columns:minmax(292px,38%) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) minmax(0,92px)}
+  #screen-home .hero{grid-column:1;grid-row:1;padding:0;min-width:0}
+  #screen-home .hero::before{display:none}
+  #screen-home .hero h1{font-size:25px;padding:6px 16px 7px;border-width:3px}
+  #screen-home .hero p{
+    margin-top:6px;font-size:12px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #screen-home .hero-keyart,#screen-home .hero-animals,
+  #screen-home #zoo-mascot{display:none}
+  #screen-home>*:nth-child(2){grid-column:1;grid-row:2;padding:12px 14px}
+  #screen-home>*:nth-child(3){
+    grid-column:2;grid-row:1/span 3;padding:12px 14px}
+  #screen-home>*:nth-child(4){grid-column:1;grid-row:3;padding:10px 14px}
+  #screen-home .panel h2{font-size:16px;margin-bottom:8px}
+  #screen-home .home-actions{gap:9px;margin-top:10px}
+  #screen-home .btn{padding:10px 14px;font-size:15.5px}
+  #screen-home .join-row{margin-top:9px}
+  #screen-home .hint{font-size:12px;line-height:1.5;margin-top:9px}
+  #screen-home .board-map{height:980px}
+  #screen-home .career-stats{gap:7px;margin-bottom:8px}
+  #screen-home .career-stat b{font-size:19px}
+  /* 大厅：左房间码+玩家，右选玩法（开始键吸底常驻） */
+  #screen-lobby{
+    display:grid;gap:10px;align-items:stretch;
+    grid-template-columns:minmax(300px,40%) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr)}
+  #screen-lobby>*:nth-child(1){grid-column:1;grid-row:1;padding:10px 14px}
+  #screen-lobby>*:nth-child(2){grid-column:1;grid-row:2;padding:12px 14px}
+  #screen-lobby>*:nth-child(3){
+    grid-column:2;grid-row:1/span 2;padding:12px 14px}
+  #screen-lobby .room-code{font-size:36px}
+  #screen-lobby .code-box{padding:0}
+  #screen-lobby .code-box .btn{padding:8px 16px;font-size:14.5px}
+  #screen-lobby .hint{font-size:12px;line-height:1.5;margin-top:8px}
+  #screen-lobby .panel h2{font-size:16px;margin-bottom:8px}
+  #screen-lobby .players{grid-template-columns:repeat(3,1fr);gap:8px}
+  #screen-lobby .slot{min-height:66px;padding:8px 6px;gap:3px}
+  #screen-lobby .slot .avatar{width:34px;height:34px}
+  #screen-lobby .slot .pname{font-size:13.5px}
+  #screen-lobby .ai-box{margin-top:10px;padding:10px 12px}
+  /* 结算：一屏内滚，领奖台收紧，下一局吸底 */
+  #screen-result .panel{height:100%;padding:12px 16px}
+  #screen-result .game-head{gap:10px}
+  #screen-result .game-head .game-art{width:44px;height:44px}
+  #screen-result .game-head h2{font-size:20px}
+  #screen-result .game-head p{font-size:12.5px}
+  #screen-result .podium{margin:8px 0 4px}
+  #screen-result .result-row{padding:8px 12px;margin-bottom:7px}
+  /* 游戏内信息浮层点穿，不挡舞台点按；毛玻璃关掉去卡顿 */
+  body.in-game .game-head,body.in-game .timer-bar,
+  body.in-game .score-line{pointer-events:none}
+  .beast-banner,.beast-hud,.race-hud,.beast-joy,.countdown{
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .beast-banner{background:rgba(255,255,255,.97)}
+  .beast-hud,.race-hud{background:rgba(255,255,255,.95)!important}
+  /* 装饰无限动画横屏暂停：地图/园区不再后台重绘 */
+  .map-deco,.map-cloud,.map-waterfall,.map-node .star-badge,
+  .zoo-wheel .zw-spin,.zoo-stroller,#zoo-mascot .zm-face,
+  .zoo-fountain .zf-drops{animation:none}
+  /* 浮层跟随可视区偏移：键盘/工具栏伸缩时不被裁出画面 */
+  .countdown,#exit-sheet{
+    top:var(--app-top,0px);bottom:auto;height:var(--app-h,100dvh)}
+  #chat-drawer{top:var(--app-top,0px)}
+  #toast{top:calc(52px + var(--st) + var(--app-top,0px))}
+  body.in-game #toast{top:calc(48px + var(--st) + var(--app-top,0px))}
+  body.in-game #pause-chip{top:calc(48px + var(--st) + var(--app-top,0px))}
+  body.in-game #net-chip{top:calc(88px + var(--st) + var(--app-top,0px))}
+}
+@media(orientation:landscape) and (max-height:700px) and (max-width:760px)
+    and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (max-width:760px)
+    and (hover:none){
+  #btn-exit,#btn-orient,#btn-fullscreen,#btn-sound{
+    padding:6px 8px;font-size:12.5px}
+  #btn-orient{right:calc(92px + var(--sr))}
+  #btn-sound{right:calc(164px + var(--sr))}
+  #chat-fab{right:calc(212px + var(--sr));width:40px;height:40px}
+  #screen-home{grid-template-columns:minmax(262px,40%) minmax(0,1fr)}
+  #screen-home .hero h1{font-size:22px}
+  #screen-lobby{grid-template-columns:minmax(272px,42%) minmax(0,1fr)}
+  #screen-lobby .room-code{font-size:31px}
+}
+:is(:fullscreen,body.pseudo-fs) .beast-banner,
+:is(:fullscreen,body.pseudo-fs) .beast-hud,
+:is(:fullscreen,body.pseudo-fs) .race-hud,
+:is(:fullscreen,body.pseudo-fs) .beast-joy,
+:is(:fullscreen,body.pseudo-fs) .countdown{
+  backdrop-filter:none;-webkit-backdrop-filter:none}
 </style>
 
 </head>
@@ -4440,18 +4569,25 @@ function isStandaloneApp(){
 /* Safari's toolbar keeps resizing 100dvh, which offsets/crops the game.
    Track the *visible* height via visualViewport and feed it to CSS as
    --app-h so the stage, buttons and standings fit what is on screen. */
-var appHRaf = 0, appHLast = 0;
+var appHRaf = 0, appHLast = 0, appTopLast = -1;
 function setAppHeight(){
   /* Safari 工具栏伸缩会连发 visualViewport 事件；每次写 --app-h 都
      触发整页重排+舞台缩放，是伪全屏卡顿的一大来源。合并到一帧、
-     值没变就不写，scroll 事件不改变高度直接不再监听。 */
+     值没变就不写。--app-top 是可视区相对布局区的偏移（键盘弹起/
+     工具栏伸缩时非零），浮层靠它贴回可视区，不被裁出画面。 */
   if(appHRaf) return;
   appHRaf = requestAnimationFrame(function(){
     appHRaf = 0;
-    var h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
+    var vv = window.visualViewport;
+    var h = Math.round((vv && vv.height) || window.innerHeight);
     if(h > 0 && h !== appHLast){
       appHLast = h;
       document.documentElement.style.setProperty("--app-h", h + "px");
+    }
+    var t = Math.round((vv && vv.offsetTop) || 0);
+    if(t !== appTopLast){
+      appTopLast = t;
+      document.documentElement.style.setProperty("--app-top", t + "px");
     }
   });
 }
@@ -4459,6 +4595,7 @@ setAppHeight();
 window.addEventListener("resize", setAppHeight);
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", setAppHeight);
+  window.visualViewport.addEventListener("scroll", setAppHeight);
 }
 function refitAfterFsChange(){
   /* layout settles in steps: refit the 3D stage each time */
