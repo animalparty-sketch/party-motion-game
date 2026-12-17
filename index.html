@@ -1846,6 +1846,264 @@ body.pseudo-fs #chat-drawer{
   .bluff-hand{min-height:92px;gap:5px;flex-wrap:nowrap}
 }
 
+ /* ---------- tabletop stage component layer (吹牛酒馆) ----------
+    Shared by the 2D table games: .tt-shell wraps stage + hand +
+    actions; skins only swap the --tt-* variables (and, in 3D, the
+    procedural textures), so 霓虹骰场 / 三国萌将杀 / 雾湖圆桌 /
+    彩宝工坊 can reuse the same seat / card / plaque components. */
+ .tt-shell{--tt-ink:#24304d;--tt-accent:#ffc312;--tt-glow:#ffd98a;
+   --tt-wood1:#8a5a30;--tt-wood2:#5a3418;--tt-felt:#1e6e5a;
+   --tt-panel:rgba(32,20,12,.86);--tt-paper:#fff7e6}
+ .tt-shell[data-tt-skin="neon"]{--tt-accent:#2ee6ff;--tt-glow:#ff5da2;
+   --tt-wood1:#1b1f4d;--tt-wood2:#0d0f2e;--tt-felt:#141a3d;
+   --tt-panel:rgba(10,12,40,.88)}
+ .tt-shell[data-tt-skin="bamboo"]{--tt-accent:#d9a441;--tt-glow:#ffe9b8;
+   --tt-wood1:#b98d4f;--tt-wood2:#7a5a2e;--tt-felt:#d8c49a;
+   --tt-panel:rgba(64,44,18,.88)}
+ .tt-shell[data-tt-skin="mist"]{--tt-accent:#bfe3ff;--tt-glow:#eaf6ff;
+   --tt-wood1:#4a5a6e;--tt-wood2:#2c3646;--tt-felt:#33506b;
+   --tt-panel:rgba(18,30,46,.88)}
+ .tt-shell[data-tt-skin="gem"]{--tt-accent:#7dffd4;--tt-glow:#fff3c4;
+   --tt-wood1:#3d2c5e;--tt-wood2:#241740;--tt-felt:#2c2150;
+   --tt-panel:rgba(28,18,54,.88)}
+ .tt-shell.tt-on{display:grid;grid-template-rows:auto auto auto}
+ .tt-shell.tt-on #bluff-stage{grid-area:1/1;height:clamp(540px,73dvh,780px);
+   border-color:var(--tt-ink);background:#17102b}
+ .tt-shell.tt-on .bluff-hand{grid-area:1/1;align-self:end;justify-self:center;
+   z-index:9;margin:0 0 88px;min-height:0;flex-wrap:nowrap;gap:0;
+   filter:drop-shadow(0 14px 14px rgba(0,0,0,.45))}
+ .tt-shell.tt-on .bluff-actions{grid-area:2/1;margin-top:-8px;padding:12px 12px 10px;
+   background:linear-gradient(180deg,var(--tt-wood1),var(--tt-wood2));
+   border:4px solid var(--tt-ink);border-top:none;border-radius:0 0 24px 24px;
+   box-shadow:inset 0 3px 0 rgba(255,233,184,.35),0 7px 0 rgba(36,48,77,.3)}
+ .tt-shell.tt-on .beast-status{grid-area:3/1;margin:10px auto 0;max-width:94%;
+   background:var(--tt-panel);color:var(--tt-paper);border:3px solid var(--tt-ink);
+   border-radius:99px;padding:6px 16px;box-shadow:0 4px 0 rgba(36,48,77,.3)}
+ .tt-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;display:none;
+   background:radial-gradient(ellipse 78% 62% at 50% 58%,transparent 55%,rgba(8,4,18,.55) 100%),
+     radial-gradient(ellipse 60% 34% at 50% 0%,rgba(255,201,138,.20),transparent 70%)}
+ .tt-shell.tt-on .tt-vignette{display:block}
+ .tt-seats{position:absolute;inset:0;z-index:6;pointer-events:none;display:none}
+ .tt-shell.tt-on .tt-seats{display:block}
+ .tt-seat{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;
+   background:var(--tt-panel);border:3px solid var(--tt-ink);border-radius:99px;
+   padding:3px 12px 3px 3px;color:var(--tt-paper);max-width:44%;
+   box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .18s,box-shadow .18s,border-color .18s}
+ .tt-seat .tt-ava{width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden;
+   background:#fff7ea;border:2px solid var(--tt-ink)}
+ .tt-seat .tt-ava svg{width:100%;height:100%;display:block}
+ .tt-seat .tt-name{font-weight:900;font-size:13.5px;line-height:1.1;white-space:nowrap;
+   overflow:hidden;text-overflow:ellipsis;max-width:96px}
+ .tt-seat .tt-meta{font-size:11px;font-weight:800;color:var(--tt-glow);line-height:1.15;white-space:nowrap}
+ .tt-seat .tt-expr{flex:none;font-size:11px;font-weight:900;border-radius:99px;
+   padding:2px 8px;background:#fff7ea;color:#5a3418;border:2px solid var(--tt-ink)}
+ .tt-seat.turn{border-color:var(--tt-accent);transform:translate(-50%,-62%) scale(1.07);
+   box-shadow:0 0 0 3px rgba(255,217,138,.55),0 8px 0 rgba(0,0,0,.35)}
+ .tt-seat.me{outline:3px solid var(--tt-accent)}
+ .tt-seat.out{filter:grayscale(1);opacity:.5}
+ .tt-center{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);z-index:5;
+   display:none;align-items:center;gap:12px;pointer-events:none}
+ .tt-shell.tt-on .tt-center{display:flex}
+ .tt-plaque{background:var(--tt-panel);border:3px solid var(--tt-accent);border-radius:18px;
+   padding:7px 16px;text-align:center;color:var(--tt-paper);
+   box-shadow:0 6px 0 rgba(0,0,0,.4),inset 0 0 24px rgba(255,201,138,.15)}
+ .tt-plaque .tt-target{font-size:24px;font-weight:900;line-height:1;color:var(--tt-glow)}
+ .tt-plaque .tt-claim{font-size:12.5px;font-weight:800;margin-top:3px;white-space:nowrap}
+ .tt-deck{position:relative;width:44px;height:62px;flex:none}
+ .tt-deck i{position:absolute;inset:0;border-radius:8px;border:3px solid var(--tt-ink);
+   background:repeating-linear-gradient(45deg,#7a4df0 0 9px,#5a34c4 9px 18px);
+   box-shadow:0 4px 0 rgba(0,0,0,.35)}
+ .tt-deck i:nth-child(1){transform:rotate(-7deg) translate(-3px,2px)}
+ .tt-deck i:nth-child(2){transform:rotate(3deg) translate(2px,-1px)}
+ .tt-deck i:nth-child(3){transform:rotate(-1deg)}
+ .tt-deck b{position:absolute;right:-10px;bottom:-8px;background:var(--tt-accent);color:#1c1440;
+   border:2px solid var(--tt-ink);border-radius:99px;font-size:11.5px;padding:0 7px;z-index:2}
+ /* physical cards: thickness, corners, fan, deal-in */
+ .tt-shell.tt-on .bluff-card{margin-left:-18px;transform-origin:50% 125%;
+   transform:rotate(var(--fan-rot,0deg)) translateY(var(--fan-y,0px));
+   background:linear-gradient(160deg,#fffdf4,#f3ead2);
+   box-shadow:inset 0 0 0 3px #fff,inset 0 -8px 12px rgba(138,90,48,.18),
+     0 3px 0 #cfc4a8,0 12px 20px rgba(0,0,0,.5);
+   animation:ttDeal .38s cubic-bezier(.2,1.4,.4,1) both;
+   animation-delay:calc(var(--i,0) * 55ms)}
+ .tt-shell.tt-on .bluff-card:first-child{margin-left:0}
+ .tt-shell.tt-on .bluff-card.sel{transform:rotate(var(--fan-rot,0deg)) translateY(-24px) scale(1.07);
+   box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--tt-accent),0 16px 24px rgba(0,0,0,.55)}
+ .bc-corner{position:absolute;font-weight:900;font-size:15px;color:#8a6a3b;line-height:1}
+ .bc-corner.tl{top:6px;left:8px}
+ .bc-corner.br{bottom:6px;right:8px;transform:rotate(180deg)}
+ @keyframes ttDeal{from{transform:translateY(70px) rotate(0deg) scale(.7);opacity:0}}
+ .tt-shell.tt-on .bluff-closeup{bottom:35%;perspective:700px}
+ .tt-shell.tt-on .bc-big{box-shadow:inset 0 0 0 3px #fff,0 4px 0 #cfc4a8,0 14px 24px rgba(0,0,0,.55);
+   transform-style:preserve-3d}
+ .tt-shell.tt-on .bluff-cups{bottom:176px;background:linear-gradient(180deg,#8a5a30,#5a3418);
+   border-color:var(--tt-ink)}
+ .tt-shell.tt-on .bluff-cups-title{color:#ffe9b8}
+ .tt-shell.tt-on .bluff-cup{box-shadow:inset 0 -8px 10px rgba(138,90,48,.25),0 5px 0 rgba(0,0,0,.4)}
+ @media(max-width:560px){
+   .tt-shell.tt-on #bluff-stage{height:clamp(500px,71dvh,640px)}
+   .tt-shell.tt-on .bluff-hand{margin-bottom:78px}
+   .tt-shell.tt-on .bluff-card{margin-left:-13px}
+   .tt-seat{padding:2px 9px 2px 2px}
+   .tt-seat .tt-ava{width:29px;height:29px}
+   .tt-seat .tt-name{font-size:12px;max-width:70px}
+   .tt-seat .tt-meta{font-size:10px}
+   .tt-seat .tt-expr{display:none}
+   .tt-plaque .tt-target{font-size:19px}
+   .tt-plaque .tt-claim{font-size:11px}
+   .tt-deck{width:36px;height:52px}
+ }
+ :is(:fullscreen,body.landscape-game,body.pseudo-fs) .tt-shell.tt-on{
+   flex:1;min-height:0;display:flex;flex-direction:column}
+ :is(:fullscreen,body.landscape-game,body.pseudo-fs) .tt-shell.tt-on #bluff-stage{
+   flex:1;height:auto;min-height:0}
+ :is(:fullscreen,body.landscape-game,body.pseudo-fs) .tt-shell.tt-on .bluff-hand{
+   position:absolute;left:50%;bottom:84px;transform:translateX(-50%);margin:0}
+ @media(prefers-reduced-motion:reduce){
+   .tt-shell.tt-on .bluff-card{animation:none}
+   .tt-seat{transition:none}
+ }
+ /* --- extra skins + shared board tray (all 2D levels) --- */
+ .tt-shell[data-tt-skin="playful"]{--tt-accent:#ff6b9d;--tt-glow:#fff3c4;
+   --tt-wood1:#e8a34c;--tt-wood2:#b5651d;--tt-felt:#2a9d8f;
+   --tt-panel:rgba(255,247,230,.94);--tt-paper:#24304d}
+ .tt-shell[data-tt-skin="stadium"]{--tt-accent:#ffd32a;--tt-glow:#ffffff;
+   --tt-wood1:#57c24e;--tt-wood2:#2e7d32;--tt-felt:#ff8c42;
+   --tt-panel:rgba(255,255,255,.94);--tt-paper:#24304d}
+ .tt-shell.tt-on .table-board,.tt-shell.tt-on .gem-board,
+ .tt-shell.tt-on .quest-board{
+   margin-top:12px;border:4px solid var(--tt-ink);border-radius:24px;
+   padding:14px 12px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),
+     inset 0 18px 30px rgba(255,255,255,.10),0 7px 0 rgba(36,48,77,.3);
+   background:linear-gradient(180deg,var(--tt-wood1),var(--tt-wood2))}
+ .tt-shell[data-tt-skin="neon"].tt-on .table-board{
+   background:
+     radial-gradient(ellipse 70% 46% at 50% 30%,rgba(46,230,255,.16),transparent 70%),
+     repeating-linear-gradient(0deg,rgba(46,230,255,.07) 0 2px,transparent 2px 34px),
+     repeating-linear-gradient(90deg,rgba(255,93,162,.07) 0 2px,transparent 2px 34px),
+     linear-gradient(180deg,#1b1f4d,#0d0f2e)}
+ .tt-shell[data-tt-skin="bamboo"].tt-on .table-board{
+   background:
+     radial-gradient(ellipse 74% 60% at 50% 42%,rgba(255,240,200,.55),transparent 72%),
+     repeating-linear-gradient(90deg,#c9a45c 0 26px,#b98d4f 26px 30px,#d8b96e 30px 56px,#a87f42 56px 60px)}
+ .tt-shell[data-tt-skin="playful"].tt-on .table-board{
+   background:
+     radial-gradient(circle at 18% 22%,rgba(255,107,157,.35) 0 12px,transparent 13px),
+     radial-gradient(circle at 82% 16%,rgba(46,230,255,.32) 0 10px,transparent 11px),
+     radial-gradient(circle at 68% 84%,rgba(255,211,42,.35) 0 11px,transparent 12px),
+     linear-gradient(180deg,#ffe9c9,#ffd9a8)}
+ .tt-shell[data-tt-skin="stadium"].tt-on .table-board{
+   background:
+     linear-gradient(180deg,rgba(255,255,255,.25),transparent 30%),
+     repeating-linear-gradient(0deg,#57c24e 0 34px,#4cab43 34px 38px)}
+ .tt-shell[data-tt-skin="gem"].tt-on .gem-board{
+   background:
+     radial-gradient(ellipse 70% 46% at 50% 26%,rgba(255,211,42,.20),transparent 70%),
+     radial-gradient(circle at 24% 30%,rgba(125,255,212,.28) 0 5px,transparent 6px),
+     radial-gradient(circle at 78% 62%,rgba(255,93,162,.24) 0 5px,transparent 6px),
+     linear-gradient(180deg,#3d2c5e,#241740)}
+ .tt-shell[data-tt-skin="mist"].tt-on .quest-board{
+   background:
+     radial-gradient(ellipse 80% 40% at 50% 0%,rgba(234,246,255,.35),transparent 70%),
+     radial-gradient(ellipse 60% 34% at 18% 88%,rgba(191,227,255,.25),transparent 70%),
+     linear-gradient(180deg,#33506b,#1c2a3a)}
+ /* seat plaques */
+ .tt-shell.tt-on .table-pchip,.tt-shell.tt-on .gem-pchip,
+ .tt-shell.tt-on .quest-pchip{
+   position:relative;background:var(--tt-panel);color:var(--tt-paper);
+   border-color:var(--tt-ink);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+ .tt-shell.tt-on .table-pchip.turn,.tt-shell.tt-on .gem-pchip.turn,
+ .tt-shell.tt-on .quest-pchip.turn{
+   border-color:var(--tt-accent);transform:translateY(-3px) scale(1.04);
+   box-shadow:0 0 0 3px var(--tt-glow),0 7px 0 rgba(0,0,0,.35)}
+ .tt-shell.tt-on .table-pchip.me,.tt-shell.tt-on .gem-pchip.me,
+ .tt-shell.tt-on .quest-pchip.me{outline:3px solid var(--tt-accent)}
+ .tt-forehead{position:absolute;left:50%;top:-17px;transform:translateX(-50%) rotate(-3deg);
+   background:#fffdf4;color:#24304d;border:3px solid var(--tt-ink);border-radius:9px;
+   font-size:11.5px;font-weight:900;padding:1px 8px;white-space:nowrap;z-index:3;
+   box-shadow:0 4px 0 rgba(0,0,0,.35)}
+ .tt-shell.tt-on .table-players{margin-top:14px}
+ /* physical cards across levels */
+ .tt-shell.tt-on .table-card,.tt-shell.tt-on .hand-card,
+ .tt-shell.tt-on .gem-card{
+   background:linear-gradient(160deg,#fffdf4,#f3ead2);
+   box-shadow:inset 0 0 0 3px #fff,inset 0 -8px 12px rgba(138,90,48,.16),
+     0 3px 0 #cfc4a8,0 10px 18px rgba(0,0,0,.42)}
+ .tt-shell[data-tt-skin="bamboo"].tt-on .hand-card,
+ .tt-shell[data-tt-skin="bamboo"].tt-on .table-card{
+   border-color:#d9a441;
+   box-shadow:inset 0 0 0 3px #fff8e0,inset 0 0 0 6px rgba(217,164,65,.35),
+     0 3px 0 #b98d4f,0 10px 18px rgba(0,0,0,.42)}
+ .tt-shell[data-tt-skin="bamboo"].tt-on .table-role{
+   border-color:#c62828;box-shadow:0 0 0 3px rgba(198,40,40,.35),0 5px 0 rgba(36,48,77,.35)}
+ .tt-shell.tt-on .hand-row{display:flex;gap:0;justify-content:center;flex-wrap:wrap}
+ .tt-shell.tt-on .hand-card{margin-left:-10px;transform-origin:50% 120%}
+ .tt-shell.tt-on .hand-card:first-child{margin-left:0}
+ .tt-shell.tt-on .hand-card:nth-child(odd){transform:rotate(-3deg)}
+ .tt-shell.tt-on .hand-card:nth-child(even){transform:rotate(2deg) translateY(3px)}
+ .tt-shell.tt-on .hand-card.sel{transform:translateY(-12px) scale(1.06);
+   box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--tt-accent),0 14px 22px rgba(0,0,0,.5)}
+ /* vegas neon */
+ .tt-shell[data-tt-skin="neon"].tt-on .casino-card{
+   border-color:#2ee6ff;background:linear-gradient(160deg,#141a3d,#2c1a5e);
+   box-shadow:0 0 0 2px rgba(255,93,162,.55),0 0 18px rgba(46,230,255,.35),
+     0 6px 0 rgba(0,0,0,.5)}
+ .tt-shell[data-tt-skin="neon"].tt-on .cc-num{color:#2ee6ff;
+   text-shadow:0 0 10px rgba(46,230,255,.8)}
+ .tt-shell[data-tt-skin="neon"].tt-on .die-face{
+   text-shadow:0 0 12px rgba(255,211,42,.9);filter:drop-shadow(0 4px 0 rgba(0,0,0,.5))}
+ .tt-shell[data-tt-skin="neon"].tt-on .dice-stack{
+   box-shadow:0 0 10px rgba(255,255,255,.45)}
+ /* athlete stadium lanes */
+ .tt-shell[data-tt-skin="stadium"].tt-on .race-lane{
+   background:linear-gradient(90deg,#ff9a52,#ff8c42 60%,#ff7b2e);
+   box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 4px 0 rgba(0,0,0,.3)}
+ .tt-shell[data-tt-skin="stadium"].tt-on .rl-runner{
+   filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+ /* gem sparkle */
+ .tt-shell[data-tt-skin="gem"].tt-on .gem-token{
+   box-shadow:0 0 14px rgba(255,255,255,.35),0 4px 0 rgba(0,0,0,.45)}
+ .tt-shell[data-tt-skin="gem"].tt-on .gc-gem{
+   text-shadow:0 0 10px rgba(255,243,196,.9),0 2px 0 rgba(36,48,77,.25)}
+ .tt-shell[data-tt-skin="gem"].tt-on .gem-noble{
+   box-shadow:0 0 14px rgba(255,211,42,.45),0 3px 0 rgba(36,48,77,.3)}
+ /* notes read as table plaques */
+ .tt-shell.tt-on .table-note{
+   background:var(--tt-panel);color:var(--tt-paper);border-color:var(--tt-ink)}
+ .tt-shell.tt-on .table-stage{height:clamp(330px,42dvh,470px)}
+ .tt-shell.tt-on .beast-status{margin:10px auto 0;max-width:94%;
+   background:var(--tt-panel);color:var(--tt-paper);border:3px solid var(--tt-ink);
+   border-radius:99px;padding:6px 16px;box-shadow:0 4px 0 rgba(36,48,77,.3);
+   text-align:center}
+ :is(:fullscreen,body.landscape-game,body.pseudo-fs) .tt-shell.tt-on .table-stage{
+   height:auto;flex:1;min-height:180px}
+ @media(prefers-reduced-motion:reduce){
+   .tt-shell.tt-on .table-pchip.turn{transform:none}
+ }
+
+ /* readability on the tabletop stage: selected plaques stay dark-on-yellow,
+    affordable gem cards keep their green tint, small card text stays legible */
+ .tt-shell.tt-on .table-pchip.sel,.tt-shell.tt-on .quest-pchip.sel,
+ .tt-shell.tt-on .gem-pchip.sel{
+   background:var(--yellow);color:#24304d;border-color:var(--tt-ink)}
+ .tt-shell.tt-on .gem-card.afford{
+   background:linear-gradient(160deg,#eefaf2,#d3f2df);border-color:#1d9e4b}
+ .tt-shell.tt-on .hand-card .tc-desc{font-size:12px;color:#33415e}
+ .tt-shell.tt-on .table-card .tc-desc{color:#33415e}
+ .tt-shell.tt-on .bc-corner{color:#6e4f24}
+ .tt-shell.tt-on .beast-status{line-height:1.45;font-size:15.5px}
+ .tt-shell.tt-on .table-note{line-height:1.6}
+ .tt-shell[data-tt-skin="gem"].tt-on .gem-board{
+   background-image:
+     radial-gradient(ellipse 70% 46% at 50% 26%,rgba(255,211,42,.20),transparent 70%),
+     radial-gradient(circle at 24% 30%,rgba(125,255,212,.28) 0 5px,transparent 6px),
+     radial-gradient(circle at 78% 62%,rgba(255,93,162,.24) 0 5px,transparent 6px),
+     linear-gradient(180deg,#3d2c5e,#241740)!important}
+ @media(max-width:560px){
+   .tt-shell.tt-on .beast-status{font-size:14.5px}
+   .tt-seat .tt-name{max-width:84px}
+ }
+ 
 /* ---------- 18 games / 6 players ---------- */
 .board-map{height:2110px}
 .board-map.compact{height:2010px}
@@ -25485,6 +25743,353 @@ function bluffApplyEvent(ev){
     buzz(150);
   }
 }
+ /* ---------- tabletop stage helpers (吹牛酒馆) ---------- */
+ function ttTexture(w, h, draw){
+   var c = document.createElement("canvas");
+   c.width = w; c.height = h;
+   draw(c.getContext("2d"), w, h);
+   var tex = new THREE.CanvasTexture(c);
+   if(THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+   tex.anisotropy = 4;
+   return tex;
+ }
+ function ttWoodTexture(){
+   return ttTexture(512, 512, function(ctx, w, h){
+     ctx.fillStyle = "#8a5a30"; ctx.fillRect(0, 0, w, h);
+     for(var p = 0; p < 6; p++){
+       var y0 = p * h / 6;
+       ctx.fillStyle = ["#96652f", "#7d4f26", "#a06a33", "#86562c", "#96652f", "#7d4f26"][p];
+       ctx.fillRect(0, y0, w, h / 6);
+       ctx.fillStyle = "rgba(46,26,10,.85)";
+       ctx.fillRect(0, y0, w, 3);
+       for(var g = 0; g < 26; g++){
+         var gy = y0 + 6 + Math.random() * (h / 6 - 12);
+         ctx.strokeStyle = "rgba(70,40,14," + (0.12 + Math.random() * 0.22) + ")";
+         ctx.lineWidth = 1 + Math.random() * 1.6;
+         ctx.beginPath();
+         ctx.moveTo(0, gy);
+         ctx.bezierCurveTo(w * 0.3, gy + (Math.random() * 6 - 3),
+                           w * 0.7, gy + (Math.random() * 6 - 3), w, gy);
+         ctx.stroke();
+       }
+       var kx = Math.random() * w, ky = y0 + h / 12;
+       ctx.strokeStyle = "rgba(58,32,10,.5)"; ctx.lineWidth = 2;
+       ctx.beginPath(); ctx.ellipse(kx, ky, 7, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+     }
+     var sheen = ctx.createLinearGradient(0, 0, w, h);
+     sheen.addColorStop(0, "rgba(255,220,160,.10)");
+     sheen.addColorStop(0.5, "rgba(255,220,160,0)");
+     sheen.addColorStop(1, "rgba(40,20,6,.12)");
+     ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+   });
+ }
+ function ttFeltTexture(){
+   return ttTexture(512, 512, function(ctx, w, h){
+     ctx.fillStyle = "#1e6e5a"; ctx.fillRect(0, 0, w, h);
+     for(var i = 0; i < 2600; i++){
+       ctx.fillStyle = "rgba(" + (Math.random() < 0.5 ? "255,255,255" : "6,40,30") +
+         "," + (Math.random() * 0.07) + ")";
+       ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+     }
+     var pool = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.52);
+     pool.addColorStop(0, "rgba(255,216,140,.42)");
+     pool.addColorStop(0.55, "rgba(255,216,140,.14)");
+     pool.addColorStop(1, "rgba(255,216,140,0)");
+     ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h);
+     ctx.strokeStyle = "rgba(217,164,65,.8)"; ctx.lineWidth = 7;
+     ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.44, 0, Math.PI * 2); ctx.stroke();
+     ctx.strokeStyle = "rgba(255,243,196,.35)"; ctx.lineWidth = 3;
+     ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.30, 0, Math.PI * 2); ctx.stroke();
+   });
+ }
+ function ttCardBackTexture(){
+   return ttTexture(256, 360, function(ctx, w, h){
+     ctx.fillStyle = "#5a34c4"; ctx.fillRect(0, 0, w, h);
+     ctx.save();
+     ctx.translate(w / 2, h / 2); ctx.rotate(Math.PI / 4);
+     ctx.fillStyle = "#7a4df0";
+     for(var i = -8; i < 9; i++) ctx.fillRect(i * 36, -h, 18, h * 2);
+     ctx.restore();
+     ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 8;
+     ctx.strokeRect(14, 14, w - 28, h - 28);
+     ctx.font = "900 92px sans-serif"; ctx.textAlign = "center";
+     ctx.fillStyle = "#ffd93d";
+     ctx.fillText("🍻", w / 2, h / 2 + 34);
+   });
+ }
+ function ttWallTexture(){
+   return ttTexture(512, 256, function(ctx, w, h){
+     ctx.fillStyle = "#2c1c34"; ctx.fillRect(0, 0, w, h);
+     for(var p = 0; p < 8; p++){
+       ctx.fillStyle = p % 2 ? "#33203c" : "#291a31";
+       ctx.fillRect(p * w / 8, 0, w / 8, h);
+       ctx.fillStyle = "rgba(10,4,16,.7)";
+       ctx.fillRect(p * w / 8, 0, 3, h);
+     }
+     var glow = ctx.createRadialGradient(w / 2, h * 0.3, 10, w / 2, h * 0.3, w * 0.55);
+     glow.addColorStop(0, "rgba(255,190,110,.20)");
+     glow.addColorStop(1, "rgba(255,190,110,0)");
+     ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+   });
+ }
+ /* 4-state expression language shared with the 3D sample:
+    normal / happy / startled / dizzy, derived from public state. */
+ function ttExpression(state, p){
+   if(!p.alive) return {key: "dizzy", icon: "😵", label: "出局"};
+   if(state.over && state.winnerId === p.id) return {key: "happy", icon: "😄", label: "吹牛王"};
+   var isActor = state.lastPlay && state.lastPlay.pid === p.id;
+   if(state.phase === "reveal"){
+     if(state.loserId === p.id) return {key: "dizzy", icon: "😵", label: "被抓包"};
+     if(isActor && state.revealTruth) return {key: "happy", icon: "😎", label: "没吹牛"};
+     if(isActor) return {key: "startled", icon: "😲", label: "露馅了"};
+   }
+   if((state.phase === "drink" || state.phase === "suspense") && state.loserId === p.id)
+     return {key: "startled", icon: "😱", label: "挑杯酒"};
+   if(isActor && state.phase === "play") return {key: "happy", icon: "😏", label: "刚出牌"};
+   if(state.turnId === p.id && state.phase === "play") return {key: "normal", icon: "🤔", label: "思考中"};
+   return {key: "normal", icon: "😐", label: "看戏"};
+ }
+ function ttSeatHTML(state, p, mySlot, n){
+   var rel = ((p.slot - mySlot) % n + n) % n;
+   var ang = (90 + rel * 360 / Math.max(2, n)) * Math.PI / 180;
+   var x = Math.max(24, Math.min(76, 50 + Math.cos(ang) * 41)); /* keep plaques inside the stage */
+   var y = 45 + Math.sin(ang) * 34;
+   if(rel === 0) y = 84;
+   var ex = ttExpression(state, p);
+   var turn = state.turnId === p.id && state.phase === "play";
+   return '<div class="tt-seat' + (turn ? " turn" : "") +
+     (p.id === myId ? " me" : "") + (!p.alive ? " out" : "") +
+     '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%">' +
+     '<span class="tt-ava">' + animalFaceSVG(p.color) + '</span>' +
+     '<span><span class="tt-name">' + (turn ? "▶ " : "") + esc(p.name) + '</span><br>' +
+     '<span class="tt-meta">🃏×' + (p.handCount || 0) + ' · 🥤×' +
+     ((p.cups || []).length) + '</span></span>' +
+     '<span class="tt-expr">' + ex.icon + ' ' + ex.label + '</span></div>';
+ }
+ function ttRenderTabletop(ui, state){
+   var seatsEl = $("tt-seats"), centerEl = $("tt-center");
+   if(!seatsEl || !centerEl || !state || !state.players) return;
+   var me = partyMyPlayer(state);
+   var mySlot = me ? me.slot : 0;
+   var n = state.players.length || 2;
+   var key = [state.round, state.phase, state.turnId, state.pile,
+     state.lastPlay ? state.lastPlay.pid + ":" + state.lastPlay.count : "",
+     state.loserId, state.revealTruth, state.winnerId,
+     state.players.map(function(p){
+       return p.id + ":" + (p.handCount || 0) + ":" +
+         ((p.cups || []).length) + ":" + (p.alive ? 1 : 0);
+     }).join(",")].join("|");
+   if(key === ui.ttKey) return;
+   ui.ttKey = key;
+   seatsEl.innerHTML = state.players.map(function(p){
+     return ttSeatHTML(state, p, mySlot, n);
+   }).join("");
+   var actor = state.lastPlay ? state.players.filter(function(p){
+     return p.id === state.lastPlay.pid;
+   })[0] : null;
+   var claim = state.phase === "reveal"
+     ? (state.revealTruth ? "全是真的！质疑者喝酒" : "掺了假牌！出牌者喝酒")
+     : state.phase === "drink" ? "输家挑一杯酒…"
+     : state.phase === "suspense" ? "喝下去了！是毒酒吗…"
+     : actor ? esc(actor.name) + " 声称 " + state.lastPlay.count +
+               " 张全是 " + esc(state.target)
+     : "桌面上还没有牌";
+   centerEl.innerHTML =
+     '<div class="tt-deck"><i></i><i></i><i></i><b>×' + (state.pile || 0) + '</b></div>' +
+     '<div class="tt-plaque"><div class="tt-target">声称 ' + esc(state.target) +
+     ' <small style="font-size:13px">★万能</small></div>' +
+     '<div class="tt-claim">' + claim + '</div></div>';
+ }
+ 
+ /* ---------- shared tabletop dressing for table/gem/quest scenes ---------- */
+ function ttSkinTexture(skin, part){
+   if(skin === "neon") return ttTexture(512, 512, function(ctx, w, h){
+     ctx.fillStyle = part === "cloth" ? "#141a3d" : "#10142e";
+     ctx.fillRect(0, 0, w, h);
+     ctx.strokeStyle = "rgba(46,230,255,.16)"; ctx.lineWidth = 2;
+     for(var i = 0; i <= 8; i++){
+       ctx.beginPath(); ctx.moveTo(i * w / 8, 0); ctx.lineTo(i * w / 8, h); ctx.stroke();
+       ctx.beginPath(); ctx.moveTo(0, i * h / 8); ctx.lineTo(w, i * h / 8); ctx.stroke();
+     }
+     var g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.5);
+     g.addColorStop(0, "rgba(255,93,162,.20)"); g.addColorStop(1, "rgba(255,93,162,0)");
+     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+     ctx.strokeStyle = "#2ee6ff"; ctx.lineWidth = 6;
+     ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.46, 0, Math.PI * 2); ctx.stroke();
+     ctx.strokeStyle = "#ff5da2"; ctx.lineWidth = 3;
+     ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.40, 0, Math.PI * 2); ctx.stroke();
+   });
+   if(skin === "bamboo") return ttTexture(512, 512, function(ctx, w, h){
+     if(part === "cloth"){
+       ctx.fillStyle = "#e8d5a8"; ctx.fillRect(0, 0, w, h);
+       ctx.strokeStyle = "rgba(122,90,46,.5)"; ctx.lineWidth = 3;
+       ctx.beginPath(); ctx.moveTo(40, 380);
+       ctx.bezierCurveTo(160, 300, 220, 380, 320, 280);
+       ctx.bezierCurveTo(400, 200, 440, 240, 480, 150); ctx.stroke();
+       ctx.fillStyle = "rgba(122,90,46,.35)";
+       [[120, 140], [300, 120], [400, 340], [180, 400]].forEach(function(p){
+         ctx.beginPath(); ctx.moveTo(p[0], p[1] - 26);
+         ctx.lineTo(p[0] + 30, p[1] + 18); ctx.lineTo(p[0] - 30, p[1] + 18);
+         ctx.closePath(); ctx.fill();
+       });
+       ctx.fillStyle = "#c62828"; ctx.fillRect(w - 92, h - 92, 58, 58);
+       ctx.fillStyle = "#fff"; ctx.font = "900 34px sans-serif"; ctx.textAlign = "center";
+       ctx.fillText("印", w - 63, h - 52);
+     } else {
+       for(var i = 0; i < 10; i++){
+         ctx.fillStyle = ["#c9a45c", "#d8b96e", "#b98d4f"][i % 3];
+         ctx.fillRect(i * w / 10, 0, w / 10, h);
+         ctx.fillStyle = "rgba(90,64,24,.8)";
+         ctx.fillRect(i * w / 10, 0, 3, h);
+         ctx.fillRect(i * w / 10, h * 0.33, w / 10, 4);
+         ctx.fillRect(i * w / 10, h * 0.66, w / 10, 4);
+       }
+     }
+   });
+   if(skin === "playful") return ttTexture(512, 512, function(ctx, w, h){
+     ctx.fillStyle = part === "cloth" ? "#2a9d8f" : "#e8a34c";
+     ctx.fillRect(0, 0, w, h);
+     var cols = ["#ff6b9d", "#ffd93d", "#2ee6ff", "#ffffff"];
+     for(var i = 0; i < 60; i++){
+       ctx.fillStyle = cols[i % 4];
+       ctx.beginPath();
+       ctx.arc(Math.random() * w, Math.random() * h, 4 + Math.random() * 7, 0, Math.PI * 2);
+       ctx.fill();
+     }
+     var g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.5);
+     g.addColorStop(0, "rgba(255,255,255,.28)"); g.addColorStop(1, "rgba(255,255,255,0)");
+     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+   });
+   if(skin === "gem") return ttTexture(512, 512, function(ctx, w, h){
+     ctx.fillStyle = part === "cloth" ? "#2c2150" : "#3d2c5e";
+     ctx.fillRect(0, 0, w, h);
+     var g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.52);
+     g.addColorStop(0, "rgba(255,211,42,.30)"); g.addColorStop(1, "rgba(255,211,42,0)");
+     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+     for(var i = 0; i < 90; i++){
+       ctx.fillStyle = "rgba(255,255,255," + (0.25 + Math.random() * 0.6) + ")";
+       var x = Math.random() * w, y = Math.random() * h;
+       ctx.fillRect(x - 1, y - 5, 2, 10); ctx.fillRect(x - 5, y - 1, 10, 2);
+     }
+     ctx.strokeStyle = "rgba(217,164,65,.85)"; ctx.lineWidth = 6;
+     ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.45, 0, Math.PI * 2); ctx.stroke();
+   });
+   if(skin === "mist") return ttTexture(512, 512, function(ctx, w, h){
+     ctx.fillStyle = "#6b7280"; ctx.fillRect(0, 0, w, h);
+     for(var i = 0; i < 46; i++){
+       ctx.strokeStyle = "rgba(40,48,60," + (0.15 + Math.random() * 0.25) + ")";
+       ctx.lineWidth = 1.5;
+       ctx.beginPath();
+       var x = Math.random() * w, y = Math.random() * h;
+       ctx.moveTo(x, y); ctx.lineTo(x + 20 - Math.random() * 40, y + 14 - Math.random() * 28);
+       ctx.stroke();
+     }
+     ctx.fillStyle = "rgba(90,140,90,.35)";
+     for(var m = 0; m < 26; m++){
+       ctx.beginPath();
+       ctx.arc(Math.random() * w, Math.random() * h, 4 + Math.random() * 9, 0, Math.PI * 2);
+       ctx.fill();
+     }
+     var g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.5);
+     g.addColorStop(0, "rgba(255,216,140,.26)"); g.addColorStop(1, "rgba(255,216,140,0)");
+     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+   });
+   return ttWoodTexture();
+ }
+ function ttDressTable(ui, opts){
+   /* opts: {skin, seatFn, n, radius, topMesh, clothMesh, shellId, extra} */
+   ui.tabletopOn = true;
+   ui.ttGroup = new THREE.Group();
+   ui.scene.add(ui.ttGroup);
+   ui.ttFloaters = [];
+   var skin = opts.skin, radius = opts.radius || 3.7;
+   var rimColors = {neon: 0x2ee6ff, bamboo: 0x7a5a2e, playful: 0xff6b9d,
+     stadium: 0xffd32a, gem: 0xd9a441, mist: 0x9fb4c8};
+   if(opts.topMesh){
+     var rim = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.16, 12, 48),
+       new THREE.MeshStandardMaterial({color: rimColors[skin] || 0x5a3418,
+         roughness: 0.4, emissive: rimColors[skin] || 0x000000,
+         emissiveIntensity: skin === "neon" ? 0.85 : 0.12}));
+     rim.rotation.x = Math.PI / 2;
+     rim.position.y = 1.17;
+     ui.ttGroup.add(rim);
+     if(skin === "neon"){
+       var rim2 = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.09, 10, 48),
+         new THREE.MeshBasicMaterial({color: 0xff5da2}));
+       rim2.rotation.x = Math.PI / 2;
+       rim2.position.y = 0.98;
+       ui.ttGroup.add(rim2);
+     }
+     var poolTex = ttTexture(256, 256, function(ctx, w, h){
+       var g = ctx.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 2);
+       g.addColorStop(0, "rgba(255,230,170,.8)");
+       g.addColorStop(0.6, "rgba(255,220,150,.24)");
+       g.addColorStop(1, "rgba(255,220,150,0)");
+       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+     });
+     var pool = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.66, 36),
+       new THREE.MeshBasicMaterial({map: poolTex, transparent: true, opacity: 0.5,
+         blending: THREE.AdditiveBlending, depthWrite: false}));
+     pool.rotation.x = -Math.PI / 2;
+     pool.position.y = 1.26;
+     ui.ttGroup.add(pool);
+   }
+   ui.seatGlows = [];
+   var glowColors = [0xff4757, 0x12c2b8, 0xffc312, 0xff6b9d, 0x7c5cff, 0x2ed573];
+   for(var gs = 0; gs < opts.n; gs++){
+     var gseat = opts.seatFn(gs, opts.n);
+     var ring = new THREE.Mesh(new THREE.RingGeometry(0.98, 1.22, 32),
+       new THREE.MeshBasicMaterial({color: glowColors[gs % 6], transparent: true,
+         opacity: 0.85, side: THREE.DoubleSide, depthWrite: false}));
+     ring.rotation.x = -Math.PI / 2;
+     ring.position.set(gseat.x, 0.07, gseat.z);
+     ring.visible = false;
+     ui.ttGroup.add(ring);
+     ui.seatGlows.push(ring);
+   }
+   var cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.4, 24, 1, true),
+     new THREE.MeshBasicMaterial({color: 0xffd98a, transparent: true, opacity: 0.16,
+       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}));
+   cone.visible = false;
+   ui.ttGroup.add(cone);
+   ui.turnCone = cone;
+   if(opts.extra) opts.extra(ui.ttGroup, ui);
+   var topTex = new THREE.MeshStandardMaterial({map: ttSkinTexture(skin, "top"), roughness: 0.5});
+   var clothTex = new THREE.MeshStandardMaterial({map: ttSkinTexture(skin, "cloth"), roughness: 0.9});
+   var oldTop = opts.topMesh ? opts.topMesh.material : null;
+   var oldCloth = opts.clothMesh ? opts.clothMesh.material : null;
+   ui.setTabletop = function(on){
+     ui.tabletopOn = on;
+     ui.ttGroup.visible = on;
+     if(opts.topMesh) opts.topMesh.material = on ? topTex : oldTop;
+     if(opts.clothMesh) opts.clothMesh.material = on ? clothTex : oldCloth;
+     var shell = $(opts.shellId);
+     if(shell){
+       shell.classList.toggle("tt-on", on);
+     }
+   };
+   ui.ttFollow = function(pl, tNow, active){
+     if(ui.seatGlows && pl){
+       var glow = ui.seatGlows[pl.slot];
+       if(glow){
+         glow.visible = !!ui.tabletopOn && !!active;
+         if(glow.visible){
+           var gp = 1 + Math.sin(tNow * 5) * 0.07;
+           glow.scale.set(gp, gp, 1);
+         }
+       }
+     }
+     if(ui.turnCone && pl && active){
+       ui.turnCone.visible = !!ui.tabletopOn;
+       ui.turnCone.position.set(pl.x, 3.1, pl.z);
+     } else if(ui.turnCone && !active && pl && pl.slot === 0){
+       /* keep cone on the active player only; cleared by caller pass */
+     }
+   };
+   ui.ttClearCone = function(){ if(ui.turnCone) ui.turnCone.visible = false; };
+   return ui;
+ }
+ 
 /* ---------- scene ---------- */
 function bluffCreateScene(stage, seed, nPlayers){
   var ui = partyScene(stage, {
@@ -25498,6 +26103,16 @@ function bluffCreateScene(stage, seed, nPlayers){
   ui.viewScale = 1.22;
   ui.cupViews = {};
   ui.pileCards = [];
+   ui.tabletopOn = true;
+   ui.ttKey = "";
+   ui.ttGroup = new THREE.Group();
+   ui.scene.add(ui.ttGroup);
+   ui.ttMats = {
+     woodTop: new THREE.MeshStandardMaterial({map: ttWoodTexture(), roughness: 0.55}),
+     woodSide: new THREE.MeshStandardMaterial({color: 0x6e4526, roughness: 0.7}),
+     felt: new THREE.MeshStandardMaterial({map: ttFeltTexture(), roughness: 0.95}),
+     cardBack: new THREE.MeshStandardMaterial({map: ttCardBackTexture(), roughness: 0.5})
+   };
   /* tavern floor + rug */
   var floor = new THREE.Mesh(new THREE.CircleGeometry(17, 36),
     dodgeMat(0x4a2f22, {rough: 0.95}));
@@ -25529,6 +26144,128 @@ function bluffCreateScene(stage, seed, nPlayers){
   tableCloth.position.y = 1.18;
   tableCloth.receiveShadow = true;
   ui.scene.add(tableCloth);
+   ui.ttOldTopMat = tableTop.material;
+   ui.ttOldClothMat = tableCloth.material;
+   /* tabletop stage dressing: thick rim, apron, brass studs, light pool */
+   var rim = new THREE.Mesh(new THREE.TorusGeometry(3.55, 0.17, 12, 48),
+     new THREE.MeshStandardMaterial({color: 0x5a3418, roughness: 0.5}));
+   rim.rotation.x = Math.PI / 2;
+   rim.position.y = 1.17;
+   rim.castShadow = true;
+   ui.ttGroup.add(rim);
+   var apron = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 2.95, 0.34, 36, 1, true),
+     new THREE.MeshStandardMaterial({color: 0x4a2a12, roughness: 0.75, side: THREE.DoubleSide}));
+   apron.position.y = 0.82;
+   ui.ttGroup.add(apron);
+   var studMat = new THREE.MeshStandardMaterial({color: 0xd9a441, metalness: 0.65, roughness: 0.3});
+   for(var st = 0; st < 18; st++){
+     var sa = st / 18 * Math.PI * 2;
+     var stud = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), studMat);
+     stud.position.set(Math.cos(sa) * 3.55, 1.17, Math.sin(sa) * 3.55);
+     ui.ttGroup.add(stud);
+   }
+   var poolTex = ttTexture(256, 256, function(ctx, w, h){
+     var g = ctx.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 2);
+     g.addColorStop(0, "rgba(255,222,150,.85)");
+     g.addColorStop(0.6, "rgba(255,210,130,.28)");
+     g.addColorStop(1, "rgba(255,210,130,0)");
+     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+   });
+   var pool = new THREE.Mesh(new THREE.CircleGeometry(2.45, 36),
+     new THREE.MeshBasicMaterial({map: poolTex, transparent: true, opacity: 0.5,
+       blending: THREE.AdditiveBlending, depthWrite: false}));
+   pool.rotation.x = -Math.PI / 2;
+   pool.position.y = 1.245;
+   ui.ttGroup.add(pool);
+   /* hanging lamp over the table */
+   var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.4, 6),
+     dodgeMat(0x2b2b3d));
+   cord.position.set(0, 5.4, 0);
+   ui.ttGroup.add(cord);
+   var shade = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.8, 20, 1, true),
+     new THREE.MeshStandardMaterial({color: 0x39406e, roughness: 0.45,
+       side: THREE.DoubleSide}));
+   shade.position.set(0, 3.85, 0);
+   ui.ttGroup.add(shade);
+   var bulbGlow = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10),
+     new THREE.MeshBasicMaterial({color: 0xffe2a0}));
+   bulbGlow.position.set(0, 3.62, 0);
+   ui.ttGroup.add(bulbGlow);
+   var spot = new THREE.SpotLight(0xffc98a, 55, 22, 0.72, 0.85, 1.4);
+   spot.position.set(0, 5.6, 0);
+   spot.target.position.set(0, 1.1, 0);
+   ui.ttGroup.add(spot);
+   ui.ttGroup.add(spot.target);
+   /* dim tavern backdrop: plank wall, glowing windows, bottle shelf */
+   var wall = new THREE.Mesh(new THREE.PlaneGeometry(38, 13),
+     new THREE.MeshStandardMaterial({map: ttWallTexture(), roughness: 1}));
+   wall.position.set(0, 4.6, -13.5);
+   ui.ttGroup.add(wall);
+   [-6.5, 6.5].forEach(function(wx){
+     var win = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4),
+       new THREE.MeshBasicMaterial({color: 0xffca7a}));
+     win.position.set(wx, 5.2, -13.4);
+     ui.ttGroup.add(win);
+     var frame = new THREE.Mesh(new THREE.BoxGeometry(2.9, 3.7, 0.12),
+       dodgeMat(0x3a2410, {rough: 0.8}));
+     frame.position.set(wx, 5.2, -13.48);
+     ui.ttGroup.add(frame);
+     var mullV = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.4, 0.06),
+       dodgeMat(0x3a2410));
+     mullV.position.set(wx, 5.2, -13.36);
+     ui.ttGroup.add(mullV);
+     var mullH = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.06),
+       dodgeMat(0x3a2410));
+     mullH.position.set(wx, 5.2, -13.36);
+     ui.ttGroup.add(mullH);
+   });
+   var shelf = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.16, 0.5),
+     dodgeMat(0x5a3a20, {rough: 0.8}));
+   shelf.position.set(0, 3.1, -13.2);
+   ui.ttGroup.add(shelf);
+   for(var bt = 0; bt < 7; bt++){
+     var bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.72, 10),
+       new THREE.MeshStandardMaterial({
+         color: [0x2e7d5b, 0x8a4a1d, 0x3a5a8a, 0x7a2340][bt % 4],
+         roughness: 0.25, transparent: true, opacity: 0.9}));
+     bottle.position.set(-2.2 + bt * 0.72, 3.55, -13.2);
+     ui.ttGroup.add(bottle);
+   }
+   /* per-seat turn glow rings + spotlight cone */
+   ui.seatGlows = [];
+   var glowColors = [0xff5da2, 0x2e9bff, 0xffc312, 0x2ed573, 0x9b59d0, 0xff7b2e];
+   for(var gs = 0; gs < nPlayers; gs++){
+     var gseat = bluffSeat(gs, nPlayers);
+     var ring = new THREE.Mesh(new THREE.RingGeometry(0.98, 1.22, 32),
+       new THREE.MeshBasicMaterial({color: glowColors[gs % 6], transparent: true,
+         opacity: 0.85, side: THREE.DoubleSide, depthWrite: false}));
+     ring.rotation.x = -Math.PI / 2;
+     ring.position.set(gseat.x, 0.07, gseat.z);
+     ring.visible = false;
+     ui.ttGroup.add(ring);
+     ui.seatGlows.push(ring);
+   }
+   var cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.4, 24, 1, true),
+     new THREE.MeshBasicMaterial({color: 0xffd98a, transparent: true, opacity: 0.16,
+       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}));
+   cone.visible = false;
+   ui.ttGroup.add(cone);
+   ui.turnCone = cone;
+   ui.setTabletop = function(on){
+     ui.tabletopOn = on;
+     ui.ttGroup.visible = on;
+     tableTop.material = on
+       ? [ui.ttMats.woodSide, ui.ttMats.woodTop, ui.ttMats.woodSide]
+       : ui.ttOldTopMat;
+     tableCloth.material = on ? ui.ttMats.felt : ui.ttOldClothMat;
+     ui.pileCards.forEach(function(card){
+       card.material = on ? ui.ttMats.cardBack : card.userData.oldMat;
+     });
+     var shell = $("bluff-shell");
+     if(shell){
+       shell.classList.toggle("tt-on", on);
+     }
+   };
   var tableLeg = new THREE.Mesh(
     new THREE.CylinderGeometry(0.55, 0.85, 1.0, 16),
     dodgeMat(0x5a3a20, {rough: 0.8}));
@@ -25557,6 +26294,8 @@ function bluffCreateScene(stage, seed, nPlayers){
     var card = dodgeBox(0.8, 0.05, 1.14, 0x6a3df0, 0, 0, 0);
     card.castShadow = false;
     card.visible = false;
+     card.userData.oldMat = card.material;
+     card.material = ui.ttMats.cardBack;
     ui.scene.add(card);
     ui.pileCards.push(card);
   }
@@ -25643,15 +26382,24 @@ function bluffSyncScene(ui, state, tNow, dt){
   var pile = Math.min(ui.pileCards.length, state.pile || 0);
   var freshFrom = state.lastPlay && state.phase === "play"
     ? pile - state.lastPlay.count : pile;
+   var pileKey = pile + "|" + (state.lastPlay ? state.lastPlay.pid : "");
+   if(pileKey !== ui.ttPileKey){ ui.ttPileKey = pileKey; ui.ttPileAt = tNow; }
+   var pileAge = ui.tabletopOn && !ui.reducedMotion ? tNow - (ui.ttPileAt || 0) : 99;
   ui.pileCards.forEach(function(card, i){
     card.visible = i < pile;
     if(card.visible){
       var ang = i * 2.4;
       var fresh = i >= freshFrom;
+       var lift = 0, flipX = 0;
+       if(fresh && pileAge < 0.5){
+         var k = pileAge / 0.5;
+         lift = Math.sin(k * Math.PI) * 0.4;
+         flipX = -0.85 * (1 - k);
+       }
       card.position.set(Math.cos(ang) * 1.2,
-                        1.26 + i * 0.04 + (fresh ? 0.10 : 0),
+                         1.26 + i * 0.04 + (fresh ? 0.10 : 0) + lift,
                         Math.sin(ang) * 1.2);
-      card.rotation.y = ang;
+       card.rotation.set(flipX, ang, 0);
       var cs = fresh ? 1.3 : 1;
       card.scale.set(cs, 1, cs);
       if(card.material && card.material.emissive)
@@ -25665,6 +26413,22 @@ function bluffSyncScene(ui, state, tNow, dt){
     if(!pl.alive) pose.stunT = 1;
     else if(state.lastPlay && state.lastPlay.pid === pl.id &&
             state.phase === "play") pose.punchT = 0.16;
+     /* tabletop expressions (presentation pose only, sim untouched) */
+     if(ui.tabletopOn && pl.alive){
+       if(state.over && state.winnerId === pl.id){
+         pose.holdingKind = "win";
+         pose.y += Math.abs(Math.sin(tNow * 5)) * 0.22;
+       } else if(state.phase === "reveal" && state.revealTruth &&
+                 state.lastPlay && state.lastPlay.pid === pl.id){
+         pose.holdingKind = "win";
+       } else if(state.loserId === pl.id &&
+                 (state.phase === "suspense" || state.phase === "drink")){
+         pose.flashT = 0.25;
+         pose.x += Math.sin(tNow * 28) * 0.03;
+       } else if(state.loserId === pl.id && state.phase === "reveal"){
+         pose.flashT = 0.18;
+       }
+     }
     var view = partyPosePlayer(ui, pose, tNow, dt, 1.95);
     view.group.visible = true;
     view.label.visible = true;
@@ -25674,6 +26438,21 @@ function bluffSyncScene(ui, state, tNow, dt){
                  ((pl.cups || []).length)
                : "💀 出局",
       isTurn ? "#2ed573" : "#ffc312", pl.id === myId);
+     /* tabletop: turn glow ring + spotlight cone follow the actor */
+     if(ui.seatGlows){
+       var glow = ui.seatGlows[pl.slot];
+       if(glow){
+         glow.visible = !!ui.tabletopOn && isTurn;
+         if(glow.visible){
+           var gp = 1 + Math.sin(tNow * 5) * 0.07;
+           glow.scale.set(gp, gp, 1);
+         }
+       }
+     }
+     if(ui.turnCone && isTurn){
+       ui.turnCone.visible = !!ui.tabletopOn;
+       ui.turnCone.position.set(pl.x, 3.1, pl.z);
+     }
     /* cups: hide drunk ones, shake the chosen cup */
     var cups = ui.cupViews[pl.slot] || [];
     cups.forEach(function(cup, ci){
@@ -25687,9 +26466,13 @@ function bluffSyncScene(ui, state, tNow, dt){
     });
   });
   var aspect = ui.cssW / Math.max(1, ui.cssH);
-  /* table-focused framing, pulled in from the old wide shot */
-  var dist = aspect < 0.85 ? 15.0 : (aspect < 1.3 ? 11.8 : 10.6);
-  var camH = 6.4;
+   /* table-focused framing, pulled in from the old wide shot;
+      tabletop stage pulls closer/lower so the table fills the
+      lower two-thirds of the frame */
+   var dist = ui.tabletopOn
+     ? (aspect < 0.85 ? 12.4 : (aspect < 1.3 ? 10.4 : 9.6))
+     : (aspect < 0.85 ? 15.0 : (aspect < 1.3 ? 11.8 : 10.6));
+   var camH = ui.tabletopOn ? 5.1 : 6.4;
   /* push in further for the moments that matter: a fresh play,
      the challenge flip, and the poison-cup suspense */
   var playKey = state.lastPlay
@@ -25714,13 +26497,17 @@ function bluffSyncScene(ui, state, tNow, dt){
     ui.shake *= Math.max(0, 1 - dt * 7);
   } else ui.shake = 0;
   ui.camera.position.set(shakeX, camH + shakeY, dist);
-  ui.camera.lookAt(0, 1.15, 0);
+   ui.camera.lookAt(0, ui.tabletopOn ? 0.95 : 1.15, 0);
   ui.renderer.render(ui.scene, ui.camera);
 }
 GAME_IMPL.bluff = function(seed){
   var area = $("game-area");
   area.innerHTML =
-    '<div class="beast-stage" id="bluff-stage">'
+     '<div class="tt-shell tt-on" id="bluff-shell" data-tt-skin="tavern">'
+     + '<div class="beast-stage" id="bluff-stage">'
+     +   '<div class="tt-vignette"></div>'
+     +   '<div class="tt-seats" id="tt-seats"></div>'
+     +   '<div class="tt-center" id="tt-center"></div>'
     +   '<div class="race-hud" id="bluff-hud">🃏 吹牛酒馆</div>'
     +   '<div class="beast-banner" id="bluff-banner">🍻 酒馆开局，看看谁最会吹牛！</div>'
     +   '<div class="party-role" id="bluff-target">本轮声称：K（★万能）</div>'
@@ -25733,6 +26520,7 @@ GAME_IMPL.bluff = function(seed){
     +   '<button type="button" class="beast-btn bluff-play" id="bluff-btn-play">🃏 出牌<small>先点选手牌</small></button>'
     + '</div>'
     + '<div class="beast-status" id="bluff-status">发牌中…</div>'
+     + '</div>'
     + '<p class="hint" style="text-align:center">🍻 每轮定一个<b>声称点数</b>，轮流扣出 <b>1-3 张</b>牌声称全是这个点数（<b>★万能牌</b>算真）。下家可以跟牌，也可以<b>质疑</b>翻牌：全是真的质疑者输，掺了假牌出牌者输。<br>'
     + '输家面前 <b>6 杯酒里有 1 杯毒酒</b>，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家<b>必须质疑</b>。活到最后获胜；5 分钟到时按剩余杯数排名。每回合 22 秒，超时自动出牌。镜头聚焦桌面：出牌会放大扣在桌上，质疑时翻牌特写，看清每一张是真是假！</p>';
   var stage = $("bluff-stage");
@@ -25756,6 +26544,7 @@ GAME_IMPL.bluff = function(seed){
   ui.lastState = null;
   beastInitParticles(ui);
   bluffUI = ui;
+   ui.setTabletop(true);
   $("score-label").textContent = "我的酒杯";
   $("score-unit").textContent = "杯";
   if(isHost){
@@ -25828,11 +26617,17 @@ GAME_IMPL.bluff = function(seed){
       el.innerHTML = '<div class="bluff-hand-empty">💀 你已出局，看其他人继续吹牛…</div>';
       return;
     }
+     var mid = (hand.length - 1) / 2;
     el.innerHTML = hand.map(function(c, i){
       var truth = c === state.target || c === "★";
+       var rot = (i - mid) * 5, fy = Math.abs(i - mid) * 4;
       return '<button type="button" class="bluff-card' +
         (ui.selected[i] ? " sel" : "") + (c === "★" ? " joker" : "") +
-        '" data-idx="' + i + '"><span class="bc-rank">' + c + '</span>' +
+         '" data-idx="' + i + '" style="--i:' + i + ';--fan-rot:' +
+         rot.toFixed(1) + 'deg;--fan-y:' + fy.toFixed(0) + 'px">' +
+         '<span class="bc-corner tl">' + c + '</span>' +
+         '<span class="bc-rank">' + c + '</span>' +
+         '<span class="bc-corner br">' + c + '</span>' +
         '<span class="bc-tag">' + (truth ? "真" : "假") + '</span></button>';
     }).join("") || '<div class="bluff-hand-empty">手牌出完了！</div>';
     Array.prototype.forEach.call(el.querySelectorAll(".bluff-card"),
@@ -25936,6 +26731,7 @@ GAME_IMPL.bluff = function(seed){
     renderHand(state);
     renderCups(state);
     renderCloseup(state);
+     ttRenderTabletop(ui, state);
     if(!me){ statusEl.textContent = "正在进酒馆…"; return; }
     var targetEl = $("bluff-target");
     if(targetEl)
@@ -26676,6 +27472,43 @@ function gemCreateScene(stage, seed, nPlayers){
                       Math.sin(bang) * 10.2);
     ui.scene.add(bulb);
   }
+   ttDressTable(ui, {
+     skin: "gem", seatFn: gemSeat, n: nPlayers, radius: 3.7,
+     topMesh: tableTop, clothMesh: cloth,
+     shellId: "gem-shell",
+     extra: function(group, ui2){
+       var sparkGeo = new THREE.BufferGeometry();
+       var pts = [];
+       for(var i = 0; i < 90; i++){
+         var a = Math.random() * Math.PI * 2, r = 0.6 + Math.random() * 3.4;
+         pts.push(Math.cos(a) * r, 1.5 + Math.random() * 2.2, Math.sin(a) * r);
+       }
+       sparkGeo.setAttribute("position",
+         new THREE.Float32BufferAttribute(pts, 3));
+       var sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
+         color: 0xffe9a8, size: 0.14, transparent: true, opacity: 0.9,
+         blending: THREE.AdditiveBlending, depthWrite: false}));
+       group.add(sparks);
+       ui2.ttFloaters.push({obj: sparks, y: 0, amp: 0.12});
+       var ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 10, 24),
+         new THREE.MeshStandardMaterial({color: 0xd9a441, metalness: 0.65, roughness: 0.3}));
+       ring2.position.set(2.6, 1.5, 1.9);
+       ring2.rotation.x = 0.7;
+       group.add(ring2);
+       var handle = dodgeBox(0.12, 0.12, 0.8, 0x7a4a28, 2.85, 1.38, 2.25);
+       handle.rotation.y = 0.7;
+       group.add(handle);
+       [-0.09, 0.09].forEach(function(off){
+         var tweezer = dodgeBox(0.07, 0.05, 1.0, 0xc0c8d8, -2.6 + off, 1.3, 2.0);
+         tweezer.rotation.y = -0.5;
+         group.add(tweezer);
+       });
+       var hammerHead = dodgeBox(0.55, 0.22, 0.22, 0x8a93a8, -2.4, 1.38, -2.2);
+       group.add(hammerHead);
+       var hammerGrip = dodgeBox(0.1, 0.1, 0.85, 0x7a4a28, -2.4, 1.3, -1.75);
+       group.add(hammerGrip);
+     }
+   });
   ui.camera.position.set(0, 6.6, 12.4);
   ui.camera.lookAt(0, 1.2, 0);
   return ui;
@@ -26706,19 +27539,27 @@ function gemSyncScene(ui, state, tNow, dt){
     partyDrawLabel(view, (isTurn ? "▶ " : "") + pl.name,
       "★" + (pl.prestige || 0) + " · 🃏×" + (pl.cards || 0),
       isTurn ? "#2ed573" : "#ffc312", pl.id === myId);
+     if(ui.ttFollow) ui.ttFollow(pl, tNow, isTurn);
+   });
+   if(ui.ttFloaters) ui.ttFloaters.forEach(function(fl){
+     fl.obj.position.y = fl.y + Math.sin(tNow * 1.6) * fl.amp;
+     fl.obj.rotation.y = tNow * 0.25;
   });
   var aspect = ui.cssW / Math.max(1, ui.cssH);
   var n = (state.players || []).length;
   var dist = aspect < 0.85 ? 16.5 : (aspect < 1.3 ? 13 : 11.6);
   if(n > 4) dist *= 1.12;
-  ui.camera.position.set(0, 6.6 * (dist / 12.4), dist);
+   if(ui.tabletopOn) dist *= 0.88;
+   ui.camera.position.set(0, 6.6 * (dist / 12.4) * (ui.tabletopOn ? 0.9 : 1), dist);
   ui.camera.lookAt(0, 1.2, 0);
   ui.renderer.render(ui.scene, ui.camera);
 }
 GAME_IMPL.gem = function(seed){
   var area = $("game-area");
   area.innerHTML =
-    '<div class="beast-stage" id="gem-stage">'
+     '<div class="tt-shell tt-on" id="gem-shell" data-tt-skin="gem">'
+     + '<div class="beast-stage" id="gem-stage">'
+     +   '<div class="tt-vignette"></div>'
     +   '<div class="race-hud" id="gem-hud">💎 彩宝工坊</div>'
     +   '<div class="beast-banner" id="gem-banner">💎 工坊开张，攒声望当大亨！</div>'
     +   '<div class="party-role" id="gem-role">轮流行动：拿宝石 / 买卡 / 预留</div>'
@@ -26730,6 +27571,7 @@ GAME_IMPL.gem = function(seed){
     +   '<button type="button" class="beast-btn gem-reserve" id="gem-btn-reserve">📌 预留<small>送 1 颗金币</small></button>'
     + '</div>'
     + '<div class="beast-status" id="gem-status">开张中…</div>'
+     + '</div>'
     + '<p class="hint" style="text-align:center">💎 轮到你时<b>三选一</b>：① 点选 <b>3 颗不同色</b>宝石（或 <b>2 颗同色</b>，该色库存要 ≥4）再按「拿宝石」；② 点选一张卡按「买卡」——卡永久给你 <b>1 颗同色折扣</b>，越买越便宜，还带声望分；③ 点选一张卡按「预留」，卡先扣下并送 <b>1 颗万能金币</b>（最多预留 3 张）。<br>'
     + '凑齐贵客要求的卡面颜色，贵客自动上门 <b>+3 分</b>。手里宝石最多 <b>10 颗</b>，超了自动退回。先攒满<b>目标声望</b>（2-3 人 12 分 / 4 人 11 分 / 5 人 10 分 / 6 人 9 分）触发最后一轮，打完这一轮分高者胜（同分比谁买的卡少）。每回合 35 秒，超时 AI 帮你行动。</p>';
   var stage = $("gem-stage");
@@ -26751,6 +27593,7 @@ GAME_IMPL.gem = function(seed){
   ui.lastState = null;
   beastInitParticles(ui);
   gemUI = ui;
+   ui.setTabletop(true);
   $("score-label").textContent = "我的声望";
   $("score-unit").textContent = "分";
   if(isHost){
@@ -27769,6 +28612,51 @@ function questCreateScene(stage, seed, nPlayers){
     new THREE.MeshBasicMaterial({color: 0xf4f7ff}));
   moon.position.set(-13, 11, -30);
   ui.scene.add(moon);
+   ttDressTable(ui, {
+     skin: "mist", seatFn: questSeat, n: nPlayers, radius: 3.7,
+     topMesh: tableTop, clothMesh: null,
+     shellId: "quest-shell",
+     extra: function(group, ui2){
+       var mistTex = ttTexture(256, 256, function(ctx, w, h){
+         var g = ctx.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 2);
+         g.addColorStop(0, "rgba(234,246,255,.75)");
+         g.addColorStop(0.6, "rgba(210,230,250,.28)");
+         g.addColorStop(1, "rgba(210,230,250,0)");
+         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+       });
+       ui2.ttMist = [];
+       for(var mi = 0; mi < 6; mi++){
+         var mist = new THREE.Mesh(new THREE.PlaneGeometry(9 + mi * 1.6, 5 + mi),
+           new THREE.MeshBasicMaterial({map: mistTex, transparent: true,
+             opacity: 0.34, depthWrite: false}));
+         mist.rotation.x = -Math.PI / 2;
+         mist.position.set((mi % 3 - 1) * 4.5, 0.5 + mi * 0.32, -4 - mi * 1.6);
+         group.add(mist);
+         ui2.ttMist.push(mist);
+       }
+       for(var li = 0; li < 3; li++){
+         var lang = li / 3 * Math.PI * 2 + 0.5;
+         var lx = Math.cos(lang) * 6.4, lz = Math.sin(lang) * 6.4;
+         var cord2 = dodgeBox(0.05, 1.6, 0.05, 0x2b2b3d, lx, 4.6, lz);
+         group.add(cord2);
+         var lantern = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10),
+           new THREE.MeshBasicMaterial({color: 0xffd98a}));
+         lantern.scale.y = 1.25;
+         lantern.position.set(lx, 3.7, lz);
+         group.add(lantern);
+         ui2.ttFloaters.push({obj: lantern, y: 3.7, amp: 0.1, ph: li * 2.1});
+         var cap = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.3, 10),
+           dodgeMat(0x39406e));
+         cap.position.set(lx, 4.25, lz);
+         group.add(cap);
+       }
+       var moonGlow = new THREE.Mesh(new THREE.CircleGeometry(4.2, 32),
+         new THREE.MeshBasicMaterial({map: mistTex, transparent: true,
+           opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false}));
+       moonGlow.position.set(-13, 11, -29.5);
+       group.add(moonGlow);
+     }
+   });
   ui.camera.position.set(0, 6.6, 12.4);
   ui.camera.lookAt(0, 1.2, 0);
   return ui;
@@ -27800,11 +28688,22 @@ function questSyncScene(ui, state, tNow, dt){
     partyDrawLabel(view, marks + pl.name, sub,
       pl.role === "assassin" ? "#ff6b9d" : "#ffc312",
       pl.id === myId);
+     if(ui.ttFollow) ui.ttFollow(pl, tNow,
+       !state.over && (state.leaderId === pl.id ||
+         (onTeam && (state.phase === "vote" || state.phase === "mission"))));
+   });
+   if(ui.ttFloaters) ui.ttFloaters.forEach(function(fl){
+     fl.obj.position.y = fl.y + Math.sin(tNow * 1.7 + (fl.ph || 0)) * fl.amp;
+   });
+   if(ui.ttMist) ui.ttMist.forEach(function(mist, i){
+     mist.position.x += Math.sin(tNow * 0.22 + i * 1.4) * dt * 0.35;
+     mist.material.opacity = ui.tabletopOn ? 0.3 + Math.sin(tNow * 0.5 + i) * 0.08 : 0;
   });
   var aspect = ui.cssW / Math.max(1, ui.cssH);
   var n = (state.players || []).length;
   var dist = aspect < 0.85 ? 16.5 : (aspect < 1.3 ? 13 : 11.6);
   if(n > 4) dist *= 1.12;
+   if(ui.tabletopOn) dist *= 0.88;
   var shakeX = 0, shakeY = 0;
   if(ui.shake > 0.002 && !ui.reducedMotion){
     shakeX = (Math.random() - 0.5) * ui.shake;
@@ -27818,7 +28717,9 @@ function questSyncScene(ui, state, tNow, dt){
 GAME_IMPL.quest = function(seed){
   var area = $("game-area");
   area.innerHTML =
-    '<div class="beast-stage" id="quest-stage">'
+     '<div class="tt-shell tt-on" id="quest-shell" data-tt-skin="mist">'
+     + '<div class="beast-stage" id="quest-stage">'
+     +   '<div class="tt-vignette"></div>'
     +   '<div class="race-hud" id="quest-hud">🌙 雾湖圆桌</div>'
     +   '<div class="beast-banner" id="quest-banner">🌙 看清你的身份，别声张…</div>'
     +   '<div class="party-role" id="quest-role">身份确认中…</div>'
@@ -27826,6 +28727,7 @@ GAME_IMPL.quest = function(seed){
     + '<div class="quest-board" id="quest-board"></div>'
     + '<div class="quest-actions" id="quest-actions"></div>'
     + '<div class="beast-status" id="quest-status">圆桌集结中…</div>'
+     + '</div>'
     + '<p class="hint" style="text-align:center">🌙 <b>骑士</b>里藏着<b>暗影</b>（6 席有 2 名，其余 1 名），<b>星语者</b>知道谁是暗影但不能明说。每轮<b>队长</b>挑一队人执行任务，<b>全员投票</b>同意才出发；出发的人秘密投成功/失败，出现 <b>1 张失败</b>任务就砸了（6 席时第 4 个任务要 2 张才砸；骑士只能投成功）。<br>'
     + '任务<b>成功 3 次</b>骑士赢——但<b>暗影刺客</b>最后能猜一次星语者，猜中翻盘！任务<b>失败 3 次</b>、或连续 <b>5 次</b>组队被否决，暗影赢。人数不足 4 人时 AI 骑士补满圆桌。可以用房间聊天发言带节奏！</p>';
   var stage = $("quest-stage");
@@ -27848,6 +28750,7 @@ GAME_IMPL.quest = function(seed){
   ui.lastState = null;
   beastInitParticles(ui);
   questUI = ui;
+   ui.setTabletop(true);
   $("score-label").textContent = "任务成功";
   $("score-unit").textContent = "次";
   if(isHost){
@@ -29799,6 +30702,8 @@ function tableCreateScene(stage, kind, seed, nPlayers){
     cloth.position.y = 1.2;
     cloth.receiveShadow = true;
     ui.scene.add(cloth);
+     ui.ttTopMesh = tableTop;
+     ui.ttClothMesh = cloth;
     var leg = new THREE.Mesh(
       new THREE.CylinderGeometry(0.55, 0.95, 1.0, 16),
       dodgeMat(0x54331c, {rough: 0.8}));
@@ -29902,6 +30807,127 @@ function tableCreateScene(stage, kind, seed, nPlayers){
                       Math.sin(bang) * 10.6);
     ui.scene.add(bulb);
   }
+   /* tabletop stage dressing per kind */
+   var ttSkins = {athlete: "stadium", vegas: "neon", stuck: "playful",
+                  kingdoms: "bamboo"};
+   ttDressTable(ui, {
+     skin: ttSkins[kind], seatFn: tableSeat, n: nPlayers, radius: 3.8,
+     topMesh: ui.ttTopMesh || null, clothMesh: ui.ttClothMesh || null,
+     shellId: "table-shell",
+     extra: function(group, ui2){
+       if(kind === "vegas"){
+         var holoTex = ttTexture(512, 176, function(ctx, w, h){
+           ctx.fillStyle = "rgba(10,16,48,.88)"; ctx.fillRect(0, 0, w, h);
+           ctx.strokeStyle = "#2ee6ff"; ctx.lineWidth = 5; ctx.strokeRect(6, 6, w - 12, h - 12);
+           ctx.font = "900 54px sans-serif"; ctx.textAlign = "center";
+           ctx.fillStyle = "#2ee6ff"; ctx.fillText("🎲 霓虹骰场", w / 2, 72);
+           ctx.fillStyle = "#ff5da2";
+           for(var i = 0; i < 6; i++) ctx.fillRect(46 + i * 74, 104, 52, 14 + (i % 3) * 12);
+           ctx.fillStyle = "#ffd93d"; ctx.font = "900 30px sans-serif";
+           ctx.fillText("1 · 2 · 3 · 4 · 5 · 6", w / 2, 158);
+         });
+         var holo = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.5),
+           new THREE.MeshBasicMaterial({map: holoTex, transparent: true,
+             opacity: 0.92, side: THREE.DoubleSide}));
+         holo.position.set(0, 3.9, -3.4);
+         group.add(holo);
+         ui2.ttFloaters.push({obj: holo, y: 3.9, amp: 0.1});
+         for(var cs = 0; cs < 4; cs++){
+           var cang = cs / 4 * Math.PI * 2 + 0.8;
+           for(var st2 = 0; st2 < 3; st2++){
+             var chip = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.09, 18),
+               new THREE.MeshStandardMaterial({
+                 color: [0xff5da2, 0x2ee6ff, 0xffd32a][st2], roughness: 0.3,
+                 emissive: [0xff5da2, 0x2ee6ff, 0xffd32a][st2], emissiveIntensity: 0.35}));
+             chip.position.set(Math.cos(cang) * 3.1, 1.3 + st2 * 0.1,
+                               Math.sin(cang) * 3.1);
+             group.add(chip);
+           }
+         }
+       } else if(kind === "kingdoms"){
+         [-1, 1].forEach(function(side){
+           var roll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 4.4, 12),
+             dodgeMat(0x7a5a2e, {rough: 0.7}));
+           roll.rotation.z = Math.PI / 2;
+           roll.position.set(0, 1.34, side * 2.05);
+           group.add(roll);
+         });
+         var stamp = dodgeBox(0.5, 0.34, 0.5, 0xc62828, 2.5, 1.42, 1.6);
+         group.add(stamp);
+         var stampTop = dodgeBox(0.34, 0.12, 0.34, 0x8e1414, 2.5, 1.65, 1.6);
+         group.add(stampTop);
+       } else if(kind === "stuck"){
+         for(var fs = 0; fs < nPlayers; fs++){
+           var fseat = tableSeat(fs, nPlayers);
+           var fcard = dodgeBox(0.72, 0.98, 0.07,
+             [0xff6b9d, 0x2a9d8f, 0xffd93d, 0x7c5cff, 0x2e9bff, 0xff7b2e][fs % 6],
+             fseat.x * 0.82, 3.05, fseat.z * 0.82);
+           fcard.rotation.y = fseat.yaw;
+           fcard.rotation.z = 0.08;
+           group.add(fcard);
+           ui2.ttFloaters.push({obj: fcard, y: 3.05, amp: 0.09, ph: fs * 1.1});
+         }
+         for(var bn = 0; bn < 12; bn++){
+           var bang2 = bn / 12 * Math.PI * 2;
+           var tri = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.62, 4),
+             dodgeMat([0xff6b9d, 0xffd93d, 0x2ee6ff, 0x2ed573][bn % 4], {rough: 0.6}));
+           tri.position.set(Math.cos(bang2) * 8.8, 5.4 + Math.sin(bn * 1.7) * 0.25,
+                            Math.sin(bang2) * 8.8);
+           tri.rotation.z = Math.PI;
+           group.add(tri);
+         }
+       } else if(kind === "athlete"){
+         var trackTex = ttTexture(1024, 256, function(ctx, w, h){
+           ctx.fillStyle = "#ff8c42"; ctx.fillRect(0, 0, w, h);
+           var lanes = Math.max(2, nPlayers);
+           for(var l = 0; l <= lanes; l++){
+             ctx.fillStyle = "#ffffff";
+             ctx.fillRect(0, l * h / lanes - 3, w, 6);
+           }
+           ctx.fillStyle = "rgba(255,255,255,.9)";
+           for(var x = 0; x < w; x += 64) ctx.fillRect(x, 0, 4, h);
+           ctx.fillStyle = "#24304d";
+           ctx.fillRect(w - 46, 0, 46, h);
+           ctx.fillStyle = "#ffffff";
+           for(var cy = 0; cy < 8; cy++) for(var cx = 0; cx < 2; cx++)
+             if((cx + cy) % 2 === 0) ctx.fillRect(w - 46 + cx * 23, cy * h / 8, 23, h / 8);
+         });
+         var trackPlane = new THREE.Mesh(
+           new THREE.PlaneGeometry(17.6, Math.max(5.4, nPlayers * 1.75 + 1.2)),
+           new THREE.MeshStandardMaterial({map: trackTex, roughness: 0.8}));
+         trackPlane.rotation.x = -Math.PI / 2;
+         trackPlane.position.y = 0.64;
+         trackPlane.receiveShadow = true;
+         group.add(trackPlane);
+         [[-9.5, -7.5], [9.5, -7.5], [-9.5, 7.5], [9.5, 7.5]].forEach(function(p){
+           var pole = dodgeBox(0.22, 5.4, 0.22, 0x39406e, p[0], 2.7, p[1]);
+           group.add(pole);
+           var head = dodgeBox(1.3, 0.7, 0.3, 0xfff3c4, p[0], 5.5, p[1]);
+           group.add(head);
+           var beam = new THREE.Mesh(new THREE.ConeGeometry(2.6, 6.4, 20, 1, true),
+             new THREE.MeshBasicMaterial({color: 0xfff3c4, transparent: true,
+               opacity: 0.10, blending: THREE.AdditiveBlending,
+               depthWrite: false, side: THREE.DoubleSide}));
+           beam.position.set(p[0] * 0.55, 2.8, p[1] * 0.55);
+           group.add(beam);
+         });
+         var crowdTex = ttTexture(512, 128, function(ctx, w, h){
+           ctx.fillStyle = "#2c3e70"; ctx.fillRect(0, 0, w, h);
+           var cols = ["#ff4757", "#ffc312", "#12c2b8", "#ff6b9d", "#ffffff"];
+           for(var i = 0; i < 420; i++){
+             ctx.fillStyle = cols[i % 5];
+             ctx.beginPath();
+             ctx.arc(Math.random() * w, Math.random() * h, 3.4, 0, Math.PI * 2);
+             ctx.fill();
+           }
+         });
+         var stands = new THREE.Mesh(new THREE.BoxGeometry(19, 3.2, 1.2),
+           new THREE.MeshStandardMaterial({map: crowdTex, roughness: 0.9}));
+         stands.position.set(0, 2.4, -9.6);
+         group.add(stands);
+       }
+     }
+   });
   ui.camera.position.set(0, 6.8, 12.6);
   ui.camera.lookAt(0, 1.1, 0);
   return ui;
@@ -29941,13 +30967,19 @@ function tableSyncScene(ui, state, tNow, dt){
       (state.turnId === pl.id && !state.over ? "▶ " : "") + pl.name,
       sub, state.turnId === pl.id ? "#2ed573" : "#ffc312",
       pl.id === myId);
+     if(ui.ttFollow) ui.ttFollow(pl, tNow,
+       state.turnId === pl.id && !state.over);
+   });
+   if(ui.ttFloaters) ui.ttFloaters.forEach(function(fl){
+     fl.obj.position.y = fl.y + Math.sin(tNow * 1.9 + (fl.ph || 0)) * fl.amp;
   });
   var aspect = ui.cssW / Math.max(1, ui.cssH);
   var n = (state.players || []).length;
   var dist = aspect < 0.85 ? 17 : (aspect < 1.3 ? 13.6 : (aspect < 2.2 ? 12.2 : 9.2));
   if(n > 4) dist *= 1.1;
   if(ui.kind === "athlete") dist *= 1.12;
-  ui.camera.position.set(0, 6.8 * (dist / 12.6), dist);
+   if(ui.tabletopOn) dist *= 0.88;
+   ui.camera.position.set(0, 6.8 * (dist / 12.6) * (ui.tabletopOn ? 0.9 : 1), dist);
   ui.camera.lookAt(0, 1.1, 0);
   ui.renderer.render(ui.scene, ui.camera);
 }
@@ -29981,7 +31013,14 @@ function tablePlayerChip(state, pl, selectable, selTargetId){
            (pl.weapon ? " 🔱" : "") + (pl.armor ? " 🪵" : "") +
            (pl.publicRole ? " " + KINGDOM_ROLES[pl.publicRole].icon +
             KINGDOM_ROLES[pl.publicRole].name : "");
-  var inner = avatarHTML(pl.color) + "<span>" + esc(pl.name) +
+   var forehead = "";
+   if(state.kind === "stuck"){
+     var fcard = pl.secretPublic >= 0 ? STUCK_CARDS[pl.secretPublic] : null;
+     forehead = '<span class="tt-forehead">' +
+       (pl.id === myId && !fcard ? "❓ 我的卡" :
+        fcard ? fcard.icon + " " + fcard.name : "❓") + "</span>";
+   }
+   var inner = forehead + avatarHTML(pl.color) + "<span>" + esc(pl.name) +
     (pl.id === myId ? "（我）" : "") + (pl.bot ? " 🤖" : "") +
     "<br><small>" + info + "</small></span>";
   if(selectable)
@@ -30313,8 +31352,12 @@ function makeTableGame(kind){
   return function(seed){
     var def = TABLE_DEFS[kind];
     var area = $("game-area");
+     var ttSkin = {athlete: "stadium", vegas: "neon", stuck: "playful",
+                   kingdoms: "bamboo"}[kind];
     area.innerHTML =
+       '<div class="tt-shell tt-on" id="table-shell" data-tt-skin="' + ttSkin + '">' +
       '<div class="beast-stage table-stage" id="table-stage">' +
+       '  <div class="tt-vignette"></div>' +
       '  <div class="race-hud" id="table-hud">' + def.title + "</div>" +
       '  <div class="beast-banner" id="' + kind + '-banner">' +
            def.title + "开局！</div>" +
@@ -30323,6 +31366,7 @@ function makeTableGame(kind){
       "</div>" +
       '<div class="table-board" id="table-board"></div>' +
       '<div class="beast-status" id="table-status">开局中…</div>' +
+       "</div>" +
       '<p class="hint" style="text-align:center">' + def.hint + "</p>";
     var stage = $("table-stage");
     if(typeof THREE === "undefined"){
@@ -30345,6 +31389,7 @@ function makeTableGame(kind){
     ui.lastState = null;
     beastInitParticles(ui);
     tableUI = ui;
+     ui.setTabletop(true);
     $("score-label").textContent = def.scoreLabel;
     $("score-unit").textContent = def.scoreUnit;
     if(isHost){
