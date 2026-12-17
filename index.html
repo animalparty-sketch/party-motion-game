@@ -3262,6 +3262,20 @@ button:focus-visible,input:focus-visible{
   .countdown{background:radial-gradient(ellipse at 50% 38%,rgba(70,150,220,.64),rgba(24,40,90,.88))}
 }
 #home-games.anim-paused,#home-games.anim-paused *{animation-play-state:paused!important}
+/* ===== 全屏性能：全屏时画面积翻倍，装饰性无限动画与 drop-shadow
+   滤镜每帧都要在大面积上重绘；全屏/伪全屏下关掉（选中态仍有
+   tile 的 box-shadow 光晕），电梯人物只提示 transform 合成 ===== */
+:is(:fullscreen,body.pseudo-fs) .map-deco,
+:is(:fullscreen,body.pseudo-fs) .map-cloud,
+:is(:fullscreen,body.pseudo-fs) .map-waterfall,
+:is(:fullscreen,body.pseudo-fs) .map-node .star-badge{animation:none}
+:is(:fullscreen,body.pseudo-fs) .map-node,
+:is(:fullscreen,body.pseudo-fs) .board-path,
+:is(:fullscreen,body.pseudo-fs) .map-deco,
+:is(:fullscreen,body.pseudo-fs) .map-cloud,
+:is(:fullscreen,body.pseudo-fs) .map-landmark,
+:is(:fullscreen,body.pseudo-fs) .map-river{filter:none}
+.elev-fig,.elev-ambush{will-change:transform}
 </style>
 
 </head>
@@ -3719,15 +3733,25 @@ function isStandaloneApp(){
 /* Safari's toolbar keeps resizing 100dvh, which offsets/crops the game.
    Track the *visible* height via visualViewport and feed it to CSS as
    --app-h so the stage, buttons and standings fit what is on screen. */
+var appHRaf = 0, appHLast = 0;
 function setAppHeight(){
-  var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-  if(h > 0) document.documentElement.style.setProperty("--app-h", Math.round(h) + "px");
+  /* Safari 工具栏伸缩会连发 visualViewport 事件；每次写 --app-h 都
+     触发整页重排+舞台缩放，是伪全屏卡顿的一大来源。合并到一帧、
+     值没变就不写，scroll 事件不改变高度直接不再监听。 */
+  if(appHRaf) return;
+  appHRaf = requestAnimationFrame(function(){
+    appHRaf = 0;
+    var h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
+    if(h > 0 && h !== appHLast){
+      appHLast = h;
+      document.documentElement.style.setProperty("--app-h", h + "px");
+    }
+  });
 }
 setAppHeight();
 window.addEventListener("resize", setAppHeight);
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", setAppHeight);
-  window.visualViewport.addEventListener("scroll", setAppHeight);
 }
 function refitAfterFsChange(){
   /* layout settles in steps: refit the 3D stage each time */
@@ -3737,6 +3761,7 @@ function refitAfterFsChange(){
       updateLandscapeClass();
       window.scrollTo(0, 0);
       window.dispatchEvent(new Event("resize"));
+      if(typeof applyQualityToRenderers === "function") applyQualityToRenderers();
     }, ms);
   });
 }
@@ -4566,9 +4591,16 @@ var QUALITY_SCALES = [1, 0.82, 0.68, 0.55];
 function deviceTier(){
   var mem = navigator.deviceMemory || 8;
   var cores = navigator.hardwareConcurrency || 8;
-  if(mem <= 2 || cores <= 4) return 0;               /* weak */
-  if(mem <= 4 || ((window.devicePixelRatio || 1) >= 2.5 && cores <= 6)) return 1;
-  return 2;                                          /* strong */
+  var tier = 2;                                      /* strong */
+  if(mem <= 2 || cores <= 4) tier = 0;               /* weak */
+  else if(mem <= 4 || ((window.devicePixelRatio || 1) >= 2.5 && cores <= 6)) tier = 1;
+  /* iOS Safari 不报 deviceMemory，iPhone 会被误判满配档：1.6 倍像素
+     比 + 2048 PCFSoft 阴影，全屏面积翻倍后必然掉帧。手机（粗指针
+     且短边 <=520）封顶中档：像素比 1.35、阴影 1024。 */
+  var coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+  var shortSide = Math.min(screen.width || 9999, screen.height || 9999);
+  if(coarse && shortSide <= 520) tier = Math.min(tier, 1);
+  return tier;
 }
 function initialPixelRatio(){
   var cap = [1.15, 1.35, 1.6][deviceTier()];
@@ -4586,8 +4618,36 @@ function shadowMapSize(){
 function shadowMapType(){
   return deviceTier() === 0 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 }
+/* 全屏后舞台铺满整屏，像素量比窗口模式多一倍以上：全屏/伪全屏/
+   横屏游戏时再压一档像素比，并给总像素数封顶（按舞台实际尺寸
+   反算），保证填充率不随屏幕变大而爆炸。 */
+function effectivePixelRatio(w, h){
+  var pr = initialPixelRatio() * QUALITY_SCALES[qualityStep];
+  var bigStage = (typeof fsActive === "function" && fsActive()) ||
+                 document.body.classList.contains("landscape-game");
+  if(bigStage) pr = Math.min(pr, [1, 1.15, 1.3][deviceTier()]);
+  var budget = [750000, 1050000, 1600000][deviceTier()];
+  if(w > 0 && h > 0) pr = Math.min(pr, Math.sqrt(budget / (w * h)));
+  return Math.max(0.5, pr);
+}
+function applyQualityToRenderers(){
+  activeRenderers = activeRenderers.filter(function(r){
+    return r.domElement && r.domElement.isConnected;
+  });
+  activeRenderers.forEach(function(r){
+    var w = r.domElement.clientWidth || 0, h = r.domElement.clientHeight || 0;
+    var pr = effectivePixelRatio(w, h);
+    if(r._prApplied && Math.abs(r._prApplied - pr) < 0.01) return;
+    r._prApplied = pr;
+    try{
+      r.setPixelRatio(pr);
+      if(w > 0 && h > 0) r.setSize(w, h, false);
+    }catch(e){}
+  });
+}
 function registerRenderer(r){
-  r.setPixelRatio(Math.max(0.6, initialPixelRatio() * QUALITY_SCALES[qualityStep]));
+  r._prApplied = effectivePixelRatio(window.innerWidth, window.innerHeight);
+  r.setPixelRatio(r._prApplied);
   activeRenderers = activeRenderers.filter(function(x){
     return x.domElement && x.domElement.isConnected;
   });
@@ -4610,7 +4670,7 @@ function qwTick(t){
     if(dt > 0 && dt < 100){ qwFrames++; qwTotal += dt; }
   }
   qwLast = t;
-  if(qwFrames < 90) return;
+  if(qwFrames < 60) return;
   var avg = qwTotal / qwFrames;
   qwFrames = 0; qwTotal = 0;
   if(avg <= 25) return;
@@ -4619,12 +4679,8 @@ function qwTick(t){
   activeRenderers = activeRenderers.filter(function(r){
     return r.domElement && r.domElement.isConnected;
   });
-  activeRenderers.forEach(function(r){
-    try{
-      r.setPixelRatio(Math.max(0.6, initialPixelRatio() * QUALITY_SCALES[qualityStep]));
-      r.setSize(r.domElement.clientWidth || 300, r.domElement.clientHeight || 200, false);
-    }catch(e){}
-  });
+  activeRenderers.forEach(function(r){ r._prApplied = 0; });
+  applyQualityToRenderers();
   if(!qualityToastShown){
     qualityToastShown = true;
     toast("🐢 检测到有点卡，已自动降低画质保流畅");
@@ -9656,7 +9712,10 @@ function beastCreateScene(stage, opts){
 function beastResizeScene(ui){
   var w = Math.max(200, ui.stage.clientWidth);
   var h = Math.max(160, ui.stage.clientHeight);
+  if(ui._fitW === w && ui._fitH === h) return;
+  ui._fitW = w; ui._fitH = h;
   ui.cssW = w; ui.cssH = h;
+  if(typeof applyQualityToRenderers === "function") applyQualityToRenderers();
   ui.renderer.setSize(w, h, false);
   ui.camera.aspect = w / h;
   ui.camera.updateProjectionMatrix();
@@ -13901,7 +13960,10 @@ GAME_IMPL.race = function(seed){
   function fit(){
     var w = Math.max(200, stage.clientWidth);
     var h = Math.max(160, stage.clientHeight);
+    if(ui._fitW === w && ui._fitH === h) return;
+    ui._fitW = w; ui._fitH = h;
     ui.cssW = w; ui.cssH = h;
+    if(typeof applyQualityToRenderers === "function") applyQualityToRenderers();
     ui.renderer.setSize(w, h, false);
     ui.camera.aspect = w / h;
     ui.camera.updateProjectionMatrix();
@@ -15292,7 +15354,10 @@ GAME_IMPL.turf = function(seed){
   function fit(){
     var w = Math.max(200, stage.clientWidth);
     var h = Math.max(160, stage.clientHeight);
+    if(ui._fitW === w && ui._fitH === h) return;
+    ui._fitW = w; ui._fitH = h;
     ui.cssW = w; ui.cssH = h;
+    if(typeof applyQualityToRenderers === "function") applyQualityToRenderers();
     ui.renderer.setSize(w, h, false);
     ui.camera.aspect = w / h;
     ui.camera.updateProjectionMatrix();
@@ -17515,7 +17580,10 @@ GAME_IMPL.fish = function(seed){
   function fit(){
     var w = Math.max(200, stage.clientWidth);
     var h = Math.max(160, stage.clientHeight);
+    if(ui._fitW === w && ui._fitH === h) return;
+    ui._fitW = w; ui._fitH = h;
     ui.cssW = w; ui.cssH = h;
+    if(typeof applyQualityToRenderers === "function") applyQualityToRenderers();
     ui.renderer.setSize(w, h, false);
     ui.camera.aspect = w / h;
     ui.camera.updateProjectionMatrix();
@@ -19968,7 +20036,10 @@ GAME_IMPL.hide = function(seed){
   function fit(){
     var w = Math.max(200, stage.clientWidth);
     var h = Math.max(160, stage.clientHeight);
+    if(ui._fitW === w && ui._fitH === h) return;
+    ui._fitW = w; ui._fitH = h;
     ui.cssW = w; ui.cssH = h;
+    if(typeof applyQualityToRenderers === "function") applyQualityToRenderers();
     ui.renderer.setSize(w, h, false);
     ui.camera.aspect = w / h;
     ui.camera.updateProjectionMatrix();
@@ -20408,7 +20479,10 @@ function partyFit(ui, stage){
   function fit(){
     var w = Math.max(200, stage.clientWidth);
     var h = Math.max(160, stage.clientHeight);
+    if(ui._fitW === w && ui._fitH === h) return;
+    ui._fitW = w; ui._fitH = h;
     ui.cssW = w; ui.cssH = h;
+    if(typeof applyQualityToRenderers === "function") applyQualityToRenderers();
     ui.renderer.setSize(w, h, false);
     ui.camera.aspect = w / h;
     ui.camera.updateProjectionMatrix();
