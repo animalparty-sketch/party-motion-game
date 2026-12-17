@@ -3166,6 +3166,62 @@ body::after{
   body.in-game .tt-shell.tt-on .bluff-hand{max-width:96vw}
 }
 @media(prefers-reduced-motion:reduce){#my-score.pop{animation:none}}
+
+/* ===== 续航第四轮：逐关平衡 / 美术反馈 / 竖屏 ===== */
+/* 每关主题色：面板描边 + 计时条随关卡变色，一眼认出在玩哪关 */
+#screen-game .panel{border-top:8px solid var(--game-color,#ffd93d)}
+.timer-fill{background:linear-gradient(90deg,var(--game-color,#2ed573),#ffd93d)}
+/* 名次徽章 + 分数浮字：不用盯排名表也知道自己第几、刚得了多少分 */
+#rank-chip{display:inline-flex;align-items:center;gap:2px;font-weight:900;
+  font-size:13px;color:#24304d;background:#eef3ff;border:2.5px solid #24304d;
+  border-radius:999px;padding:2px 10px;white-space:nowrap}
+#rank-chip.leading{background:linear-gradient(180deg,#ffe98a,#ffc312)}
+#rank-chip:empty{display:none}
+.score-wrap{position:relative;display:inline-block}
+#score-delta{position:absolute;right:-4px;top:-14px;font-weight:900;font-size:16px;
+  pointer-events:none;opacity:0;white-space:nowrap;
+  text-shadow:0 1px 0 #fff,0 2px 0 rgba(36,48,77,.25)}
+#score-delta.up{color:#0a9d58}
+#score-delta.down{color:#ff4757}
+#score-delta.show{animation:deltaFloat .9s ease-out both}
+@keyframes deltaFloat{0%{opacity:0;transform:translateY(8px) scale(.8)}
+  25%{opacity:1;transform:translateY(0) scale(1.15)}
+  100%{opacity:0;transform:translateY(-18px) scale(1)}}
+#my-score.leading{color:#e8a100;text-shadow:0 2px 0 rgba(255,195,18,.45)}
+/* 排名表：领先者金底、自己描边，竖屏三列里一眼定位 */
+.stand-row{border-radius:10px;padding:2px 4px}
+.stand-row.is-leader{background:linear-gradient(90deg,rgba(255,217,61,.55),rgba(255,217,61,.12))}
+.stand-row.is-me{outline:2.5px solid var(--game-color,#ff8c42);outline-offset:-2px;
+  background:rgba(255,255,255,.65)}
+.stand-row.is-leader.is-me{background:linear-gradient(90deg,rgba(255,217,61,.8),rgba(255,217,61,.25))}
+/* 倒计时操作提示：一句话先说清怎么操作，规则长文在下面慢慢看 */
+.countdown .ctip{order:3;font-size:16.5px;font-weight:900;color:#24304d;
+  background:linear-gradient(180deg,#fff6c9,#ffd93d);border:3px solid #24304d;
+  border-radius:999px;padding:6px 18px;max-width:min(440px,94vw);
+  text-align:center;line-height:1.35;box-shadow:0 4px 0 rgba(36,48,77,.35)}
+.countdown .cnum{order:4}
+.countdown .cdesc{order:5}
+@media(orientation:portrait) and (max-width:760px){
+  /* 操作键再放大一档，拇指不误触；摇杆同步放大 */
+  body.in-game .beast-btn{width:60px;height:60px}
+  body.in-game .beast-btn.jump{width:54px;height:54px}
+  body.in-game .beast-btn.grab{width:68px;height:68px}
+  body.in-game .beast-joy{width:112px;height:112px}
+  body.in-game .beast-knob{width:50px;height:50px}
+  body.in-game .dodge-actions .beast-btn,body.in-game .bluff-actions .beast-btn{height:68px}
+  /* 名次徽章挤进分数行，计时数字让位不换行 */
+  body.in-game .score-line{flex-wrap:nowrap;overflow:hidden}
+  #rank-chip{font-size:12px;padding:1px 8px}
+  body.in-game #score-label{display:none}
+  .countdown .ctip{font-size:15px;padding:5px 14px}
+  .countdown{gap:7px;padding-top:56px}
+  .countdown .game-art{width:92px;height:92px}
+  .countdown .cnum{font-size:64px}
+  /* 桌游行动键保底高度，竖屏好点 */
+  body.in-game .table-actions .beast-btn,body.in-game .gem-actions .beast-btn,
+  body.in-game .quest-actions .beast-btn{min-height:58px}
+}
+@media(prefers-reduced-motion:reduce){#score-delta.show{animation:none;opacity:0}}
 </style>
 
 </head>
@@ -3253,8 +3309,9 @@ body::after{
       <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
       <div class="score-line">
         <span class="unit" id="score-label">我的成绩</span>
+        <span id="rank-chip"></span>
         <span id="timer-text"></span>
-        <span><span class="big" id="my-score">0</span> <span class="unit" id="score-unit"></span></span>
+        <span class="score-wrap"><span class="big" id="my-score">0</span> <span class="unit" id="score-unit"></span><span id="score-delta" aria-hidden="true"></span></span>
       </div>
       <div id="game-area"></div>
       <div class="standings" id="standings"></div>
@@ -3286,6 +3343,7 @@ body::after{
 <div id="countdown" class="countdown hidden">
   <div class="game-art" id="cd-img" role="img" aria-label="">🌳</div>
   <div class="cname" id="cd-name"></div>
+  <div class="ctip" id="cd-tip"></div>
   <div class="cdesc" id="cd-desc"></div>
   <div class="cnum" id="cd-num">3</div>
 </div>
@@ -5719,11 +5777,52 @@ $("btn-reset-score").addEventListener("click", function(){
 $("btn-leave-result").addEventListener("click", openExitSheet);
 
 /* ---------------- round (every client) ---------------- */
+/* 一句话操作提示：倒计时先看这个，规则长文慢慢读 */
+var GAME_TIPS = {
+  beast:"🕹️ 摇杆移动 · 重拳打晕 · 举起对手转圈甩出擂台！",
+  hide:"🕵️ 混在熊猫群里观察，贴身出拳打真人，打错路人会暴露！",
+  race:"🏁 一直往前跑，跳过扫荡棒和大锤，落后有强力道具！",
+  elevator:"🛗 只有一个关门键：等小动物上车，看脸分辨伪装怪！",
+  turf:"🚩 踩过的格子变你的色，跳跃落地染一片，推开对手！",
+  liar:"🎭 收集星星并观察谁在做怪动作，贴近按指认！",
+  paparazzi:"📸 站进聚光灯涨粉丝，长按快门蓄力拍正脸抢粉！",
+  rules:"🎲 抢星星推人下岛，踩投票按钮决定离谱新规则！",
+  fish:"🎣 蓄力抛竿抢钓点，绿读条罩住挣扎的鱼别松手！",
+  dodge:"🏃 低障碍跳、高障碍蹲，看箭头颜色别搞反！",
+  bluff:"🍻 扣牌声称点数，可以吹牛；怀疑下家就质疑翻牌！",
+  gem:"💎 拿宝石、买卡攒折扣、预留拿金币，先到目标分！",
+  quest:"🌙 组队投票出发，暗影藏在骑士里，任务别被砸！",
+  athlete:"🏅 选秀挑怪兽，掷骰沿赛道冲，踩星格得分！",
+  vegas:"🎲 掷骰后选一个点数全押进场馆，同数会互相抵消！",
+  stuck:"🤔 问是非题排除候选卡，有把握就猜额头上的卡！",
+  kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血，看清身份再动手！",
+  slap:"👋 看准出手方向反向躲，格挡能反击，假动作别上当！"
+};
+var lastRankChip = "";
+function scoreNumeric(g, v){
+  if(!g) return v;
+  if(g.id === "fish" || g.id === "paparazzi" || g.id === "rules")
+    return Math.floor(v / 100);
+  if(g.id === "liar") return v - 1000;
+  if(g.id === "elevator" && typeof elevDecode === "function")
+    return elevDecode(v).score;
+  if(g.id === "dodge" && typeof dodgeDecode === "function")
+    return dodgeDecode(v).score;
+  if(g.id === "gem" && typeof gemDecode === "function")
+    return gemDecode(v).prestige;
+  return v;
+}
 function beginRound(gameId, seed){
   var g = gameById(gameId);
   currentGame = g; currentScore = 0; playing = false;
   liveValues = {}; room.players.forEach(function(p){ liveValues[p.id] = 0; });
   setGameArt($("game-img"), g);
+  document.documentElement.style.setProperty("--game-color", g.color || "#ffd93d");
+  lastRankChip = "";
+  $("rank-chip").textContent = "";
+  $("rank-chip").classList.remove("leading");
+  $("my-score").classList.remove("leading");
+  $("score-delta").textContent = "";
   var finalRound = room.queue.length > 1 &&
     room.qIndex >= room.queue.length - 1;
   var catchPlayer = room.catchStarId ? playerById(room.catchStarId) : null;
@@ -5749,6 +5848,7 @@ function beginRound(gameId, seed){
   var cd = $("countdown");
   setGameArt($("cd-img"), g);
   $("cd-name").textContent = g.name;
+  $("cd-tip").textContent = GAME_TIPS[g.id] || "";
   $("cd-desc").textContent = $("game-desc").textContent +
     (motionOn ? "" : "（没开体感也能触摸玩）");
   cd.classList.remove("hidden");
@@ -5801,6 +5901,16 @@ function setScore(v){
   el.textContent = scoreDisplay(currentGame, currentScore);
   if(currentScore !== prev){
     el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    var dNum = scoreNumeric(currentGame, currentScore) -
+               scoreNumeric(currentGame, prev);
+    if(dNum !== 0 && currentGame &&
+       ["slap","turf","fish","liar","elevator","dodge","gem","rules",
+        "paparazzi"].indexOf(currentGame.id) >= 0){
+      var dEl = $("score-delta");
+      dEl.textContent = (dNum > 0 ? "+" : "") + dNum;
+      dEl.className = (dNum > 0 ? "up" : "down");
+      void dEl.offsetWidth; dEl.classList.add("show");
+    }
   }
   liveValues[myId] = currentScore;
   renderStandings();
@@ -5813,9 +5923,31 @@ function renderStandings(){
   var sorted = room.players.slice().sort(function(a,b){
     return (liveValues[b.id]||0) - (liveValues[a.id]||0);
   });
-  $("standings").innerHTML = sorted.map(function(p){
+  /* 名次徽章：并列同名次；数字型关卡附带与第一名的差距 */
+  var myVal = liveValues[myId] || 0, myRank = 1;
+  room.players.forEach(function(p){
+    if((liveValues[p.id] || 0) > myVal) myRank++;
+  });
+  var gapGames = ["slap","turf","fish","liar","elevator","dodge","gem",
+                  "rules","paparazzi"];
+  var chip = myRank === 1 && myVal > 0 ? "👑 第 1 名"
+    : myRank === 1 ? "第 1 名"
+    : "第 " + myRank + " 名" + (currentGame &&
+        gapGames.indexOf(currentGame.id) >= 0 && sorted.length &&
+        scoreNumeric(currentGame, liveValues[sorted[0].id] || 0) >
+        scoreNumeric(currentGame, myVal)
+      ? " · 差 " + (scoreNumeric(currentGame, liveValues[sorted[0].id] || 0) -
+                    scoreNumeric(currentGame, myVal)) : "");
+  if(chip !== lastRankChip){
+    lastRankChip = chip;
+    $("rank-chip").textContent = chip;
+    $("rank-chip").classList.toggle("leading", myRank === 1 && myVal > 0);
+    $("my-score").classList.toggle("leading", myRank === 1 && myVal > 0);
+  }
+  $("standings").innerHTML = sorted.map(function(p, idx){
     var v = liveValues[p.id]||0;
-    return '<div class="stand-row">' + avatarHTML(p.color)
+    return '<div class="stand-row' + (p.id === myId ? " is-me" : "") +
+      (idx === 0 && v > 0 ? " is-leader" : "") + '">' + avatarHTML(p.color)
       + '<span class="sname">'+esc(p.name)+(p.id===myId?"（我）":"")
       + (room.catchStarId===p.id?" ⭐追赶中":"")+'</span>'
       + '<span class="stand-track"><span class="stand-fill" style="display:block;background:'+safeColor(p.color,0)+';width:'+Math.round(v/max*100)+'%"></span></span>'
@@ -6653,9 +6785,9 @@ function beastNewFighter(p, i, n, rng){
     : [{x:-7.5, z:-9.5}, {x:7.5, z:-9.5}, {x:-7.5, z:9.5}, {x:7.5, z:9.5}];
   var s = spots[i % spots.length];
   var aiLv = (room && room.aiLevel) || "normal";
-  var aiSkill = aiLv === "easy" ? 0.25 + rng() * 0.13
+  var aiSkill = aiLv === "easy" ? 0.22 + rng() * 0.12
               : aiLv === "hard" ? 1.02 + rng() * 0.22
-              : 0.53 + rng() * 0.22;
+              : 0.48 + rng() * 0.20;
   return {
     id: p.id, name: p.name, color: p.color, bot: !!p.bot,
     x: s.x, y: BEAST.STAND_Y + 0.4, z: s.z,
@@ -10018,7 +10150,7 @@ function slapBotThink(sim, dt){
   if(atk && atk.bot && sim.slapCd <= 0 && !sim.windup){
     sim.botAtkT -= dt;
     if(sim.botAtkT <= 0){
-      sim.botAtkT = (sim.aiLevel === "easy" ? 0.38 : sim.aiLevel === "hard" ? 0.10 : 0.22)
+      sim.botAtkT = (sim.aiLevel === "easy" ? 0.44 : sim.aiLevel === "hard" ? 0.10 : 0.26)
         + sim.rng() * 0.5;
       if(sim.feintCd <= 0 && sim.slapCount >= 2 && sim.rng() <
          (sim.aiLevel === "easy" ? 0.05 : 0.14) + slapPace(sim) * 0.16)
@@ -10030,8 +10162,8 @@ function slapBotThink(sim, dt){
     sim.botDefT -= dt;
     if(sim.botDefT <= 0 && sim.windup){
       var r = sim.rng();
-      var correctP = (sim.aiLevel === "easy" ? 0.21
-        : sim.aiLevel === "hard" ? 0.56 : 0.37)
+      var correctP = (sim.aiLevel === "easy" ? 0.18
+        : sim.aiLevel === "hard" ? 0.56 : 0.33)
         - (sim.windup.fast ? 0.12 : 0) - slapPace(sim) * 0.08;
       if(r < 0.12 && sim.blockCd <= 0) slapDoAct(sim, def.id, "block");
       else if(r < 0.12 + correctP * 0.88)
@@ -11080,7 +11212,7 @@ function raceLaserState(lz, t){
 /* ---------------- host simulation ---------------- */
 function raceNewRacer(p, i, rng){
   var aiLv = (room && room.aiLevel) || "normal";
-  var skill = aiLv === "easy" ? 0.67 : (aiLv === "hard" ? 0.94 : 0.81);
+  var skill = aiLv === "easy" ? 0.64 : (aiLv === "hard" ? 0.94 : 0.78);
   return {
     id: p.id, name: p.name, color: p.color, bot: !!p.bot, slot: i,
     x: (i - (room.players.length - 1) / 2) * 3.1, y: RACE.STAND_Y + 0.05, z: -4,
@@ -13727,7 +13859,7 @@ function turfNewPlayer(p, i, rng){
     splashCd: 0, airFromJump: false, frozenCount: null,
     input: {mx: 0, mz: 0}, acts: [],
     ai: {tx: 0, tz: 0, thinkT: rng() * 0.3,
-         skill: aiLv === "easy" ? 0.64 : (aiLv === "hard" ? 0.92 : 0.79),
+         skill: aiLv === "easy" ? 0.61 : (aiLv === "hard" ? 0.92 : 0.76),
          noise: aiLv === "easy" ? 38 : (aiLv === "hard" ? 6 : 22),
          actT: 0.6 + rng()}
   };
@@ -13890,7 +14022,7 @@ function turfBotThink(sim, pl, dt){
   ai.actT -= dt;
   var aiLv = (room && room.aiLevel) || "normal";
   if(ai.thinkT <= 0){
-    ai.thinkT = aiLv === "easy" ? 0.55 : (aiLv === "hard" ? 0.2 : 0.35);
+    ai.thinkT = aiLv === "easy" ? 0.62 : (aiLv === "hard" ? 0.2 : 0.40);
     var leader = null;
     sim.players.forEach(function(o){
       if(o !== pl && (!leader || o.count > leader.count)) leader = o;
@@ -15153,7 +15285,7 @@ function fishNewPlayer(p, i, rng){
          lag: aiLv === "easy" ? 2.0 : (aiLv === "hard" ? 4.6 : 3.0),
          aimNoise: aiLv === "easy" ? 0.16 : (aiLv === "hard" ? 0.05 : 0.10),
          powNoise: aiLv === "easy" ? 0.15 : (aiLv === "hard" ? 0.05 : 0.095),
-         greed: aiLv === "easy" ? 0.5 : (aiLv === "hard" ? 1.1 : 0.82)}
+         greed: aiLv === "easy" ? 0.45 : (aiLv === "hard" ? 1.1 : 0.76)}
   };
 }
 function fishSpotPos(sim, rng){
@@ -17669,7 +17801,7 @@ function hideNewChar(sim, kind, id, name, slot, rng){
       followId: null, followDelay: 2.5, followT: 0, pairAnon: 0,
       copyQueue: [], danceSpot: null, leaving: false,
       suspect: {}, targetAnon: 0, reactT: 0, layLowT: 0, stalkT: 0,
-      skill: aiLv === "easy" ? 0.66 : (aiLv === "hard" ? 1.0 : 0.82),
+      skill: aiLv === "easy" ? 0.62 : (aiLv === "hard" ? 1.0 : 0.78),
       /* personality: how this panda likes to behave */
       baseSpeed: 0.62 + rng() * 0.34,       /* fraction of player walk */
       pauseRate: 0.6 + rng() * 0.9,
@@ -20152,7 +20284,7 @@ function partyPlayerBase(p, i, rng){
     rollT: 0, hp: 100, heldBy: null, holdingKind: null,
     gone: false, input: {mx: 0, mz: 0}, acts: [],
     ai: {tx: 0, tz: 0, thinkT: rng() * 0.3, actT: 0.6 + rng(),
-         skill: aiLv === "easy" ? 0.64 : (aiLv === "hard" ? 0.95 : 0.80),
+         skill: aiLv === "easy" ? 0.61 : (aiLv === "hard" ? 0.95 : 0.77),
          noise: aiLv === "easy" ? 3.8 : (aiLv === "hard" ? 1.0 : 2.5)}
   };
 }
@@ -21819,8 +21951,8 @@ function liarBotThink(sim, pl, dt){
   }
   if(!isSab) liarBotObserve(sim, pl, dt);
   var aiLv = (room && room.aiLevel) || "normal";
-  var accuseThreshold = aiLv === "easy" ? 35
-    : aiLv === "hard" ? 17 : 26;
+  var accuseThreshold = aiLv === "easy" ? 38
+    : aiLv === "hard" ? 17 : 29;
 
   function seekStar(){
     var best = null, bestScore = -1e9;
@@ -23411,7 +23543,7 @@ var ELEV = {
      0.20s base close delay (1.67 raw absorbs 2dp rounding) */
   MIMIC_TELL: 0.45, MIMIC_TELL_LATE: 0.65, MIMIC_SLOW: 0.8,
   MIMIC_MIN_WINDOW: 1.67,
-  AI_REACT: {easy: [0.44, 0.82], normal: [0.31, 0.60], hard: [0.19, 0.36]},
+  AI_REACT: {easy: [0.50, 0.90], normal: [0.36, 0.66], hard: [0.19, 0.36]},
   /* misread rates nudged up in v22.3: the fairer reveal window made
      bots near-perfect, so bots misjudge slightly more often to keep
      Hard below perfect play (humans keep the full fairness gain) */
@@ -25000,7 +25132,7 @@ function dodgeBotThink(sim, pl){
   if(pl.botObs !== obs.idx){
     pl.botObs = obs.idx;
     var lv = (room && room.aiLevel) || "normal";
-    var missBase = lv === "easy" ? 0.20 : (lv === "hard" ? 0.05 : 0.11);
+    var missBase = lv === "easy" ? 0.23 : (lv === "hard" ? 0.05 : 0.14);
     var miss = missBase + dodgePhase(sim.t) * 0.012 +
       (obs.kind === "feint" ? 0.030 : obs.kind === "boost" ? 0.020 :
        obs.kind === "duo" ? 0.014 : obs.kind === "sway" ? 0.012 : 0);
@@ -26230,7 +26362,7 @@ function bluffBotAct(sim, pl){
     var remaining = Math.max(0, (sim.truthTotal || 8) - myTruth);
     var pTruth = Math.pow(remaining / Math.max(1, unseen),
                           sim.lastPlay.cards.length);
-    var threshold = lv === "easy" ? 0.10 : (lv === "hard" ? 0.40 : 0.23);
+    var threshold = lv === "easy" ? 0.08 : (lv === "hard" ? 0.40 : 0.20);
     if(forced || pTruth + (Math.random() - 0.5) * 0.14 < threshold){
       bluffChallenge(sim, pl);
       return;
@@ -28584,7 +28716,7 @@ function gemBotAct(sim, pl){
   var wantBuy = best && (best.card.prestige > 0 ||
     pl.cards < 6 || gemHandCount(pl) >= 8 ||
     lv === "hard" || Math.random() < 0.55);
-  if(wantBuy && !(lv === "easy" && Math.random() < 0.45)){
+  if(wantBuy && !(lv === "easy" && Math.random() < 0.52)){
     if(gemDoBuy(sim, pl, best.src, best.tier, best.idx)) return;
   }
   /* target: closest high-value card */
@@ -28606,7 +28738,7 @@ function gemBotAct(sim, pl){
       if(need[i] > pl.tokens[i] && sim.bank[i] > 0)
         needColors.push(i);
   }
-  if(lv === "easy" && Math.random() < 0.55) needColors = [];
+  if(lv === "easy" && Math.random() < 0.62) needColors = [];
   var picks = needColors.slice(0, 3);
   var order = gemShuffle(sim.rng, [0, 1, 2, 3, 4]);
   order.forEach(function(c){
@@ -29692,7 +29824,7 @@ function questBotAct(sim, pl){
     if(questIsEvil(pl)){
       var lv = (room && room.aiLevel) || "normal";
       var p = questSuccesses(sim) >= 2 ? 1
-        : (lv === "easy" ? 0.5 : (lv === "hard" ? 0.78 : 0.64));
+        : (lv === "easy" ? 0.44 : (lv === "hard" ? 0.78 : 0.58));
       fail = Math.random() < p;
     }
     questMissionCard(sim, pl, !fail);
@@ -30882,9 +31014,9 @@ function athleteBot(sim, pl){
       return ATHLETES[b.type].power - ATHLETES[a.type].power;
     });
     var pick = pool[0];
-    if(lv === "easy" && sim.rng() < 0.55)
+    if(lv === "easy" && sim.rng() < 0.62)
       pick = pool[Math.floor(sim.rng() * pool.length)];
-    else if(lv === "normal" && sim.rng() < 0.3)
+    else if(lv === "normal" && sim.rng() < 0.38)
       pick = pool[Math.min(pool.length - 1,
              Math.floor(sim.rng() * 3))];
     if(pick) athleteDraftPick(sim, pl, pick.uid);
@@ -31017,7 +31149,7 @@ function vegasBot(sim, pl){
   });
   if(!faces.length) return;
   var lv = tableAiLevel();
-  if(lv === "easy" && sim.rng() < 0.5){
+  if(lv === "easy" && sim.rng() < 0.58){
     vegasPlace(sim, pl, faces[Math.floor(sim.rng() * faces.length)]);
     return;
   }
@@ -31254,8 +31386,8 @@ function stuckBot(sim, pl){
         return q.test(STUCK_CARDS[idx]);
       }).length;
       var score = Math.min(yes, cands.length - yes);
-      if(lv === "easy") score += sim.rng() * 4;
-      else if(lv === "normal") score += sim.rng() * 1.5;
+      if(lv === "easy") score += sim.rng() * 5;
+      else if(lv === "normal") score += sim.rng() * 2;
       if(score > bestScore){ bestScore = score; bestQ = q; }
     });
     if(bestQ) stuckAsk(sim, pl, bestQ.id);
@@ -31631,7 +31763,7 @@ function kingdomsBotTarget(sim, pl){
   var lv = tableAiLevel();
   var others = tableAlive(sim).filter(function(o){ return o !== pl; });
   if(!others.length) return null;
-  if(lv === "easy" && sim.rng() < 0.45)
+  if(lv === "easy" && sim.rng() < 0.52)
     return others[Math.floor(sim.rng() * others.length)];
   var lord = sim.players.filter(function(o){
     return o.role === "lord";
@@ -31672,7 +31804,7 @@ function kingdomsBot(sim, pl){
     var lv = tableAiLevel();
     var wantDodge = hasDodge &&
       (pl.hp <= 2 || sim.pending.damage > 1 ||
-       sim.rng() < (lv === "easy" ? 0.3 : 0.5));
+       sim.rng() < (lv === "easy" ? 0.24 : 0.44));
     kingdomsRespond(sim, pl, wantDodge ? "dodge" : "take");
     return;
   }
