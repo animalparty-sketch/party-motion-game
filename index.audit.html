@@ -3296,7 +3296,8 @@ button{touch-action:manipulation}
    一行工具栏+计时，左上排名小列，底部中央状态药丸，左右下角
    摇杆与动作键；桌游改为左舞台（座位+中央托盘）+ 右操作板
    （画面内全高滚动，行动键吸底），中心区域不被遮挡。 */
-@media(orientation:landscape) and (max-height:600px) and (pointer:coarse){
+@media(orientation:landscape) and (max-height:700px) and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (hover:none){
   body.in-game{
     --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
     --st:env(safe-area-inset-top,0px);
@@ -3549,7 +3550,8 @@ button{touch-action:manipulation}
    下；排名列成绩溢出压住 HUD。这一层用带 #game-area 的选择器
    夺回定位，舞台/操作板改 52/48，板内元素紧凑化让主操作不
    滚动也够得着，吸底行动键/手牌加底衬不再与内容糊在一起。 */
-@media(orientation:landscape) and (max-height:600px) and (pointer:coarse){
+@media(orientation:landscape) and (max-height:700px) and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (hover:none){
   /* 排名列：成绩不溢出，HUD/进度条整体右移让开 */
   body.in-game .standings{width:146px}
   body.in-game .stand-row{overflow:hidden}
@@ -3749,8 +3751,10 @@ button{touch-action:manipulation}
   body.in-game #elev-banner{top:calc(88px + var(--st))}
 }
 /* 小屏横屏（≤760px 宽，如 iPhone SE / 小安卓）：工具栏与 HUD 再收一档 */
-@media(orientation:landscape) and (max-height:600px) and (max-width:760px)
-  and (pointer:coarse){
+@media(orientation:landscape) and (max-height:700px) and (max-width:760px)
+    and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (max-width:760px)
+    and (hover:none){
   body.in-game #btn-exit,body.in-game #btn-orient,
   body.in-game #btn-fullscreen,body.in-game #btn-sound{
     padding:6px 8px;font-size:12.5px}
@@ -3789,6 +3793,195 @@ button{touch-action:manipulation}
   body.in-game .ts-center{width:min(58%,240px)}
   body.in-game .table-card{min-height:72px}
   body.in-game .hand-card{width:68px;min-height:90px}
+}
+/* ===== 续航第十二轮：横屏全屏操作区再清一遍 =====
+   844×390 / 667×375 逐关复查：聊天钮原来贴右缘或桌游左上角，
+   会压舞台与座位；事件横幅贴顶部中央，与 HUD、身份/法则牌、
+   甩巴掌攻守牌叠在一起；桌游分数与状态各占一行，操作板要到
+   136px 以下才开始；电梯连击/超载牌藏在排名列后面；狗仔海报
+   顶部被工具栏和排名压住。这一层把聊天并入顶部工具栏，横幅
+   改走状态药丸上方的底部空档（各关按底部控件高度错开），桌游
+   状态与分数同排、操作板整体上移 44px，倒计时改左右分栏，
+   聊天抽屉/退出卡/大厅与结算操作条也都在横屏画面内够得着。
+   横屏布局同时覆盖到 700px 高（折叠屏/平板横屏不再掉回竖排）。 */
+@media(orientation:landscape) and (max-height:700px) and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (hover:none){
+  body{
+    --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+    --st:env(safe-area-inset-top,0px);
+    --sb:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  /* 聊天并入顶部工具栏：不再贴右缘/左上角压舞台和座位 */
+  body.in-game #chat-fab,
+  body.in-game:has(#game-area .tt-shell) #chat-fab{
+    top:calc(4px + var(--st));right:calc(236px + var(--sr));
+    bottom:auto;left:auto;width:44px;height:44px;font-size:12px;z-index:42}
+  body.in-game .timer-bar{width:min(24vw,260px)}
+  body.in-game .game-head h2{max-width:18vw}
+  /* 排名列收窄，HUD/身份牌/进度条整体左移一档 */
+  body.in-game .standings{width:130px}
+  body.in-game .stand-row .sname{max-width:34px}
+  body.in-game .race-hud,body.in-game .beast-hud,
+  body.in-game .party-role,body.in-game .party-rule-chip{
+    left:calc(146px + var(--sl))}
+  body.in-game .party-role,body.in-game .party-rule-chip{max-width:32vw}
+  body.in-game .race-progress,body.in-game .turf-bar{
+    left:calc(146px + var(--sl));right:calc(56px + var(--sr))}
+  body.in-game .party-cards{top:calc(88px + var(--st));width:min(500px,56vw)}
+  body.in-game .race-respawn{top:calc(136px + var(--st))}
+  body.in-game .beast-stage canvas.turf-map{top:calc(136px + var(--st))}
+  /* 事件横幅改走底部空档：状态药丸上方、摇杆与动作键之间，
+     不再与顶部 HUD/身份牌/攻守牌/分数叠在一起 */
+  body.in-game .beast-banner{
+    top:auto;bottom:calc(48px + var(--sb));z-index:24;
+    max-width:min(44vw,520px)}
+  body.in-game #race-banner,body.in-game #turf-banner,
+  body.in-game #rules-banner,body.in-game #liar-banner,
+  body.in-game #papa-banner,body.in-game #hide-banner{
+    top:auto;bottom:calc(48px + var(--sb))}
+  body.in-game #beast-banner{bottom:calc(104px + var(--sb))}
+  body.in-game #dodge-banner{bottom:calc(124px + var(--sb))}
+  body.in-game #slap-banner{bottom:calc(78px + var(--sb))}
+  body.in-game #fish-banner{top:auto;bottom:calc(96px + var(--sb))}
+  body.in-game #elev-banner{
+    top:calc(88px + var(--st));bottom:auto;max-width:min(42vw,500px)}
+  /* 钓鱼：搏鱼面板打开时图例让位，面板与图例不再叠压 */
+  body.in-game .fish-legend{
+    top:calc(88px + var(--st));left:calc(146px + var(--sl));
+    right:auto;max-width:40vw;justify-content:flex-start}
+  body.in-game .fish-fight{top:calc(88px + var(--st));width:min(460px,52vw)}
+  body.in-game .beast-stage:has(>.fish-fight:not(.hidden)) .fish-legend{
+    display:none}
+  /* 电梯：连击/超载牌排到排名列下方，不再被排名盖住；
+     状态条与邻居小电梯左右错开 */
+  body.in-game .elev-combo{
+    left:calc(8px + var(--sl));top:calc(202px + var(--st));font-size:15px}
+  body.in-game .elev-warn{
+    left:calc(8px + var(--sl));top:calc(238px + var(--st))}
+  body.in-game .elev-others{
+    left:calc(8px + var(--sl));right:calc(42vw + var(--sr))}
+  body.in-game #game-area:has(>.elev-stage)>.beast-status{
+    right:calc(118px + var(--sr));max-width:26vw}
+  /* 狗仔海报：内容让开工具栏/排名/分数，四宫格一排看完，
+     下载键不用滚动就够得着 */
+  body.in-game .papa-poster{
+    padding:calc(52px + var(--st)) calc(202px + var(--sr))
+      calc(14px + var(--sb)) calc(154px + var(--sl));
+    overflow-y:auto;overscroll-behavior:contain}
+  body.in-game .papa-grid{
+    grid-template-columns:repeat(4,1fr);max-width:620px}
+  body.in-game .papa-face{font-size:30px}
+  body.in-game .papa-poster-title{font-size:19px;margin-bottom:8px}
+  /* 桌游：状态与分数同排（分数只留倒计时+大字），操作板
+     从 136px 上移到 92px，主操作多露一排；座位层整体下移
+     让开标题，顶座不再钻到工具栏底下 */
+  body.in-game:has(#game-area .tt-shell.tt-on>.table-board,
+    #game-area .tt-shell.tt-on>.gem-board,
+    #game-area .tt-shell.tt-on>.quest-board) .score-line{
+    top:calc(48px + var(--st));padding:2px 11px;gap:6px}
+  body.in-game:has(#game-area .tt-shell.tt-on>.table-board,
+    #game-area .tt-shell.tt-on>.gem-board,
+    #game-area .tt-shell.tt-on>.quest-board) #rank-chip,
+  body.in-game:has(#game-area .tt-shell.tt-on>.table-board,
+    #game-area .tt-shell.tt-on>.gem-board,
+    #game-area .tt-shell.tt-on>.quest-board) .score-line .unit{
+    display:none}
+  body.in-game #game-area .tt-shell.tt-on:has(>.table-board,>.gem-board,>.quest-board)
+    >.beast-status{
+    top:calc(48px + var(--st));right:calc(124px + var(--sr));
+    width:calc(48% - 124px);max-height:38px;overflow:hidden;
+    font-size:12.5px;line-height:1.25;padding:4px 12px;border-radius:18px}
+  body.in-game .tt-shell.tt-on>.table-board,
+  body.in-game .tt-shell.tt-on>.gem-board,
+  body.in-game .tt-shell.tt-on>.quest-board{
+    padding-top:calc(92px + var(--st))}
+  body.in-game .tt-shell.tt-on:has(>.table-board,>.gem-board,>.quest-board)
+    .ts-layer{top:calc(48px + var(--st));bottom:calc(4px + var(--sb))}
+  body.in-game #game-area #bluff-shell>.beast-status{max-width:40vw}
+  /* 等待/提示面板：限高内滚，不再被上下边裁掉按钮 */
+  body.in-game #game-area>.panel{
+    width:min(560px,72vw);max-height:calc(var(--app-h,100dvh) - 96px);
+    overflow-y:auto;overscroll-behavior:contain}
+  /* 倒计时左右分栏：左封面+名字+操作提示，右规则+数字，
+     360px 高也一屏装下，规则不再被压成窄条 */
+  .countdown{
+    display:grid;align-content:center;justify-items:center;
+    grid-template-columns:minmax(210px,.85fr) minmax(290px,1.15fr);
+    grid-template-rows:auto auto auto auto;
+    column-gap:28px;row-gap:6px;
+    padding:calc(52px + var(--st)) calc(28px + var(--sr))
+      calc(14px + var(--sb)) calc(28px + var(--sl))}
+  .countdown .game-art{grid-column:1;grid-row:1;width:84px;height:84px}
+  .countdown .cname{grid-column:1;grid-row:2;font-size:24px}
+  .countdown .ctip{grid-column:1;grid-row:3}
+  .countdown .cdesc{
+    grid-column:2;grid-row:1/span 3;align-self:center;width:100%;
+    max-width:520px;max-height:calc(var(--app-h,100dvh) - 150px);
+    overflow-y:auto;overscroll-behavior:contain}
+  .countdown .cnum{grid-column:2;grid-row:4;font-size:54px}
+  .countdown .cskip{grid-column:1;grid-row:4;align-self:center}
+  /* 聊天抽屉：快捷语一排横滑，消息区拿到最多高度，
+     输入行贴安全区底边，键盘弹起也不出画面 */
+  #chat-drawer{
+    top:0;bottom:auto;height:var(--app-h,100dvh);
+    width:min(460px,58vw);padding:0 var(--sr) 0 0}
+  .chat-head{padding:10px 14px 6px}
+  #chat-messages{min-height:0;flex:1;padding:4px 14px}
+  .quick-row{
+    flex-wrap:nowrap;overflow-x:auto;padding:6px 14px 2px;
+    scrollbar-width:none}
+  .quick-row .chip{min-height:34px;padding:6px 11px;font-size:13px}
+  .chat-input-row{padding:6px 14px calc(8px + var(--sb))}
+  /* 退出卡：横屏双列按钮，一屏看完不用滚 */
+  #exit-sheet{
+    padding:calc(14px + var(--st)) calc(18px + var(--sr))
+      calc(14px + var(--sb)) calc(18px + var(--sl))}
+  .exit-card{width:min(560px,92vw);padding:16px 18px}
+  .exit-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #btn-exit-cancel{grid-column:1/-1}
+  /* 提示条贴工具栏下方中央，不再压横幅与进度条 */
+  body.in-game #toast{
+    top:calc(48px + var(--st));max-width:min(44vw,520px);
+    padding:8px 16px;font-size:14px}
+  body.in-game #pause-chip{top:calc(48px + var(--st));padding:8px 16px}
+  body.in-game #net-chip{
+    top:calc(88px + var(--st));max-width:min(52vw,560px)}
+  /* 大厅/结算：主操作条吸底，横屏不用滚到底才够得着开始/下一局 */
+  #screen-lobby .lobby-actions,#screen-result .lobby-actions{
+    position:sticky;z-index:30;
+    bottom:calc(8px + var(--sb));
+    padding:8px;border:3px solid var(--line);border-radius:20px;
+    background:rgba(255,253,242,.97);
+    box-shadow:0 6px 0 rgba(36,48,77,.3)}
+}
+@media(orientation:landscape) and (max-height:700px) and (max-width:760px)
+    and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (max-width:760px)
+    and (hover:none){
+  body.in-game #chat-fab,
+  body.in-game:has(#game-area .tt-shell) #chat-fab{
+    right:calc(212px + var(--sr));width:40px;height:40px}
+  body.in-game .timer-bar{width:20vw}
+  body.in-game .game-head h2{max-width:16vw}
+  body.in-game .standings{width:124px}
+  body.in-game .race-hud,body.in-game .beast-hud,
+  body.in-game .party-role,body.in-game .party-rule-chip,
+  body.in-game .race-progress,body.in-game .turf-bar,
+  body.in-game .fish-legend{left:calc(138px + var(--sl))}
+  body.in-game .papa-poster{
+    padding-left:calc(138px + var(--sl));
+    padding-right:calc(178px + var(--sr))}
+  body.in-game .papa-face{font-size:26px}
+  body.in-game #game-area .tt-shell.tt-on:has(>.table-board,>.gem-board,>.quest-board)
+    >.beast-status{width:calc(50% - 124px)}
+  .countdown{
+    grid-template-columns:minmax(180px,.85fr) minmax(250px,1.15fr);
+    column-gap:18px;
+    padding-left:calc(18px + var(--sl));
+    padding-right:calc(18px + var(--sr))}
+  .countdown .game-art{width:72px;height:72px}
+  .countdown .cname{font-size:21px}
+  .countdown .cnum{font-size:46px}
 }
 </style>
 
@@ -4192,7 +4385,7 @@ function isWideDesktop(){
   return window.innerWidth >= 1024 && window.innerWidth > window.innerHeight * 1.15;
 }
 function updateLandscapeClass(){
-  var sideways = window.innerWidth > window.innerHeight && window.innerHeight <= 560;
+  var sideways = window.innerWidth > window.innerHeight && window.innerHeight <= 700;
   document.body.classList.toggle("landscape-game",
     (sideways || isWideDesktop()) && !$("screen-game").classList.contains("hidden"));
 }
