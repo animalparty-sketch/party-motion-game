@@ -3221,6 +3221,19 @@ body::after{
   body.in-game .quest-actions .beast-btn{min-height:58px}
 }
 @media(prefers-reduced-motion:reduce){#score-delta.show{animation:none;opacity:0}}
+
+/* ===== 续航第六轮：结算彩带 / 随机速开 / 触控手感 ===== */
+*{-webkit-tap-highlight-color:transparent}
+#confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:80}
+#confetti-layer i{position:absolute;top:-4vh;display:block;border-radius:2px;
+  animation:confettiFall linear forwards}
+@keyframes confettiFall{
+  0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+  85%{opacity:1}
+  100%{transform:translate3d(var(--sway,0px),108vh,0) rotate(var(--spin,540deg));opacity:0}}
+.count-up{font-weight:900;color:#e8890c}
+#btn-random{margin-top:12px;font-size:17px}
+@media(prefers-reduced-motion:reduce){#confetti-layer{display:none}}
 </style>
 
 </head>
@@ -3245,6 +3258,7 @@ body::after{
         <button id="btn-create" class="btn btn-yellow">创建房间</button>
         <button id="btn-solo" class="btn btn-teal">单人练习</button>
       </div>
+      <button id="btn-random" class="btn btn-block">🎲 随机来一局 · 单人速开</button>
       <div class="join-row">
         <input id="join-code" class="text-input" maxlength="6" placeholder="房间码" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
         <button id="btn-join" class="btn btn-pink">加入房间</button>
@@ -3333,6 +3347,7 @@ body::after{
         <button id="btn-next" class="btn btn-red btn-block">下一局</button>
         <button id="btn-back-lobby" class="btn btn-ghost">回大厅</button>
       </div>
+      <button id="btn-rematch" class="btn btn-teal btn-block hidden" style="margin-top:12px">🎲 随机再来一局</button>
       <button id="btn-leave-result" class="btn btn-ghost btn-block hidden" style="margin-top:12px">离开房间</button>
       <p class="hint hidden" id="result-wait">等房主继续…可以打开右下角聊天聊两句，想走点左上角「退出」。</p>
     </div>
@@ -3379,6 +3394,7 @@ body::after{
 </div>
 
 <div id="hit-flash" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
 <div id="toast" class="hidden"></div>
 <script>
 "use strict";
@@ -5446,6 +5462,22 @@ document.addEventListener("visibilitychange", function(){
 $("btn-join").addEventListener("click", function(){ joinRoom(0); });
 $("join-code").addEventListener("keydown", function(e){ if(e.key === "Enter") joinRoom(0); });
 $("btn-solo").addEventListener("click", soloRoom);
+$("btn-random").addEventListener("click", function(){
+  preselectMode = randomGameId(null);
+  soloRoom();
+  toast("🎲 随机抽到：" + gameById(preselectMode).name);
+  $("btn-start").click();
+});
+$("btn-rematch").addEventListener("click", function(){
+  if(!isHost || !room) return;
+  room.mode = randomGameId(room.queue[room.qIndex]);
+  toast("🎲 随机抽到：" + gameById(room.mode).name);
+  $("btn-start").click();
+});
+$("join-code").addEventListener("input", function(e){
+  var v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if(v !== e.target.value) e.target.value = v;
+});
 $("btn-leave").addEventListener("click", function(){ leaveRoom(false); });
 $("btn-copy-code").addEventListener("click", function(){
   if(!room) return;
@@ -6138,6 +6170,49 @@ function finishLocal(){
 }
 
 /* ---------------- results ---------------- */
+
+/* 续航第六轮：结算彩带 + 总分滚动 */
+function confettiBurst(n){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var layer = $("confetti-layer"); if(!layer) return;
+  var colors = ["#ffc312","#ff5f8f","#2fe0c8","#6fd3f7","#9b59d0","#7ed957","#ff8c42"];
+  for(var i = 0; i < n; i++){
+    var p = document.createElement("i");
+    var w = 6 + Math.random() * 7;
+    p.style.left = (Math.random() * 100) + "vw";
+    p.style.width = w + "px";
+    p.style.height = (Math.random() < 0.35 ? w : w * 2.1) + "px";
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty("--sway", ((Math.random() - 0.5) * 180) + "px");
+    p.style.setProperty("--spin", ((Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 540)) + "deg");
+    p.style.animationDuration = (1.9 + Math.random() * 1.6) + "s";
+    p.style.animationDelay = (Math.random() * 0.45) + "s";
+    layer.appendChild(p);
+    (function(el){ setTimeout(function(){ el.remove(); }, 4600); })(p);
+  }
+}
+function runCountUps(){
+  var els = document.querySelectorAll("#result-rows .count-up");
+  if(!els.length) return;
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  els.forEach(function(el){
+    var from = parseFloat(el.dataset.from) || 0, to = parseFloat(el.dataset.to) || 0;
+    if(reduced || from === to){ el.textContent = fmtPts(to); return; }
+    var t0 = null;
+    function step(ts){
+      if(!t0) t0 = ts;
+      var k = Math.min(1, (ts - t0) / 750);
+      k = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmtPts(from + (to - from) * k);
+      if(k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+function randomGameId(exclude){
+  var pool = GAME_IDS.filter(function(id){ return id !== exclude; });
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 function showResult(results, isFinal){
   playing = false;
   clearInterval(timerIv); clearInterval(liveIv); clearInterval(botTimer);
@@ -6224,7 +6299,7 @@ function showResult(results, isFinal){
         : g.id==="gem" && typeof gemResultLabel === "function" ? gemResultLabel(r.value)
         : g.id==="quest" && typeof questResultLabel === "function" ? questResultLabel(r.value)
         : ["athlete","vegas","stuck","kingdoms"].indexOf(g.id) >= 0 && typeof tableResultLabel === "function" ? tableResultLabel(g.id, r.value)
-        : num(r.value)+' '+g.unit)+'<br>'+(r.ranked!==false && r.points ? '<span class="prev">总分 '+fmtPts(r.prevTotal||0)+' → </span>'+fmtPts(r.total) : '总分 '+fmtPts(r.total))+'</span>'
+        : num(r.value)+' '+g.unit)+'<br>'+(r.ranked!==false && r.points ? '<span class="prev">总分 '+fmtPts(r.prevTotal||0)+' → </span><span class="count-up" data-from="'+(r.prevTotal||0)+'" data-to="'+(r.total||0)+'">'+fmtPts(r.prevTotal||0)+'</span>' : '总分 '+fmtPts(r.total))+'</span>'
       + '<span class="rpts">'+(r.ranked===false
           ? "陪练·不占分"
           : "+"+fmtPts(r.points)+" 分" +
@@ -6234,6 +6309,7 @@ function showResult(results, isFinal){
   $("btn-next").classList.toggle("hidden", !isHost);
   $("btn-back-lobby").classList.toggle("hidden", !isHost || isFinal);
   $("btn-leave-result").classList.toggle("hidden", isHost);
+  $("btn-rematch").classList.toggle("hidden", !(isHost && isFinal));
   $("result-wait").classList.toggle("hidden", isHost);
   showScreen("result");
   if(!results.hostLeft) recordCareer(results);
@@ -6244,6 +6320,9 @@ function showResult(results, isFinal){
   });
   if(typeof beastSfx === "function")
     beastSfx(myRank === 1 ? "cheer" : (myRank > 1 && myRank >= podRows.length && podRows.length > 2 ? "lose" : "win"));
+  if(isFinal) confettiBurst(90);
+  else if(myRank === 1) confettiBurst(45);
+  runCountUps();
   if(isFinal && solo && Math.random() < 0.75){
     var bots2 = room.players.filter(function(p){ return p.bot; });
     var speaker = bots2[Math.floor(Math.random() * bots2.length)];
