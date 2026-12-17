@@ -3234,6 +3234,23 @@ body::after{
 .count-up{font-weight:900;color:#e8890c}
 #btn-random{margin-top:12px;font-size:17px}
 @media(prefers-reduced-motion:reduce){#confetti-layer{display:none}}
+
+/* ===== 续航第八轮：网络状态 / 防误触 / 倒计时跳过 / 焦点 ===== */
+#net-chip{position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(118px + env(safe-area-inset-top,0px));z-index:66;pointer-events:none;
+  background:#ff4757;color:#fff;font-weight:900;font-size:13.5px;
+  border:3px solid #24304d;border-radius:999px;padding:6px 16px;
+  box-shadow:0 4px 0 rgba(36,48,77,.4);white-space:nowrap;max-width:94vw}
+body.in-game{-webkit-touch-callout:none}
+body.in-game .wrap,body.in-game .countdown{
+  -webkit-user-select:none;user-select:none}
+body.in-game input,body.in-game textarea{
+  -webkit-user-select:text;user-select:text}
+.countdown .cskip{order:6;font-size:13px;font-weight:700;color:#5a6a8a;
+  background:rgba(255,255,255,.75);border-radius:999px;padding:3px 14px}
+img.img-broken{display:none!important}
+button:focus-visible,input:focus-visible{
+  outline:3px solid #ffc312;outline-offset:2px}
 </style>
 
 </head>
@@ -3260,7 +3277,7 @@ body::after{
       </div>
       <button id="btn-random" class="btn btn-block">🎲 随机来一局 · 单人速开</button>
       <div class="join-row">
-        <input id="join-code" class="text-input" maxlength="6" placeholder="房间码" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <input id="join-code" class="text-input" maxlength="200" placeholder="房间码" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
         <button id="btn-join" class="btn btn-pink">加入房间</button>
       </div>
       <p class="err" id="home-err"></p>
@@ -3360,6 +3377,7 @@ body::after{
   <div class="ctip" id="cd-tip"></div>
   <div class="cdesc" id="cd-desc"></div>
   <div class="cnum" id="cd-num">3</div>
+  <div class="cskip hidden" id="cd-skip">点一下屏幕直接开始</div>
 </div>
 
 <button id="btn-exit" type="button" class="hidden">✕ 退出</button>
@@ -3377,6 +3395,7 @@ body::after{
 <button id="btn-sound" type="button" aria-label="音效开关">🔊</button>
 <button id="btn-orient" type="button">切横屏</button>
 <div id="pause-chip" class="hidden">⏸ 已暂停</div>
+<div id="net-chip" class="hidden">📡 网络断开了，恢复后会自动重连</div>
 <button id="btn-fullscreen" type="button">⛶ 全屏</button>
 <button id="chat-fab" class="hidden">聊天<span id="chat-badge" class="hidden">0</span></button>
 
@@ -3597,7 +3616,7 @@ var room = null;          // {code, mode, phase, players:[{id,name,color,score,h
 var preselectMode = "all";
 var liveValues = {}, finals = {}, roundTimer = null, botTimer = null;
 var currentGame = null, currentScore = 0, playing = false, gameCleanup = null;
-var countdownIv = null;
+var countdownIv = null, countdownFinishFn = null;
 var shakeHandler = null, tiltGamma = 0, tiltBeta = 45, motionOn = false;
 var unread = 0, chatOpen = false;
 /* pause (exit sheet open): every frame loop, the round timer, the
@@ -3644,6 +3663,7 @@ function showScreen(name){
   });
   document.body.classList.toggle("in-game", name === "game");
   if(typeof wakeLockSync === "function") wakeLockSync(name);
+  if(typeof updateNetChip === "function") updateNetChip();
   updateLandscapeClass();
   window.scrollTo(0,0);
 }
@@ -3821,7 +3841,7 @@ $("btn-sound").addEventListener("click", function(){
   sfxMuted = !sfxMuted;
   prefs.muted = sfxMuted; savePrefs();
   $("btn-sound").textContent = sfxMuted ? "🔇" : "🔊";
-  toast(sfxMuted ? "音效已关" : "音效已开");
+  toast(sfxMuted ? "音效和震动已关" : "音效已开");
   if(!sfxMuted && typeof beastSfx === "function") beastSfx("go");
 });
 ["fullscreenchange","webkitfullscreenchange"].forEach(function(ev){
@@ -5118,7 +5138,10 @@ function joinRoom(attempt, guestId){
   /* The click handler used to pass the MouseEvent in as `attempt`, which
      silently disabled every retry. Normalise defensively. */
   attempt = (typeof attempt === "number" && attempt >= 0) ? attempt : 0;
-  var code = ($("join-code").value||"").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  var rawCode = $("join-code").value || "";
+  var cm = /room=([A-Za-z0-9]{6})/.exec(rawCode) ||
+    /(?:^|[^A-Za-z0-9])([A-HJ-KM-NP-Za-hj-km-np-z2-9]{6})(?![A-Za-z0-9])/.exec(rawCode);
+  var code = (cm ? cm[1] : rawCode.replace(/[^A-Za-z0-9]/g, "")).toUpperCase();
   $("join-code").value = code;
   if(code.length !== 6){ homeErr("房间码是 6 位字母+数字组合，检查一下有没有输错"); return; }
   if(!guestId) guestId = makeGuestId();
@@ -5560,10 +5583,66 @@ $("btn-rematch").addEventListener("click", function(){
   $("btn-start").click();
 });
 $("join-code").addEventListener("input", function(e){
-  var v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-  if(v !== e.target.value) e.target.value = v;
+  var raw = e.target.value;
+  /* pasted a whole invite link or sentence: pull the room code out
+     instead of mangling the first 6 letters of the URL */
+  if(raw.length > 6){
+    var m = /room=([A-Za-z0-9]{6})/.exec(raw) ||
+      /(?:^|[^A-Za-z0-9])([A-HJ-KM-NP-Za-hj-km-np-z2-9]{6})(?![A-Za-z0-9])/.exec(raw);
+    if(m){ e.target.value = m[1].toUpperCase(); return; }
+    /* still typing/pasting a link or sentence: don't mangle it yet,
+       extraction runs again when 加入房间 is tapped */
+    if(/[^A-Za-z0-9]/.test(raw)) return;
+  }
+  var v = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if(v !== raw) e.target.value = v;
 });
 $("btn-leave").addEventListener("click", function(){ leaveRoom(false); });
+/* ---- 续航第八轮：网络状态 / 错误兜底 / 防误触 ---- */
+function updateNetChip(){
+  var chip = $("net-chip");
+  if(!chip) return;
+  var show = !navigator.onLine && !!room && !solo;
+  chip.classList.toggle("hidden", !show);
+}
+window.addEventListener("offline", function(){
+  updateNetChip();
+  if(room && !solo) toast("📡 网络断开了，恢复后会自动重连，先别关页面");
+});
+window.addEventListener("online", function(){
+  updateNetChip();
+  if(peer && peer.disconnected && !peer.destroyed){
+    try{ peer.reconnect(); }catch(e){}
+  }
+  if(room && !solo) toast("✅ 网络恢复了，正在重连…");
+});
+/* a stray script error mid-round used to freeze the game silently;
+   surface it once in a while so players know to exit and rejoin */
+var lastErrToastAt = 0;
+window.addEventListener("error", function(e){
+  var t = e && e.target;
+  if(t && t.tagName === "IMG"){ t.classList.add("img-broken"); return; }
+  if(!room) return;
+  var now = Date.now();
+  if(now - lastErrToastAt < 15000) return;
+  lastErrToastAt = now;
+  toast("⚠️ 出了点小问题，如果画面卡住，点左上角「退出」重进这一局");
+}, true);
+/* long-press menu / pinch zoom must not interrupt a round */
+document.addEventListener("contextmenu", function(e){
+  if(!document.body.classList.contains("in-game")) return;
+  var t = e.target;
+  if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+  e.preventDefault();
+});
+document.addEventListener("gesturestart", function(e){
+  if(document.body.classList.contains("in-game")) e.preventDefault();
+});
+/* solo countdown: tap to start now instead of waiting out 3-2-1 */
+$("countdown").addEventListener("click", function(){
+  if(!solo || gamePaused) return;
+  if(countdownFinishFn) countdownFinishFn();
+});
 $("btn-copy-code").addEventListener("click", function(){
   if(!room) return;
   var code = room.code;
@@ -5651,7 +5730,7 @@ function enableMotion(){
   }
 }
 $("btn-motion").addEventListener("click", enableMotion);
-function buzz(ms){ if(navigator.vibrate) navigator.vibrate(ms||30); }
+function buzz(ms){ if(sfxMuted) return; if(navigator.vibrate) navigator.vibrate(ms||30); }
 
 /* ---------------- match flow (host) ---------------- */
 /* 名次分按关卡时长分档 + 按排名人数缩放 (M1/M5):
@@ -6071,6 +6150,7 @@ function beginRound(gameId, seed){
   $("cd-desc").textContent = $("game-desc").textContent +
     (motionOn ? "" : "（没开体感也能触摸玩）");
   cd.classList.remove("hidden");
+  $("cd-skip").classList.toggle("hidden", !solo);
   var n = 3;
   $("cd-num").style.fontSize = "";
   $("cd-num").textContent = n;
@@ -6082,8 +6162,12 @@ function beginRound(gameId, seed){
     n--;
     if(n > 0){ $("cd-num").textContent = n; buzz(20); if(typeof beastSfx === "function") beastSfx("count"); }
     else if(n === 0){ $("cd-num").textContent = "GO!"; buzz(80); if(typeof beastSfx === "function") beastSfx("go"); }
-    else {
-      clearInterval(countdownIv); countdownIv = null;
+    else finishCd();
+  }, 850);
+  function finishCd(){
+      if(!countdownIv && !countdownFinishFn) return;
+      clearInterval(countdownIv); countdownIv = null; countdownFinishFn = null;
+      $("cd-skip").classList.add("hidden");
       if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id] &&
          typeof THREE === "undefined"){
         $("cd-num").style.fontSize = "34px";
@@ -6104,8 +6188,8 @@ function beginRound(gameId, seed){
         cd.classList.add("hidden");
         runGame(g, seed);
       }
-    }
-  }, 850);
+  }
+  countdownFinishFn = finishCd;
 }
 function scoreDisplay(g, v){
   if(!g) return String(v);
