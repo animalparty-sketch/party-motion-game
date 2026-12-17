@@ -3541,6 +3541,255 @@ button{touch-action:manipulation}
   .exit-card{max-height:calc(var(--app-h,100dvh) - 28px);overflow-y:auto}
   #toast{top:calc(88px + var(--st,0px))}
 }
+/* ===== 续航第十一轮：横屏全屏逐关遮挡复查 =====
+   844×390 逐关实测发现：桌游状态条被通用 #game-area 规则的
+   bottom/left 顶掉专用定位，拉成整屏遮罩（吹牛/怪兽/骰场/额头/
+   三国）或压住行动键（彩宝/雾湖）；桌游舞台 width:55% 同样被
+   #game-area 舞台规则顶掉，座位层按整屏排布、右座位藏到操作板
+   下；排名列成绩溢出压住 HUD。这一层用带 #game-area 的选择器
+   夺回定位，舞台/操作板改 52/48，板内元素紧凑化让主操作不
+   滚动也够得着，吸底行动键/手牌加底衬不再与内容糊在一起。 */
+@media(orientation:landscape) and (max-height:600px) and (pointer:coarse){
+  /* 排名列：成绩不溢出，HUD/进度条整体右移让开 */
+  body.in-game .standings{width:146px}
+  body.in-game .stand-row{overflow:hidden}
+  body.in-game .stand-row .sname{max-width:38px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  body.in-game .stand-val{white-space:nowrap}
+  body.in-game .race-hud,body.in-game .beast-hud,
+  body.in-game .party-role,body.in-game .party-rule-chip{
+    left:calc(162px + var(--sl))}
+  body.in-game .race-progress,body.in-game .turf-bar{
+    left:calc(162px + var(--sl))}
+  body.in-game .beast-banner{top:calc(44px + var(--st));z-index:24}
+  body.in-game .party-cards{top:calc(88px + var(--st));width:min(520px,58vw)}
+  body.in-game .party-card{padding:6px 4px 7px}
+  /* 钓鱼图例挪到 HUD 下方左侧，不再钻到分数药丸底下 */
+  body.in-game .fish-legend{top:calc(88px + var(--st));
+    left:calc(162px + var(--sl));right:auto;max-width:44vw;
+    justify-content:flex-start}
+  body.in-game .fish-chip{font-size:11px;padding:2px 7px}
+  /* 电梯楼层牌让开顶部计时条，关门键收一档 */
+  body.in-game .elev-display{top:calc(34px + var(--st))}
+  body.in-game .elev-close{width:84px;height:84px}
+  /* 桌游舞台真正占左 52%，座位/托盘按舞台排布不被操作板压 */
+  body.in-game #game-area .tt-shell.tt-on:has(>.table-board,>.gem-board,>.quest-board)
+    >.beast-stage{width:52%;right:auto}
+  body.in-game .tt-shell.tt-on>.table-board,
+  body.in-game .tt-shell.tt-on>.gem-board,
+  body.in-game .tt-shell.tt-on>.quest-board{
+    width:48%;padding-top:calc(136px + var(--st));
+    padding-bottom:calc(140px + var(--sb))}
+  body.in-game .tt-shell.tt-on>.gem-actions,
+  body.in-game .tt-shell.tt-on>.quest-actions{width:48%}
+  body.in-game .ts-seat{width:100px}
+  body.in-game .ts-center{width:min(56%,262px)}
+  /* 状态条夺回定位：纯舞台桌游贴顶中央，带操作板的贴板顶 */
+  body.in-game #game-area .tt-shell.tt-on>.beast-status{
+    top:calc(44px + var(--st));bottom:auto;left:50%;right:auto;
+    transform:translateX(-50%);width:auto;max-width:42vw;z-index:26;
+    font-size:13px;padding:4px 13px}
+  body.in-game #game-area .tt-shell.tt-on:has(>.table-board,>.gem-board,>.quest-board)
+    >.beast-status{
+    top:calc(88px + var(--st));bottom:auto;left:auto;
+    right:calc(8px + var(--sr));transform:none;
+    width:calc(48% - 16px);max-width:none}
+  /* 吹牛 HUD 与状态条信息重复，横屏隐藏；手牌/行动键/杯子错层 */
+  body.in-game:has(#bluff-shell) .race-hud{display:none}
+  body.in-game .tt-shell.tt-on>.bluff-hand{bottom:calc(80px + var(--sb))}
+  body.in-game .tt-shell.tt-on>.bluff-actions{bottom:calc(8px + var(--sb))}
+  body.in-game .bluff-actions .beast-btn{height:60px}
+  body.in-game .tt-shell.tt-on .bluff-cups{bottom:calc(164px + var(--sb))}
+  /* 桌游聊天钮贴左上，不压底部座位 */
+  body.in-game:has(#game-area .tt-shell) #chat-fab{
+    top:calc(48px + var(--st));bottom:auto;left:calc(8px + var(--sl))}
+  /* 操作板紧凑化：封面/提示/卡片收一档，主操作尽量一屏可见 */
+  body.in-game .table-cover{padding:7px 10px 7px 7px;gap:10px;margin-bottom:8px}
+  body.in-game .table-cover img{width:52px;height:52px;border-radius:10px}
+  body.in-game .table-cover .tc-title{font-size:16px}
+  body.in-game .table-cover .tc-sub{font-size:12px;line-height:1.4}
+  body.in-game .table-note{padding:7px 10px;font-size:13px;margin-top:8px}
+  body.in-game .table-players{margin-bottom:8px}
+  body.in-game .table-pchip{font-size:12.5px;padding:3px 10px 3px 4px}
+  body.in-game .table-pchip .avatar{width:24px;height:24px}
+  body.in-game .table-grid{gap:7px}
+  body.in-game .table-card{min-height:78px;padding:7px 4px}
+  body.in-game .table-card .tc-icon{font-size:25px}
+  body.in-game .table-card .tc-name{font-size:13.5px}
+  body.in-game .table-card .tc-desc{font-size:11px;line-height:1.35}
+  body.in-game .casino-grid{gap:7px}
+  body.in-game .casino-card{min-height:92px;padding:8px}
+  body.in-game .casino-card .cc-num{font-size:25px}
+  body.in-game .candidate-grid{grid-template-columns:repeat(5,1fr);gap:6px}
+  body.in-game .candidate-grid .table-card{min-height:62px;padding:5px 2px}
+  body.in-game .candidate-grid .table-card .tc-icon{font-size:22px}
+  body.in-game .candidate-grid .table-card .tc-name{font-size:12.5px}
+  body.in-game .candidate-grid .table-card .tc-desc{display:none}
+  body.in-game .hand-card{width:74px;min-height:96px;padding:6px 4px}
+  body.in-game .hand-card .tc-icon{font-size:27px}
+  body.in-game .hand-card .tc-name{font-size:14px}
+  body.in-game .hand-card .tc-desc{font-size:10.5px}
+  body.in-game .die-face{width:46px;height:46px;font-size:26px}
+  body.in-game .race-lane{height:40px}
+  /* 吸底行动键/手牌加底衬，滚动时与板内内容分层不糊 */
+  body.in-game .table-board .table-actions{
+    bottom:0;z-index:8;margin-top:8px;
+    padding:12px 2px calc(6px + var(--sb));
+    background:linear-gradient(180deg,transparent,
+      rgba(36,48,77,.22) 26%,rgba(36,48,77,.34))}
+  body.in-game .table-board .hand-row{
+    bottom:calc(86px + var(--sb));z-index:7}
+  body.in-game .table-actions .beast-btn{
+    height:58px;font-size:16.5px;min-width:88px}
+  /* 额头猜猜猜问题键多：四列小键两行吸底，板底留足滚动余量 */
+  body.in-game .table-actions:has(>:nth-child(5)) .beast-btn{
+    height:48px;font-size:15px;min-width:calc(25% - 8px)}
+  body.in-game .table-actions:has(>:nth-child(5)) .beast-btn small{
+    font-size:11px}
+  body.in-game .tt-shell.tt-on>.table-board:has(.table-actions>:nth-child(5)){
+    padding-bottom:calc(196px + var(--sb))}
+  /* 彩宝板紧凑化：贵客/卡片/代币收一档，滚动距离减半 */
+  body.in-game .gem-players,body.in-game .quest-players{margin-bottom:8px}
+  body.in-game .gem-pchip,body.in-game .quest-pchip{
+    font-size:12.5px;padding:3px 10px 3px 4px}
+  body.in-game .gem-pchip .avatar,body.in-game .quest-pchip .avatar{
+    width:24px;height:24px}
+  body.in-game .gem-nobles{gap:6px;margin-bottom:8px}
+  body.in-game .gem-noble{padding:4px 8px;font-size:12px}
+  body.in-game .gem-tier{gap:6px;margin-bottom:6px}
+  body.in-game .gem-tier-label{width:36px;font-size:12px}
+  body.in-game .gem-cards{gap:6px}
+  body.in-game .gem-card{padding:4px 2px 5px}
+  body.in-game .gem-card .gc-gem{font-size:22px}
+  body.in-game .gem-card .gc-pres{font-size:12px}
+  body.in-game .gem-card .gc-cost{min-height:17px}
+  body.in-game .gem-pip{font-size:11px;padding:0 5px}
+  body.in-game .gem-bank{margin:8px 0 2px;gap:6px}
+  body.in-game .gem-token{width:50px;height:50px;font-size:16px}
+  body.in-game .gem-mine{padding:7px 9px;margin-top:8px}
+  body.in-game .gem-actions .beast-btn,
+  body.in-game .quest-actions .beast-btn{height:58px;font-size:16.5px}
+  /* 雾湖板紧凑化 */
+  body.in-game .quest-role-card{padding:8px 10px;font-size:14.5px;
+    margin-bottom:8px}
+  body.in-game .quest-track{gap:7px;margin-bottom:8px}
+  body.in-game .quest-pip{width:44px;height:44px;font-size:13px}
+  /* 倒计时横屏收紧，数字/规则/跳过提示一屏装下 */
+  body.in-game .countdown{padding:calc(44px + var(--st)) 16px 10px;gap:5px}
+  body.in-game .countdown .game-art{width:60px;height:60px;font-size:38px}
+  body.in-game .countdown .cname{font-size:21px}
+  body.in-game .countdown .ctip{font-size:13.5px;padding:4px 12px}
+  body.in-game .countdown .cnum{font-size:42px;min-width:48px}
+  body.in-game .countdown .cdesc{max-height:18dvh;font-size:12.5px}
+  /* 板内吸底修正：滚动容器 padding-bottom 会把 sticky 顶离底边
+     （实测行动键悬在板中），改用尾部 spacer 留滚动余量 */
+  body.in-game .tt-shell.tt-on>.table-board{padding-bottom:0}
+  body.in-game .tt-shell.tt-on>.table-board::after{
+    content:"";display:block;height:calc(140px + var(--sb))}
+  body.in-game .tt-shell.tt-on>.table-board:has(.table-actions>:nth-child(5)){
+    padding-bottom:0}
+  body.in-game .tt-shell.tt-on>.table-board:has(.table-actions>:nth-child(5))::after{
+    height:calc(196px + var(--sb))}
+  /* 多排行动键只有最后一排吸底（额头问题键在板内滚动，不与
+     猜/结束键叠在同一位置互相遮挡） */
+  body.in-game .table-board .table-actions:not(:last-child){
+    position:static;background:none;padding:0}
+  body.in-game .table-actions:has(>:nth-child(5)) .beast-btn{height:44px}
+  /* 板内封面与标题/状态重复，横屏隐藏，操作区整体上移一排 */
+  body.in-game .table-board .table-cover{display:none}
+  body.in-game .table-note{font-size:12.5px;padding:6px 9px}
+  /* 卡片描述限两行：选秀卡/场馆卡不再被长描述撑高 */
+  body.in-game .table-card .tc-desc{display:-webkit-box;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.in-game .casino-card{padding:7px 6px}
+  body.in-game .casino-card .cc-prize{font-size:12px;margin:2px 0 5px}
+  body.in-game .casino-card .cc-stacks{min-height:24px}
+  /* 三国筹码/手牌紧凑，吸底手牌不盖满操作板 */
+  body.in-game .table-pchip{padding:2px 9px 2px 3px}
+  body.in-game .table-pchip .avatar{width:22px;height:22px}
+  body.in-game .table-pchip small{font-size:11px}
+  body.in-game .hand-card{height:88px;min-height:0;overflow:hidden}
+  body.in-game .hand-card .tc-icon{font-size:23px}
+  body.in-game .table-board .hand-row{bottom:calc(84px + var(--sb))}
+  /* 彩宝贵客三列排布，第一排卡片一屏内露全 */
+  body.in-game .gem-nobles{display:grid;grid-template-columns:repeat(3,1fr)}
+  body.in-game .gem-noble{font-size:11.5px;padding:3px 6px;text-align:center}
+  body.in-game .gem-tier-label{width:32px}
+  /* 雾湖轨道收一档 */
+  body.in-game .quest-pip{width:40px;height:40px}
+  body.in-game .quest-rejects{font-size:12.5px;padding:4px 10px}
+  /* 额头问题键三列两行，彩宝贵客五列一行，第一排操作露全 */
+  body.in-game .table-actions:has(>:nth-child(5)) .beast-btn{
+    min-width:calc(20% - 8px);font-size:13.5px;padding:2px 4px;
+    line-height:1.25}
+  body.in-game .gem-nobles{grid-template-columns:repeat(5,1fr);gap:5px}
+  body.in-game .gem-noble{font-size:11px;line-height:1.35;padding:3px 4px}
+  body.in-game .gem-card .gc-gem{font-size:19px}
+  body.in-game .gem-actions .beast-btn,
+  body.in-game .quest-actions .beast-btn{height:54px}
+  /* 三国身份卡/筹码行高收紧 */
+  body.in-game .table-role{font-size:14px;padding:8px 10px;margin-bottom:8px}
+  body.in-game .table-role small{font-size:12px}
+  body.in-game .table-pchip{line-height:1.25}
+  /* 中局浮层：搏鱼面板让开 HUD/图例，翻牌特写收一档不压手牌 */
+  body.in-game .fish-fight{top:calc(92px + var(--st));width:min(440px,52vw)}
+  body.in-game .tt-shell.tt-on .bluff-closeup{bottom:calc(150px + var(--sb))}
+  body.in-game .bc-big{width:64px;height:90px}
+  body.in-game .bluff-closeup-cap{font-size:14px;padding:4px 12px}
+  /* 额头猜猜猜：提示条与座位/状态重复，隐藏后九个问题键一屏露全 */
+  body.in-game .table-board:has(.table-actions>:nth-child(5)) .table-note{
+    display:none}
+  /* 三国目标筹码一排排完，不被吸底手牌压住 */
+  body.in-game .table-players.tp-kingdoms{flex-wrap:nowrap}
+  body.in-game .tp-kingdoms .table-pchip{
+    flex:1 1 0;min-width:0;overflow:hidden;font-size:12px}
+  body.in-game .tp-kingdoms .table-pchip>span{
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.in-game .tp-kingdoms .table-pchip .avatar{width:20px;height:20px}
+  body.in-game #elev-banner{top:calc(88px + var(--st))}
+}
+/* 小屏横屏（≤760px 宽，如 iPhone SE / 小安卓）：工具栏与 HUD 再收一档 */
+@media(orientation:landscape) and (max-height:600px) and (max-width:760px)
+  and (pointer:coarse){
+  body.in-game #btn-exit,body.in-game #btn-orient,
+  body.in-game #btn-fullscreen,body.in-game #btn-sound{
+    padding:6px 8px;font-size:12.5px}
+  body.in-game #btn-orient{right:calc(92px + var(--sr))}
+  body.in-game #btn-sound{right:calc(164px + var(--sr))}
+  body.in-game .game-head{left:calc(76px + var(--sl))}
+  body.in-game .game-head h2{font-size:14px;max-width:16vw;padding:4px 10px}
+  body.in-game .timer-bar{width:24vw}
+  body.in-game .score-line{padding:2px 9px;gap:5px}
+  body.in-game .score-line .big{font-size:20px}
+  body.in-game #timer-text{font-size:12px}
+  body.in-game #rank-chip{font-size:11px;padding:1px 6px}
+  body.in-game .standings{width:132px}
+  body.in-game .stand-row .sname{max-width:32px}
+  body.in-game .race-hud,body.in-game .beast-hud,
+  body.in-game .party-role,body.in-game .party-rule-chip,
+  body.in-game .race-progress,body.in-game .turf-bar,
+  body.in-game .fish-legend{left:calc(146px + var(--sl))}
+  body.in-game #game-area .beast-status{
+    max-width:40vw;font-size:12.5px;padding:4px 11px}
+  body.in-game .beast-joy{width:96px;height:96px}
+  body.in-game .beast-btn{width:54px;height:54px;font-size:14px}
+  body.in-game .beast-btn.grab{width:62px;height:62px}
+  body.in-game .elev-close{width:78px;height:78px}
+  body.in-game #chat-fab{width:40px;height:40px}
+  body.in-game #game-area .tt-shell.tt-on:has(>.table-board,>.gem-board,>.quest-board)
+    >.beast-stage{width:50%}
+  body.in-game .tt-shell.tt-on>.table-board,
+  body.in-game .tt-shell.tt-on>.gem-board,
+  body.in-game .tt-shell.tt-on>.quest-board{width:50%}
+  body.in-game .tt-shell.tt-on>.gem-actions,
+  body.in-game .tt-shell.tt-on>.quest-actions{width:50%}
+  body.in-game #game-area .tt-shell.tt-on:has(>.table-board,>.gem-board,>.quest-board)
+    >.beast-status{width:calc(50% - 14px)}
+  body.in-game .ts-seat{width:92px}
+  body.in-game .ts-center{width:min(58%,240px)}
+  body.in-game .table-card{min-height:72px}
+  body.in-game .hand-card{width:68px;min-height:90px}
+}
 </style>
 
 </head>
