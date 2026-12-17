@@ -2965,6 +2965,106 @@ body::after{
   .zoo-wheel .zw-spin,.zoo-stroller,#zoo-mascot .zm-face,.zoo-fountain .zf-drops{animation:none}
 }
 
+/* ===== 续航优化轮：竖屏fit / 工具栏 / 倒计时 / 地图 / 暗场 ===== */
+/* 倒计时：数字排在规则文字前面，规则限高滚动，永不挡住数字 */
+.countdown{gap:8px;padding:64px 16px 16px}
+.countdown .game-art{width:104px;height:104px;font-size:62px;order:1}
+.countdown .cname{order:2;font-size:26px}
+.countdown .cnum{order:3;font-size:72px}
+.countdown .cdesc{order:4;max-height:24dvh;overflow-y:auto;font-size:13.5px;
+  line-height:1.55;max-width:min(430px,92vw);padding:8px 14px}
+/* 首页地图缩短：18 节点 6 行不再拉长到两屏多 */
+.board-map{height:1380px}
+.board-map.compact{height:1280px}
+@media(max-width:560px){
+  .board-map{height:1160px}
+  .board-map.compact{height:1070px}
+}
+/* 电梯暗场提亮：保留夜色， corridor/墙面/暗角整体抬一档 */
+.elev-stage{background:radial-gradient(120% 90% at 50% 0%,#39438c 0%,#232a63 58%,#141943 100%)}
+.elev-corridor{background:linear-gradient(180deg,#232a63 0%,#333d85 52%,#46529e 100%);border-color:#5a64b8}
+.elev-corridor.flicker{filter:brightness(.68) saturate(.75)}
+.elev-wall-l{background:repeating-linear-gradient(180deg,rgba(255,255,255,.09) 0 2px,transparent 2px 46px),linear-gradient(90deg,#46529e,#2c3578)}
+.elev-wall-r{background:repeating-linear-gradient(180deg,rgba(255,255,255,.09) 0 2px,transparent 2px 46px),linear-gradient(270deg,#46529e,#2c3578)}
+.elev-floortiles{background:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 2px,transparent 2px 26px),repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 2px,transparent 2px 34px),linear-gradient(180deg,#4a56a8,#2c3578)}
+.elev-vignette{background:radial-gradient(90% 80% at 50% 45%,transparent 62%,rgba(0,0,10,.30) 100%)}
+.elev-lightwedge{background:linear-gradient(180deg,rgba(255,211,106,.26),rgba(255,211,106,.06))}
+/* 骰场回合倒计时紧急态 */
+.race-hud.urgent{background:#ff4757!important;color:#fff!important;
+  animation:hudUrgent .5s ease-in-out infinite alternate}
+@keyframes hudUrgent{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.race-hud.urgent{animation:none}}
+/* 工具栏：游戏中收紧，不再盖住标题/舞台 */
+@media(max-width:760px){
+  body.in-game #btn-exit,body.in-game #btn-orient,
+  body.in-game #btn-fullscreen,body.in-game #btn-sound{
+    top:calc(8px + env(safe-area-inset-top,0px));
+    padding:6px 10px;font-size:13px;min-height:38px}
+  body.in-game #btn-exit{left:8px}
+  body.in-game #btn-fullscreen{right:8px}
+  body.in-game #btn-orient{right:88px}
+  body.in-game #btn-sound{right:162px;padding:6px 9px}
+}
+/* P0 竖屏 fit：游戏屏一屏装下（头+计时+舞台+状态+排名），不滚动 */
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game .wrap{padding:52px 8px 6px;height:var(--app-h,100dvh);overflow:hidden}
+  body.in-game #screen-game{height:100%}
+  body.in-game #screen-game .panel{
+    height:100%;display:flex;flex-direction:column;padding:10px 12px;border-radius:22px}
+  body.in-game .game-head{gap:10px;flex:none;min-width:0}
+  body.in-game .game-head .game-art{width:38px;height:38px;font-size:22px;border-radius:12px}
+  body.in-game .game-head h2{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.in-game .game-head p{display:none}
+  body.in-game .timer-bar{margin:7px 0 2px;height:11px;flex:none}
+  body.in-game .score-line{flex:none}
+  body.in-game .score-line .big{font-size:26px}
+  body.in-game #game-area{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:6px;overflow:hidden}
+  body.in-game #game-area .hint{display:none}
+  body.in-game .beast-stage{flex:1;height:auto;min-height:0;width:100%;margin:0;transform:none}
+  body.in-game .stage3d,body.in-game .game-canvas,body.in-game #tilt-canvas,
+  body.in-game .react-pad,body.in-game .balloon-stage,body.in-game .rhythm-stage{
+    flex:1;height:auto;min-height:0}
+  body.in-game .mole-grid{flex:1;min-height:0}
+  body.in-game .hole{height:auto;min-height:56px}
+  body.in-game .tt-shell{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+  body.in-game .tt-shell .beast-stage{flex:1.15}
+  body.in-game .tt-shell.tt-on #bluff-stage{flex:1;height:auto;min-height:0}
+  body.in-game .tt-shell.tt-on .bluff-hand{
+    position:absolute;left:50%;bottom:82px;transform:translateX(-50%);margin:0;z-index:9}
+  body.in-game .tt-shell .bluff-actions{flex:none}
+  body.in-game #game-area .table-board,body.in-game #game-area .gem-board,
+  body.in-game #game-area .quest-board{
+    flex:1;min-height:0;overflow-y:auto;margin-top:8px}
+  body.in-game .beast-status{flex:none;margin:6px 0 0;font-size:14px;min-height:20px}
+  body.in-game .btn-row{flex:none;margin-top:8px}
+  body.in-game .dodge-actions,body.in-game .bluff-actions{flex:none;margin-top:8px}
+  body.in-game .dodge-actions .beast-btn,body.in-game .bluff-actions .beast-btn{height:64px}
+  body.in-game .beast-joy{width:104px;height:104px;left:12px;bottom:12px}
+  body.in-game .beast-knob{width:46px;height:46px}
+  body.in-game .beast-actions{right:12px;bottom:12px;gap:8px}
+  body.in-game .beast-btn{width:56px;height:56px;font-size:15px}
+  body.in-game .beast-btn.jump{width:50px;height:50px}
+  body.in-game .beast-btn.grab{width:64px;height:64px}
+  body.in-game .beast-banner{top:8px;font-size:13.5px;padding:5px 12px}
+  body.in-game .standings{
+    flex:none;margin-top:8px;display:grid;grid-template-columns:1fr 1fr;
+    gap:3px 14px;padding-right:56px;max-height:78px;overflow:hidden}
+  body.in-game .stand-row{gap:6px;font-size:12px;min-width:0}
+  body.in-game .stand-row .avatar{width:21px;height:21px;border-radius:7px}
+  body.in-game .stand-row .sname{max-width:64px;font-size:12px}
+  body.in-game .stand-track{height:11px;min-width:22px}
+  body.in-game .stand-val{min-width:44px!important;font-size:12px}
+  /* 聊天钮缩到右下角排名区旁，不再盖舞台操作键 */
+  body.in-game #chat-fab{width:48px;height:48px;font-size:12.5px;right:8px;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+/* 竖屏游戏内：横幅让开左上 HUD，排名只留名字+成绩不挤压 */
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game .beast-banner{top:48px;max-width:96%}
+  body.in-game .stand-track{display:none}
+  body.in-game .stand-row .sname{max-width:58px}
+}
 </style>
 
 </head>
@@ -3142,7 +3242,7 @@ var GAMES = [
   {id:"fish",     name:"湖上钓鱼", img:"data:stripped",   color:"#2e9bff", dur:185000, durText:"约 3 分钟", unit:"分",
    desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：每人固定在自己的小船上不用划船，推摇杆或倾斜手机选抛竿方向，按住抛竿蓄力、松开决定落点，落进彩色涟漪圈就抢到钓点！鱼上钩后弹出读条：鱼在读条里左右挣扎冲刺，按住左右键或倾斜手机移动绿色读条罩住鱼，保持在读条内进度就上涨、跑出去就下跌，进度满钓上来、掉光脱钩。难度越高读条越小、鱼挣扎越快。钓成功钓点消失。钓点被占可以改抛别的，也可以落进它的圈排队等——他失败后排队的人接上。绿简单12分、蓝普通20分、紫困难32分、金传说50分，分数最高获胜！排队后不能再抛竿（6 秒过期、按排队顺序接管，想改主意点放弃）；最后 15 秒只刷新绿/蓝钓点，进行中的对抗按进度折算一半分。"},
   {id:"dodge", isNew:true, name:"超级躲闪", img:"data:stripped", color:"#2ed573", dur:128000, durText:"约 2 分钟", unit:"分",
-   desc:"🏃 超级躲闪 · 一局 2 分钟：2-6 人同台每人一条跑道，障碍从大门里不停冲来！低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）蹲下躲，看箭头颜色别搞反。难度陡增、花样逐阶段解锁：20 秒左右摆动的摆锤判定更严，40 秒假动作障碍临近突然翻面，58 秒火箭障碍看着远冲得快，78 秒双段障碍跳完立刻蹲，98 秒后还有三连双段，最后一阶段全速冲刺。每人 6 颗心，撞上扣心摔倒，心碎出局；躲过 +10、特殊障碍 +15、完美躲闪再 +5、连躲每 10 个 +20，活到最后按剩余心数加分。体感摇一摇跳、手机前倾蹲，也能触控/滑动/键盘玩！"},
+   desc:"🏃 超级躲闪 · 一局 2 分钟：2-6 人同台每人一条跑道，障碍从大门里不停冲来！低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）蹲下躲，看箭头颜色别搞反。难度陡增、花样逐阶段解锁：20 秒左右摆动的摆锤判定更严，40 秒假动作障碍临近突然翻面，58 秒火箭障碍看着远冲得快，78 秒双段障碍跳完立刻蹲，98 秒后还有三连双段，最后一阶段全速冲刺。真人 8 颗心（热身 15 秒护盾不扣心、倒下还能复活一次），AI 6 颗心，撞上扣心摔倒，心碎出局；躲过 +10、特殊障碍 +15、完美躲闪再 +5、连躲每 10 个 +20，活到最后按剩余心数加分。体感摇一摇跳、手机前倾蹲，也能触控/滑动/键盘玩！"},
   {id:"bluff", isNew:true, name:"吹牛酒馆", img:"data:stripped", color:"#b5651d", dur:312000, durText:"约 5 分钟", unit:"杯",
    desc:"🍻 吹牛酒馆 · 2-6 人同台吹牛出牌：每轮定一个声称点数（A/K/Q，★万能牌），轮流扣出 1-3 张牌声称全是这个点数，下家可以跟牌，也可以质疑翻牌——全是真的质疑者输，掺了假牌出牌者输。输家面前 6 杯酒里有 1 杯毒酒，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家必须质疑。活到最后获胜，5 分钟到时按剩余杯数排名。镜头聚焦桌面，出牌放大、质疑翻牌特写，看清出了什么。规则一分钟学会，演技和胆量缺一不可！"},
   {id:"gem", isNew:true, name:"彩宝工坊", img:"data:stripped", color:"#0ea5a4", dur:372000, durText:"约 5 分钟", unit:"分",
@@ -3352,6 +3452,7 @@ function showScreen(name){
   ["home","lobby","game","result"].forEach(function(s){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
+  document.body.classList.toggle("in-game", name === "game");
   updateLandscapeClass();
   window.scrollTo(0,0);
 }
@@ -3759,7 +3860,7 @@ function gameCardHTML(g, selected, disabled){
 }
 
 /* winding adventure-board map: 18 task nodes (best first) on a dotted path */
-var MAP_POS = [[18,5],[50,4.4],[82,5],[82,20.5],[50,19.9],[18,20.5],[18,36],[50,35.4],[82,36],[82,51.5],[50,50.9],[18,51.5],[18,67],[50,66.4],[82,67],[82,82.5],[50,81.9],[18,82.5]];
+var MAP_POS = [[18,6],[50,5.4],[82,6],[82,22.5],[50,21.9],[18,22.5],[18,39],[50,38.4],[82,39],[82,55.5],[50,54.9],[18,55.5],[18,72],[50,71.4],[82,72],[82,88.5],[50,87.9],[18,88.5]];
 /* ===== 动物园园区：三园区划分 + 地标 + 石板路（默认开启，无开关） =====
    boardHTML 只做字符串后处理：加 zoo 类、注入色晕/招牌/地标/石板路描边、
    给节点加园区类与徽章；选关行为、封面、编号、星星、选中态全部不变。
@@ -3768,9 +3869,9 @@ var ZOO_ZONE_OF = {beast:"sport",dodge:"sport",race:"sport",turf:"sport",slap:"s
   bluff:"board",vegas:"board",kingdoms:"board",gem:"board",quest:"board",stuck:"board",athlete:"board",
   hide:"myst",liar:"myst",paparazzi:"myst",rules:"myst",elevator:"myst"};
 /* sign 落在行间空隙，避免压住场馆封面与名字；色晕按该区节点重心 */
-var ZOO_ZONE_META = {sport:{cls:"zs",icon:"🏃",label:"🏃 竞技区",sign:[55,27.5]},
-  board:{cls:"zb",icon:"🎲",label:"🎲 桌游区",sign:[50,58.5]},
-  myst:{cls:"zm",icon:"🔮",label:"🔮 推理社交区",sign:[44,12.3]}};
+var ZOO_ZONE_META = {sport:{cls:"zs",icon:"🏃",label:"🏃 竞技区",sign:[55,30.5]},
+  board:{cls:"zb",icon:"🎲",label:"🎲 桌游区",sign:[50,63.5]},
+  myst:{cls:"zm",icon:"🔮",label:"🔮 推理社交区",sign:[44,14.2]}};
 function zooCentroid(zone){
   var sx=0, sy=0, n=0;
   GAMES.forEach(function(g,i){ if(ZOO_ZONE_OF[g.id]===zone){ sx+=MAP_POS[i][0]; sy+=MAP_POS[i][1]; n++; } });
@@ -3787,7 +3888,7 @@ function zooLandmarks(){
   var fountain = '<div class="zoo-fountain" style="left:50%;top:44%" aria-hidden="true"><div class="zf-drops">💦 ✦ 💦</div>'
     + '<svg width="74" height="40" viewBox="0 0 74 40" aria-hidden="true"><ellipse cx="37" cy="30" rx="34" ry="8" fill="#7fd4ff" stroke="#24304d" stroke-width="3"/>'
     + '<rect x="33" y="12" width="8" height="16" rx="3" fill="#dfe9f5" stroke="#24304d" stroke-width="2.5"/><circle cx="37" cy="9" r="5" fill="#ffd93d" stroke="#24304d" stroke-width="2.5"/></svg></div>';
-  var castle = '<svg class="zoo-castle" style="left:88%;top:90%" width="92" height="76" viewBox="0 0 92 76" aria-hidden="true">'
+  var castle = '<svg class="zoo-castle" style="left:92%;top:94%" width="56" height="46" viewBox="0 0 92 76" aria-hidden="true">'
     + '<rect x="26" y="34" width="40" height="38" fill="#f4ead2" stroke="#24304d" stroke-width="3"/>'
     + '<rect x="8" y="26" width="16" height="46" fill="#f4ead2" stroke="#24304d" stroke-width="3"/><rect x="68" y="26" width="16" height="46" fill="#f4ead2" stroke="#24304d" stroke-width="3"/>'
     + '<path d="M8 26 L16 8 L24 26 Z" fill="#4a7dd4" stroke="#24304d" stroke-width="3"/><path d="M68 26 L76 8 L84 26 Z" fill="#4a7dd4" stroke="#24304d" stroke-width="3"/>'
@@ -3902,7 +4003,7 @@ function boardHTML(selectedMode, disabled, compact, matchLen){
     + '<span class="map-landmark" style="right:5%;top:77%">🏕️</span>'
     + decos
     + '<span class="map-flag start">🚩 起点</span>'
-    + '<span class="map-flag goal" style="left:88%;top:94.5%">🏰 终点</span>'
+    + '<span class="map-flag goal" style="left:34%;top:97%">🏰 终点</span>'
     + '<span class="map-region" style="left:50%;bottom:2%;transform:translateX(-50%)">✨ 收集星星 · 解锁派对王冠 ✨</span>'
     + nodes + '</div>') + info;
 }
@@ -5666,35 +5767,52 @@ function showResult(results, isFinal){
     $("result-title").textContent = g.name + " · 本局结果";
     $("result-sub").textContent = "下一局：" + gameById(room.queue[room.qIndex+1]).name;
   }
-  // podium by total score on final, else by this round
+  // podium + final rows both by total score, ties share a rank
   var podArea = $("podium-area");
-  if(isFinal){
-    var podRows = results.rows.filter(function(r){ return r.ranked !== false; });
-    if(!podRows.length) podRows = results.rows;
-    var byTotal = podRows.slice().sort(function(a,b){
-      return (b.total - a.total) ||
-             ((b.wins||0) - (a.wins||0)) ||
-             ((b.rawNorm||0) - (a.rawNorm||0)) ||
-             ((a.lastRank||99) - (b.lastRank||99));
+  var podRows = results.rows.filter(function(r){ return r.ranked !== false; });
+  if(!podRows.length) podRows = results.rows;
+  function totalKey(r){
+    return [r.total || 0, r.wins || 0, r.rawNorm || 0, -(r.lastRank || 99)];
+  }
+  var byTotal = podRows.slice().sort(function(a,b){
+    var ka = totalKey(a), kb = totalKey(b);
+    for(var i = 0; i < 4; i++) if(kb[i] !== ka[i]) return kb[i] - ka[i];
+    return 0;
+  });
+  function totalRank(r){
+    var k = totalKey(r), rank = 1;
+    byTotal.forEach(function(o){
+      var ko = totalKey(o);
+      for(var i = 0; i < 4; i++){
+        if(ko[i] !== k[i]){ if(ko[i] > k[i]) rank++; break; }
+      }
     });
+    return rank;
+  }
+  var finalByTotal = isFinal && (results.hostLeft || room.queue.length > 1);
+  if(isFinal){
     var order = byTotal.length >= 3 ? [byTotal[1], byTotal[0], byTotal[2]]
               : byTotal.length === 2 ? [byTotal[1], byTotal[0]] : byTotal;
-    var heights = byTotal.length >= 3 ? [70,110,50] : [70,110];
-    var ranks = byTotal.length >= 3 ? [2,1,3] : [2,1];
-    podArea.innerHTML = '<div class="podium">' + order.map(function(r,i){
+    podArea.innerHTML = '<div class="podium">' + order.map(function(r){
+      var rk = totalRank(r);
+      var h = rk === 1 ? 110 : rk === 2 ? 70 : 50;
       return '<div class="pod">'
-        + (ranks[i]===1 ? '<div class="crown">👑</div>' : '<div class="crown">&nbsp;</div>')
+        + (rk===1 ? '<div class="crown">👑</div>' : '<div class="crown">&nbsp;</div>')
         + avatarHTML(r.color)
         + '<div class="pname">'+esc(r.name)+'</div>'
         + '<div class="pscore">'+fmtPts(r.total)+' 分</div>'
-        + '<div class="block" style="height:'+heights[i]+'px;background:'+safeColor(r.color,0)+'">'+ranks[i]+'</div></div>';
+        + '<div class="block" style="height:'+h+'px;background:'+safeColor(r.color,0)+'">'+rk+'</div></div>';
     }).join("") + '</div>';
   } else {
     podArea.innerHTML = "";
   }
-  $("result-rows").innerHTML = results.rows.map(function(r,i){
-    return '<div class="result-row'+(r.rank===1?" first":"")+'">'
-      + '<span class="rank">'+(r.ranked===false ? "🤖" : (r.rank||i+1))+'</span>'
+  var displayRows = finalByTotal
+    ? byTotal.concat(results.rows.filter(function(r){ return r.ranked === false; }))
+    : results.rows;
+  $("result-rows").innerHTML = displayRows.map(function(r,i){
+    var dispRank = finalByTotal ? totalRank(r) : (r.rank || i + 1);
+    return '<div class="result-row'+(dispRank===1 && r.ranked!==false?" first":"")+'">'
+      + '<span class="rank">'+(r.ranked===false ? "🤖" : dispRank)+'</span>'
       + avatarHTML(r.color)
       + '<span class="rname">'+esc(r.name)+(r.id===myId?"（我）":"")+'</span>'
       + '<span class="rval">'+(g.id==="beast" ? beastResultLabel(r.value, results.rows.length)
@@ -5715,7 +5833,7 @@ function showResult(results, isFinal){
       + '<span class="rpts">'+(r.ranked===false
           ? "陪练·不占分"
           : "+"+fmtPts(r.points)+" 分" +
-            (r.catchBonus ? "<br>⭐追赶+"+r.catchBonus : ""))+'</span></div>';
+            (r.catchBonus ? "<br>（含⭐追赶+"+r.catchBonus+"）" : ""))+'</span></div>';
   }).join("");
   $("btn-next").textContent = isFinal ? "回大厅（新对局重新计分）" : "下一局：" + gameById(room.queue[room.qIndex+1]).name;
   $("btn-next").classList.toggle("hidden", !isHost);
@@ -6392,9 +6510,9 @@ function beastNewFighter(p, i, n, rng){
     : [{x:-7.5, z:-9.5}, {x:7.5, z:-9.5}, {x:-7.5, z:9.5}, {x:7.5, z:9.5}];
   var s = spots[i % spots.length];
   var aiLv = (room && room.aiLevel) || "normal";
-  var aiSkill = aiLv === "easy" ? 0.42 + rng() * 0.18
-              : aiLv === "hard" ? 1.12 + rng() * 0.28
-              : 0.72 + rng() * 0.28;
+  var aiSkill = aiLv === "easy" ? 0.36 + rng() * 0.16
+              : aiLv === "hard" ? 1.04 + rng() * 0.24
+              : 0.60 + rng() * 0.24;
   return {
     id: p.id, name: p.name, color: p.color, bot: !!p.bot,
     x: s.x, y: BEAST.STAND_Y + 0.4, z: s.z,
@@ -9503,6 +9621,9 @@ function slapInterval(sim){
 function slapWindupDur(sim, fast){
   var d = SLAP.WINDUP_START
     + (SLAP.WINDUP_END - SLAP.WINDUP_START) * slapPace(sim);
+  /* warm-up: the first two slaps of a duel are slow reads so a
+     new defender gets to actually play before the pace bites */
+  if(sim.slapCount < 2) d *= 1.45;
   return fast ? d * 0.68 : d;
 }
 function slapNextFast(sim){ return (sim.slapCount + 1) % 3 === 0; }
@@ -9510,9 +9631,11 @@ function slapNextFast(sim){ return (sim.slapCount + 1) % 3 === 0; }
 function slapDuelPairs(n){
   if(n <= 2) return [[0, 1], [1, 0]];
   if(n === 3) return [[0, 1], [1, 2], [2, 0]];
-  /* 4 players: cycle, everyone attacks once and defends once
-     (a 6-duel round-robin cannot fit the ~60s game length) */
-  return [[0, 1], [1, 2], [2, 3], [3, 0]];
+  /* cycle: everyone attacks once and defends once, shorter
+     duels as the table grows so 5-6 players all get to play */
+  if(n === 4) return [[0, 1], [1, 2], [2, 3], [3, 0]];
+  if(n === 5) return [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]];
+  return [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]];
 }
 function slapPlayer(sim, id){
   for(var i = 0; i < sim.players.length; i++)
@@ -9540,12 +9663,14 @@ function slapStartDuel(sim){
   var p2 = sim.duels[sim.duelIdx];
   sim.attackerId = sim.players[p2[0]].id;
   sim.defenderId = sim.players[p2[1]].id;
-  sim.fightLen = sim.players.length >= 4 ? 12
+  sim.fightLen = sim.players.length >= 6 ? 7
+    : sim.players.length === 5 ? 9
+    : sim.players.length === 4 ? 12
     : sim.players.length === 3 ? 16 : 25;
   sim.phase = "count"; sim.phaseT = SLAP.COUNT; sim.fightT = sim.fightLen;
   sim.slapCd = 0; sim.feintCd = 0; sim.dodgeCd = 0; sim.dodgeT = 0;
   sim.blockCd = 0; sim.blockT = 0;
-  sim.windup = null; sim.strikeT = 0; sim.botAtkT = 0.35; sim.botDefT = -1;
+  sim.windup = null; sim.strikeT = 0; sim.botAtkT = 0.9; sim.botDefT = -1;
   sim.slapCount = 0; sim.atkStreak = 0; sim.defStreak = 0; sim.paceStage = 0;
   sim.players.forEach(function(pl){ pl.expr = ""; pl.exprT = 0; });
   var a = slapPlayer(sim, sim.attackerId), d = slapPlayer(sim, sim.defenderId);
@@ -9707,7 +9832,7 @@ function slapBotThink(sim, dt){
     sim.botAtkT -= dt;
     if(sim.botAtkT <= 0){
       sim.botAtkT = 0.12 + sim.rng() * 0.5;
-      if(sim.feintCd <= 0 && sim.rng() < 0.18 + slapPace(sim) * 0.18)
+      if(sim.feintCd <= 0 && sim.slapCount >= 2 && sim.rng() < 0.14 + slapPace(sim) * 0.16)
         slapDoAct(sim, atk.id, "feint");
       else slapDoAct(sim, atk.id, sim.rng() < 0.5 ? "slapL" : "slapR");
     }
@@ -9716,8 +9841,8 @@ function slapBotThink(sim, dt){
     sim.botDefT -= dt;
     if(sim.botDefT <= 0 && sim.windup){
       var r = sim.rng();
-      var correctP = (sim.aiLevel === "easy" ? 0.4
-        : sim.aiLevel === "hard" ? 0.7 : 0.55)
+      var correctP = (sim.aiLevel === "easy" ? 0.32
+        : sim.aiLevel === "hard" ? 0.62 : 0.46)
         - (sim.windup.fast ? 0.12 : 0) - slapPace(sim) * 0.08;
       if(r < 0.12 && sim.blockCd <= 0) slapDoAct(sim, def.id, "block");
       else if(r < 0.12 + correctP * 0.88)
@@ -10766,7 +10891,7 @@ function raceLaserState(lz, t){
 /* ---------------- host simulation ---------------- */
 function raceNewRacer(p, i, rng){
   var aiLv = (room && room.aiLevel) || "normal";
-  var skill = aiLv === "easy" ? 0.80 : (aiLv === "hard" ? 1.0 : 0.92);
+  var skill = aiLv === "easy" ? 0.74 : (aiLv === "hard" ? 0.96 : 0.86);
   return {
     id: p.id, name: p.name, color: p.color, bot: !!p.bot, slot: i,
     x: (i - (room.players.length - 1) / 2) * 3.1, y: RACE.STAND_Y + 0.05, z: -4,
@@ -13413,8 +13538,8 @@ function turfNewPlayer(p, i, rng){
     splashCd: 0, airFromJump: false, frozenCount: null,
     input: {mx: 0, mz: 0}, acts: [],
     ai: {tx: 0, tz: 0, thinkT: rng() * 0.3,
-         skill: aiLv === "easy" ? 0.78 : (aiLv === "hard" ? 0.98 : 0.92),
-         noise: aiLv === "easy" ? 26 : (aiLv === "hard" ? 4 : 12),
+         skill: aiLv === "easy" ? 0.72 : (aiLv === "hard" ? 0.94 : 0.85),
+         noise: aiLv === "easy" ? 30 : (aiLv === "hard" ? 5 : 17),
          actT: 0.6 + rng()}
   };
 }
@@ -14835,11 +14960,11 @@ function fishNewPlayer(p, i, rng){
     rod: {x: 0, y: 0}, input: {mx: 0, mz: 0}, acts: [],
     ai: {thinkT: rng() * 0.4, targetSpotId: null, planSpotId: null,
          replan: true, aimErr: 0, powErr: 0, errX: 0, errT: 0,
-         noise: aiLv === "easy" ? 0.35 : (aiLv === "hard" ? 0.12 : 0.22),
-         lag: aiLv === "easy" ? 2.7 : (aiLv === "hard" ? 5.2 : 3.9),
-         aimNoise: aiLv === "easy" ? 0.105 : (aiLv === "hard" ? 0.032 : 0.062),
-         powNoise: aiLv === "easy" ? 0.095 : (aiLv === "hard" ? 0.032 : 0.058),
-         greed: aiLv === "easy" ? 0.7 : (aiLv === "hard" ? 1.25 : 1)}
+         noise: aiLv === "easy" ? 0.42 : (aiLv === "hard" ? 0.14 : 0.30),
+         lag: aiLv === "easy" ? 2.4 : (aiLv === "hard" ? 4.8 : 3.4),
+         aimNoise: aiLv === "easy" ? 0.13 : (aiLv === "hard" ? 0.04 : 0.082),
+         powNoise: aiLv === "easy" ? 0.12 : (aiLv === "hard" ? 0.04 : 0.078),
+         greed: aiLv === "easy" ? 0.6 : (aiLv === "hard" ? 1.15 : 0.9)}
   };
 }
 function fishSpotPos(sim, rng){
@@ -17355,7 +17480,7 @@ function hideNewChar(sim, kind, id, name, slot, rng){
       followId: null, followDelay: 2.5, followT: 0, pairAnon: 0,
       copyQueue: [], danceSpot: null, leaving: false,
       suspect: {}, targetAnon: 0, reactT: 0, layLowT: 0, stalkT: 0,
-      skill: aiLv === "easy" ? 0.8 : (aiLv === "hard" ? 1.12 : 0.96),
+      skill: aiLv === "easy" ? 0.74 : (aiLv === "hard" ? 1.04 : 0.88),
       /* personality: how this panda likes to behave */
       baseSpeed: 0.62 + rng() * 0.34,       /* fraction of player walk */
       pauseRate: 0.6 + rng() * 0.9,
@@ -19838,8 +19963,8 @@ function partyPlayerBase(p, i, rng){
     rollT: 0, hp: 100, heldBy: null, holdingKind: null,
     gone: false, input: {mx: 0, mz: 0}, acts: [],
     ai: {tx: 0, tz: 0, thinkT: rng() * 0.3, actT: 0.6 + rng(),
-         skill: aiLv === "easy" ? 0.78 : (aiLv === "hard" ? 1.04 : 0.93),
-         noise: aiLv === "easy" ? 2.6 : (aiLv === "hard" ? 0.7 : 1.5)}
+         skill: aiLv === "easy" ? 0.72 : (aiLv === "hard" ? 0.98 : 0.86),
+         noise: aiLv === "easy" ? 3.0 : (aiLv === "hard" ? 0.8 : 2.0)}
   };
 }
 function partyPlayerById(sim, id){
@@ -21505,8 +21630,8 @@ function liarBotThink(sim, pl, dt){
   }
   if(!isSab) liarBotObserve(sim, pl, dt);
   var aiLv = (room && room.aiLevel) || "normal";
-  var accuseThreshold = aiLv === "easy" ? 30
-    : aiLv === "hard" ? 15 : 21;
+  var accuseThreshold = aiLv === "easy" ? 35
+    : aiLv === "hard" ? 17 : 26;
 
   function seekStar(){
     var best = null, bestScore = -1e9;
@@ -22194,9 +22319,9 @@ GAME_IMPL.liar = function(seed){
       if(state.myRole === "sab" && state.myTask){
         var done = state.myTask.progress >= state.myTask.target;
         roleEl.innerHTML = "🎭 <b>你是破坏者！</b>秘密任务：" +
-          state.myTask.icon + " " + state.myTask.desc +
-          "（" + Math.min(state.myTask.progress, state.myTask.target) +
-          "/" + state.myTask.target + "）" +
+          esc(state.myTask.icon || "") + " " + esc(state.myTask.desc || "") +
+          "（" + Math.min(num(state.myTask.progress), num(state.myTask.target)) +
+          "/" + num(state.myTask.target) + "）" +
           (done ? " ✅ 已完成，演得自然点！" : " 别被指认！");
         roleEl.classList.add("sab");
       } else {
@@ -24527,7 +24652,7 @@ function dodgeFloorY(slot){ return slot * DODGE.FLOOR_GAP; }
 function dodgeSpeed(t){
   /* steep curve: gentle warm-up, brutal final stretch */
   var k = Math.min(1, Math.max(0, t) / DODGE.TIME);
-  return 5.6 + Math.pow(k, 1.3) * 5.9;
+  return 5.2 + Math.pow(k, 1.35) * 5.6;
 }
 function dodgePhase(t){
   return Math.min(5, Math.floor(Math.max(0, t) / 20));
@@ -24550,7 +24675,7 @@ function dodgeBuildSchedule(rng){
   while(t < DODGE.TIME - 2.5){
     var k = t / DODGE.TIME;
     /* spacing shrinks on a steep curve too */
-    var interval = 1.80 - Math.pow(k, 1.25) * 0.92 + rng() * 0.24;
+    var interval = 1.95 - Math.pow(k, 1.25) * 0.95 + rng() * 0.24;
     var type = rng() < 0.52 ? "low" : "high";
     if(type === lastType && sameRun >= 2) type = flip(type);
     /* weighted pattern table; new kinds unlock per phase and
@@ -24643,7 +24768,7 @@ function dodgeInitSim(seed){
       pl.x = DODGE.PX; pl.z = 0; pl.yaw = Math.PI / 2;
       pl.y = dodgeFloorY(i) + DODGE.STAND;
       pl.vx = 6; pl.vz = 0;
-      pl.score = 0; pl.hearts = DODGE.HEARTS; pl.streak = 0;
+      pl.score = 0; pl.hearts = DODGE.HEARTS + (p.bot ? 0 : 2); pl.streak = 0; pl.revived = false;
       pl.passed = 0; pl.perfects = 0; pl.hits = 0;
       pl.ducking = false; pl.duckAmt = 0; pl.duckStartT = -9;
       pl.jumpStartT = -9; pl.invulnT = 0;
@@ -24686,8 +24811,8 @@ function dodgeBotThink(sim, pl){
   if(pl.botObs !== obs.idx){
     pl.botObs = obs.idx;
     var lv = (room && room.aiLevel) || "normal";
-    var missBase = lv === "easy" ? 0.045 : (lv === "hard" ? 0.010 : 0.022);
-    var miss = missBase + dodgePhase(sim.t) * 0.004 +
+    var missBase = lv === "easy" ? 0.09 : (lv === "hard" ? 0.03 : 0.055);
+    var miss = missBase + dodgePhase(sim.t) * 0.008 +
       (obs.kind === "feint" ? 0.030 : obs.kind === "boost" ? 0.020 :
        obs.kind === "duo" ? 0.014 : obs.kind === "sway" ? 0.012 : 0);
     if(Math.random() < miss){
@@ -24730,11 +24855,11 @@ function dodgeResolveObs(sim, pl, obs){
   var clear = false, perfect = false;
   if(obs.type === "low"){
     /* the swinging hammer is wide: jump higher to clear it */
-    clear = height > (obs.kind === "sway" ? 1.02 : 0.82);
+    clear = height > (obs.kind === "sway" ? 0.90 : 0.68);
     perfect = clear && height < (obs.kind === "sway" ? 1.30 : 1.16);
   } else {
     clear = pl.ducking && pl.grounded &&
-            pl.duckAmt > (obs.kind === "sway" ? 0.78 : 0.55);
+            pl.duckAmt > (obs.kind === "sway" ? 0.66 : 0.45);
     perfect = clear && (sim.t - pl.duckStartT) < 0.30;
   }
   if(clear){
@@ -24751,14 +24876,23 @@ function dodgeResolveObs(sim, pl, obs){
               milestone ? "🔥 " + pl.name + " 连躲 " + pl.streak + " 个！"
                         : "", pl.color, pl.id);
   } else {
-    pl.hearts--;
+    /* warm-up shield: humans stumble but lose no heart in the
+       first 15s, so everyone gets to learn the rhythm */
+    if(pl.bot || sim.t >= 15) pl.hearts--;
     pl.hits++;
     pl.streak = 0;
     pl.stunT = 0.95;
     pl.invulnT = 1.35;
     pl.ducking = false;
     pl.vy = 0; pl.y = dodgeGroundY(pl); pl.grounded = true;
-    if(pl.hearts <= 0){
+    if(pl.hearts <= 0 && !pl.bot && !pl.revived && sim.t < 100){
+      /* one revive: a human who dies early still plays most of
+         the run instead of watching the bots finish */
+      pl.revived = true; pl.hearts = 2; pl.invulnT = 2.5;
+      partyEmit(sim, "revive", pl.x, pl.y + 1.2, pl.z,
+                "💖 " + pl.name + " 复活了！还剩 2 颗心，继续跑！",
+                "#ff6b9d", pl.id);
+    } else if(pl.hearts <= 0){
       pl.out = true; pl.outT = sim.t;
       partyEmit(sim, "out", pl.x, pl.y + 1.2, pl.z,
                 "💀 " + pl.name + " 心碎出局了！", "#ff4757", pl.id);
@@ -25224,14 +25358,14 @@ function dodgeObstacleMesh(obs, nFloors){
 }
 function dodgeCreateScene(stage, seed, nFloors){
   var ui = partyScene(stage, {
-    fov: 55, exposure: 1.08,
-    sky: ["vec3(0.11,0.08,0.31)", "vec3(0.54,0.25,0.68)",
-          "vec3(1.0,0.70,0.28)"],
-    fog: [0x553a80, 26, 80],
-    hemiSky: 0xffd9ec, hemiGround: 0x3a2a5e, hemiI: 1.02,
-    sunColor: 0xffd9a0, sunI: 2.2, shadowBox: 17
+    fov: 55, exposure: 1.18,
+    sky: ["vec3(0.30,0.52,0.92)", "vec3(0.62,0.76,1.0)",
+          "vec3(1.0,0.86,0.58)"],
+    fog: [0x9fc8ee, 30, 90],
+    hemiSky: 0xeaf7ff, hemiGround: 0x5da85a, hemiI: 1.25,
+    sunColor: 0xfff2d0, sunI: 2.3, shadowBox: 17
   });
-  ui.viewScale = 1.08;
+  ui.viewScale = 1.28;
   ui.nFloors = nFloors;
   ui.obsViews = {};
   ui.dashes = [];
@@ -25244,7 +25378,7 @@ function dodgeCreateScene(stage, seed, nFloors){
   for(var h = 0; h < 7; h++){
     var hill = new THREE.Mesh(
       new THREE.SphereGeometry(6 + rng() * 7, 18, 12),
-      dodgeMat(h % 2 ? 0x3d2f6e : 0x4a3a82, {rough: 1}));
+      dodgeMat(h % 2 ? 0x57b368 : 0x6fc47e, {rough: 1}));
     hill.scale.y = 0.42;
     hill.position.set(-26 + h * 9 + rng() * 3, -2.6, -20 - rng() * 8);
     ui.scene.add(hill);
@@ -25907,7 +26041,7 @@ function bluffBotAct(sim, pl){
     var remaining = Math.max(0, (sim.truthTotal || 8) - myTruth);
     var pTruth = Math.pow(remaining / Math.max(1, unseen),
                           sim.lastPlay.cards.length);
-    var threshold = lv === "easy" ? 0.18 : (lv === "hard" ? 0.46 : 0.33);
+    var threshold = lv === "easy" ? 0.15 : (lv === "hard" ? 0.42 : 0.27);
     if(forced || pTruth + (Math.random() - 0.5) * 0.14 < threshold){
       bluffChallenge(sim, pl);
       return;
@@ -30618,7 +30752,7 @@ function vegasRollForTurn(sim){
   pl.roll = [];
   for(var i = 0; i < pl.diceLeft; i++)
     pl.roll.push(1 + Math.floor(sim.rng() * 6));
-  sim.phaseT = 16;
+  sim.phaseT = 20;
   sim.botT = tableBotDelay(sim);
 }
 function vegasPlace(sim, pl, face){
@@ -30647,7 +30781,7 @@ function vegasPlace(sim, pl, face){
 }
 function vegasPayout(sim){
   sim.phase = "payout";
-  sim.phaseT = 5.5;
+  sim.phaseT = 4.5;
   sim.payoutLog = [];
   sim.casinos.forEach(function(casino){
     var entries = Object.keys(casino.counts).map(function(pid){
@@ -31612,6 +31746,9 @@ function tableDoAct(sim, pl, a){
   }
 }
 function tableTimeoutFinish(sim){
+  /* vegas: a round cut off by the clock still pays out, so the
+     dice already placed are never silently thrown away */
+  if(sim.kind === "vegas" && sim.phase === "place") vegasPayout(sim);
   if(sim.kind === "kingdoms"){
     var lord = sim.players.filter(function(pl){
       return pl.role === "lord";
@@ -32656,11 +32793,19 @@ function makeTableGame(kind){
                 "▶ " + turnPl.name + " 行动中") +
                "（" + secs + " 秒）· " + (state.lastLog || "");
       statusEl.textContent = text;
-      if(ui.hudEl)
+      if(ui.hudEl){
         ui.hudEl.textContent = def.title +
           (kind === "kingdoms" ? "" :
            " · 第 " + (state.round || 1) + "/3 " +
            (kind === "athlete" ? "场" : "轮"));
+        /* vegas turn clock lives on the stage HUD, always visible */
+        if(kind === "vegas" && state.phase === "place" && !state.over){
+          ui.hudEl.textContent += " · ⏰ " + secs + " 秒" +
+            (state.turnId === myId ? "（轮到你押骰）" : "");
+          ui.hudEl.classList.toggle("urgent",
+            secs <= 5 && state.turnId === myId);
+        } else ui.hudEl.classList.remove("urgent");
+      }
     }
     partyRunGame(ui, {
       getSim: function(){ return tableSim; },
