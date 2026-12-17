@@ -4512,7 +4512,7 @@ html,body{overflow-x:clip}
 "use strict";
 var GAMES = [
   {id:"beast",    name:"兽人擂台", img:"data:stripped",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
-   desc:"🏰 5 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕对方约 5.5 秒（狂按挣扎最多提前 2.5 秒），举起人会变重变慢，转圈蓄力再甩出去飞得更远！2 分半后擂台开始缩小，3 分钟后命数领先者戴👑王冠、被打飞得更远；出局者变观众捣乱者，每 20 秒能往场内扔香蕉皮。时间到按命数→击倒数→血量排名！"},
+   desc:"🏰 5 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕对方：每条命第一次只晕 2.2 秒，之后每次被打晕多晕 0.9 秒、最多 6 秒（狂按挣扎最多提前四成），举起人会变重变慢，转圈蓄力再甩出去飞得更远！2 分半后擂台开始缩小，3 分钟后命数领先者戴👑王冠、被打飞得更远；出局者变观众捣乱者，每 20 秒能往场内扔香蕉皮。时间到按命数→击倒数→血量排名！"},
   {id:"hide",     name:"谁是真人", img:"data:stripped",   color:"#7c5cff", dur:185000, durText:"约 3 分钟", unit:"颗心",
    desc:"🕵️ 谁是真人 · 一局 3 分钟：广场上二十多只熊猫长得一模一样、没有名字，真人玩家就藏在路人熊猫中间！观察谁疾跑、急转弯、尾随别人、站着发呆，贴身出拳——打中真人扣 1 颗心（2 心出局），打错路人你会被晕住并头顶 ❗ 暴露。路人熊猫很聪明：会做动作、疾跑、跟在你后面走、学你刚刚的动作甚至假出拳，还会慢慢学你们的走路习惯。2 分钟后人群散场（至少留 4 只路人）。活到最后获胜；超时按心数、击倒、命中排名——主动出击击倒 2 人比满心苟活更值钱！出局后变观众侦探：每 15 秒可标记一个嫌疑人（只有你看得见）。"},
   {id:"race",     name:"糖果障碍竞速", img:"data:stripped",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
@@ -8325,10 +8325,11 @@ var BEAST = {
   TIME: 300, SHRINK_AT: 150, SHRINK_END: 260,  /* 5-min match */
   GRAV: 30, R: 0.52, STAND_Y: 0.8, PLAT_T: 1.15, KILL_Y: -7.5,
   LIVES: 3, PUNCH_CD: 0.85, ROLL_CD: 1.1,
-  STUN_T: 5.5,        /* knocked out */
-  STUN_MAX: 7.0,      /* cap when hit again while stunned */
+  STUN_BASE: 2.2,     /* first knock-out this life: short stun */
+  STUN_STEP: 0.9,     /* each further knock-out this life adds this */
+  STUN_MAX: 6.0,      /* stun duration cap, however often knocked out */
   MASH_CUT: 0.09,     /* each struggle mash shaves this much */
-  MASH_MAX_CUT: 2.5   /* total struggle can never save more than this */
+  MASH_CUT_FRAC: 0.4  /* mashing can save at most this share of the stun */
 };
 /* Raised terraces (high/low ground). Coordinates are in starting-arena
    space; they scale inward with the arena as it shrinks. */
@@ -8413,7 +8414,8 @@ function beastNewFighter(p, i, n, rng){
     id: p.id, name: p.name, color: p.color, bot: !!p.bot,
     x: s.x, y: BEAST.STAND_Y + 0.4, z: s.z,
     vx: 0, vy: 0, vz: 0, yaw: Math.atan2(-s.x, -s.z),
-    hp: 100, stunT: 0, stunCut: 0, heldBy: null, holdingId: null, holdingKind: null,
+    hp: 100, stunT: 0, stunCut: 0, stunCount: 0, stunMaxCut: 0, stunCap: 0,
+    heldBy: null, holdingId: null, holdingKind: null,
     out: false, gone: false, grounded: false, coyote: 0, jumpBuf: 0,
     punchCd: 0, punchT: 0, grabT: 0, grabCd: 0, grabImmuneT: 0,
     lives: BEAST.LIVES, respawnT: 0, invulnT: 0,
@@ -8514,17 +8516,25 @@ function beastDamage(sim, victim, amount, kx, ky, kz, attacker){
     victim.grounded = false;
   }
   if(victim.hp <= 0 && victim.stunT <= 0){
-    /* knocked out: limp, cannot struggle until the stun timer ends */
+    /* knocked out: limp, cannot struggle until the stun timer ends.
+       Stun grows with how often this fighter has already been knocked
+       out on this life: 2.2s, 3.1s, 4.0s, ... capped at STUN_MAX. */
     victim.hp = 0;
-    victim.stunT = BEAST.STUN_T;   /* long stun; mashing only shaves a little */
+    victim.stunCount = (victim.stunCount || 0) + 1;
+    victim.stunT = Math.min(BEAST.STUN_MAX,
+      BEAST.STUN_BASE + BEAST.STUN_STEP * (victim.stunCount - 1));
+    victim.stunCap = victim.stunT + 1.0;   /* cap for hits while stunned */
+    victim.stunMaxCut = victim.stunT * BEAST.MASH_CUT_FRAC;
     victim.stunCut = 0;
     victim.struggle = 0;
     var d = beastDir(victim);
     beastDropHolding(sim, victim, d.x * 1.2, 2.6, d.z * 1.2);
     beastEmit(sim, "ko", victim.x, victim.y + 0.9, victim.z,
-              "💫 " + victim.name + " 被打晕了！狂按挣扎能提前醒，不然被举走！", victim.color);
+              "💫 " + victim.name + " 被打晕了（这条命第 " + victim.stunCount
+              + " 次，晕 " + victim.stunT.toFixed(1)
+              + " 秒）！狂按挣扎能提前醒，不然被举走！", victim.color);
   } else if(victim.stunT > 0){
-    victim.stunT = Math.min(BEAST.STUN_MAX, victim.stunT + 0.3);
+    victim.stunT = Math.min(victim.stunCap || BEAST.STUN_MAX, victim.stunT + 0.3);
   }
 }
 function beastPunch(sim, f){
@@ -8682,7 +8692,7 @@ function beastEliminate(sim, f, disconnected){
   if(f.lives > 0 && !disconnected){
     /* lose a life, respawn above the centre dais */
     f.respawnT = 2.4;
-    f.hp = 100; f.stunT = 0; f.stunCut = 0; f.struggle = 0; f.spinCharge = 0;
+    f.hp = 100; f.stunT = 0; f.stunCut = 0; f.stunCount = 0; f.struggle = 0; f.spinCharge = 0;
     f.x = 0; f.z = 0; f.y = 6.2; f.vx = 0; f.vy = 0; f.vz = 0;
     f.lastHitBy = null;
     beastEmit(sim, "elim", 0, 2.2, 0,
@@ -8743,7 +8753,7 @@ function beastBoxCollide(sim, e, r, isFighter, box){
           beastDamage(sim, e, Math.min(24, (impact - 13.5) * 4.5),
                       e.vx * 0.12, 1.2, e.vz * 0.12, null);
         } else if(impact > 16.5 && e.stunT > 0){
-          e.stunT = Math.min(BEAST.STUN_MAX, e.stunT + 0.4);
+          e.stunT = Math.min(e.stunCap || BEAST.STUN_MAX, e.stunT + 0.4);
         }
       }
     }
@@ -9243,14 +9253,16 @@ function beastStep(sim, dt){
       }
       if(f.out || f.respawnT > 0) continue;
       if(f.stunT > 0){
-        /* stunned: mashing / shaking only shaves a little off the stun,
-           and the total saving is capped, so nobody wakes up fast */
-        var cut = Math.min(BEAST.MASH_CUT, BEAST.MASH_MAX_CUT - (f.stunCut || 0));
+        /* stunned: mashing / shaking shaves a little off the stun, and
+           the total saving is capped at a share of this stun's length,
+           so a short first stun cannot be mashed away instantly */
+        var maxCut = f.stunMaxCut || (BEAST.STUN_BASE * BEAST.MASH_CUT_FRAC);
+        var cut = Math.min(BEAST.MASH_CUT, maxCut - (f.stunCut || 0));
         if(cut > 0){
           f.stunT = Math.max(0.01, f.stunT - cut);
           f.stunCut = (f.stunCut || 0) + cut;
         }
-        f.struggle = Math.min(1, (f.stunCut || 0) / BEAST.MASH_MAX_CUT);
+        f.struggle = Math.min(1, (f.stunCut || 0) / maxCut);
         continue;
       }
       if(f.heldBy){
@@ -11235,7 +11247,7 @@ GAME_IMPL.beast = function(seed){
     + '</div>'
     + '<div class="beast-status" id="beast-status">高低台大擂台 · 每人 3 条命 · 5 分钟决胜负！</div>'
     + '<p class="hint" style="text-align:center">摇杆四处跑，跳上高台占地形 · <b>翻滚</b>有无敌帧躲重拳 · 重拳冷却 0.85 秒但伤害高<br>'
-    + '打晕对方约 5.5 秒，<b>狂按挣扎最多提前 2.5 秒醒来</b>，抓紧举起来——举着人很重、移动变慢，<b>摇杆转圈蓄力再丢</b>甩得最远！2 分半后擂台缩小，命数领先者戴👑王冠被打飞更远；出局后每 20 秒可扔🍌香蕉球捣乱。时间到按命数→击倒→血量排名。<br>'
+    + '打晕对方：每条命第一次只晕 2.2 秒，之后每次被打晕多晕 0.9 秒、最多 6 秒，<b>狂按挣扎最多提前四成醒来</b>，抓紧举起来——举着人很重、移动变慢，<b>摇杆转圈蓄力再丢</b>甩得最远！2 分半后擂台缩小，命数领先者戴👑王冠被打飞更远；出局后每 20 秒可扔🍌香蕉球捣乱。时间到按命数→击倒→血量排名。<br>'
     + '键盘：WASD 移动 · 空格跳 · J 重拳 · K 抓/丢 · Shift/L 翻滚 · 摇杆往后拉再丢 = 过肩摔</p>';
 
   var stage = $("beast-stage");
