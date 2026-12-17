@@ -4198,6 +4198,46 @@ html,body{overflow-x:clip}
     box-shadow:0 6px 0 rgba(36,48,77,.3)}
   #screen-home .board-map{height:1180px}
 }
+
+/* ===== 续航第十五轮：竖屏大厅/结算主操作真常驻 =====
+   第十四轮的吸底条是 sticky，但它住在第三块面板里——竖屏整页
+   滚动时面板顶部还在首屏外，sticky 被父盒子困住，进大厅第一眼
+   根本看不到「开始游戏」，要滚过玩家+AI+选玩法才够得着（实测
+   390×844：开始键在 y≈1438）。这一层竖屏改 fixed 底栏：进大厅/
+   结算就常驻画面底部，选玩法时随时能开；页面底部留出等高内边距，
+   最后一行内容滚到底也不会被底栏盖住。聊天钮抬到底栏上方。
+   顺带把竖屏玩家席位压成三列小卡，空位不再占半屏，选玩法更早露头。 */
+@media(orientation:portrait) and (max-width:760px){
+  body{
+    --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+    --st:env(safe-area-inset-top,0px);
+    --sb:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  #screen-lobby,#screen-result{padding-bottom:calc(104px + var(--sb))}
+  #screen-lobby .lobby-actions,#screen-result .lobby-actions{
+    position:fixed;z-index:45;margin:0;
+    left:calc(10px + var(--sl));right:calc(10px + var(--sr));
+    bottom:calc(8px + var(--sb));
+    grid-template-columns:1.55fr 1fr;gap:8px;
+    padding:8px;border:3px solid var(--line);border-radius:20px;
+    background:rgba(255,253,242,.98);
+    box-shadow:0 6px 0 rgba(36,48,77,.3)}
+  #screen-lobby .lobby-actions .btn,#screen-result .lobby-actions .btn{
+    min-height:54px;padding:10px 8px;font-size:16.5px;line-height:1.2}
+  #screen-lobby .lobby-actions .btn:last-child,
+  #screen-result .lobby-actions .btn:last-child{font-size:15px}
+  body:not(.in-game) #chat-fab{
+    bottom:calc(112px + var(--sb));right:calc(10px + var(--sr))}
+  /* 玩家席位三列小卡：6 席两行看完，不再两列占满首屏 */
+  #screen-lobby .players{grid-template-columns:repeat(3,1fr);gap:8px}
+  #screen-lobby .slot{min-height:92px;padding:8px 4px;gap:3px;border-radius:16px}
+  #screen-lobby .slot .avatar{width:42px;height:42px;border-radius:14px}
+  #screen-lobby .slot .pname{font-size:13px;line-height:1.2}
+  #screen-lobby .slot .ptag{font-size:10px;line-height:1.25}
+  #screen-lobby .slot .pscore{font-size:13px}
+  #screen-lobby .panel{padding:14px}
+  #screen-lobby .panel+.panel{margin-top:12px}
+}
 </style>
 
 </head>
