@@ -4238,6 +4238,112 @@ html,body{overflow-x:clip}
   #screen-lobby .panel{padding:14px}
   #screen-lobby .panel+.panel{margin-top:12px}
 }
+
+/* ===== 续航第十六轮：竖屏遮挡清尾 =====
+   横屏操作页已在第十一至十三轮进桌面，竖屏还剩几处实测遮挡：
+   ①大厅/结算顶部被固定工具栏压住（第十四轮把整页上内边距
+   收掉只给首页留了让位，单人练习进大厅第一行字就藏在
+   音效/切横屏/全屏钮下面）；②AI 补位标题把 18 关全列一遍，
+   五六行把数量/难度钮顶到固定底栏后面；③倒计时规则框限高
+   20dvh，最后一行被拦腰裁断看不出能滚；④舞台上 HUD、身份
+   牌、事件横幅三块浮层同挤顶部互相叠压（狗仔实测横幅压住
+   身份牌）；⑤底部排名三列里成绩文字溢出压住下一名头像。
+   这一层逐项让位，横屏与桌面布局不动。 */
+@media(orientation:portrait) and (max-width:560px){
+  /* ①大厅/结算顶部让开工具栏（首页已有自己的让位） */
+  #screen-lobby,#screen-result{padding-top:48px}
+  /* 创建房间的门票徽章竖屏压住按钮文字，藏掉保文字居中 */
+  #btn-create::after{display:none}
+}
+@media(orientation:portrait) and (max-width:760px){
+  /* ②AI 补位紧凑化：标题已缩短（见 renderAiBox），
+     数量/难度两行在首屏内露全，不再被底栏盖住 */
+  #screen-lobby .ai-box{margin-top:10px;padding:10px 12px}
+  #screen-lobby .ai-box h3{font-size:15px;line-height:1.35}
+  #screen-lobby .ai-row{margin-top:8px;gap:8px;flex-wrap:nowrap}
+  #screen-lobby .ai-row .ai-label{min-width:56px;font-size:14px;flex:none}
+  #screen-lobby .seg{gap:5px;flex:1;flex-wrap:nowrap}
+  #screen-lobby .seg-btn{
+    flex:1;min-width:0;min-height:42px;padding:6px 2px;font-size:13px;
+    white-space:nowrap}
+  #screen-lobby .lobby-actions .btn,#screen-result .lobby-actions .btn{
+    white-space:nowrap}
+  #screen-lobby .ai-note{font-size:12px;line-height:1.5;margin-top:8px}
+  /* 聊天钮并入固定底栏同一行（底栏给它让出右侧位置），
+     不再悬浮压住 AI 设置与选玩法内容 */
+  #screen-lobby .lobby-actions,#screen-result .lobby-actions{
+    right:calc(74px + var(--sr))}
+  body:not(.in-game) #chat-fab{
+    bottom:calc(16px + var(--sb));right:calc(10px + var(--sr));
+    width:54px;height:54px}
+  /* 玩家席位文字单行省略，不再把「简单」拆到下一行 */
+  #screen-lobby .slot .pname,#screen-lobby .slot .ptag{
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #screen-lobby .slot .ptag{font-size:9.5px}
+  /* ③倒计时收紧封面/数字，规则框拿到 32dvh，
+     一局规则基本一屏读完，不再拦腰裁断 */
+  .countdown{gap:6px;padding-top:52px}
+  .countdown .game-art{width:76px;height:76px;font-size:46px}
+  .countdown .cname{font-size:24px}
+  .countdown .ctip{font-size:14px;padding:5px 14px}
+  .countdown .cnum{font-size:54px;line-height:1.05}
+  body.in-game .countdown .cdesc{
+    max-height:32dvh;font-size:13px;line-height:1.55;
+    overscroll-behavior:contain}
+  /* ④舞台浮层分工：HUD 左上、身份/法则牌左中、
+     事件横幅右中，三块不再同挤一处叠压 */
+  body.in-game .race-hud,body.in-game .beast-hud{
+    top:8px;left:8px;max-width:56%;font-size:12.5px;
+    padding:5px 10px;line-height:1.35}
+  body.in-game .party-role,body.in-game .party-rule-chip{
+    top:52px;left:8px;max-width:46%;font-size:12px;
+    padding:5px 10px;line-height:1.35}
+  body.in-game .beast-banner{
+    top:52px;left:auto;right:8px;transform:none;
+    max-width:50%;font-size:12.5px;padding:5px 10px;
+    line-height:1.35;border-radius:16px}
+  /* 竞速/抢地盘顶部有进度条，横幅保持居中在进度条下方；
+     甩巴掌攻守牌居中，横幅居中排在它下面 */
+  body.in-game #race-banner,body.in-game #turf-banner{
+    left:50%;right:auto;transform:translateX(-50%);
+    top:84px;max-width:94%}
+  body.in-game #slap-banner{
+    left:50%;right:auto;transform:translateX(-50%);
+    top:98px;max-width:94%}
+  body.in-game #rules-banner,body.in-game #liar-banner{top:52px}
+  /* 狗仔横幅带 id 定位（top:8px）会顶掉通用规则压住 HUD，
+     用 id 选择器夺回右中位置；HUD 单行不与身份牌叠压 */
+  body.in-game #papa-banner{top:52px;max-width:50%;font-size:12.5px}
+  body.in-game #papa-hud{white-space:nowrap;max-width:64%}
+  /* ⑤排名改两列（6 人三行，舞台自动让出高度）：
+     三列时名字+成绩只剩 55px 必然互相压；两列每格约
+     137px 够名字和成绩并排，内部再收口防溢出 */
+  body.in-game .standings{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:3px 12px;max-height:80px}
+  body.in-game .stand-row{overflow:hidden;min-width:0}
+  body.in-game .stand-row .avatar{flex:none}
+  body.in-game .stand-row .sname{
+    flex:1 1 auto;min-width:0;max-width:none;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.in-game .stand-val{
+    flex:0 1 auto;min-width:0!important;width:auto;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ⑥桌游竖屏：舞台/操作板可缩、行动键与状态条不缩，
+     拿宝石/买卡/预留一排完整露在画面内（此前被顶出
+     操作板下沿，只露半截） */
+  body.in-game .tt-shell>.beast-stage{flex:1.15 1 0;min-height:0}
+  body.in-game .tt-shell>.table-board,
+  body.in-game .tt-shell>.gem-board,
+  body.in-game .tt-shell>.quest-board{flex:1 1 0;min-height:0}
+  body.in-game .tt-shell>.gem-actions,
+  body.in-game .tt-shell>.quest-actions,
+  body.in-game .tt-shell>.bluff-actions,
+  body.in-game .tt-shell>.table-actions{flex:none;margin-top:8px}
+  body.in-game .tt-shell>.beast-status{flex:none}
+  body.in-game .gem-actions .beast-btn,
+  body.in-game .quest-actions .beast-btn{height:58px;font-size:16px}
+}
 </style>
 
 </head>
@@ -5309,12 +5415,12 @@ function renderAiBox(){
     return '<button type="button" class="seg-btn'+((room.aiLevel||"normal")===l.id?" selected":"")+'" data-ai-level="'+l.id+'"'
       + (isHost ? "" : " disabled") + '>' + l.label + '</button>';
   }).join("");
-  box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（擂台 / 谁是真人 / 竞速 / 最后的电梯 / 抢地盘 / 骗子马戏 / 狗仔大乱斗 / 盲盒规则制造机 / 钓鱼 / 超级躲闪 / 吹牛酒馆 / 彩宝工坊 / 雾湖圆桌 / 怪兽运动会 / 霓虹骰场 / 额头猜猜猜 / 三国萌将杀 / 甩巴掌）</h3>'
+  box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（全部 ' + GAMES.length + ' 关都能补）</h3>'
     + '<div class="ai-row"><span class="ai-label">AI 数量</span><span class="seg">' + countBtns + '</span></div>'
     + '<div class="ai-row"><span class="ai-label">AI 难度</span><span class="seg">' + lvBtns + '</span></div>'
     + '<p class="ai-note">' + (isHost
         ? "AI 会和真人同台竞技（选大冒险时也会参加其他关卡），但有 2 名以上真人时 AI 只是陪练：成绩展示、不占名次分，真人之间单独排名（单人练习时 AI 正常排名）。房间最多 6 人含 AI，朋友要进来先把 AI 减下来。"
-        : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台打擂台、谁是真人、跑竞速、最后的电梯、抢地盘、骗子马戏、狗仔大乱斗、盲盒规则制造机、湖上钓鱼、超级躲闪、吹牛酒馆、彩宝工坊、雾湖圆桌、怪兽运动会、霓虹骰场、额头猜猜猜、三国萌将杀、甩巴掌对决。")
+        : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台玩全部 " + GAMES.length + " 关。")
     + '</p></div>';
   if(isHost){
     Array.prototype.forEach.call(box.querySelectorAll("[data-ai-count]"), function(el){
