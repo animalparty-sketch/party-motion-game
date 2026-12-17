@@ -3276,6 +3276,18 @@ button:focus-visible,input:focus-visible{
 :is(:fullscreen,body.pseudo-fs) .map-landmark,
 :is(:fullscreen,body.pseudo-fs) .map-river{filter:none}
 .elev-fig,.elev-ambush{will-change:transform}
+
+/* ===== 续航第十轮：全屏流畅 + 手感 =====
+   计时条改 transform 缩放（合成层，不触发布局）；所有按钮去掉
+   双击缩放延迟（舞台按钮的 touch-action:none 特异性更高，不受
+   影响）；3D 舞台加一层静态暗角提升纵深（pointer-events:none，
+   HUD/摇杆 z-index 更高在上层）；全屏滚动不带动整页回弹。 */
+.timer-fill{transform-origin:left center;will-change:transform}
+button{touch-action:manipulation}
+.beast-stage:has(>canvas)::after{content:"";position:absolute;inset:0;z-index:2;
+  pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(10,16,48,.20) 100%)}
+:is(:fullscreen,body.pseudo-fs) .wrap{overscroll-behavior:contain}
 </style>
 
 </head>
@@ -4588,7 +4600,9 @@ var activeRenderers = [], qualityStep = 0, qualityToastShown = false;
 var QUALITY_SCALES = [1, 0.82, 0.68, 0.55];
 /* device tier drives pixel ratio, antialias and shadow cost together:
    a 2048 PCFSoft shadow map + MSAA is the usual phone frame-killer */
+var _tierCache = null;
 function deviceTier(){
+  if(_tierCache !== null) return _tierCache;
   var mem = navigator.deviceMemory || 8;
   var cores = navigator.hardwareConcurrency || 8;
   var tier = 2;                                      /* strong */
@@ -4600,6 +4614,7 @@ function deviceTier(){
   var coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
   var shortSide = Math.min(screen.width || 9999, screen.height || 9999);
   if(coarse && shortSide <= 520) tier = Math.min(tier, 1);
+  _tierCache = tier;
   return tier;
 }
 function initialPixelRatio(){
@@ -4646,6 +4661,23 @@ function applyQualityToRenderers(){
   });
 }
 function registerRenderer(r){
+  /* 阴影图每帧全量重绘是手机填充率大户；手机档/已降质时隔帧更新
+     阴影（影子慢一帧肉眼看不出），强机保持每帧。单点包装 render，
+     六个 3D 舞台工厂都走 registerRenderer，全覆盖。 */
+  if(!r._shadowWrapped){
+    r._shadowWrapped = true;
+    r._frameNo = 0;
+    var origRender = r.render.bind(r);
+    r.render = function(scene, camera){
+      if(r.shadowMap && r.shadowMap.enabled){
+        var halfRate = deviceTier() <= 1 || qualityStep >= 1;
+        r.shadowMap.autoUpdate = !halfRate;
+        if(halfRate && (r._frameNo++ % 2 === 0))
+          r.shadowMap.needsUpdate = true;
+      }
+      origRender(scene, camera);
+    };
+  }
   r._prApplied = effectivePixelRatio(window.innerWidth, window.innerHeight);
   r.setPixelRatio(r._prApplied);
   activeRenderers = activeRenderers.filter(function(x){
@@ -4655,11 +4687,10 @@ function registerRenderer(r){
 }
 /* watchdog only burns rAF while a game is actually on screen;
    severe jank drops two steps at once instead of crawling down */
-var qwRaf = 0, qwLast = 0, qwFrames = 0, qwTotal = 0;
+var qwRaf = 0, qwLast = 0, qwFrames = 0, qwTotal = 0, qwGood = 0;
 function qualityWatchdogSync(){
   var want = document.body.classList.contains("in-game") &&
-             document.visibilityState === "visible" &&
-             qualityStep < QUALITY_SCALES.length - 1;
+             document.visibilityState === "visible";
   if(want && !qwRaf){ qwLast = 0; qwFrames = 0; qwTotal = 0; qwRaf = requestAnimationFrame(qwTick); }
   else if(!want && qwRaf){ cancelAnimationFrame(qwRaf); qwRaf = 0; }
 }
@@ -4670,9 +4701,22 @@ function qwTick(t){
     if(dt > 0 && dt < 100){ qwFrames++; qwTotal += dt; }
   }
   qwLast = t;
-  if(qwFrames < 60) return;
+  if(qwFrames < 45) return;
   var avg = qwTotal / qwFrames;
   qwFrames = 0; qwTotal = 0;
+  /* 恢复：持续很顺（<=17ms 约 3 秒）就升回一档，退出全屏/瞬时
+     卡顿降的画质不会整局糊下去；降档阈值 25ms 与升档 17ms 之间
+     留迟滞带防来回跳。 */
+  if(avg <= 17 && qualityStep > 0){
+    if(++qwGood >= 4){
+      qwGood = 0;
+      qualityStep--;
+      activeRenderers.forEach(function(r){ r._prApplied = 0; });
+      applyQualityToRenderers();
+    }
+    return;
+  }
+  qwGood = 0;
   if(avg <= 25) return;
   qualityStep = Math.min(QUALITY_SCALES.length - 1,
                          qualityStep + (avg > 42 ? 2 : 1));
@@ -4685,7 +4729,7 @@ function qwTick(t){
     qualityToastShown = true;
     toast("🐢 检测到有点卡，已自动降低画质保流畅");
   }
-  qualityWatchdogSync(); /* stops itself once fully degraded */
+  qualityWatchdogSync();
 }
 document.addEventListener("visibilitychange", qualityWatchdogSync);
 /* home map: pause its ~40 looping animations while scrolled away */
@@ -6242,7 +6286,7 @@ function beginRound(gameId, seed){
     ["slap","fish","liar","elevator","dodge","gem","rules","paparazzi"]
       .indexOf(g.id) >= 0 ? g.unit : "";
   $("my-score").textContent = "0";
-  $("timer-fill").style.width = "100%";
+  $("timer-fill").style.transform = "scaleX(1)";
   $("timer-fill").classList.remove("low");
   $("timer-text").textContent = ""; $("timer-text").classList.remove("low");
   $("game-area").innerHTML = "";
@@ -6372,15 +6416,43 @@ function renderStandings(){
     $("rank-chip").classList.toggle("leading", myRank === 1 && myVal > 0);
     $("my-score").classList.toggle("leading", myRank === 1 && myVal > 0);
   }
-  $("standings").innerHTML = sorted.map(function(p, idx){
+  /* 节点复用：以前每 0.2 秒整表 innerHTML 重建（6 个 SVG 头像重
+     解析、进度条 transition 每轮重启、全屏下大面积重绘）。现在行
+     节点按玩家 id 复用，只改变化的宽度/文字/名次，顺序变了才
+     挪节点；进度条动画也能真正播完。 */
+  var box = $("standings");
+  if(!box._nodes) box._nodes = {};
+  var seen = {}, orderKey = "";
+  sorted.forEach(function(p, idx){
     var v = liveValues[p.id]||0;
-    return '<div class="stand-row' + (p.id === myId ? " is-me" : "") +
-      (idx === 0 && v > 0 ? " is-leader" : "") + '">' + avatarHTML(p.color)
-      + '<span class="sname">'+esc(p.name)+(p.id===myId?"（我）":"")
-      + (room.catchStarId===p.id?" ⭐追赶中":"")+'</span>'
-      + '<span class="stand-track"><span class="stand-fill" style="display:block;background:'+safeColor(p.color,0)+';width:'+Math.round(v/max*100)+'%"></span></span>'
-      + '<span class="stand-val" style="width:auto;min-width:56px">'
-      + (currentGame && currentGame.id === "beast"
+    seen[p.id] = 1;
+    orderKey += p.id + ",";
+    var nd = box._nodes[p.id];
+    if(!nd){
+      var row = document.createElement("div");
+      row.innerHTML = avatarHTML(p.color)
+        + '<span class="sname"></span>'
+        + '<span class="stand-track"><span class="stand-fill" style="display:block"></span></span>'
+        + '<span class="stand-val" style="width:auto;min-width:56px"></span>';
+      nd = box._nodes[p.id] = {row: row, name: row.children[1],
+        fill: row.children[2].firstChild, val: row.children[3],
+        cls: "", nameTxt: null, w: -1, valTxt: null, color: null};
+    }
+    var cls = "stand-row" + (p.id === myId ? " is-me" : "") +
+      (idx === 0 && v > 0 ? " is-leader" : "");
+    if(nd.cls !== cls){ nd.cls = cls; nd.row.className = cls; }
+    var nameTxt = p.name + (p.id===myId?"（我）":"") +
+      (room.catchStarId===p.id?" ⭐追赶中":"");
+    if(nd.nameTxt !== nameTxt){ nd.nameTxt = nameTxt; nd.name.textContent = nameTxt; }
+    if(nd.color !== p.color){
+      nd.color = p.color;
+      nd.fill.style.background = safeColor(p.color,0);
+      nd.row.children[0].outerHTML = avatarHTML(p.color);
+    }
+    var w = Math.round(v/max*100);
+    if(nd.w !== w){ nd.w = w; nd.fill.style.width = w + "%"; }
+    var valTxt = String(
+      (currentGame && currentGame.id === "beast"
           ? "❤️×" + Math.floor(v / 1000) + " " + beastFmtTime(v % 1000)
           : currentGame && currentGame.id === "race"
           ? (v >= 400000 ? "🏁 " + beastFmtTime(Math.round((500000 - v) / 10))
@@ -6399,9 +6471,19 @@ function renderStandings(){
           : currentGame && currentGame.id === "gem" && typeof gemDecode === "function" ? "💎 " + gemDecode(v).prestige + " 分"
           : currentGame && currentGame.id === "quest" && typeof questDecode === "function" ? questDecode(v).label
           : currentGame && ["athlete","vegas","stuck","kingdoms"].indexOf(currentGame.id) >= 0 && typeof tableStandLabel === "function" ? tableStandLabel(currentGame.id, v)
-          : v)
-      + '</span></div>';
-  }).join("");
+          : v));
+    if(nd.valTxt !== valTxt){ nd.valTxt = valTxt; nd.val.textContent = valTxt; }
+  });
+  Object.keys(box._nodes).forEach(function(id){
+    if(!seen[id]){
+      if(box._nodes[id].row.parentNode) box._nodes[id].row.remove();
+      delete box._nodes[id];
+    }
+  });
+  if(box._orderKey !== orderKey){
+    box._orderKey = orderKey;
+    sorted.forEach(function(p){ box.appendChild(box._nodes[p.id].row); });
+  }
 }
 var liveIv = null, timerIv = null, finishedLocal = false;
 function runGame(g, seed){
@@ -6412,7 +6494,7 @@ function runGame(g, seed){
     if(gamePaused) return;
     if(isHost && botTickFn) botTickFn(false);
     var left = 1 - (Date.now()-roundT0)/g.dur;
-    $("timer-fill").style.width = Math.max(0, left*100) + "%";
+    $("timer-fill").style.transform = "scaleX(" + Math.max(0, Math.min(1, left)) + ")";
     $("timer-fill").classList.toggle("low", left > 0 && left * g.dur < 10000);
     var tt = $("timer-text"), secs = Math.max(0, Math.ceil(left * g.dur / 1000));
     tt.textContent = secs >= 60 ? Math.floor(secs / 60) + ":" +
@@ -6433,7 +6515,7 @@ function finishLocal(){
   clearInterval(timerIv); clearInterval(liveIv);
   shakeHandler = null;
   if(gameCleanup){ try{gameCleanup();}catch(e){} gameCleanup = null; }
-  $("timer-fill").style.width = "0%";
+  $("timer-fill").style.transform = "scaleX(0)";
   $("game-area").innerHTML = '<div class="panel" style="text-align:center;margin-top:0">'
     + '<div class="game-art" style="width:110px;height:110px;font-size:62px;margin:0 auto;'+gameArtStyle(currentGame)+'">'+gameIcon(currentGame)+'</div>'
     + '<h2 style="margin:10px 0 4px">成绩 '+scoreDisplay(currentGame, currentScore)+(['slap','fish','liar','elevator','dodge','gem','rules','paparazzi'].indexOf(currentGame.id)>=0?' '+currentGame.unit:'')+'</h2>'
