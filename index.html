@@ -3065,6 +3065,61 @@ body::after{
   body.in-game .stand-track{display:none}
   body.in-game .stand-row .sname{max-width:58px}
 }
+
+/* ===== 续航第二轮：打击感 / 结算 / 地图 / 竖屏剩余 ===== */
+#hit-flash{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(255,45,70,.55) 100%)}
+#hit-flash.gold{background:radial-gradient(ellipse at center,transparent 55%,rgba(255,195,18,.5) 100%)}
+#hit-flash.on{opacity:1;transition:opacity .04s}
+#hit-flash.off{opacity:0;transition:opacity .28s}
+.beast-btn:active,.seg-btn:active,.map-node:active .tile{transform:scale(.92)}
+.beast-btn{transition:transform .06s}
+.timer-fill.low{background:linear-gradient(90deg,#ff4757,#ff8c42)!important;animation:timerLow .45s ease-in-out infinite alternate}
+@keyframes timerLow{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+.countdown .cnum{animation:cdPop .85s ease-in-out infinite}
+@keyframes cdPop{0%{transform:scale(1.35)}35%{transform:scale(1)}100%{transform:scale(1)}}
+/* 结算：逐行入场 + 冠军发光 + 分数对账小字 */
+.result-row{animation:rowIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes rowIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.result-row.first{animation:rowIn .45s cubic-bezier(.2,1.4,.4,1) both,winGlow 1.6s ease-in-out .5s infinite alternate}
+@keyframes winGlow{from{box-shadow:0 6px 0 rgba(36,48,77,.25)}to{box-shadow:0 6px 0 rgba(36,48,77,.25),0 0 22px rgba(255,195,18,.75)}}
+.result-row .rval .prev{opacity:.75;font-size:11.5px}
+.podium .pod{animation:podUp .55s cubic-bezier(.2,1.5,.4,1) both}
+.podium .pod:nth-child(2){animation-delay:.12s}
+.podium .pod:nth-child(3){animation-delay:.24s}
+@keyframes podUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.podium .crown{animation:crownBob 1.2s ease-in-out infinite alternate}
+@keyframes crownBob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+/* 地图：再缩一档 + 名字/招牌更醒目，选中节点呼吸环 */
+.board-map{height:1260px}
+.board-map.compact{height:1170px}
+.map-node .nname{font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.map-node.selected .tile{animation:nodePulse 1.1s ease-in-out infinite alternate}
+@keyframes nodePulse{from{box-shadow:0 10px 0 rgba(36,48,77,.35),0 0 0 0 rgba(255,195,18,.65)}
+  to{box-shadow:0 10px 0 rgba(36,48,77,.35),0 0 0 12px rgba(255,195,18,0)}}
+.zoo-sign{font-size:13.5px;padding:4px 12px;z-index:2}
+@media(max-width:560px){
+  .board-map{height:1070px}
+  .board-map.compact{height:990px}
+  .zoo-sign{font-size:12.5px;padding:4px 10px}
+  .result-row{gap:9px;padding:11px 12px}
+  .result-row .rank{width:28px;font-size:21px}
+  .result-row .rpts{width:56px;font-size:16px}
+}
+/* 竖屏剩余：排名区/状态字不挤舞台，桌游板字号保底 */
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game .standings{max-height:66px}
+  body.in-game .beast-status{font-size:13.5px;line-height:1.35}
+  body.in-game .score-line .big{font-size:24px}
+  body.in-game #game-area .table-board,body.in-game #game-area .gem-board,
+  body.in-game #game-area .quest-board{font-size:14px;-webkit-overflow-scrolling:touch}
+  body.in-game .countdown .cdesc{max-height:20dvh}
+}
+@media(prefers-reduced-motion:reduce){
+  .timer-fill.low,.countdown .cnum,.result-row,.result-row.first,.podium .pod,
+  .podium .crown,.map-node.selected .tile{animation:none}
+  #hit-flash{display:none}
+}
 </style>
 
 </head>
@@ -3219,6 +3274,7 @@ body::after{
   </div>
 </div>
 
+<div id="hit-flash" aria-hidden="true"></div>
 <div id="toast" class="hidden"></div>
 <script>
 "use strict";
@@ -3405,7 +3461,7 @@ function sanitizeResults(res){
             r = r || {};
             return {id:String(r.id||("p"+i)).slice(0,64), name:String(r.name||"玩家").slice(0,8),
                     color:safeColor(r.color,i), value:num(r.value),
-                    points:num1(r.points), total:num1(r.total),
+                    points:num1(r.points), total:num1(r.total), prevTotal:num1(r.prevTotal),
                     bot:!!r.bot, ranked:r.ranked!==false, rank:num(r.rank),
                     catchBonus:num(r.catchBonus), wins:num(r.wins),
                     rawNorm:num(r.rawNorm), lastRank:num(r.lastRank)};
@@ -3869,9 +3925,9 @@ var ZOO_ZONE_OF = {beast:"sport",dodge:"sport",race:"sport",turf:"sport",slap:"s
   bluff:"board",vegas:"board",kingdoms:"board",gem:"board",quest:"board",stuck:"board",athlete:"board",
   hide:"myst",liar:"myst",paparazzi:"myst",rules:"myst",elevator:"myst"};
 /* sign 落在行间空隙，避免压住场馆封面与名字；色晕按该区节点重心 */
-var ZOO_ZONE_META = {sport:{cls:"zs",icon:"🏃",label:"🏃 竞技区",sign:[55,30.5]},
-  board:{cls:"zb",icon:"🎲",label:"🎲 桌游区",sign:[50,63.5]},
-  myst:{cls:"zm",icon:"🔮",label:"🔮 推理社交区",sign:[44,14.2]}};
+var ZOO_ZONE_META = {sport:{cls:"zs",icon:"🏃",label:"🏃 竞技区",sign:[34,30.8]},
+  board:{cls:"zb",icon:"🎲",label:"🎲 桌游区",sign:[66,63.8]},
+  myst:{cls:"zm",icon:"🔮",label:"🔮 推理社交区",sign:[34,14.6]}};
 function zooCentroid(zone){
   var sx=0, sy=0, n=0;
   GAMES.forEach(function(g,i){ if(ZOO_ZONE_OF[g.id]===zone){ sx+=MAP_POS[i][0]; sy+=MAP_POS[i][1]; n++; } });
@@ -5534,7 +5590,7 @@ function endRoundHost(){
   rankedPlayers().forEach(function(p){ rankedIds[p.id] = true; });
   var allRows = room.players.map(function(p){
     return {id:p.id, name:p.name, color:p.color, bot:!!p.bot,
-            ranked:!!rankedIds[p.id], rank:0, points:0, catchBonus:0,
+            ranked:!!rankedIds[p.id], rank:0, points:0, catchBonus:0, prevTotal:num1(p.score),
             value: beastVals ? (beastVals[p.id]||0)
               : (finals[p.id] !== undefined ? finals[p.id] : (liveValues[p.id]||0))};
   });
@@ -5635,6 +5691,7 @@ function beginRound(gameId, seed){
   $("score-unit").textContent = g.unit;
   $("my-score").textContent = "0";
   $("timer-fill").style.width = "100%";
+  $("timer-fill").classList.remove("low");
   $("game-area").innerHTML = "";
   showScreen("game");
   renderStandings();
@@ -5716,6 +5773,7 @@ function runGame(g, seed){
     if(isHost && botTickFn) botTickFn(false);
     var left = 1 - (Date.now()-roundT0)/g.dur;
     $("timer-fill").style.width = Math.max(0, left*100) + "%";
+    $("timer-fill").classList.toggle("low", left > 0 && left * g.dur < 10000);
     if(left <= 0) finishLocal();
   }, 100);
   liveIv = setInterval(function(){
@@ -5811,7 +5869,7 @@ function showResult(results, isFinal){
     : results.rows;
   $("result-rows").innerHTML = displayRows.map(function(r,i){
     var dispRank = finalByTotal ? totalRank(r) : (r.rank || i + 1);
-    return '<div class="result-row'+(dispRank===1 && r.ranked!==false?" first":"")+'">'
+    return '<div class="result-row'+(dispRank===1 && r.ranked!==false?" first":"")+'" style="animation-delay:'+(i*0.09)+'s">'
       + '<span class="rank">'+(r.ranked===false ? "🤖" : dispRank)+'</span>'
       + avatarHTML(r.color)
       + '<span class="rname">'+esc(r.name)+(r.id===myId?"（我）":"")+'</span>'
@@ -5829,7 +5887,7 @@ function showResult(results, isFinal){
         : g.id==="gem" && typeof gemResultLabel === "function" ? gemResultLabel(r.value)
         : g.id==="quest" && typeof questResultLabel === "function" ? questResultLabel(r.value)
         : ["athlete","vegas","stuck","kingdoms"].indexOf(g.id) >= 0 && typeof tableResultLabel === "function" ? tableResultLabel(g.id, r.value)
-        : num(r.value)+' '+g.unit)+'<br>总分 '+fmtPts(r.total)+'</span>'
+        : num(r.value)+' '+g.unit)+'<br>'+(r.ranked!==false && r.points ? '<span class="prev">总分 '+fmtPts(r.prevTotal||0)+' → </span>'+fmtPts(r.total) : '总分 '+fmtPts(r.total))+'</span>'
       + '<span class="rpts">'+(r.ranked===false
           ? "陪练·不占分"
           : "+"+fmtPts(r.points)+" 分" +
@@ -5843,11 +5901,12 @@ function showResult(results, isFinal){
   showScreen("result");
   if(!results.hostLeft) recordCareer(results);
   var myRank = 0;
-  results.rows.forEach(function(r, i){
-    if(r.id === myId) myRank = r.rank || (i + 1);
+  results.rows.forEach(function(r){
+    if(r.id === myId)
+      myRank = finalByTotal ? totalRank(r) : (r.ranked === false ? 0 : (r.rank || 0));
   });
   if(typeof beastSfx === "function")
-    beastSfx(myRank === 1 ? "cheer" : (myRank >= results.rows.length && results.rows.length > 2 ? "lose" : "win"));
+    beastSfx(myRank === 1 ? "cheer" : (myRank > 1 && myRank >= podRows.length && podRows.length > 2 ? "lose" : "win"));
   if(isFinal && solo && Math.random() < 0.75){
     var bots2 = room.players.filter(function(p){ return p.bot; });
     var speaker = bots2[Math.floor(Math.random() * bots2.length)];
@@ -6510,9 +6569,9 @@ function beastNewFighter(p, i, n, rng){
     : [{x:-7.5, z:-9.5}, {x:7.5, z:-9.5}, {x:-7.5, z:9.5}, {x:7.5, z:9.5}];
   var s = spots[i % spots.length];
   var aiLv = (room && room.aiLevel) || "normal";
-  var aiSkill = aiLv === "easy" ? 0.36 + rng() * 0.16
-              : aiLv === "hard" ? 1.04 + rng() * 0.24
-              : 0.60 + rng() * 0.24;
+  var aiSkill = aiLv === "easy" ? 0.29 + rng() * 0.15
+              : aiLv === "hard" ? 1.02 + rng() * 0.22
+              : 0.53 + rng() * 0.22;
   return {
     id: p.id, name: p.name, color: p.color, bot: !!p.bot,
     x: s.x, y: BEAST.STAND_Y + 0.4, z: s.z,
@@ -7754,11 +7813,33 @@ function beastFinalValues(){
 <script>
 "use strict";
 /* ---------------- beast arena: 3D rendering (three.js) ---------------- */
-var beastAudio = null;
+var beastAudio = null, beastMaster = null, beastNoiseBuf = null;
+var sfxComboStep = 0, sfxComboAt = 0, sfxFlashAt = 0;
+/* 受击闪屏：红边一闪（金边=好事），节流防刷屏，减动效时 CSS 直接隐藏 */
+function hitFlash(gold){
+  var now = Date.now();
+  if(now - sfxFlashAt < 140) return;
+  sfxFlashAt = now;
+  var el = document.getElementById("hit-flash");
+  if(!el) return;
+  el.className = gold ? "gold on" : "on";
+  setTimeout(function(){ el.className = (gold ? "gold " : "") + "off"; }, 55);
+}
 function beastSfx(kind){
   if(sfxMuted && kind !== "unlock") return;
   try{
-    if(!beastAudio) beastAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if(!beastAudio){
+      beastAudio = new (window.AudioContext || window.webkitAudioContext)();
+      /* 主增益 + 压缩：多音效叠加不爆音、不刺耳 */
+      beastMaster = beastAudio.createGain();
+      beastMaster.gain.value = 0.9;
+      var comp = beastAudio.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 6;
+      beastMaster.connect(comp); comp.connect(beastAudio.destination);
+      beastNoiseBuf = beastAudio.createBuffer(1, beastAudio.sampleRate * 0.5, beastAudio.sampleRate);
+      var nd = beastNoiseBuf.getChannelData(0);
+      for(var ni = 0; ni < nd.length; ni++) nd[ni] = Math.random() * 2 - 1;
+    }
     if(beastAudio.state === "suspended") beastAudio.resume();
     var t = beastAudio.currentTime;
     function tone(f0, f1, dur, type, gain, delay){
@@ -7768,43 +7849,62 @@ function beastSfx(kind){
       o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + (delay || 0) + dur);
       g.gain.setValueAtTime(gain || 0.08, t + (delay || 0));
       g.gain.exponentialRampToValueAtTime(0.001, t + (delay || 0) + dur);
-      o.connect(g); g.connect(beastAudio.destination);
+      o.connect(g); g.connect(beastMaster);
       o.start(t + (delay || 0)); o.stop(t + (delay || 0) + dur + 0.02);
     }
-    if(kind === "punch") tone(160, 55, 0.13, "triangle", 0.16);
-    else if(kind === "ko"){ tone(880, 880, 0.35, "sine", 0.1); tone(1318, 1318, 0.5, "sine", 0.09, 0.12); }
-    else if(kind === "elim") tone(620, 90, 0.55, "sawtooth", 0.05);
-    else if(kind === "grab") tone(300, 520, 0.1, "triangle", 0.09);
-    else if(kind === "throw") tone(240, 760, 0.22, "sine", 0.07);
-    else if(kind === "escape") tone(520, 980, 0.14, "triangle", 0.09);
-    else if(kind === "win"){ [523, 659, 784, 1046].forEach(function(fr, i){ tone(fr, fr, 0.32, "triangle", 0.1, i * 0.13); }); }
-    else if(kind === "land") tone(110, 60, 0.09, "triangle", 0.05);
-    else if(kind === "roll") tone(220, 440, 0.16, "sine", 0.05);
-    else if(kind === "whoosh") tone(900, 300, 0.14, "sawtooth", 0.025);
-    else if(kind === "slap"){ tone(1400, 180, 0.09, "square", 0.12); tone(220, 60, 0.16, "triangle", 0.16, 0.02); }
-    else if(kind === "dodge") tone(500, 1100, 0.13, "sine", 0.07);
+    /* 噪声层：打击感的「肉」——低通=闷拳，高通=脆巴掌 */
+    function noise(dur, gain, freq, type, delay){
+      var src = beastAudio.createBufferSource(); src.buffer = beastNoiseBuf;
+      src.playbackRate.value = 0.85 + Math.random() * 0.3;
+      var f = beastAudio.createBiquadFilter();
+      f.type = type || "lowpass"; f.frequency.value = freq || 900;
+      var g = beastAudio.createGain(), at = t + (delay || 0);
+      g.gain.setValueAtTime(gain, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+      src.connect(f); f.connect(g); g.connect(beastMaster);
+      src.start(at); src.stop(at + dur + 0.02);
+    }
+    var vary = 0.94 + Math.random() * 0.12; /* 每次音高微变，不机械 */
+    if(kind === "punch"){ tone(170 * vary, 52, 0.14, "triangle", 0.20); noise(0.10, 0.14, 750); hitFlash(false); }
+    else if(kind === "ko"){ tone(880, 880, 0.35, "sine", 0.10); tone(1318, 1318, 0.5, "sine", 0.09, 0.12); noise(0.18, 0.05, 3200, "highpass"); hitFlash(true); }
+    else if(kind === "elim"){ tone(620, 85, 0.55, "sawtooth", 0.05); noise(0.35, 0.10, 600); hitFlash(false); }
+    else if(kind === "grab"){ tone(300 * vary, 540, 0.10, "triangle", 0.09); noise(0.06, 0.04, 1400); }
+    else if(kind === "throw"){ tone(240, 780, 0.22, "sine", 0.07); noise(0.16, 0.035, 1800, "bandpass"); }
+    else if(kind === "escape"){ tone(520, 1010, 0.14, "triangle", 0.09); }
+    else if(kind === "win"){ [523, 659, 784, 1046].forEach(function(fr, i){ tone(fr, fr, 0.34, "triangle", 0.11, i * 0.13); tone(fr * 2, fr * 2, 0.2, "sine", 0.035, i * 0.13); }); noise(0.5, 0.03, 5200, "highpass", 0.1); hitFlash(true); }
+    else if(kind === "land"){ tone(112, 58, 0.09, "triangle", 0.055); noise(0.06, 0.05, 500); }
+    else if(kind === "roll"){ tone(220 * vary, 450, 0.16, "sine", 0.05); noise(0.12, 0.025, 1100, "bandpass"); }
+    else if(kind === "whoosh"){ noise(0.15, 0.055, 1600, "bandpass"); tone(900, 300, 0.14, "sawtooth", 0.018); }
+    else if(kind === "slap"){ noise(0.07, 0.20, 2600, "highpass"); tone(1350 * vary, 190, 0.09, "square", 0.10); tone(220, 58, 0.17, "triangle", 0.18, 0.02); hitFlash(false); }
+    else if(kind === "dodge"){ tone(500 * vary, 1150, 0.13, "sine", 0.075); noise(0.10, 0.03, 2000, "bandpass"); }
     else if(kind === "unlock"){ /* creating/resuming the context is the point */ }
-    else if(kind === "click") tone(720, 520, 0.06, "triangle", 0.05);
-    else if(kind === "count") tone(587, 587, 0.16, "sine", 0.1);
-    else if(kind === "go"){ tone(880, 880, 0.14, "sine", 0.12); tone(1318, 1318, 0.3, "sine", 0.12, 0.1); }
-    else if(kind === "pop") tone(520, 980, 0.09, "triangle", 0.07);
-    else if(kind === "combo"){ [784, 988, 1175].forEach(function(fr, i){ tone(fr, fr, 0.14, "triangle", 0.09, i * 0.07); }); }
-    else if(kind === "needle") tone(1568, 2093, 0.22, "sine", 0.08);
+    else if(kind === "click"){ tone(730 * vary, 520, 0.06, "triangle", 0.05); }
+    else if(kind === "count"){ tone(587, 587, 0.16, "sine", 0.11); tone(1174, 1174, 0.10, "sine", 0.04); }
+    else if(kind === "go"){ tone(880, 880, 0.14, "sine", 0.13); tone(1318, 1318, 0.32, "sine", 0.13, 0.10); noise(0.25, 0.04, 4200, "highpass", 0.1); hitFlash(true); }
+    else if(kind === "pop"){ tone(520 * vary, 1010 * vary, 0.09, "triangle", 0.075); }
+    else if(kind === "combo"){
+      /* 连击升调：1.6 秒内连触发音阶往上爬，越打越爽 */
+      var nowMs = Date.now();
+      sfxComboStep = (nowMs - sfxComboAt < 1600) ? Math.min(7, sfxComboStep + 1) : 0;
+      sfxComboAt = nowMs;
+      var base = 659 * Math.pow(1.0595, sfxComboStep * 2);
+      [1, 1.26, 1.5].forEach(function(m, i){ tone(base * m, base * m, 0.15, "triangle", 0.095, i * 0.065); });
+      if(sfxComboStep >= 3) hitFlash(true);
+    }
+    else if(kind === "needle"){ tone(1568, 2093, 0.22, "sine", 0.08); }
     else if(kind === "boom"){
-      tone(150, 38, 0.5, "triangle", 0.22);
-      var nb = beastAudio.createBuffer(1, beastAudio.sampleRate * 0.4, beastAudio.sampleRate);
-      var nd = nb.getChannelData(0);
-      for(var ni = 0; ni < nd.length; ni++) nd[ni] = (Math.random() * 2 - 1) * (1 - ni / nd.length);
-      var ns = beastAudio.createBufferSource(); ns.buffer = nb;
-      var nf = beastAudio.createBiquadFilter(); nf.type = "lowpass"; nf.frequency.value = 900;
-      var ng = beastAudio.createGain(); ng.gain.value = 0.18;
-      ns.connect(nf); nf.connect(ng); ng.connect(beastAudio.destination); ns.start(t);
+      tone(155, 36, 0.55, "triangle", 0.24);
+      noise(0.45, 0.20, 850);
+      noise(0.12, 0.10, 3000, "highpass");
+      hitFlash(false);
     }
     else if(kind === "cheer"){
-      [523, 659, 784, 1046, 784, 1046].forEach(function(fr, i){ tone(fr, fr, 0.3, "triangle", 0.1, i * 0.12); });
-      tone(1568, 1568, 0.5, "sine", 0.07, 0.72);
+      [523, 659, 784, 1046, 784, 1046, 1318].forEach(function(fr, i){ tone(fr, fr, 0.3, "triangle", 0.105, i * 0.12); });
+      tone(1568, 1568, 0.55, "sine", 0.07, 0.84);
+      noise(0.7, 0.035, 4800, "highpass", 0.15);
+      hitFlash(true);
     }
-    else if(kind === "lose"){ tone(392, 392, 0.22, "triangle", 0.08); tone(330, 262, 0.4, "triangle", 0.08, 0.2); }
+    else if(kind === "lose"){ tone(392, 392, 0.22, "triangle", 0.08); tone(330, 247, 0.45, "triangle", 0.08, 0.2); }
   }catch(e){}
 }
 function beastApplyEvent(ev){
@@ -9831,8 +9931,10 @@ function slapBotThink(sim, dt){
   if(atk && atk.bot && sim.slapCd <= 0 && !sim.windup){
     sim.botAtkT -= dt;
     if(sim.botAtkT <= 0){
-      sim.botAtkT = 0.12 + sim.rng() * 0.5;
-      if(sim.feintCd <= 0 && sim.slapCount >= 2 && sim.rng() < 0.14 + slapPace(sim) * 0.16)
+      sim.botAtkT = (sim.aiLevel === "easy" ? 0.38 : sim.aiLevel === "hard" ? 0.10 : 0.22)
+        + sim.rng() * 0.5;
+      if(sim.feintCd <= 0 && sim.slapCount >= 2 && sim.rng() <
+         (sim.aiLevel === "easy" ? 0.05 : 0.14) + slapPace(sim) * 0.16)
         slapDoAct(sim, atk.id, "feint");
       else slapDoAct(sim, atk.id, sim.rng() < 0.5 ? "slapL" : "slapR");
     }
@@ -9841,8 +9943,8 @@ function slapBotThink(sim, dt){
     sim.botDefT -= dt;
     if(sim.botDefT <= 0 && sim.windup){
       var r = sim.rng();
-      var correctP = (sim.aiLevel === "easy" ? 0.32
-        : sim.aiLevel === "hard" ? 0.62 : 0.46)
+      var correctP = (sim.aiLevel === "easy" ? 0.21
+        : sim.aiLevel === "hard" ? 0.56 : 0.37)
         - (sim.windup.fast ? 0.12 : 0) - slapPace(sim) * 0.08;
       if(r < 0.12 && sim.blockCd <= 0) slapDoAct(sim, def.id, "block");
       else if(r < 0.12 + correctP * 0.88)
@@ -10891,7 +10993,7 @@ function raceLaserState(lz, t){
 /* ---------------- host simulation ---------------- */
 function raceNewRacer(p, i, rng){
   var aiLv = (room && room.aiLevel) || "normal";
-  var skill = aiLv === "easy" ? 0.74 : (aiLv === "hard" ? 0.96 : 0.86);
+  var skill = aiLv === "easy" ? 0.67 : (aiLv === "hard" ? 0.94 : 0.81);
   return {
     id: p.id, name: p.name, color: p.color, bot: !!p.bot, slot: i,
     x: (i - (room.players.length - 1) / 2) * 3.1, y: RACE.STAND_Y + 0.05, z: -4,
@@ -13538,8 +13640,8 @@ function turfNewPlayer(p, i, rng){
     splashCd: 0, airFromJump: false, frozenCount: null,
     input: {mx: 0, mz: 0}, acts: [],
     ai: {tx: 0, tz: 0, thinkT: rng() * 0.3,
-         skill: aiLv === "easy" ? 0.72 : (aiLv === "hard" ? 0.94 : 0.85),
-         noise: aiLv === "easy" ? 30 : (aiLv === "hard" ? 5 : 17),
+         skill: aiLv === "easy" ? 0.64 : (aiLv === "hard" ? 0.92 : 0.79),
+         noise: aiLv === "easy" ? 38 : (aiLv === "hard" ? 6 : 22),
          actT: 0.6 + rng()}
   };
 }
@@ -14960,11 +15062,11 @@ function fishNewPlayer(p, i, rng){
     rod: {x: 0, y: 0}, input: {mx: 0, mz: 0}, acts: [],
     ai: {thinkT: rng() * 0.4, targetSpotId: null, planSpotId: null,
          replan: true, aimErr: 0, powErr: 0, errX: 0, errT: 0,
-         noise: aiLv === "easy" ? 0.42 : (aiLv === "hard" ? 0.14 : 0.30),
-         lag: aiLv === "easy" ? 2.4 : (aiLv === "hard" ? 4.8 : 3.4),
-         aimNoise: aiLv === "easy" ? 0.13 : (aiLv === "hard" ? 0.04 : 0.082),
-         powNoise: aiLv === "easy" ? 0.12 : (aiLv === "hard" ? 0.04 : 0.078),
-         greed: aiLv === "easy" ? 0.6 : (aiLv === "hard" ? 1.15 : 0.9)}
+         noise: aiLv === "easy" ? 0.52 : (aiLv === "hard" ? 0.16 : 0.37),
+         lag: aiLv === "easy" ? 2.0 : (aiLv === "hard" ? 4.6 : 3.0),
+         aimNoise: aiLv === "easy" ? 0.16 : (aiLv === "hard" ? 0.05 : 0.10),
+         powNoise: aiLv === "easy" ? 0.15 : (aiLv === "hard" ? 0.05 : 0.095),
+         greed: aiLv === "easy" ? 0.5 : (aiLv === "hard" ? 1.1 : 0.82)}
   };
 }
 function fishSpotPos(sim, rng){
@@ -17480,7 +17582,7 @@ function hideNewChar(sim, kind, id, name, slot, rng){
       followId: null, followDelay: 2.5, followT: 0, pairAnon: 0,
       copyQueue: [], danceSpot: null, leaving: false,
       suspect: {}, targetAnon: 0, reactT: 0, layLowT: 0, stalkT: 0,
-      skill: aiLv === "easy" ? 0.74 : (aiLv === "hard" ? 1.04 : 0.88),
+      skill: aiLv === "easy" ? 0.66 : (aiLv === "hard" ? 1.0 : 0.82),
       /* personality: how this panda likes to behave */
       baseSpeed: 0.62 + rng() * 0.34,       /* fraction of player walk */
       pauseRate: 0.6 + rng() * 0.9,
@@ -19963,8 +20065,8 @@ function partyPlayerBase(p, i, rng){
     rollT: 0, hp: 100, heldBy: null, holdingKind: null,
     gone: false, input: {mx: 0, mz: 0}, acts: [],
     ai: {tx: 0, tz: 0, thinkT: rng() * 0.3, actT: 0.6 + rng(),
-         skill: aiLv === "easy" ? 0.72 : (aiLv === "hard" ? 0.98 : 0.86),
-         noise: aiLv === "easy" ? 3.0 : (aiLv === "hard" ? 0.8 : 2.0)}
+         skill: aiLv === "easy" ? 0.64 : (aiLv === "hard" ? 0.95 : 0.80),
+         noise: aiLv === "easy" ? 3.8 : (aiLv === "hard" ? 1.0 : 2.5)}
   };
 }
 function partyPlayerById(sim, id){
@@ -21059,7 +21161,7 @@ function rulesCreateScene(stage){
   ui.crownMesh = partyCrownMesh();
   ui.crownMesh.visible = false;
   ui.scene.add(ui.crownMesh);
-  ui.viewScale = 1.3;
+  ui.viewScale = 1.38;
   ui.shownRule = undefined;
   ui.shownCards = "";
   return ui;
@@ -22164,7 +22266,7 @@ function liarCreateScene(stage){
     ui.spotCones.push(cone);
   });
   ui.starViews = {};
-  ui.viewScale = 1.3;
+  ui.viewScale = 1.38;
   return ui;
 }
 function liarSyncScene(ui, state, tNow, dt){
@@ -22904,7 +23006,7 @@ function papaCreateScene(stage){
   ui.chargeCone.visible = false;
   ui.scene.add(ui.chargeCone);
   ui.camViews = {};
-  ui.viewScale = 1.3;
+  ui.viewScale = 1.38;
   ui.flashOverlay = 0;
   ui.posterShown = false;
   return ui;
@@ -23222,12 +23324,12 @@ var ELEV = {
      0.20s base close delay (1.67 raw absorbs 2dp rounding) */
   MIMIC_TELL: 0.45, MIMIC_TELL_LATE: 0.65, MIMIC_SLOW: 0.8,
   MIMIC_MIN_WINDOW: 1.67,
-  AI_REACT: {easy: [0.36, 0.70], normal: [0.26, 0.52], hard: [0.17, 0.33]},
+  AI_REACT: {easy: [0.44, 0.82], normal: [0.31, 0.60], hard: [0.19, 0.36]},
   /* misread rates nudged up in v22.3: the fairer reveal window made
      bots near-perfect, so bots misjudge slightly more often to keep
      Hard below perfect play (humans keep the full fairness gain) */
-  AI_MISREAD: {easy: 0.38, normal: 0.22, hard: 0.13},
-  AI_NERVOUS: {easy: 0.30, normal: 0.15, hard: 0.06},
+  AI_MISREAD: {easy: 0.46, normal: 0.28, hard: 0.16},
+  AI_NERVOUS: {easy: 0.36, normal: 0.19, hard: 0.08},
   AI_WAIT: {easy: 0.30, normal: 0.55, hard: 0.75},
   AI_SAVE: {easy: 0.40, normal: 0.65, hard: 0.85},
   AI_PANIC: {easy: 0.15, normal: 0.07, hard: 0.03},
@@ -24811,8 +24913,8 @@ function dodgeBotThink(sim, pl){
   if(pl.botObs !== obs.idx){
     pl.botObs = obs.idx;
     var lv = (room && room.aiLevel) || "normal";
-    var missBase = lv === "easy" ? 0.09 : (lv === "hard" ? 0.03 : 0.055);
-    var miss = missBase + dodgePhase(sim.t) * 0.008 +
+    var missBase = lv === "easy" ? 0.17 : (lv === "hard" ? 0.05 : 0.095);
+    var miss = missBase + dodgePhase(sim.t) * 0.012 +
       (obs.kind === "feint" ? 0.030 : obs.kind === "boost" ? 0.020 :
        obs.kind === "duo" ? 0.014 : obs.kind === "sway" ? 0.012 : 0);
     if(Math.random() < miss){
@@ -25358,14 +25460,14 @@ function dodgeObstacleMesh(obs, nFloors){
 }
 function dodgeCreateScene(stage, seed, nFloors){
   var ui = partyScene(stage, {
-    fov: 55, exposure: 1.18,
+    fov: 55, exposure: 1.27,
     sky: ["vec3(0.30,0.52,0.92)", "vec3(0.62,0.76,1.0)",
           "vec3(1.0,0.86,0.58)"],
     fog: [0x9fc8ee, 30, 90],
-    hemiSky: 0xeaf7ff, hemiGround: 0x5da85a, hemiI: 1.25,
+    hemiSky: 0xeaf7ff, hemiGround: 0x6fbf6a, hemiI: 1.38,
     sunColor: 0xfff2d0, sunI: 2.3, shadowBox: 17
   });
-  ui.viewScale = 1.28;
+  ui.viewScale = 1.45; /* 竖屏角色放大一档 */
   ui.nFloors = nFloors;
   ui.obsViews = {};
   ui.dashes = [];
@@ -26041,7 +26143,7 @@ function bluffBotAct(sim, pl){
     var remaining = Math.max(0, (sim.truthTotal || 8) - myTruth);
     var pTruth = Math.pow(remaining / Math.max(1, unseen),
                           sim.lastPlay.cards.length);
-    var threshold = lv === "easy" ? 0.15 : (lv === "hard" ? 0.42 : 0.27);
+    var threshold = lv === "easy" ? 0.10 : (lv === "hard" ? 0.40 : 0.23);
     if(forced || pTruth + (Math.random() - 0.5) * 0.14 < threshold){
       bluffChallenge(sim, pl);
       return;
@@ -26053,7 +26155,7 @@ function bluffBotAct(sim, pl){
     else bluffIdx.push(i);
   });
   var playIdx;
-  var bluffChance = lv === "hard" ? 0.22 : 0.34;
+  var bluffChance = lv === "hard" ? 0.20 : (lv === "easy" ? 0.46 : 0.36);
   if(truthIdx.length && (bluffIdx.length === 0 ||
                          Math.random() > bluffChance)){
     var n = Math.min(3, truthIdx.length);
@@ -27318,7 +27420,7 @@ function bluffCreateScene(stage, seed, nPlayers){
     hemiSky: 0xffe0b8, hemiGround: 0x2a1a3e, hemiI: 0.85,
     sunColor: 0xffc98a, sunI: 1.9, shadowBox: 14
   });
-  ui.viewScale = 1.22;
+  ui.viewScale = 1.29;
   ui.cupViews = {};
   ui.pileCards = [];
    ui.tabletopOn = true;
@@ -28395,7 +28497,7 @@ function gemBotAct(sim, pl){
   var wantBuy = best && (best.card.prestige > 0 ||
     pl.cards < 6 || gemHandCount(pl) >= 8 ||
     lv === "hard" || Math.random() < 0.55);
-  if(wantBuy && !(lv === "easy" && Math.random() < 0.3)){
+  if(wantBuy && !(lv === "easy" && Math.random() < 0.45)){
     if(gemDoBuy(sim, pl, best.src, best.tier, best.idx)) return;
   }
   /* target: closest high-value card */
@@ -28417,7 +28519,7 @@ function gemBotAct(sim, pl){
       if(need[i] > pl.tokens[i] && sim.bank[i] > 0)
         needColors.push(i);
   }
-  if(lv === "easy" && Math.random() < 0.4) needColors = [];
+  if(lv === "easy" && Math.random() < 0.55) needColors = [];
   var picks = needColors.slice(0, 3);
   var order = gemShuffle(sim.rng, [0, 1, 2, 3, 4]);
   order.forEach(function(c){
@@ -28590,7 +28692,7 @@ function gemCreateScene(stage, seed, nPlayers){
     hemiSky: 0xfff0d6, hemiGround: 0x2a2440, hemiI: 0.9,
     sunColor: 0xffd9a0, sunI: 1.9, shadowBox: 15
   });
-  ui.viewScale = 1.22;
+  ui.viewScale = 1.29;
   ui.crystals = [];
   ui.piles = [];
   var floor = new THREE.Mesh(new THREE.CircleGeometry(18, 36),
@@ -29746,7 +29848,7 @@ function questCreateScene(stage, seed, nPlayers){
     hemiSky: 0xbdd4ff, hemiGround: 0x1c2a3a, hemiI: 0.85,
     sunColor: 0xcfe0ff, sunI: 1.5, shadowBox: 15
   });
-  ui.viewScale = 1.22;
+  ui.viewScale = 1.29;
   ui.torches = [];
   var ground = new THREE.Mesh(new THREE.CircleGeometry(19, 36),
     dodgeMat(0x2a3d33, {rough: 1}));
@@ -30353,8 +30455,8 @@ function tableSeat(slot, n){
 function tableAiLevel(){ return (room && room.aiLevel) || "normal"; }
 function tableBotDelay(sim){
   var lv = tableAiLevel();
-  return (lv === "easy" ? 1.25 : (lv === "hard" ? 0.6 : 0.9)) +
-         sim.rng() * 0.55;
+  return (lv === "easy" ? 1.5 : (lv === "hard" ? 0.65 : 1.05)) +
+         sim.rng() * 0.6;
 }
 function tableTurn(sim){ return sim.players[sim.turnIdx] || null; }
 function tableAlive(sim){
@@ -31919,7 +32021,7 @@ function tableCreateScene(stage, kind, seed, nPlayers){
     hemiSky: th.hemiSky, hemiGround: th.hemiGround, hemiI: 0.95,
     sunColor: th.sun, sunI: 2.0, shadowBox: 16
   });
-  ui.viewScale = 1.22;
+  ui.viewScale = 1.29;
   ui.props = [];
   var floor = new THREE.Mesh(new THREE.CircleGeometry(19, 36),
     dodgeMat(th.floor, {rough: 0.95}));
