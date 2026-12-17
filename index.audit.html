@@ -12,9 +12,8 @@
 <link rel="icon" href="data:,">
 <title>体感派对小游戏</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="data:stripped"></script>
-<script src="data:stripped"></script>
 <style>
 :root{
   --bg:#14173d; --bg2:#1b1f52; --card:#232861; --card2:#2a2f73;
@@ -3233,7 +3232,7 @@ body::after{
     <div class="hero">
       <h1>动物派对<span class="hl">大冒险！</span></h1>
       <p>🐼 熊猫 · 🐰 兔子 · 🦊 狐狸 · 🐧 企鹅 · 🐱 小猫 · 🐶 柴犬 — 2–6 人同台竞技</p>
-      <figure class="hero-keyart"><img src="data:stripped" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high"></figure>
+      <figure class="hero-keyart"><img src="data:stripped" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
       <div class="hero-animals" id="hero-animals"></div>
     </div>
 
@@ -3432,7 +3431,7 @@ function gameArtStyle(g){
 }
 function setGameArt(el, g){
   if(!el) return;
-  el.innerHTML = '<img src="'+g.img+'" alt="'+esc(g.name)+'原创封面">';
+  el.innerHTML = '<img src="'+g.img+'" alt="'+esc(g.name)+'原创封面" decoding="async">';
   el.setAttribute("style", "--gc:"+g.color);
   el.setAttribute("aria-label", g.name);
 }
@@ -3614,6 +3613,7 @@ function showScreen(name){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
   document.body.classList.toggle("in-game", name === "game");
+  if(typeof wakeLockSync === "function") wakeLockSync(name);
   updateLandscapeClass();
   window.scrollTo(0,0);
 }
@@ -4015,7 +4015,7 @@ renderCareer();
 /* ---------------- home game cards ---------------- */
 function gameCardHTML(g, selected, disabled){
   return '<button type="button" class="game-card'+(selected?" selected":"")+'" data-game="'+g.id+'"'+(disabled?" disabled":"")+'>'
-    + '<img src="'+g.img+'" alt="'+esc(g.name)+'插图">'
+    + '<img src="'+g.img+'" alt="'+esc(g.name)+'插图" decoding="async">'
     + '<span class="gname" style="color:'+g.color+'">'+esc(g.name)+'</span>'
     + '<span class="gdesc">'+esc(g.desc)+'</span></button>';
 }
@@ -4124,7 +4124,7 @@ function boardHTML(selectedMode, disabled, compact, matchLen){
     }).join("");
   var nodes = GAMES.map(function(g, i){
     var sel = selectedMode === g.id;
-    var nodeArt = '<span class="node-art"><img src="'+g.img+'" alt="'+esc(g.name)+'原创封面" loading="lazy"></span>'
+    var nodeArt = '<span class="node-art"><img src="'+g.img+'" alt="'+esc(g.name)+'原创封面" loading="lazy" decoding="async"></span>'
       + '<span class="node-ico" aria-hidden="true">'+gameIcon(g)+'</span>';
     return '<button type="button" class="map-node'+(sel?" selected":"")+'" data-game="'+g.id+'"'
       + (disabled?" disabled":"")+' title="'+esc(g.desc)+'"'
@@ -4173,6 +4173,7 @@ function renderHomeGames(){
   Array.prototype.forEach.call($("home-games").querySelectorAll(".map-node"),function(el){
     el.addEventListener("click",function(){
       preselectMode = (preselectMode===el.dataset.game) ? "all" : el.dataset.game;
+      if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[preselectMode]) preloadThreeIdle();
       renderHomeGames();
       toast(preselectMode==="all" ? "已选：大冒险（默认标准 8 关）" : "已选单项：" + gameById(preselectMode).name);
     });
@@ -4280,7 +4281,7 @@ function renderLobby(){
   renderAiBox();
 
   $("mode-title").textContent = isHost ? "🗺️ 冒险地图 · 选任务（房主）" : "🗺️ 冒险地图（房主选任务）";
-  var thumbs = GAMES.map(function(g){return '<span class="thumb-chip"><img src="'+g.img+'" alt="" loading="lazy"></span>';}).join("");
+  var thumbs = GAMES.map(function(g){return '<span class="thumb-chip"><img src="'+g.img+'" alt="" loading="lazy" decoding="async"></span>';}).join("");
   var lenOpts = [["short","短程 5 关"],["std","标准 8 关"],["full","全程 "+GAMES.length+" 关"]];
   var lenBtns = lenOpts.map(function(o){
     return '<button type="button" class="seg-btn'+(((room.matchLen||"std")===o[0])?" selected":"")+'" data-match-len="'+o[0]+'"'
@@ -4380,6 +4381,7 @@ $("chat-close").addEventListener("click",function(){
   chatOpen = false; $("chat-drawer").classList.add("hidden");
 });
 function enterRoomUI(){
+  if(typeof preloadThreeIdle === "function") preloadThreeIdle();
   $("btn-exit").classList.remove("hidden");
   showScreen("lobby");
   $("chat-fab").classList.remove("hidden");
@@ -4415,6 +4417,7 @@ function peerOpts(relayOnly){
 function ensurePeerLib(cb){
   if(typeof Peer !== "undefined"){ cb(true); return; }
   var srcs = [
+    "data:stripped",
     "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"
   ];
@@ -4428,6 +4431,101 @@ function ensurePeerLib(cb){
     document.head.appendChild(s);
   })(0);
 }
+
+/* ---- lazy libs: three.js is ~850KB; keep it off the home screen's
+   critical path, preload it in the lobby, demand-load at round start ---- */
+var THREE_GAMES = {beast:1, slap:1, race:1, turf:1, fish:1, hide:1, rules:1, liar:1, elevator:1, dodge:1, bluff:1, gem:1, quest:1};
+var threeWaiters = null;
+function ensureThreeLib(cb){
+  if(typeof THREE !== "undefined"){ cb(true); return; }
+  if(threeWaiters){ threeWaiters.push(cb); return; }
+  threeWaiters = [cb];
+  var s = document.createElement("script");
+  s.src = "data:stripped";
+  s.onload = s.onerror = function(){
+    var ok = typeof THREE !== "undefined";
+    var ws = threeWaiters; threeWaiters = null;
+    ws.forEach(function(w){ w(ok); });
+  };
+  document.head.appendChild(s);
+}
+function preloadThreeIdle(){
+  if(typeof THREE !== "undefined" || threeWaiters) return;
+  var go = function(){ ensureThreeLib(function(){}); };
+  if(window.requestIdleCallback) requestIdleCallback(go, {timeout: 1200});
+  else setTimeout(go, 400);
+}
+/* start fetching PeerJS on pointerdown so the click feels instant */
+["btn-create", "btn-join"].forEach(function(id){
+  var el = $(id);
+  if(el) el.addEventListener("pointerdown", function(){ ensurePeerLib(function(){}); }, {passive: true});
+});
+
+/* ---- keep the screen awake while in a room / playing ---- */
+var wakeLockObj = null, wakeWanted = false;
+function acquireWake(){
+  if(!navigator.wakeLock || wakeLockObj || document.visibilityState !== "visible") return;
+  navigator.wakeLock.request("screen").then(function(w){
+    wakeLockObj = w;
+    w.addEventListener("release", function(){ if(wakeLockObj === w) wakeLockObj = null; });
+    if(!wakeWanted) releaseWake();
+  }).catch(function(){});
+}
+function releaseWake(){
+  if(wakeLockObj){ try{ wakeLockObj.release(); }catch(e){} wakeLockObj = null; }
+}
+function wakeLockSync(screen){
+  wakeWanted = screen !== "home";
+  if(wakeWanted) acquireWake(); else releaseWake();
+}
+
+/* ---- adaptive 3D quality: cap pixel ratio on weak devices, then a
+   frame-time watchdog steps it down further if play is not smooth ---- */
+var activeRenderers = [], qualityStep = 0, qualityToastShown = false;
+var QUALITY_SCALES = [1, 0.82, 0.68, 0.55];
+function initialPixelRatio(){
+  var mem = navigator.deviceMemory || 8;
+  var cores = navigator.hardwareConcurrency || 8;
+  var cap = (mem <= 2 || cores <= 4) ? 1.15 : (mem <= 4 ? 1.35 : 1.6);
+  return Math.min(cap, window.devicePixelRatio || 1);
+}
+function registerRenderer(r){
+  r.setPixelRatio(Math.max(0.6, initialPixelRatio() * QUALITY_SCALES[qualityStep]));
+  activeRenderers.push(r);
+}
+(function qualityWatchdog(){
+  var last = 0, frames = 0, total = 0;
+  function tick(t){
+    requestAnimationFrame(tick);
+    if(!document.body.classList.contains("in-game")){ last = 0; frames = 0; total = 0; return; }
+    if(last){
+      var dt = t - last;
+      if(dt > 0 && dt < 100){ frames++; total += dt; }
+    }
+    last = t;
+    if(frames >= 110){
+      var avg = total / frames;
+      frames = 0; total = 0;
+      if(avg > 25 && qualityStep < QUALITY_SCALES.length - 1){
+        qualityStep++;
+        activeRenderers = activeRenderers.filter(function(r){
+          return r.domElement && r.domElement.isConnected;
+        });
+        activeRenderers.forEach(function(r){
+          try{
+            r.setPixelRatio(Math.max(0.6, initialPixelRatio() * QUALITY_SCALES[qualityStep]));
+            r.setSize(r.domElement.clientWidth || 300, r.domElement.clientHeight || 200, false);
+          }catch(e){}
+        });
+        if(!qualityToastShown){
+          qualityToastShown = true;
+          toast("🐢 检测到有点卡，已自动降低画质保流畅");
+        }
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+})();
 /* Transient signaling failures (server-error / socket-error / network)
    are common on mobile networks: retry quietly instead of failing once. */
 function isTransientPeerErr(err){
@@ -5340,6 +5438,7 @@ function soloRoom(){
 }
 $("btn-create").addEventListener("click", function(){ createRoom(0); });
 document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible" && wakeWanted) acquireWake();
   if(document.visibilityState === "visible" && peer && peer.disconnected && !peer.destroyed){
     try{ peer.reconnect(); }catch(e){}
   }
@@ -5814,6 +5913,9 @@ function scoreNumeric(g, v){
 }
 function beginRound(gameId, seed){
   var g = gameById(gameId);
+  var roundToken = (window.__roundToken = (window.__roundToken || 0) + 1);
+  if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id] &&
+     typeof THREE === "undefined") ensureThreeLib(function(){});
   currentGame = g; currentScore = 0; playing = false;
   liveValues = {}; room.players.forEach(function(p){ liveValues[p.id] = 0; });
   setGameArt($("game-img"), g);
@@ -5853,6 +5955,7 @@ function beginRound(gameId, seed){
     (motionOn ? "" : "（没开体感也能触摸玩）");
   cd.classList.remove("hidden");
   var n = 3;
+  $("cd-num").style.fontSize = "";
   $("cd-num").textContent = n;
   careerRecorded = false;
   if(typeof beastSfx === "function") beastSfx("count");
@@ -5864,8 +5967,26 @@ function beginRound(gameId, seed){
     else if(n === 0){ $("cd-num").textContent = "GO!"; buzz(80); if(typeof beastSfx === "function") beastSfx("go"); }
     else {
       clearInterval(countdownIv); countdownIv = null;
-      cd.classList.add("hidden");
-      runGame(g, seed);
+      if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id] &&
+         typeof THREE === "undefined"){
+        $("cd-num").style.fontSize = "34px";
+        $("cd-num").textContent = "加载中…";
+        ensureThreeLib(function(ok){
+          if(window.__roundToken !== roundToken ||
+             !document.body.classList.contains("in-game")) return;
+          if(!ok){
+            $("cd-num").textContent = "😢";
+            $("cd-desc").textContent = "3D 组件没加载出来，检查网络后退出重进这一局。";
+            toast("3D 组件加载失败");
+            return;
+          }
+          cd.classList.add("hidden");
+          runGame(g, seed);
+        });
+      } else {
+        cd.classList.add("hidden");
+        runGame(g, seed);
+      }
     }
   }, 850);
 }
@@ -8935,7 +9056,7 @@ function beastBuildPropMesh(pr){
 function beastCreateScene(stage, opts){
   opts = opts || {};
   var renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
-  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
+  registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -12628,7 +12749,7 @@ function raceTextSprite(text, bg){
 function raceCreateScene(stage){
   var course = raceBuildCourse();
   var renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
-  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
+  registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -14493,7 +14614,7 @@ function turfApplyEvent(ev){
 function turfCreateScene(stage){
   var renderer = new THREE.WebGLRenderer(
     {antialias: true, powerPreference: "high-performance"});
-  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
+  registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -16267,7 +16388,7 @@ function fishSpotLabel(view, spot, state){
 function fishCreateScene(stage){
   var renderer = new THREE.WebGLRenderer(
     {antialias: true, powerPreference: "high-performance"});
-  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
+  registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -19149,7 +19270,7 @@ function hideStripeTexture(colorA, colorB){
 function hideCreateScene(stage){
   var renderer = new THREE.WebGLRenderer(
     {antialias: true, powerPreference: "high-performance"});
-  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
+  registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -19886,7 +20007,7 @@ function partyScene(stage, opts){
   opts = opts || {};
   var renderer = new THREE.WebGLRenderer(
     {antialias: true, powerPreference: "high-performance"});
-  renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
+  registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
