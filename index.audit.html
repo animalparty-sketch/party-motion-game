@@ -4773,6 +4773,377 @@ body.in-game .panel:has(#dodge-stage) .standings{display:none}
   #dodge-stage .beast-status{bottom:96px;left:14px;transform:none;max-width:44vw}
 }
 
+/* 转手机提示条：方向锁不住时（iPhone/客人没手势）提醒横过来
+   或竖起来，转对了自动消失；不挡任何操作。 */
+#rotate-chip{
+  position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(60px + env(safe-area-inset-top,0px));
+  z-index:84;pointer-events:none;white-space:nowrap;max-width:94vw;
+  background:#24304d;color:#fff;font-weight:900;font-size:15px;
+  border:3px solid #fff;border-radius:999px;padding:9px 18px;
+  box-shadow:0 6px 0 rgba(36,48,77,.4);
+}
+#rotate-chip .rotate-phone{display:inline-block;animation:rotatePhone 1.6s ease-in-out infinite}
+@keyframes rotatePhone{
+  0%,100%{transform:rotate(0deg)} 50%{transform:rotate(90deg)}
+}
+@media(orientation:landscape) and (max-height:700px){
+  #rotate-chip{top:calc(48px + env(safe-area-inset-top,0px));font-size:13.5px;padding:7px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+  #rotate-chip .rotate-phone{animation:none}
+}
+
+/* ===== 桌游横屏一屏：操作融进桌面画面，不再挤压 =====
+   真机横屏截图（额头猜猜猜）：.tbl-mid 横屏漏了
+   flex-direction:row，侧栏按高度占 196px，桌毯被压到
+   几乎为零——24 张候选牌压成扁条、输入框压在牌上、
+   中间 3D 舞台空置。这一层按 844×390 逐项排：
+   座位紧凑贴顶（左右让开 HUD/状态条），中间左气泡+
+   记录、右桌毯铺满候选牌（8×3 正常比例），底部问题
+   chips 横向滚动一小排，自由提问与操作键并排贴底，
+   分区不重叠、全部可点。怪兽/骰场/三国共用同一骨架。 */
+/* HUD/状态条不再压在退出/全屏按钮下（竖屏同理） */
+body.in-game #table-shell .race-hud{
+  top:56px;left:8px;max-width:38%;font-size:12.5px;padding:5px 11px}
+body.in-game #game-area #table-shell>.beast-status{
+  top:56px;right:8px;max-width:52%;font-size:12.5px;padding:5px 12px}
+body.in-game #table-shell .tbl-table{padding-top:96px}
+@media(orientation:landscape) and (max-height:700px){
+  /* 分数在桌边「我的卡」上、回合秒数在状态条上，右上
+     分数药丸让位，避免和座位/状态条叠压 */
+  body.in-game:has(#table-shell) .score-line{display:none}
+  body.in-game #table-shell .race-hud{
+    top:52px;left:8px;max-width:132px;font-size:12px;padding:5px 10px}
+  body.in-game #game-area #table-shell>.beast-status{
+    top:52px;right:8px;max-width:176px;font-size:12.5px;
+    padding:5px 12px;text-align:center}
+  body.in-game #table-shell .tbl-table{
+    padding:40px 8px calc(6px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));gap:4px}
+  /* 座位紧凑一排，左右让开 HUD 与状态条 */
+  body.in-game #table-shell .tbl-seats{
+    margin-top:10px;flex-wrap:nowrap;gap:6px;
+    padding:0 184px 0 140px}
+  body.in-game #table-shell .tbl-seat{
+    flex:0 1 150px;min-width:0;padding:11px 6px 3px;border-radius:14px}
+  body.in-game #table-shell .tbl-seat .ss-fore{
+    top:-13px;font-size:14.5px;padding:1px 10px}
+  body.in-game #table-shell .tbl-seat .ss-head{min-height:20px}
+  body.in-game #table-shell .tbl-seat .ss-ava{width:20px;height:20px}
+  body.in-game #table-shell .tbl-seat .ss-name{
+    font-size:12.5px;max-width:56px}
+  body.in-game #table-shell .tbl-seat .ss-stats{
+    font-size:11.5px;line-height:1.25;overflow:hidden;
+    text-overflow:ellipsis}
+  body.in-game #table-shell .ss-visual{min-height:20px;margin-top:0}
+  body.in-game #table-shell .ss-mini{width:19px;height:19px;font-size:12px}
+  body.in-game #table-shell .ss-mini-name{font-size:11px}
+  /* 中间：左气泡+记录，右桌毯就是操作区本身 */
+  body.in-game #table-shell .tbl-mid{
+    flex:1;min-height:0;display:flex;flex-direction:row;gap:8px}
+  body.in-game #table-shell .tbl-side{
+    flex:0 0 172px;display:flex;flex-direction:column;gap:6px;
+    min-height:0;overflow:hidden}
+  body.in-game #table-shell .tbl-bubble{
+    flex:0 1 auto;min-height:0;overflow-y:auto;align-self:stretch;
+    max-width:100%;font-size:13px;line-height:1.35;padding:6px 10px;
+    border-radius:15px}
+  body.in-game #table-shell .tbl-bubble .sb-ans{font-size:15px}
+  body.in-game #table-shell .tbl-log{
+    flex:none;flex-direction:column;align-items:stretch;flex-wrap:nowrap;
+    gap:4px;min-height:0;max-height:82px;overflow:hidden}
+  body.in-game #table-shell .tbl-log span{
+    text-align:center;font-size:11px;padding:2px 8px}
+  body.in-game #table-shell .tbl-felt{
+    flex:1;min-width:0;min-height:0;padding:7px;border-radius:18px}
+  /* 候选牌 8×3 正常比例：图标+名字完整可读 */
+  body.in-game #game-area #table-shell .tbl-felt .candidate-grid{
+    grid-template-columns:repeat(8,1fr);grid-auto-rows:1fr;gap:6px}
+  body.in-game #game-area #table-shell .tbl-felt .candidate-grid .table-card{
+    min-height:0;height:100%;padding:2px;border-radius:12px;overflow:hidden}
+  body.in-game #table-shell .tbl-felt .candidate-grid .tc-icon{
+    font-size:25px;line-height:1.05}
+  body.in-game #table-shell .tbl-felt .candidate-grid .tc-name{
+    font-size:12.5px;line-height:1.15;white-space:nowrap}
+  /* 其他桌游桌心同样不压扁 */
+  body.in-game #game-area #table-shell .tbl-grid-draft{
+    grid-template-columns:repeat(9,1fr)}
+  body.in-game #table-shell .tbl-grid-draft .table-card .tc-icon{font-size:26px}
+  body.in-game #table-shell .tbl-grid-draft .table-card .tc-name{font-size:13px}
+  body.in-game #table-shell .tbl-grid-draft .table-card .tc-desc{font-size:10px}
+  body.in-game #table-shell .tbl-grid-pick .table-card .tc-icon{font-size:34px}
+  body.in-game #game-area #table-shell .tbl-felt .casino-grid{
+    grid-template-columns:repeat(6,1fr)}
+  body.in-game #table-shell .tbl-felt .race-lane{min-height:0}
+  body.in-game #table-shell .tbl-center-plaque{padding:6px;gap:4px}
+  body.in-game #table-shell .tcp-big{font-size:19px}
+  body.in-game #table-shell .tcp-sub{font-size:12.5px}
+  body.in-game #table-shell .tcp-role{
+    font-size:13px;padding:5px 10px}
+  body.in-game #table-shell .tcp-role small{font-size:11.5px}
+  /* 桌边操作区紧凑贴底 */
+  body.in-game #table-shell .tbl-hand{gap:5px;min-height:0}
+  body.in-game #table-shell .tbl-controls{gap:6px;padding-right:58px}
+  body.in-game #table-shell .tbl-me{min-width:74px;padding:3px 8px}
+  body.in-game #table-shell .tbl-me .sm-fore{font-size:16px;padding:0 8px}
+  body.in-game #table-shell .tbl-me small{font-size:11px}
+  body.in-game #game-area #table-shell .tbl-controls .beast-btn{
+    min-height:42px;font-size:15px}
+  body.in-game #table-shell .tbl-controls .beast-btn small{font-size:11px}
+  body.in-game #table-shell .tbl-hint{font-size:13.5px;padding:6px 12px}
+  body.in-game #table-shell .tbl-dice{gap:5px}
+  body.in-game #game-area #table-shell .tbl-dice .die-face{
+    width:34px;height:34px;font-size:21px}
+  /* 三国手牌一排不压桌心 */
+  body.in-game #game-area #table-shell .tbl-hand .hand-card{
+    min-height:66px;padding:4px 3px}
+  body.in-game #table-shell .tbl-hand .hand-card .tc-icon{font-size:21px}
+  body.in-game #table-shell .tbl-hand .hand-card .tc-name{font-size:12.5px}
+  body.in-game #table-shell .tbl-hand .hand-card .tc-desc{display:none}
+  /* 额头猜猜猜底部：chips 滚动一排 / 提问与操作并排 */
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-hand{
+    display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;
+    grid-template-areas:"q q" "free controls"}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qrow{
+    grid-area:q;display:flex;flex-wrap:nowrap;justify-content:flex-start;
+    gap:6px;overflow-x:auto;overflow-y:hidden;padding:1px 58px 3px 1px;
+    scrollbar-width:none;touch-action:pan-x;
+    -webkit-overflow-scrolling:touch}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qrow::-webkit-scrollbar{
+    display:none}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qcard{
+    flex:none;min-width:0;height:34px;font-size:13px;
+    padding:2px 12px;white-space:nowrap;border-radius:12px}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-freerow{
+    grid-area:free;padding-right:0;gap:6px;min-width:0}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-freerow input{
+    height:42px;font-size:15px;padding:5px 12px;border-radius:14px}
+  body.in-game #game-area #table-shell[data-tt-skin="playful"]
+    .tbl-freerow .beast-btn{
+    height:42px;min-height:42px;font-size:15.5px;padding:4px 16px}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-controls{
+    grid-area:controls;min-width:0}
+  body.in-game #table-shell[data-tt-skin="playful"]
+    .tbl-hand:not(:has(.tbl-qrow)) .tbl-controls{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:700px) and (max-width:760px){
+  body.in-game #table-shell .race-hud{max-width:104px;font-size:11.5px}
+  body.in-game #game-area #table-shell>.beast-status{
+    max-width:148px;font-size:11.5px}
+  body.in-game #table-shell .tbl-seats{padding:0 156px 0 112px}
+  body.in-game #table-shell .tbl-side{flex-basis:150px}
+  body.in-game #table-shell .tbl-felt .candidate-grid .tc-icon{font-size:22px}
+  body.in-game #table-shell .tbl-felt .candidate-grid .tc-name{font-size:11.5px}
+}
+/* 竖屏桌游同样不压扁：问题 chips 单排滚动、空记录不占高、
+   操作区紧凑，把高度还给桌毯候选牌（探针实测曾压到 27px） */
+body.in-game #table-shell .tbl-log:empty{display:none}
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #table-shell .tbl-table{padding-top:88px;gap:5px}
+  body.in-game #table-shell .race-hud{top:52px}
+  body.in-game #game-area #table-shell>.beast-status{top:52px}
+  body.in-game #table-shell .tbl-seats{margin-top:10px}
+  body.in-game #table-shell .tbl-bubble{font-size:14px;padding:5px 12px}
+  body.in-game #table-shell .tbl-felt{padding:7px}
+  body.in-game #table-shell .tbl-felt .candidate-grid{gap:5px}
+  body.in-game #table-shell .tbl-felt .candidate-grid .tc-icon{
+    font-size:22px;line-height:1.05}
+  body.in-game #table-shell .tbl-felt .candidate-grid .tc-name{
+    font-size:12px;line-height:1.15;white-space:nowrap}
+  body.in-game #table-shell .tbl-hand{gap:6px}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qrow{
+    display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;
+    overflow-x:auto;overflow-y:hidden;padding:1px 2px 3px;
+    scrollbar-width:none;touch-action:pan-x;
+    -webkit-overflow-scrolling:touch}
+  body.in-game #table-shell[data-tt-skin="playful"]
+    .tbl-qrow::-webkit-scrollbar{display:none}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qcard{
+    flex:none;min-width:0;height:40px;font-size:13.5px;
+    padding:2px 12px;white-space:nowrap}
+  body.in-game #table-shell .tbl-freerow input{height:44px}
+  body.in-game #game-area #table-shell .tbl-freerow .beast-btn{
+    height:44px;min-height:44px}
+  body.in-game #game-area #table-shell .tbl-controls .beast-btn{
+    min-height:52px}
+  body.in-game #game-area #table-shell .tbl-hand .hand-card{
+    min-height:84px}
+  body.in-game #table-shell .tbl-hand .hand-card .tc-icon{font-size:24px}
+  /* 怪兽选秀 4 列正常牌面，骰场场馆字不溢出，操作键撑满 */
+  body.in-game #game-area #table-shell .tbl-grid-draft{
+    grid-template-columns:repeat(4,1fr)}
+  body.in-game #table-shell .tbl-grid-draft .table-card .tc-icon{font-size:26px}
+  body.in-game #table-shell .tbl-grid-draft .table-card .tc-name{font-size:13.5px}
+  body.in-game #table-shell .tbl-grid-draft .table-card .tc-desc{font-size:10px}
+  body.in-game #table-shell .casino-card .cc-num{
+    font-size:19px;white-space:nowrap}
+  body.in-game #table-shell .casino-card .cc-prize{font-size:12px}
+  body.in-game #table-shell .casino-card .cc-stacks{min-height:20px}
+  body.in-game #table-shell .dice-stack{font-size:11px;padding:1px 7px}
+  /* 骰场竖屏：我的卡变横条，押注键一排正常宽度 */
+  body.in-game #table-shell[data-tt-skin="neon"] .tbl-controls{
+    flex-wrap:wrap}
+  body.in-game #table-shell[data-tt-skin="neon"] .tbl-me{
+    flex:1 1 100%;flex-direction:row;justify-content:center;
+    gap:8px;padding:4px 10px;min-height:0}
+  body.in-game #table-shell[data-tt-skin="neon"] .tbl-controls .beast-btn{
+    flex:1 1 0;min-height:54px;font-size:15px;padding:4px 2px}
+}
+body.in-game #game-area .tbl-controls .beast-btn{flex:1 1 0}
+body.in-game .tbl-controls .tbl-me{flex:0 1 104px;min-width:0}
+body.in-game .tbl-controls .tbl-me small{
+  max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== 彩宝工坊横屏一屏：宝石堆在桌面上直接点选 =====
+   真机横屏截图：12 张卡拉成宽扁条、我的宝石被裁一半、
+   操作键压舞台左下、还要滑动。按 844×390 整合一屏：
+   左三行卡牌正常比例，右贵客+立体宝石堆（点选拿取）+
+   我的宝石/折扣/预留，底部状态+拿宝石/买卡/预留，
+   座位分数贴顶一排，绝不滑动、无裁切。 */
+.gem-token,.gem-have,.gem-pip{
+  background-image:radial-gradient(circle at 32% 26%,
+    rgba(255,255,255,.75),rgba(255,255,255,0) 46%),
+    linear-gradient(160deg,rgba(255,255,255,.28),rgba(0,0,0,.22))}
+.gem-token{overflow:visible}
+.gem-token::before{
+  content:"";position:absolute;inset:7px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 3px 6px rgba(255,255,255,.65),
+    inset 0 -6px 9px rgba(0,0,0,.35);pointer-events:none}
+.gem-token::after{
+  content:"✦";position:absolute;top:5px;left:11px;font-size:13px;
+  color:rgba(255,255,255,.95);text-shadow:0 0 6px #fff;
+  pointer-events:none}
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game:has(#gem-shell) .score-line{display:none}
+  body.in-game #gem-shell .race-hud,
+  body.in-game #gem-shell .beast-banner,
+  body.in-game #gem-shell .party-role{display:none}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    inset:0;overflow:hidden;touch-action:none;
+    padding:42px 8px 52px;
+    display:grid;gap:5px 10px;
+    grid-template-columns:412px minmax(0,1fr);
+    grid-template-rows:26px auto minmax(0,1fr) auto;
+    grid-template-areas:"players players" "nobles nobles"
+      "market bank" "market mine";
+    background:radial-gradient(ellipse at 30% 34%,
+        rgba(125,255,212,.20),transparent 62%),
+      radial-gradient(ellipse at 82% 70%,
+        rgba(255,209,102,.16),transparent 58%),
+      linear-gradient(180deg,rgba(18,52,54,.94),rgba(10,34,44,.96));
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.14)}
+  body.in-game #gem-shell .gem-players{
+    grid-area:players;display:flex;flex-wrap:nowrap;gap:5px;
+    justify-content:flex-start;align-items:center;margin:0;
+    overflow:hidden}
+  body.in-game #gem-shell .gem-pchip{
+    flex:0 1 auto;min-width:0;font-size:12px;padding:2px 9px 2px 3px;
+    white-space:nowrap;overflow:hidden}
+  body.in-game #gem-shell .gem-pchip .avatar{width:20px;height:20px}
+  body.in-game #gem-shell .gem-market{
+    grid-area:market;display:flex;flex-direction:column;gap:6px;
+    min-height:0}
+  body.in-game #gem-shell .gem-tier{
+    flex:1;min-height:0;margin:0;gap:6px}
+  body.in-game #gem-shell .gem-tier-label{width:34px;font-size:12px}
+  body.in-game #gem-shell .gem-tier-label small{font-size:10.5px}
+  body.in-game #gem-shell .gem-cards{gap:6px;min-height:0}
+  body.in-game #gem-shell .gem-card{
+    min-height:0;height:100%;padding:4px 2px;border-radius:13px;
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:center;overflow:hidden}
+  body.in-game #gem-shell .gem-card .gc-gem{font-size:27px;line-height:1.05}
+  body.in-game #gem-shell .gem-card .gc-pres{font-size:13px;top:2px;left:5px}
+  body.in-game #gem-shell .gem-card .gc-cost{
+    min-height:18px;margin-top:2px;gap:3px}
+  body.in-game #gem-shell .gem-pip{font-size:11px;padding:0 5px}
+  body.in-game #gem-shell .gem-nobles{
+    grid-area:nobles;display:flex;flex-wrap:nowrap;gap:5px;margin:0;
+    justify-content:flex-start;align-items:center;overflow:hidden}
+  body.in-game #gem-shell .gem-noble{flex:none;font-size:11px;padding:2px 7px;white-space:nowrap}
+  /* 宝石堆：立体筹码摆在桌面右侧，点选即拿取 */
+  body.in-game #gem-shell .gem-bank{
+    grid-area:bank;display:grid;grid-template-columns:repeat(3,58px);
+    gap:7px;justify-content:center;align-content:center;margin:0}
+  body.in-game #gem-shell .gem-token{
+    width:58px;height:58px;font-size:20px;
+    box-shadow:0 5px 0 rgba(0,0,0,.45),
+      0 9px 14px rgba(0,0,0,.4),inset 0 -8px 12px rgba(0,0,0,.28)}
+  body.in-game #gem-shell .gem-token small{font-size:10.5px}
+  body.in-game #gem-shell .gem-token.sel{
+    outline:4px solid var(--yellow);transform:translateY(-4px) scale(1.06)}
+  body.in-game #gem-shell .gem-mine{
+    grid-area:mine;margin:0;padding:5px 7px;border-radius:14px}
+  body.in-game #gem-shell .gem-mine-row{
+    gap:5px;justify-content:flex-start;flex-wrap:wrap}
+  body.in-game #gem-shell .gem-mine-title{font-size:13px}
+  /* 声望在顶部座位条已显示，横屏藏掉重复的一份给宝石行让位 */
+  body.in-game #gem-shell .gem-mine-title:last-child{display:none}
+  body.in-game #gem-shell .gem-have{font-size:12px;padding:1px 7px}
+  body.in-game #gem-shell .gem-reserved{
+    margin-top:4px;gap:5px;justify-content:flex-start;flex-wrap:nowrap}
+  body.in-game #gem-shell .gem-reserved .gem-card{
+    width:62px;height:40px;flex:none}
+  body.in-game #gem-shell .gem-reserved .gem-card .gc-gem{font-size:17px}
+  body.in-game #gem-shell .gem-reserved .gem-card .gc-cost{min-height:15px}
+  body.in-game #gem-shell .gem-reserved .gem-pip{font-size:10px;padding:0 4px}
+  /* 底部：状态 + 三操作键融进桌面，不压舞台 */
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
+    left:0;right:0;bottom:0;height:52px;flex-wrap:nowrap;
+    padding:6px 66px calc(6px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px))) 196px;gap:8px;
+    background:linear-gradient(180deg,transparent,rgba(8,28,36,.72))}
+  body.in-game #gem-shell>.gem-actions .beast-btn{
+    flex:1 1 0;min-width:0;height:40px;font-size:16px;border-radius:16px}
+  body.in-game #gem-shell>.gem-actions .beast-btn small{font-size:11px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
+    top:auto;right:auto;left:8px;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));
+    width:180px;max-width:180px;font-size:12px;padding:6px 10px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-align:center;z-index:17}
+}
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    padding-top:36px}
+  body.in-game #gem-shell .gem-players{gap:5px;margin-bottom:6px}
+  body.in-game #gem-shell .gem-pchip{font-size:12px;padding:2px 8px 2px 3px}
+  body.in-game #gem-shell .gem-pchip .avatar{width:20px;height:20px}
+  body.in-game #gem-shell .gem-nobles{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}
+  body.in-game #gem-shell .gem-noble{
+    font-size:11px;padding:3px 5px;text-align:center}
+  body.in-game #gem-shell .gem-tier{gap:6px;margin-bottom:6px}
+  body.in-game #gem-shell .gem-tier-label{width:32px;font-size:12px}
+  body.in-game #gem-shell .gem-cards{gap:5px}
+  body.in-game #gem-shell .gem-card{padding:4px 1px 5px}
+  body.in-game #gem-shell .gem-card .gc-gem{font-size:22px}
+  body.in-game #gem-shell .gem-card .gc-cost{gap:2px;min-height:17px}
+  body.in-game #gem-shell .gem-pip{font-size:10.5px;padding:0 4px}
+  body.in-game #gem-shell .gem-bank{gap:6px;margin:8px 0 2px}
+  body.in-game #gem-shell .gem-token{width:48px;height:48px;font-size:16px}
+  body.in-game #gem-shell .gem-mine{padding:7px 8px;margin-top:8px}
+  body.in-game #gem-shell .gem-have{font-size:12px;padding:1px 7px}
+}
+@media(orientation:landscape) and (max-height:700px) and (max-width:760px){
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    padding:40px 8px 48px;grid-template-columns:372px minmax(0,1fr);
+    grid-template-rows:24px auto minmax(0,1fr) auto}
+  body.in-game #gem-shell .gem-bank{grid-template-columns:repeat(3,50px)}
+  body.in-game #gem-shell .gem-mine-title{font-size:12px}
+  body.in-game #gem-shell .gem-have{font-size:10.5px;padding:0 4px}
+  body.in-game #gem-shell .gem-noble{font-size:10px;padding:2px 5px}
+  body.in-game #gem-shell .gem-token{width:50px;height:50px;font-size:17px}
+  body.in-game #gem-shell .gem-card .gc-gem{font-size:24px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
+    height:48px;padding-left:164px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
+    width:148px;max-width:148px}
+}
+
 </style>
 
 </head>
@@ -4808,7 +5179,7 @@ body.in-game .panel:has(#dodge-stage) .standings{display:none}
 
     <div class="panel">
       <h2>🗺️ 冒险地图 · 选任务</h2>
-      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，回到大冒险（默认标准 8 关，进大厅可选短程 5 关 / 全程 18 关）。手机默认竖屏、电脑自动横屏铺满，不强制全屏；想全屏点右上角按钮。iPhone 点「全屏」进沉浸模式，在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
+      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，回到大冒险（默认标准 8 关，进大厅可选短程 5 关 / 全程 18 关）。手机进游戏前竖屏选任务、进游戏自动横屏、退出回大厅自动竖屏（iPhone 按提示把手机横过来/竖起来）；电脑横屏铺满。iPhone 在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
       <div id="home-games"></div>
     </div>
 
@@ -4918,6 +5289,7 @@ body.in-game .panel:has(#dodge-stage) .standings{display:none}
 <button id="btn-orient" type="button">切横屏</button>
 <div id="pause-chip" class="hidden">⏸ 已暂停</div>
 <div id="net-chip" class="hidden">📡 网络断开了，恢复后会自动重连</div>
+<div id="rotate-chip" class="hidden" role="status"></div>
 <button id="btn-fullscreen" type="button">⛶ 全屏</button>
 <button id="chat-fab" class="hidden">聊天<span id="chat-badge" class="hidden">0</span></button>
 
@@ -5179,7 +5551,9 @@ function updateLandscapeClass(){
   document.body.classList.toggle("landscape-game",
     (sideways || isWideDesktop()) && !$("screen-game").classList.contains("hidden"));
 }
+var currentScreen = "home", currentScreenDefault = "portrait";
 function showScreen(name){
+  var prev = currentScreen, prevDefault = currentScreenDefault;
   ["home","lobby","game","result"].forEach(function(s){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
@@ -5187,6 +5561,17 @@ function showScreen(name){
   if(typeof qualityWatchdogSync === "function") qualityWatchdogSync();
   if(typeof wakeLockSync === "function") wakeLockSync(name);
   if(typeof updateNetChip === "function") updateNetChip();
+  /* 默认方向随画面走：进游戏前（首页/大厅）竖屏选任务不挤，
+     进游戏横屏，退出回大厅/房间/主页变回竖屏。同一画面内的
+     状态刷新（大厅有人加入等）和多局之间的结算不重设方向，
+     免得把玩家手动切的方向又顶回去、或每局来回翻转。 */
+  currentScreen = name;
+  currentScreenDefault = defaultOrientationFor(name);
+  var sameGamePhase =
+    (prev === "game" && name === "result" &&
+     currentScreenDefault === "landscape") ||
+    (prev === "result" && name === "game" && prevDefault === "landscape");
+  if(name !== prev && !sameGamePhase) applyDefaultOrientation(name);
   updateLandscapeClass();
   window.scrollTo(0,0);
 }
@@ -5202,11 +5587,62 @@ window.addEventListener("orientationchange", function(){
   });
 });
 
-/* ---------------- optional fullscreen (portrait default, never forced) ----------------
-   The page and every game start in portrait, windowed. Fullscreen and
-   landscape only happen when the player taps the top-right buttons. */
+/* ---------------- fullscreen + orientation defaults ----------------
+   手机：进游戏前（首页/大厅选任务）默认竖屏，进游戏默认横屏，
+   退出回大厅/房间/主页变回竖屏；多局之间的结算留在横屏，
+   最终结算回竖屏。已在全屏就直接锁方向；进游戏时还没全屏
+   就自动进全屏再锁横屏（房主点开始有手势、能成；客人收到
+   开局消息没手势时进不了真全屏，就出提示条让玩家横过来）。
+   iPhone 网页锁不了方向，靠提示条 + 玩家转手机。右上角
+   「切横屏/切竖屏」是当前画面内的手动覆盖，下一次进/出
+   游戏恢复默认。电脑不自动全屏、不锁方向。 */
 var fsOrientation = (window.innerWidth >= 1024 && window.innerWidth > window.innerHeight) ? "landscape" : "portrait";
 var pseudoHintShown = false;
+var resultIsFinal = false;   /* showResult sets this before showScreen */
+var rotateHintTimer = 0;
+function isPhoneLike(){
+  return !!(window.matchMedia &&
+    (matchMedia("(pointer:coarse)").matches ||
+     matchMedia("(hover:none)").matches)) && !isWideDesktop();
+}
+function defaultOrientationFor(name){
+  if(name === "game") return "landscape";
+  if(name === "result") return resultIsFinal ? "portrait" : "landscape";
+  return "portrait";   /* home / lobby */
+}
+function applyDefaultOrientation(name){
+  if(!isPhoneLike()) return;
+  fsOrientation = defaultOrientationFor(name);
+  updateOrientButton();
+  if(fsActive()) lockOrientation();
+  else if(name === "game") enterGameFullscreen(true);
+  updateRotateHint();
+}
+function physicalOrientation(){
+  return window.innerWidth > window.innerHeight ? "landscape" : "portrait";
+}
+/* 方向锁不住时（iPhone、客人没手势进不了全屏、窗口模式横着
+   回大厅）的提示条：给自动锁定留 0.7 秒转过去，转对了自动
+   消失，不挡操作（pointer-events:none）。 */
+function updateRotateHint(){
+  var chip = $("rotate-chip");
+  if(!chip) return;
+  clearTimeout(rotateHintTimer);
+  if(!isPhoneLike() || physicalOrientation() === fsOrientation){
+    chip.classList.add("hidden");
+    return;
+  }
+  rotateHintTimer = setTimeout(function(){
+    if(!isPhoneLike() || physicalOrientation() === fsOrientation){
+      chip.classList.add("hidden");
+      return;
+    }
+    chip.innerHTML = fsOrientation === "landscape"
+      ? '<span class="rotate-phone">📱</span> 把手机横过来玩'
+      : '<span class="rotate-phone">📱</span> 把手机竖起来';
+    chip.classList.remove("hidden");
+  }, 700);
+}
 function updateOrientButton(){
   var b = $("btn-orient");
   if(b) b.textContent = fsOrientation === "landscape" ? "切竖屏" : "切横屏";
@@ -5274,7 +5710,8 @@ function lockOrientation(){
   try{
     if(screen.orientation && screen.orientation.lock){
       var p = screen.orientation.lock(fsOrientation);
-      if(p && p.catch) p.catch(function(){});
+      /* 锁不住（伪全屏/iOS）就出转手机提示条，不假装已转 */
+      if(p && p.catch) p.catch(function(){ updateRotateHint(); });
       return true;
     }
   }catch(e){}
@@ -5304,31 +5741,37 @@ function exitPseudoFs(){
   updateLandscapeClass();
   refitAfterFsChange();
 }
-function enterGameFullscreen(){
+function enterGameFullscreen(auto){
   if(fsElement()){ lockOrientation(); return; }
   if(isPseudoFs()) return;
   var el = document.documentElement;
   var std = el.requestFullscreen, webkit = el.webkitRequestFullscreen;
   if(!std && !webkit){ enterPseudoFs(); return; }   /* iPhone Safari */
+  /* 自动进游戏全屏被拒（客人没手势）时不硬套伪全屏冒充全屏，
+     出转手机提示条即可；手动点「全屏」仍走伪全屏兜底。 */
+  function fsFailed(){
+    if(auto && !isIOSDevice()) updateRotateHint();
+    else enterPseudoFs();
+  }
   try{
     /* webkit (iPad Safari) takes no options object; passing one can throw */
     var p = std ? std.call(el, {navigationUI:"hide"}) : webkit.call(el);
     if(p && p.then){
       p.then(function(){ lockOrientation(); }).catch(function(){
-        /* options rejected or not allowed: one plain retry, then pseudo */
+        /* options rejected or not allowed: one plain retry, then fallback */
         try{
           var p2 = std.call(el);
-          if(p2 && p2.then) p2.then(function(){ lockOrientation(); }).catch(enterPseudoFs);
+          if(p2 && p2.then) p2.then(function(){ lockOrientation(); }).catch(fsFailed);
           else lockOrientation();
-        }catch(e){ enterPseudoFs(); }
+        }catch(e){ fsFailed(); }
       });
     } else {
       /* webkit returns undefined: verify it actually engaged */
       setTimeout(function(){
-        if(fsElement()) lockOrientation(); else enterPseudoFs();
+        if(fsElement()) lockOrientation(); else fsFailed();
       }, 350);
     }
-  }catch(e){ enterPseudoFs(); }
+  }catch(e){ fsFailed(); }
 }
 function exitGameFullscreen(){
   try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
@@ -5358,12 +5801,15 @@ $("btn-orient").addEventListener("click", function(){
       toast(fsOrientation === "landscape" ? "把手机横过来就是横屏" : "把手机竖起来就是竖屏");
     }
   } else {
-    /* no forced fullscreen: the choice applies when 全屏 is tapped */
+    /* windowed: the choice applies when 全屏 is tapped */
     toast(fsOrientation === "portrait" ? "已设为竖屏" : "已设为横屏，点「全屏」生效");
   }
+  updateRotateHint();
 });
 updateOrientButton();
 updateFsButton();
+updateRotateHint();
+window.addEventListener("resize", updateRotateHint);
 function unlockAudio(){
   try{
     if(typeof beastSfx === "function") beastSfx("unlock");
@@ -5389,6 +5835,7 @@ $("btn-sound").addEventListener("click", function(){
 ["fullscreenchange","webkitfullscreenchange"].forEach(function(ev){
   document.addEventListener(ev, function(){
     updateFsButton();
+    updateRotateHint();
     refitAfterFsChange();
   });
 });
@@ -7129,7 +7576,8 @@ document.addEventListener("keydown", function(e){
   if($("exit-sheet").classList.contains("hidden")) openExitSheet(); else closeExitSheet();
 });
 function leaveRoom(silent){
-  exitGameFullscreen();
+  /* 不退出全屏：showScreen("home") 会把方向锁回竖屏，
+     和回大厅一致；想退全屏点右上角按钮。 */
   try{
     if(room && isHost && !solo){
       broadcast({type:"hostLeft"});
@@ -8066,6 +8514,7 @@ function randomGameId(exclude){
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function showResult(results, isFinal){
+  resultIsFinal = !!isFinal;   /* 最终结算回竖屏，多局之间留横屏 */
   playing = false;
   clearInterval(timerIv); clearInterval(liveIv); clearInterval(botTimer);
   shakeHandler = null;
@@ -31855,7 +32304,7 @@ GAME_IMPL.gem = function(seed){
   function costHTML(card){
     return card.cost.map(function(c, i){
       if(!c) return "";
-      return '<span class="gem-pip" style="background:' +
+      return '<span class="gem-pip" style="background-color:' +
         GEM.COLORS[i].css + '">' + GEM.COLORS[i].icon + c + '</span>';
     }).join("");
   }
@@ -31905,7 +32354,7 @@ GAME_IMPL.gem = function(seed){
       ? '<div class="gem-nobles">' + state.nobles.map(function(nb){
           return '<span class="gem-noble">👑 贵客 +3 · ' +
             nb.req.map(function(c, i){
-              return c ? '<span class="gem-pip" style="background:' +
+              return c ? '<span class="gem-pip" style="background-color:' +
                 GEM.COLORS[i].css + '">' + GEM.COLORS[i].icon + c +
                 '</span>' : "";
             }).join(" ") + '</span>';
@@ -31927,13 +32376,13 @@ GAME_IMPL.gem = function(seed){
         }).length;
         return '<button type="button" class="gem-token' +
           (picked ? " sel" : "") + '" data-color="' + i +
-          '" style="background:' + c.css + '"' +
+          '" style="background-color:' + c.css + '"' +
           (mine && state.bank[i] > 0 ? "" : " disabled") + '>' +
           c.icon + '<small>库存 ' + state.bank[i] + '</small>' +
           (picked ? '<span class="gt-pick">×' + picked + '</span>' : "") +
           '</button>';
       }).join("") +
-      '<span class="gem-token" style="background:' + GEM.GOLD.css +
+      '<span class="gem-token" style="background-color:' + GEM.GOLD.css +
       '" title="金币只能靠预留获得">' + GEM.GOLD.icon +
       '<small>金币 ' + state.bank[5] + '</small></span></div>';
     var mineHTML = "";
@@ -31941,12 +32390,12 @@ GAME_IMPL.gem = function(seed){
       mineHTML = '<div class="gem-mine"><div class="gem-mine-row">' +
         '<span class="gem-mine-title">我的宝石</span>' +
         GEM.COLORS.map(function(c, i){
-          return '<span class="gem-have" style="background:' + c.css +
+          return '<span class="gem-have" style="background-color:' + c.css +
             '">' + c.icon + ' ' + me.tokens[i] +
-            (me.bonus[i] ? '（折扣' + me.bonus[i] + '）' : "") +
+            (me.bonus[i] ? '·折' + me.bonus[i] : "") +
             '</span>';
         }).join("") +
-        '<span class="gem-have" style="background:' + GEM.GOLD.css +
+        '<span class="gem-have" style="background-color:' + GEM.GOLD.css +
         '">' + GEM.GOLD.icon + ' ' + me.tokens[5] + '</span>' +
         '<span class="gem-mine-title">★' + me.prestige +
         ' 分 · 🃏' + me.cards + ' 张</span></div>' +
@@ -31960,7 +32409,8 @@ GAME_IMPL.gem = function(seed){
     }
     $("gem-board").innerHTML =
       '<div class="gem-players">' + playersHTML + '</div>' +
-      noblesHTML + marketHTML + bankHTML + mineHTML;
+      noblesHTML + '<div class="gem-market">' + marketHTML + '</div>' +
+      bankHTML + mineHTML;
     Array.prototype.forEach.call(
       $("gem-board").querySelectorAll(".gem-card"), function(btn){
         btn.addEventListener("click", function(){
@@ -36276,9 +36726,10 @@ function makeTableGame(kind){
                " · ⏰" + secs + "秒";
       statusEl.textContent = text;
       if(ui.hudEl){
-        ui.hudEl.textContent = def.title +
-          (kind === "kingdoms" ? "" :
-           " · 第 " + (state.round || 1) + "/3 " +
+        /* 贴边小条只放图标+轮次，全名会压到座位上 */
+        ui.hudEl.textContent = def.title.split(" ")[0] +
+          (kind === "kingdoms" ? " " + def.title.split(" ")[1] :
+           " 第 " + (state.round || 1) + "/3 " +
            (kind === "athlete" ? "场" : "轮"));
         ui.hudEl.classList.toggle("urgent",
           !state.over && secs <= 5 && state.turnId === myId);
