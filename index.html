@@ -6216,6 +6216,320 @@ body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
 @media(prefers-reduced-motion:reduce){
   .seat-act .ss-ava,.seat-act .ts-ava,.seat-act .avatar,
   .seat-act .sm-fore,.seat-act-fx{animation-duration:.01s}}
+
+/* ===== 沉浸式场景操作：操作对象就是场景里的实物/人物 =====
+   选秀选手站在跑道上、宝石堆/卡摊在工坊桌上、声称牌是
+   桌上立牌；反馈靠人物动作+道具飞行+音效震动，文字只
+   留短气泡。这一层只改呈现，不改规则/判定/思考时间。 */
+/* 道具飞行幽灵：大图标走弧线，落地爆一圈星星 */
+.prop-ghost{font-size:36px;z-index:420;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.prop-ghost.big{font-size:56px}
+.prop-burst{position:fixed;z-index:421;pointer-events:none;
+  font-size:17px;line-height:1;color:#ffd93d;
+  text-shadow:0 2px 0 rgba(0,0,0,.4);
+  transform:translate(-50%,-50%)}
+/* 行动气泡再收小：只报谁干了什么，不挡场景 */
+.act-fx{max-width:min(460px,72vw);padding:5px 13px 5px 9px;
+  border-radius:99px}
+.act-fx .fx-icon{font-size:23px}
+.act-fx .fx-text{font-size:13.5px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+/* 桌边提示改小药丸，不再整行大字条 */
+.tbl-hint{flex:0 1 auto;align-self:center;font-size:13.5px;
+  padding:6px 16px;border-radius:99px;line-height:1.3}
+.tbl-controls{justify-content:center}
+.tbl-controls .tbl-hint{margin:auto}
+
+/* ---------- 怪兽运动会：选手站在跑道上 ---------- */
+.tbl-felt.ath-field{border:none;border-radius:26px;padding:6px 10px;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 calc(50% - 2px),
+      rgba(255,255,255,.75) calc(50% - 2px) 50%,
+      transparent 50% calc(100% - 2px),
+      rgba(255,255,255,.75) calc(100% - 2px) 100%),
+    linear-gradient(180deg,rgba(255,154,82,.55),rgba(255,122,46,.62));
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),
+    inset 0 -26px 34px rgba(120,50,0,.35),0 8px 0 rgba(0,0,0,.30)}
+.ath-grid{flex:1;min-height:0;width:100%;display:grid;
+  grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;gap:2px 6px}
+.ath-grid.ath-pick-grid{grid-template-columns:repeat(3,1fr);
+  max-width:640px;margin:0 auto}
+.ath-fig{position:relative;background:none;border:none;cursor:pointer;
+  font-family:inherit;color:#fff;padding:0;min-width:0;min-height:0;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-end;gap:1px;-webkit-tap-highlight-color:transparent}
+.ath-fig .ath-body{display:block;line-height:1.05;
+  font-size:clamp(38px,9.5vh,70px);
+  filter:drop-shadow(0 5px 3px rgba(90,40,0,.45));
+  animation:athBob 1.5s ease-in-out infinite alternate;
+  animation-delay:var(--d,0s);transform-origin:50% 90%}
+.ath-grid.ath-many .ath-body{font-size:clamp(26px,6vh,42px)}
+.ath-pick-grid .ath-body{font-size:clamp(48px,12vh,84px)}
+@keyframes athBob{from{transform:translateY(0) rotate(-2deg)}
+  to{transform:translateY(-6px) rotate(2deg)}}
+.ath-fig .ath-shadow{display:block;width:56%;height:9px;margin-top:-4px;
+  border-radius:50%;background:radial-gradient(ellipse,
+    rgba(80,35,0,.5),transparent 70%)}
+.ath-fig .ath-name{background:#fffdf4;color:#24304d;
+  border:2.5px solid var(--tt-ink);border-radius:99px;
+  font-size:13px;font-weight:900;line-height:1.35;padding:0 10px;
+  white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.ath-fig .ath-abil{background:rgba(36,48,77,.78);color:#ffe9a8;
+  border-radius:99px;font-size:11px;font-weight:900;line-height:1.4;
+  padding:0 8px;white-space:nowrap}
+.ath-grid.ath-many .ath-name{font-size:11.5px;padding:0 7px}
+.ath-grid.ath-many .ath-abil{font-size:10px;padding:0 6px}
+.ath-fig.can-pick:hover .ath-body,
+.ath-fig.can-pick:focus-visible .ath-body{
+  animation:athHop .45s ease-in-out infinite alternate}
+@keyframes athHop{from{transform:translateY(0) scale(1.06)}
+  to{transform:translateY(-13px) scale(1.14) rotate(-3deg)}}
+.ath-fig.can-pick .ath-name{border-color:#ffd93d;
+  box-shadow:0 0 0 3px rgba(255,211,42,.65),0 3px 0 rgba(0,0,0,.35)}
+.ath-fig:active .ath-body{transform:translateY(2px) scale(.94)}
+.ath-fig.picked .ath-body{animation:athJump .55s
+  cubic-bezier(.2,1.4,.4,1) both}
+@keyframes athJump{0%{transform:none}
+  40%{transform:translateY(-30px) scale(1.3) rotate(-8deg)}
+  100%{transform:translateY(-8px) scale(1.12)}}
+.ath-fig.used{filter:grayscale(.9);opacity:.45}
+.ath-empty{cursor:default}
+.ath-empty .ath-shadow{width:44%;opacity:.55}
+.ath-fig.chosen .ath-body{animation:athHop .5s ease-in-out
+  infinite alternate}
+.ath-fig .ath-badge{position:absolute;top:2px;right:12%;z-index:2;
+  font-size:22px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.ath-tip{position:absolute;left:50%;bottom:calc(100% - 6px);z-index:6;
+  transform:translateX(-50%);background:#fffdf4;color:#24304d;
+  border:3px solid var(--tt-ink);border-radius:14px;
+  font-size:12.5px;font-weight:900;line-height:1.35;padding:5px 11px;
+  white-space:nowrap;box-shadow:0 5px 0 rgba(0,0,0,.35);
+  animation:tsBubblePop .3s cubic-bezier(.2,1.6,.4,1) both}
+.ath-tip:after{content:"";position:absolute;left:50%;bottom:-9px;
+  width:12px;height:12px;background:#fffdf4;
+  border-right:3px solid var(--tt-ink);
+  border-bottom:3px solid var(--tt-ink);
+  transform:translateX(-50%) rotate(45deg)}
+/* 比赛跑道：真跑道配色，选手跑动带弹跳 */
+.tbl-felt .race-lane{background:
+    repeating-linear-gradient(90deg,transparent 0 62px,
+      rgba(255,255,255,.55) 62px 65px),
+    linear-gradient(90deg,#ff9a52,#ff7b2e);
+  border:3px solid rgba(255,255,255,.8);border-radius:16px}
+.tbl-felt .rl-runner{transition:left .7s cubic-bezier(.3,.9,.3,1);
+  animation:athRun .38s ease-in-out infinite alternate}
+@keyframes athRun{from{margin-top:0}to{margin-top:-7px}}
+.tbl-felt .rl-name{background:rgba(255,253,244,.94)}
+/* 我的队伍：选手小人站在桌边牌上 */
+.tbl-me .sm-team{font-size:19px;line-height:1.15;letter-spacing:1px}
+
+/* ---------- 彩宝工坊：工坊桌面，实物摊在桌上 ---------- */
+/* 桌面半透明，3D 工坊人物/水晶从牌与牌之间透出来 */
+body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+  background:radial-gradient(ellipse at 30% 34%,
+      rgba(125,255,212,.14),transparent 62%),
+    radial-gradient(ellipse at 82% 70%,
+      rgba(255,209,102,.12),transparent 58%),
+    linear-gradient(180deg,rgba(16,44,48,.40),rgba(9,28,38,.50));
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.10)}
+/* 卡摊在桌上：微倾斜、厚边、买得起的发光呼吸 */
+#gem-shell .gem-card{transform:rotate(var(--tilt,0deg));
+  transition:transform .16s ease,box-shadow .16s ease}
+#gem-shell .gem-card.afford{animation:gemAfford 1.1s ease-in-out
+  infinite alternate}
+@keyframes gemAfford{from{box-shadow:inset 0 0 0 3px #fff,
+    0 3px 0 #cfc4a8,0 0 0 2px rgba(46,213,115,.55),
+    0 10px 18px rgba(0,0,0,.42)}
+  to{box-shadow:inset 0 0 0 3px #fff,0 3px 0 #cfc4a8,
+    0 0 0 4px rgba(46,213,115,.9),0 0 20px rgba(46,213,115,.75),
+    0 12px 20px rgba(0,0,0,.42)}}
+#gem-shell .gem-card.sel{transform:translateY(-10px)
+  rotate(0deg) scale(1.07);z-index:3;position:relative}
+#gem-shell .gem-card:active{transform:translateY(-3px) scale(.97)}
+/* 牌堆：桌边一叠扣着的卡，数量挂在堆上 */
+#gem-shell .gem-tier-label{display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;color:#ffe9b8;
+  text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#gem-shell .gem-deck{display:block;width:30px;height:42px;
+  border-radius:7px;border:3px solid #1c1440;
+  background:repeating-linear-gradient(45deg,#0ea5a4 0 8px,
+    #0b7c7b 8px 16px);
+  box-shadow:3px 3px 0 rgba(0,0,0,.45),6px 6px 0 rgba(0,0,0,.28);
+  transform:rotate(-5deg)}
+/* 宝石堆：筹码叠起来的堆，库存是堆上的小牌 */
+#gem-shell .gem-token{border-radius:50%;
+  box-shadow:0 4px 0 rgba(0,0,0,.5),0 8px 0 rgba(0,0,0,.32),
+    0 13px 16px rgba(0,0,0,.42),inset 0 -8px 12px rgba(0,0,0,.28)}
+#gem-shell .gem-token.sel{transform:translateY(-8px) scale(1.12)}
+#gem-shell .gem-token:active{transform:translateY(2px) scale(.96)}
+/* 贵客：站在桌边的人，凑齐时走过来点头 */
+#gem-shell .gem-noble{border-radius:99px;
+  background:linear-gradient(180deg,#fff3c4,#ffd93d);
+  border:3px solid var(--tt-ink);color:#5a3400;font-weight:900;
+  box-shadow:0 4px 0 rgba(0,0,0,.4)}
+#gem-shell .gem-noble.noble-bow{animation:nobleBow .9s
+  cubic-bezier(.2,1.4,.4,1) both}
+@keyframes nobleBow{0%{transform:none}
+  35%{transform:translateY(5px) rotate(4deg) scale(1.12)}
+  65%{transform:translateY(-4px) rotate(-3deg) scale(1.08)}
+  100%{transform:none}}
+/* 我的宝石 = 面前的篮子 */
+#gem-shell .gem-mine{background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 9px,
+      transparent 9px 18px),
+    linear-gradient(180deg,rgba(138,90,48,.92),rgba(94,58,28,.95));
+  border:3.5px solid var(--tt-ink);
+  border-radius:16px 16px 28px 28px;color:#fff7ea;
+  box-shadow:inset 0 4px 0 rgba(255,233,184,.4),
+    0 7px 0 rgba(0,0,0,.4)}
+#gem-shell .gem-mine-title{color:#ffe9b8}
+#gem-shell .gem-novice{display:inline-block;margin-top:4px;
+  border-radius:99px;padding:2px 12px;font-size:12.5px}
+/* 篮子/钱袋/预留架：桌边实物，不再是整排大按钮 */
+#gem-shell>.gem-actions .prop-btn{border-radius:26px 26px 18px 18px}
+#gem-shell>.gem-actions .prop-ico{font-size:32px}
+#gem-shell>.gem-actions .prop-name{font-size:15px}
+#gem-shell .prop-load{font-size:15px;line-height:1;min-height:15px;
+  letter-spacing:1px}
+
+/* ---------- 吹牛酒馆：立牌 + 桌上牌堆，人物探头 ---------- */
+/* 声称立牌：桌上小帐篷牌，不再中央大框 */
+.bluff-stand{display:inline-flex;flex-direction:column;
+  align-items:center;gap:0;background:linear-gradient(180deg,
+    #fffdf4,#f3ead2);color:#24304d;border:3.5px solid var(--tt-ink);
+  border-radius:14px;padding:5px 18px 6px;transform:rotate(-2deg);
+  box-shadow:inset 0 0 0 3px #fff,0 4px 0 #cfc4a8,
+    0 12px 20px rgba(0,0,0,.45)}
+.bluff-stand .bs-label{font-size:11px;font-weight:900;color:#8a6a3b;
+  letter-spacing:2px;line-height:1.2}
+.bluff-stand .bs-rank{font-size:40px;font-weight:900;line-height:1;
+  color:#b5651d}
+.bluff-stand .bs-sub{font-size:11px;font-weight:900;color:#5a6a8a;
+  line-height:1.25;white-space:nowrap}
+.bluff-stand .bs-stamp{font-size:15px;font-weight:900;
+  border:3px solid currentColor;border-radius:9px;padding:0 9px;
+  transform:rotate(-7deg);margin-top:2px;line-height:1.4}
+.bluff-stand .bs-stamp.truth{color:#1d8a4c}
+.bluff-stand .bs-stamp.fake{color:#e84118}
+.bluff-claim-who{display:inline-block;margin-top:6px;
+  background:rgba(20,26,54,.88);color:#fff7ea;
+  border:2px solid rgba(255,255,255,.4);border-radius:99px;
+  font-size:12px;font-weight:900;padding:2px 12px;white-space:nowrap}
+/* 扣在桌上的牌堆：牌背实物，点它翻牌质疑 */
+.bluff-pile{left:61%;top:43%;background:none;border:none;
+  box-shadow:none;padding:4px 6px;transform:translate(-50%,-50%)}
+.bluff-pile .bp-backs{display:flex;align-items:center}
+.bluff-pile .bp-back{width:46px;height:66px;border-radius:9px;
+  border:3.5px solid #3a2c72;margin-left:-26px;
+  background:repeating-linear-gradient(45deg,#7a4df0 0 10px,
+    #5a34c4 10px 20px);
+  box-shadow:inset 0 0 0 3px rgba(255,217,61,.55),
+    0 4px 0 rgba(0,0,0,.4),0 12px 18px rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px}
+.bluff-pile .bp-back:first-child{margin-left:0;transform:rotate(-7deg)}
+.bluff-pile .bp-back:nth-child(2){transform:rotate(3deg)
+  translateY(-3px)}
+.bluff-pile .bp-back:nth-child(3){transform:rotate(-2deg)}
+.bluff-pile .bp-cap{margin-top:5px;background:rgba(20,26,54,.88);
+  color:#ffe9b8;border:2px solid rgba(255,217,61,.6);
+  border-radius:99px;padding:2px 12px;font-size:12.5px;
+  white-space:nowrap}
+.bluff-pile.can-challenge{animation:pileShake .5s ease-in-out
+  infinite alternate;box-shadow:none}
+.bluff-pile.can-challenge .bp-back{
+  box-shadow:inset 0 0 0 3px rgba(255,217,61,.8),
+    0 0 0 3px rgba(255,71,87,.85),0 0 22px rgba(255,71,87,.75),
+    0 12px 18px rgba(0,0,0,.45)}
+@keyframes pileShake{from{transform:translate(-50%,-50%) rotate(-1.6deg)}
+  to{transform:translate(-50%,-53%) rotate(1.6deg)}}
+.bluff-pile:active{transform:translate(-50%,-47%) scale(.96)}
+/* 翻牌特写：牌直接翻在桌上，没有托盘框 */
+.bluff-reveal-cards{display:flex;justify-content:center;gap:9px;
+  perspective:700px}
+.bluff-reveal-cards .ts-bigcard{animation:bcFlip .55s
+  cubic-bezier(.2,1.4,.4,1) both}
+/* 新手提示缩成我手边的小气泡，不横贯桌面 */
+.bluff-novice{left:10px;right:auto;transform:none;
+  bottom:calc(82px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));
+  max-width:min(300px,44vw);border-radius:99px;
+  padding:4px 14px;font-size:13px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+/* 状态贴左上小条，不再被右上按钮压住截断 */
+body.in-game #game-area #bluff-shell>.beast-status{
+  top:62px;left:8px;right:auto;max-width:44vw;
+  font-size:12.5px;padding:4px 13px}
+/* 质疑铃/托盘：手边实物，圆润小巧 */
+.tt-shell.tt-on.tbl-full>.bluff-actions .prop-btn{
+  flex:none;width:min(168px,32vw);height:62px;border-radius:99px}
+.tt-shell.tt-on.tbl-full>.bluff-actions .prop-bell{
+  border-radius:50% 50% 46% 46%/58% 58% 42% 42%}
+.tt-shell.tt-on.tbl-full>.bluff-actions .prop-ico{font-size:30px}
+.tt-shell.tt-on.tbl-full>.bluff-actions .prop-name{font-size:15.5px}
+.prop-bell.ringing .prop-ico{animation:bellRing .45s ease-in-out 2}
+@keyframes bellRing{0%,100%{transform:rotate(0)}
+  25%{transform:rotate(-24deg)}75%{transform:rotate(24deg)}}
+/* 手牌选中滑向桌心：抬得更高、发光 */
+.tt-shell.tt-on .bluff-card.sel{
+  transform:rotate(var(--fan-rot,0deg)) translateY(-34px) scale(1.1)}
+/* 有人扣牌：下家探头眯眼，扣牌者得意弹一下 */
+#bluff-shell.just-played .ts-seat.turn .ts-ava{
+  animation:seatPeek .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes seatPeek{0%{transform:none}
+  35%{transform:translateY(3px) scale(1.28) rotate(-7deg)}
+  70%{transform:translateY(1px) scale(1.2) rotate(5deg)}
+  100%{transform:none}}
+#bluff-shell.just-played .ts-seat.actor .ts-ava{
+  animation:seatSmug .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes seatSmug{0%{transform:none}
+  35%{transform:translateY(-7px) scale(1.24) rotate(6deg)}
+  100%{transform:none}}
+/* 挑酒杯：杯子摆在桌上，点中举起来 */
+.bluff-cup{transition:transform .15s ease}
+.bluff-cup:active{transform:translateY(-10px) scale(1.12) rotate(-6deg)}
+.bluff-cup.lifted{transform:translateY(-16px) scale(1.18) rotate(-9deg);
+  outline:4px solid var(--yellow)}
+
+@media(orientation:landscape) and (max-height:700px){
+  .ath-fig .ath-body{font-size:clamp(30px,9vh,44px)}
+  .ath-grid.ath-many .ath-body{font-size:clamp(23px,7vh,34px)}
+  .ath-pick-grid .ath-body{font-size:clamp(42px,13vh,62px)}
+  .ath-fig .ath-name{font-size:12px;padding:0 8px}
+  .ath-fig .ath-abil{font-size:10.5px}
+  .bluff-stand{padding:3px 14px 4px}
+  .bluff-stand .bs-rank{font-size:31px}
+  .bluff-pile .bp-back{width:38px;height:55px;margin-left:-21px;
+    font-size:18px}
+  .bluff-novice{bottom:calc(76px +
+    max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    font-size:12.5px}
+  body.in-game #game-area #bluff-shell>.beast-status{top:56px}
+  #gem-shell>.gem-actions .prop-ico{font-size:27px}
+}
+@media(orientation:portrait) and (max-width:760px){
+  .ath-grid{grid-template-columns:repeat(4,1fr)}
+  .ath-grid.ath-pick-grid{grid-template-columns:repeat(3,1fr)}
+  .ath-fig .ath-body{font-size:clamp(32px,7vh,48px)}
+  .bluff-pile{left:62%;top:40%}
+  .bluff-novice{max-width:56vw}
+  .act-fx{max-width:88vw}
+}
+@media(orientation:landscape){
+  /* 篮子/钱袋/预留架摆在宝石堆一侧的桌沿，不压市场卡 */
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
+    padding-left:55%}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    padding-bottom:82px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ath-fig .ath-body,.ath-fig.can-pick:hover .ath-body,
+  .tbl-felt .rl-runner,#gem-shell .gem-card.afford,
+  .bluff-pile.can-challenge,#bluff-shell.just-played .ts-ava,
+  .prop-bell.ringing .prop-ico{animation:none}
+  .tbl-felt .rl-runner{transition:none}
+}
 </style>
 
 </head>
@@ -9039,35 +9353,83 @@ function enableMotion(){
 $("btn-motion").addEventListener("click", enableMotion);
 function buzz(ms){ if(sfxMuted) return; if(navigator.vibrate) navigator.vibrate(ms||30); }
 /* 道具化操作反馈：选中的宝石/牌飞进对应道具（篮子/托盘/场馆） */
-function propFly(fromEl, toEl, label){
+function burstAt(el){
   try{
-    if(!fromEl || !toEl || !document.body.animate) return;
+    if(!el || !el.getBoundingClientRect) return;
     if(window.matchMedia &&
        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
-    var a = fromEl.getBoundingClientRect(),
-        b = toEl.getBoundingClientRect();
-    if(!a.width || !b.width) return;
+    var b = el.getBoundingClientRect();
+    if(!b.width) return;
+    var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    for(var i = 0; i < 7; i++){
+      var sp = document.createElement("span");
+      sp.className = "prop-burst"; sp.textContent = "✦";
+      sp.style.left = cx + "px"; sp.style.top = cy + "px";
+      document.body.appendChild(sp);
+      var ang = i / 7 * Math.PI * 2 + Math.random() * 0.5;
+      var dist = 34 + Math.random() * 30;
+      var anim = sp.animate([
+        {transform: "translate(-50%,-50%) scale(.5)", opacity: 1},
+        {transform: "translate(calc(-50% + " +
+          (Math.cos(ang) * dist) + "px),calc(-50% + " +
+          (Math.sin(ang) * dist - 14) + "px)) scale(1.25)",
+         opacity: 0}
+      ], {duration: 480, easing: "cubic-bezier(.2,.8,.3,1)"});
+      (function(node, a){
+        a.onfinish = function(){ node.remove(); };
+        setTimeout(function(){ if(node.parentNode) node.remove(); },
+                   620);
+      })(sp, anim);
+    }
+  }catch(e){}
+}
+/* 道具/人物走弧线飞到目标：选秀选手跑向座位、宝石飞进篮子、
+   牌滑上桌心都走这里，落地爆星星，目标是实物不是按钮 */
+function flyGhost(fromRect, toEl, label, opts){
+  try{
+    opts = opts || {};
+    if(!fromRect || !toEl || !document.body.animate) return;
+    if(window.matchMedia &&
+       window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    var b = toEl.getBoundingClientRect();
+    if(!fromRect.width || !b.width) return;
+    var sx = fromRect.left + fromRect.width / 2;
+    var sy = fromRect.top + fromRect.height / 2;
+    var dx = (b.left + b.width / 2) - sx;
+    var dy = (b.top + b.height / 2) - sy;
     var g = document.createElement("span");
-    g.className = "prop-ghost"; g.textContent = label || "✦";
-    g.style.left = (a.left + a.width / 2) + "px";
-    g.style.top = (a.top + a.height / 2) + "px";
+    g.className = "prop-ghost" + (opts.big ? " big" : "");
+    g.textContent = label || "✦";
+    g.style.left = sx + "px"; g.style.top = sy + "px";
     document.body.appendChild(g);
-    var dx = (b.left + b.width / 2) - (a.left + a.width / 2);
-    var dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+    var lift = Math.max(40, Math.min(120,
+      Math.sqrt(dx * dx + dy * dy) * 0.32));
+    var dur = opts.dur || 620;
     var anim = g.animate([
       {transform: "translate(-50%,-50%) scale(1) rotate(0deg)",
        opacity: 1},
-      {transform: "translate(calc(-50% + " + (dx * 0.55) +
-        "px),calc(-50% + " + (dy * 0.55 - 46) +
-        "px)) scale(1.25) rotate(14deg)", opacity: 1, offset: 0.55},
-      {transform: "translate(calc(-50% + " + dx +
-        "px),calc(-50% + " + dy + "px)) scale(.55) rotate(0deg)",
-       opacity: 0.25}
-    ], {duration: 520, easing: "cubic-bezier(.2,.8,.3,1)"});
-    anim.onfinish = function(){ g.remove(); };
-    setTimeout(function(){ if(g.parentNode) g.remove(); }, 700);
+      {transform: "translate(calc(-50% + " + (dx * 0.5) +
+        "px),calc(-50% + " + (dy * 0.5 - lift) +
+        "px)) scale(1.35) rotate(" + (dx >= 0 ? 14 : -14) +
+        "deg)", opacity: 1, offset: 0.52},
+      {transform: "translate(calc(-50% + " + dx + "px),calc(-50% + " +
+        dy + "px)) scale(.6) rotate(0deg)", opacity: 0.9}
+    ], {duration: dur, delay: opts.delay || 0,
+        easing: "cubic-bezier(.25,.8,.3,1)", fill: "backwards"});
+    anim.onfinish = function(){
+      g.remove();
+      burstAt(toEl);
+      if(opts.sfx) beastSfx(opts.sfx);
+    };
+    setTimeout(function(){ if(g.parentNode) g.remove(); },
+               dur + (opts.delay || 0) + 160);
   }catch(e){}
+}
+function propFly(fromEl, toEl, label, opts){
+  if(!fromEl || !toEl || !fromEl.getBoundingClientRect) return;
+  flyGhost(fromEl.getBoundingClientRect(), toEl, label, opts);
 }
 function propPop(el){
   try{
@@ -9263,6 +9625,9 @@ function actFeedback(ev){
       actFxLayer.removeChild(actFxLayer.firstChild);
     var mine = !!ev.pid && ev.pid === myId;
     var text = String(ev.text);
+    /* 气泡只报短句：长说明（能力/规则）留在桌上道具和玩法里 */
+    text = text.replace(/（[^）]{12,}）/g, "");
+    if(text.length > 32) text = text.slice(0, 31) + "…";
     if(mine && room && room.players){
       var meP = room.players.filter(function(p){
         return p.id === myId;
@@ -32166,38 +32531,55 @@ function bluffApplyEvent(ev){
      var w = tsPlayer(state, state.winnerId);
      title = "🏆 " + (w ? esc(w.name) : "冠军") + " 获胜！";
    }
-   if(kind === "bluff"){
-     title = "🃏 声称全是 " + esc(state.target) +
-       " <small>★万能 · 第 " + state.round + " 轮</small>";
-     if(state.phase === "reveal" && state.revealCards &&
-        state.revealCards.length){
-       cards = state.revealCards.map(function(c){
-         var truth = c === state.target || c === "★";
-         return tsBigCard(esc(c), truth ? "真" : "假",
-           c === "★" ? "万能牌" : "声称 " + state.target,
-           (truth ? "truth" : "fake") + (c === "★" ? " joker" : ""));
-       }).join("");
-       sub = state.revealTruth ? "⚔️ 全是真的！质疑者喝酒"
-         : "⚔️ 掺了假牌！出牌者喝酒";
-     } else if(state.lastPlay &&
-               (state.phase === "play" || state.phase === "drink" ||
-                state.phase === "suspense")){
-       for(var i = 0; i < state.lastPlay.count; i++)
-         cards += tsBigCard("🍻", "声称 " + state.target, "扣着的牌",
-           "back");
-       sub = esc(tsName(state, state.lastPlay.pid)) + " 扣出 " +
-         state.lastPlay.count + " 张 · 桌面共 " + (state.pile || 0) +
-         " 张" + (state.phase === "play"
-           ? " · ▶ " + turnName + " 跟牌或质疑" : "");
-     } else {
-       cards = tsBigCard("🍻", "牌堆", "桌面 " + (state.pile || 0) +
-         " 张", "back");
-       sub = state.phase === "deal" ? "发牌中，看清自己的手牌"
-         : "▶ " + turnName + " 先出 1-3 张";
-     }
-     if(state.phase === "drink" || state.phase === "suspense")
-       sub = "🍺 " + esc(tsName(state, state.loserId)) +
-         (state.phase === "drink" ? " 挑一杯酒喝" : " 喝下去了…");
+  if(kind === "bluff"){
+    /* 桌上只有立牌和扣着的牌：声称点数立在桌上，
+       谁扣了几张挂小牌，质疑时牌直接翻在桌上特写 */
+    var stand = '<div class="bluff-stand">' +
+      '<span class="bs-label">声 称</span>' +
+      '<span class="bs-rank">' + esc(state.target) + '</span>' +
+      '<span class="bs-sub">★万能 · 第 ' + state.round +
+      ' 轮</span>' +
+      (state.phase === "reveal"
+        ? '<span class="bs-stamp ' +
+          (state.revealTruth ? "truth" : "fake") + '">' +
+          (state.revealTruth ? "全是真的！" : "掺了假牌！") +
+          "</span>" : "") +
+      "</div>";
+    if(state.phase === "reveal" && state.revealCards &&
+       state.revealCards.length){
+      var flipCards = state.revealCards.map(function(c, i){
+        var truth = c === state.target || c === "★";
+        return tsBigCard(esc(c), truth ? "真" : "假",
+          c === "★" ? "★万能" : "声称 " + state.target,
+          (truth ? "truth" : "fake") + (c === "★" ? " joker" : ""));
+      }).join("");
+      return '<div class="bluff-reveal-cards">' + flipCards +
+        "</div><br>" + stand;
+    }
+    var who = "";
+    if(state.lastPlay &&
+       (state.phase === "play" || state.phase === "drink" ||
+        state.phase === "suspense"))
+      who = '<br><span class="bluff-claim-who">🃏 ' +
+        esc(tsName(state, state.lastPlay.pid)) + " 扣 " +
+        state.lastPlay.count + " 张 · 桌上共 " +
+        (state.pile || 0) + " 张</span>";
+    else if(state.phase === "deal")
+      who = '<br><span class="bluff-claim-who">🃏 发牌中…</span>';
+    else if(!state.over)
+      who = '<br><span class="bluff-claim-who">▶ ' + turnName +
+        " 先出 1-3 张</span>";
+    if(state.phase === "drink" || state.phase === "suspense")
+      who = '<br><span class="bluff-claim-who">🍺 ' +
+        esc(tsName(state, state.loserId)) +
+        (state.phase === "drink" ? " 挑一杯酒！" : " 喝下去了…") +
+        "</span>";
+    if(state.over){
+      var bw = tsPlayer(state, state.winnerId);
+      who = '<br><span class="bluff-claim-who">🏆 ' +
+        (bw ? esc(bw.name) : "冠军") + " 是吹牛王！</span>";
+    }
+    return stand + who;
    } else if(kind === "gem"){
      if(la && la.kind === "take"){
        title = "💎 " + esc(tsName(state, la.pid)) + " 拿宝石";
@@ -32544,7 +32926,11 @@ function bluffApplyEvent(ev){
    }).join("");
    layer.innerHTML = '<div class="ts-felt"></div>' +
      '<div class="ts-center"' +
-     (kind === "bluff" ? ' style="top:45%"' : "") + '>' +
+     (kind === "bluff"
+       ? (state.phase === "reveal"
+          ? ' style="left:50%;top:42%;width:min(74%,440px)"'
+          : ' style="left:40%;top:43%;width:auto"')
+       : "") + '>' +
      tsCenterHTML(kind, state, ui) + '</div>' + seats;
    seatActReapply();
    if(ui.tsPick){
@@ -33232,10 +33618,15 @@ GAME_IMPL.bluff = function(seed){
       toast("先点选 1-3 张手牌再出牌");
       return;
     }
+    /* 选中的牌从我手里滑上桌心拍下，人物同步拍牌 */
+    Array.prototype.forEach.call(
+      $("bluff-hand").querySelectorAll(".bluff-card.sel"),
+      function(cardEl, i){
+        propFly(cardEl, $("bluff-pile") || $("bluff-hand"), "🂠",
+                {big: true, delay: i * 110, dur: 560});
+      });
     propPop($("bluff-btn-play"));
-    propFly($("bluff-btn-play"),
-            $("bluff-pile") || $("bluff-hand"), "🃏");
-    beastSfx("pop");
+    beastSfx("slap");
     partySendAct(bluffHostAct, "play", {cards: cards});
     ui.selected = {};
     ui.handKey = "";
@@ -33245,18 +33636,23 @@ GAME_IMPL.bluff = function(seed){
   $("bluff-pile").addEventListener("click", function(){
     if(ui.dead || !myTurn(ui.lastState)) return;
     if(!ui.lastState.lastPlay) return;
-    propPop($("bluff-pile"));
+    burstAt($("bluff-pile"));
+    beastSfx("slap");
     partySendAct(bluffHostAct, "challenge");
-    buzz(50);
+    buzz(60);
     if(ui.lastState) updateStatus(ui.lastState);
   });
   $("bluff-btn-challenge").addEventListener("click", function(){
     if(ui.dead || !myTurn(ui.lastState)) return;
     if(!ui.lastState.lastPlay){ toast("还没人出牌，不能质疑"); return; }
-    propPop($("bluff-btn-challenge"));
-    propFly($("bluff-btn-challenge"),
-            $("bluff-pile") || $("bluff-hand"), "🔔");
+    var bell = $("bluff-btn-challenge");
+    bell.classList.remove("ringing");
+    void bell.offsetWidth;
+    bell.classList.add("ringing");
+    propFly(bell, $("bluff-pile") || $("bluff-hand"), "🔔",
+            {big: true, dur: 520});
     beastSfx("needle");
+    setTimeout(function(){ beastSfx("slap"); }, 240);
     partySendAct(bluffHostAct, "challenge");
     buzz(50);
     if(ui.lastState) updateStatus(ui.lastState);
@@ -33274,14 +33670,19 @@ GAME_IMPL.bluff = function(seed){
     }
   }
   window.addEventListener("keydown", onKey);
-  function toggleCard(idx){
-    if(ui.selected[idx]) delete ui.selected[idx];
-    else {
+  function toggleCard(idx, el){
+    if(ui.selected[idx]){
+      delete ui.selected[idx];
+      if(el) propFly($("bluff-btn-play"), el, "🂠", {dur: 420});
+    } else {
       if(selectedList().length >= 3){ toast("一次最多出 3 张"); return; }
       ui.selected[idx] = true;
+      /* 点中的牌滑向桌边托盘，托盘上攒着要扣的牌 */
+      if(el) propFly(el, $("bluff-btn-play"), "🂠", {dur: 460});
     }
     ui.handKey = ""; /* force re-render */
     beastSfx("click");
+    buzz(15);
   }
   function renderHand(state){
     var hand = state.myHand || [];
@@ -33311,7 +33712,7 @@ GAME_IMPL.bluff = function(seed){
     Array.prototype.forEach.call(el.querySelectorAll(".bluff-card"),
       function(btn){
         btn.addEventListener("click", function(){
-          if(!ui.dead) toggleCard(Number(btn.dataset.idx));
+          if(!ui.dead) toggleCard(Number(btn.dataset.idx), btn);
         });
       });
   }
@@ -33341,6 +33742,10 @@ GAME_IMPL.bluff = function(seed){
         btn.addEventListener("click", function(){
           if(ui.dead) return;
           if(gamePaused){ toast("⏸ 已暂停，恢复后再出牌"); return; }
+          btn.classList.add("lifted");
+          propFly(btn, $("bluff-hand"), "🍺",
+                  {big: true, dur: 620});
+          beastSfx("grab");
           btn.disabled = true;
           partySendAct(bluffHostAct, "drink",
                        {cup: Number(btn.dataset.cup)});
@@ -33360,11 +33765,8 @@ GAME_IMPL.bluff = function(seed){
       mode = "reveal";
       key = "r|" + state.round + "|" + state.pile + "|" +
             state.revealCards.join(",");
-    } else if(state.phase === "play" && state.lastPlay){
-      mode = "play";
-      key = "p|" + state.pile + "|" + state.lastPlay.pid + "|" +
-            state.lastPlay.count;
     }
+    /* 出牌阶段桌上牌堆+立牌已经说明，不再叠一层特写框 */
     if(key === ui.closeupKey) return;
     ui.closeupKey = key;
     if(!mode){ el.classList.add("hidden"); el.innerHTML = ""; return; }
@@ -33383,9 +33785,7 @@ GAME_IMPL.bluff = function(seed){
           '</span></div>';
       }
     } else {
-      cap = state.revealTruth
-        ? "⚔️ 翻牌特写：全是真的！质疑者喝酒！"
-        : "⚔️ 翻牌特写：掺了假牌！出牌者喝酒！";
+      cap = state.revealTruth ? "⚔️ 全是真的！" : "⚔️ 掺了假牌！";
       cardsHtml = state.revealCards.map(function(c, i){
         var truth = c === state.target || c === "★";
         return '<div class="bc-big flip ' +
@@ -33435,10 +33835,12 @@ GAME_IMPL.bluff = function(seed){
     playBtn.disabled = !mine || state.forced;
     chalBtn.disabled = !mine || !state.lastPlay;
     playBtn.querySelector("small").textContent = state.forced && mine
-      ? "对方出完牌，必须质疑"
+      ? "必须质疑"
       : selectedList().length
-        ? "托盘上 " + selectedList().length + " 张，点它扣上桌"
-        : "点选手牌放上托盘";
+        ? "扣上桌 ×" + selectedList().length
+        : "先点手牌";
+    chalBtn.querySelector("small").textContent = state.lastPlay
+      ? "翻他的牌！" : "等上家出牌";
     playBtn.classList.toggle("prop-ready",
       mine && !state.forced && selectedList().length >= 1);
     chalBtn.classList.toggle("prop-ready",
@@ -33451,12 +33853,14 @@ GAME_IMPL.bluff = function(seed){
       if(state.phase === "play" && state.lastPlay && pileWho){
         pileEl.classList.remove("hidden");
         pileEl.classList.toggle("can-challenge", mine);
-        pileEl.innerHTML = '<span class="bp-cards">' +
-          "🂠".repeat(Math.min(3, state.lastPlay.count)) +
+        var backs = "";
+        for(var bi = 0; bi < Math.min(3, state.lastPlay.count); bi++)
+          backs += '<span class="bp-back">🍻</span>';
+        pileEl.innerHTML = '<span class="bp-backs">' + backs +
           '</span><span class="bp-cap">' +
-          esc(pileWho.name) + " 扣了 " + state.lastPlay.count +
-          " 张 · 声称 " + esc(state.target) +
-          (mine ? "<br>👆 点牌堆翻牌质疑！" : "") + "</span>";
+          (mine ? "👆 点牌堆翻牌质疑！"
+                : esc(pileWho.name) + " 扣 " +
+                  state.lastPlay.count + " 张") + "</span>";
       } else pileEl.classList.add("hidden");
     }
     var turnPlayer = state.players.filter(function(p){
@@ -33470,60 +33874,67 @@ GAME_IMPL.bluff = function(seed){
       var truthN = (state.myHand || []).filter(function(c){
         return c === state.target || c === "★";
       }).length;
-      var novice = "";
-      if(me.alive && state.phase === "deal")
-        novice = "💡新手提示：先数真牌——标「真」的和★扣出去" +
-          "不怕被质疑，你有 " + truthN + " 张真牌";
-      else if(mine && state.forced)
-        novice = "💡新手提示：必须质疑！拍🔔铃或点桌心牌堆" +
-          "翻牌——全真你喝酒，掺假他喝酒";
-      else if(mine && lastPlayer)
-        novice = "💡新手提示：你有真牌 " + truthN +
-          " 张，扣真牌最稳、掺假要演得像真的；上家扣了 " +
-          state.lastPlay.count +
-          " 张，扣得越多越可能掺假，不信就拍🔔质疑";
-      else if(mine)
-        novice = "💡新手提示：点选 1-3 张手牌放上托盘，" +
-          "再点托盘扣上桌；你有真牌 " + truthN +
-          " 张，掺假也行但被质疑要喝酒";
-      else if(me.alive && state.phase === "play")
-        novice = "💡新手提示：等别人时先想好——你有真牌 " +
-          truthN + " 张，下回合扣几张、要不要质疑上家";
+      var novice = "", noviceFull = "";
+      if(me.alive && state.phase === "deal"){
+        novice = "🃏 真牌 ×" + truthN;
+        noviceFull = "先数真牌：标「真」的和★扣出去不怕被质疑";
+      } else if(mine && state.forced){
+        novice = "🔔 必须质疑！";
+        noviceFull = "拍铃或点桌上牌堆翻牌：全真你喝酒，掺假他喝酒";
+      } else if(mine && lastPlayer){
+        novice = "👆 扣牌 或 🔔质疑";
+        noviceFull = "你有真牌 " + truthN + " 张，扣真牌最稳；" +
+          "上家扣了 " + state.lastPlay.count +
+          " 张，扣得越多越可能掺假，不信就拍铃质疑";
+      } else if(mine){
+        novice = "👆 点 1-3 张牌扣上桌";
+        noviceFull = "点选 1-3 张手牌，再点托盘扣上桌；你有真牌 " +
+          truthN + " 张，掺假也行但被质疑要喝酒";
+      } else if(me.alive && state.phase === "play"){
+        novice = "👀 真牌 ×" + truthN + " · 想好下步";
+        noviceFull = "等别人时先想好：下回合扣几张、要不要质疑上家";
+      }
       noviceEl.textContent = novice;
+      noviceEl.title = noviceFull;
       noviceEl.classList.toggle("hidden", !novice);
+    }
+    /* 有人刚扣牌：下家探头眯眼、扣牌者得意，靠人物反应读局 */
+    var playKey2 = state.lastPlay
+      ? state.pile + "|" + state.lastPlay.pid : "";
+    if(playKey2 && playKey2 !== ui.playKey2){
+      ui.playKey2 = playKey2;
+      var shell = $("bluff-shell");
+      if(shell){
+        shell.classList.remove("just-played");
+        void shell.offsetWidth;
+        shell.classList.add("just-played");
+        setTimeout(function(){
+          shell.classList.remove("just-played");
+        }, 950);
+      }
     }
     if(state.over){
       statusEl.textContent = state.winnerId === myId
-        ? "🏆 你是酒馆吹牛王！"
-        : "结算啦，吹牛王诞生了！";
+        ? "🏆 你是吹牛王！" : "🏆 吹牛王诞生";
     } else if(!me.alive){
-      statusEl.textContent = "💀 你喝到毒酒出局了，看其他人继续…";
+      statusEl.textContent = "💀 已出局 · 看戏";
     } else if(state.phase === "deal"){
-      statusEl.textContent = "🃏 发牌中：本轮声称全是 " + state.target +
-        "，★是万能牌。看看你的手牌有几张真牌！";
+      statusEl.textContent = "🃏 声称 " + state.target + " · ★万能";
     } else if(state.phase === "reveal"){
       statusEl.textContent = "翻牌：" +
-        (state.revealCards || []).join(" ") +
-        (state.revealTruth ? "——全是真的，质疑者要喝酒！"
-                           : "——掺了假牌，出牌者要喝酒！");
+        (state.revealCards || []).join(" ");
     } else if(state.phase === "drink"){
       statusEl.textContent = state.loserId === myId
-        ? "🍺 轮到你喝了！挑一杯，祝你好运…"
-        : "🍺 等输家挑一杯酒喝，毒酒就在里面…";
+        ? "🍺 挑一杯喝！" : "🍺 输家挑酒中";
     } else if(state.phase === "suspense"){
-      statusEl.textContent = "😱 喝下去了！是毒酒吗…";
+      statusEl.textContent = "😱 喝下去了…";
     } else if(mine){
-      statusEl.textContent = state.forced
-        ? "⚔️ 对方手牌出完了，你必须质疑他！"
-        : lastPlayer
-          ? "轮到你：" + lastPlayer.name + " 声称 " +
-            state.lastPlay.count + " 张全是 " + state.target +
-            "。跟牌吹牛，还是质疑他？（" + Math.ceil(state.turnT) + " 秒）"
-          : "轮到你先出：选 1-3 张牌，声称全是 " + state.target +
-            "！（" + Math.ceil(state.turnT) + " 秒）";
+      statusEl.textContent = (state.forced ? "⚔️ 必须质疑" : "▶ 你") +
+        " · ⏰" + Math.ceil(state.turnT) + "秒";
     } else {
-      statusEl.textContent = "等 " + (turnPlayer ? turnPlayer.name : "") +
-        " 出牌…桌面上已有 " + state.pile + " 张牌。";
+      statusEl.textContent = "▶ " +
+        (turnPlayer ? turnPlayer.name : "") + " 出牌 · 桌上" +
+        state.pile + "张";
     }
   }
   partyRunGame(ui, {
@@ -34293,6 +34704,18 @@ function gemSyncScene(ui, state, tNow, dt){
   var dist = aspect < 0.85 ? 16.5 : (aspect < 1.3 ? 13 : 11.6);
   if(n > 4) dist *= 1.12;
    if(ui.tabletopOn) dist *= 0.88;
+  /* 有人拿/买/预留时镜头轻推向桌面，焦点跟着行动走 */
+  var laSeq = state.lastAction ? state.lastAction.seq : 0;
+  if(laSeq !== ui.camActSeq){
+    ui.camActSeq = laSeq;
+    if(laSeq) ui.camActAt = tNow;
+  }
+  var gemPush = (ui.camActAt && tNow - ui.camActAt < 1.3)
+    ? 0.93 : 1;
+  if(ui.camPush === undefined) ui.camPush = 1;
+  ui.camPush += (gemPush - ui.camPush) *
+    Math.min(1, dt * (ui.reducedMotion ? 30 : 3.2));
+  dist *= ui.camPush;
    ui.camera.position.set(0, 6.6 * (dist / 12.4) * (ui.tabletopOn ? 0.9 : 1), dist);
   ui.camera.lookAt(0, 1.2, 0);
   ui.renderer.render(ui.scene, ui.camera);
@@ -34371,7 +34794,8 @@ GAME_IMPL.gem = function(seed){
     }).filter(Boolean).join("、");
     return '<button type="button" class="gem-card' +
       (afford && mine ? " afford" : "") + (sel ? " sel" : "") +
-      '" data-src="' + src + '" data-tier="' + tier +
+      '" style="--tilt:' + ((idx % 4 - 1.5) * 1.1).toFixed(1) +
+      'deg" data-src="' + src + '" data-tier="' + tier +
       '" data-idx="' + idx + '" aria-pressed="' + (sel ? "true" : "false") +
       '" aria-label="' + (src === "reserve" ? "预留卡" :
         ["一级","二级","三级"][tier] + "卡") + "，" +
@@ -34417,7 +34841,7 @@ GAME_IMPL.gem = function(seed){
     }).join("");
     var noblesHTML = state.nobles.length
       ? '<div class="gem-nobles">' + state.nobles.map(function(nb){
-          return '<span class="gem-noble">👑 贵客 +3 · ' +
+          return '<span class="gem-noble" title="凑齐颜色，贵客上门 +3 分">👑贵客+3 ' +
             nb.req.map(function(c, i){
               return c ? '<span class="gem-pip" style="background-color:' +
                 GEM.COLORS[i].css + '">' + GEM.COLORS[i].icon + c +
@@ -34428,8 +34852,9 @@ GAME_IMPL.gem = function(seed){
     var tierNames = ["一级", "二级", "三级"];
     var marketHTML = state.market.map(function(row, tier){
       return '<div class="gem-tier"><div class="gem-tier-label">' +
-        tierNames[tier] + '<small>剩 ' + state.deckCounts[tier] +
-        ' 张</small></div><div class="gem-cards">' +
+        '<span class="gem-deck" aria-hidden="true"></span>' +
+        tierNames[tier] + '<small>牌堆×' + state.deckCounts[tier] +
+        '</small></div><div class="gem-cards">' +
         row.map(function(card, idx){
           return cardHTML(card, "market", tier, idx, me, mine);
         }).join("") + '</div></div>';
@@ -34447,14 +34872,14 @@ GAME_IMPL.gem = function(seed){
           "颗" + (picked ? "，已装进篮子" + picked + "颗" : "") +
           "，点它装进篮子" + '"' +
           (mine && state.bank[i] > 0 ? "" : " disabled") + '>' +
-          c.icon + '<small>库存 ' + state.bank[i] + '</small>' +
+          c.icon + '<small>×' + state.bank[i] + '</small>' +
           (picked ? '<span class="gt-pick">×' + picked + '</span>' : "") +
           '</button>';
       }).join("") +
       '<span class="gem-token" style="background-color:' + GEM.GOLD.css +
       '" title="金币只能靠预留获得">' + GEM.GOLD.icon +
-      '<small>金币 ' + state.bank[5] + '</small></span></div>';
-    var gemNovice = "";
+      '<small>×' + state.bank[5] + '</small></span></div>';
+    var gemNovice = "", gemNoviceFull = "";
     if(me && !state.over){
       var affordN = 0;
       state.market.forEach(function(row){
@@ -34472,44 +34897,50 @@ GAME_IMPL.gem = function(seed){
         return a + b;
       }, 0);
       if(mine && selC && gemCanAfford(
-           {tokens: me.tokens, bonus: me.bonus}, selC))
-        gemNovice = "💡新手提示：这张买得起！点👛钱袋" +
-          "（或再点一次卡）买下，得 ★" + selC.prestige +
-          " 分 + 1 颗" + GEM.COLORS[selC.bonus].name + "折扣";
-      else if(mine && selC){
+           {tokens: me.tokens, bonus: me.bonus}, selC)){
+        gemNovice = "👛 再点卡买下！★+" + selC.prestige;
+        gemNoviceFull = "这张买得起：点钱袋或再点一次卡买下，得 ★" +
+          selC.prestige + " 分 + 1 颗" +
+          GEM.COLORS[selC.bonus].name + "折扣";
+      } else if(mine && selC){
         var miss = [];
         selC.cost.forEach(function(c, i){
           var short = Math.max(0, c - me.bonus[i] - me.tokens[i]);
           if(short) miss.push(GEM.COLORS[i].name + "×" + short);
         });
-        gemNovice = "💡新手提示：这张还差 " +
-          (miss.join("、") || "一点") +
-          (me.tokens[5] ? "（金币能补 " + me.tokens[5] +
-                          " 颗）" : "") +
+        gemNovice = "💎 还差 " + (miss.join(" ") || "一点") +
+          " · 可预留";
+        gemNoviceFull = "这张还差 " + (miss.join("、") || "一点") +
+          (me.tokens[5] ? "（金币能补 " + me.tokens[5] + " 颗）" : "") +
           "；拿缺的颜色，或点预留架扣下它并拿 1 颗金币";
-      } else if(mine && ui.selTokens.length)
+      } else if(mine && ui.selTokens.length){
         gemNovice = takeValid(state)
-          ? "💡新手提示：篮子装好了，点下面的宝石篮把宝石拿走"
-          : "💡新手提示：拿法二选一——3 颗不同色，" +
-            "或 2 颗同色（那堆库存要 ≥4）";
-      else if(mine && tokenN >= 8)
-        gemNovice = "💡新手提示：手里宝石快满 10 颗了，" +
-          "优先买发光的卡或预留，别再拿宝石";
-      else if(mine && affordN)
-        gemNovice = "💡新手提示：有 " + affordN +
-          " 张卡买得起（发光的），买卡得折扣和声望；" +
+          ? "🧺 点篮子拿走！"
+          : "💎 3色 或 2同色";
+        gemNoviceFull = takeValid(state)
+          ? "篮子装好了，点宝石篮把宝石拿走"
+          : "拿法二选一：3 颗不同色，或 2 颗同色（那堆库存要 ≥4）";
+      } else if(mine && tokenN >= 8){
+        gemNovice = "🧺 快满了 · 买卡吧";
+        gemNoviceFull = "手里宝石快满 10 颗，优先买发光的卡或预留";
+      } else if(mine && affordN){
+        gemNovice = "✨ " + affordN + " 张卡买得起";
+        gemNoviceFull = "发光的卡买得起，买卡得折扣和声望；" +
           "也可以先拿宝石攒一张大卡";
-      else if(mine)
-        gemNovice = "💡新手提示：还买不起卡就拿宝石——" +
-          "照着想买的卡缺的颜色，点 3 堆不同颜色装进篮子";
-      else
-        gemNovice = "💡新手提示：等别人时先挑好目标卡，" +
-          "数它缺哪几种颜色，下回合直接拿";
+      } else if(mine){
+        gemNovice = "💎 点 3 堆宝石装篮子";
+        gemNoviceFull = "还买不起卡就拿宝石：照着想买的卡缺的颜色，" +
+          "点 3 堆不同颜色装进篮子";
+      } else {
+        gemNovice = "👀 先挑好目标卡";
+        gemNoviceFull = "等别人时先挑好目标卡，数它缺哪几种颜色，" +
+          "下回合直接拿";
+      }
     }
     var mineHTML = "";
     if(me){
       mineHTML = '<div class="gem-mine"><div class="gem-mine-row">' +
-        '<span class="gem-mine-title">我的宝石</span>' +
+        '<span class="gem-mine-title">🧺 我的篮子</span>' +
         GEM.COLORS.map(function(c, i){
           return '<span class="gem-have" style="background-color:' + c.css +
             '">' + c.icon + ' ' + me.tokens[i] +
@@ -34522,11 +34953,13 @@ GAME_IMPL.gem = function(seed){
         ' 分 · 🃏' + me.cards + ' 张</span></div>' +
         ((state.myReserved || []).length
           ? '<div class="gem-reserved">' +
+            '<span class="gem-mine-title">📌</span>' +
             state.myReserved.map(function(card, idx){
               return cardHTML(card, "reserve", card.tier, idx, me, mine);
             }).join("") + '</div>'
           : "") +
-        (gemNovice ? '<div class="gem-novice">' + gemNovice +
+        (gemNovice ? '<div class="gem-novice" title="' +
+                     esc(gemNoviceFull) + '">' + gemNovice +
                      '</div>' : "") +
         '</div>';
     }
@@ -34535,6 +34968,48 @@ GAME_IMPL.gem = function(seed){
       noblesHTML + '<div class="gem-market">' + marketHTML + '</div>' +
       bankHTML + mineHTML;
     seatActReapply();
+    /* 谁拿了/买了/预留了，看道具飞到他座位上，不看字：
+       宝石从堆里飞过去、卡滑过去、贵客走过来点头 */
+    var la = state.lastAction;
+    if(la && la.seq !== ui.gemActSeq){
+      var firstGem = ui.gemActSeq === undefined;
+      ui.gemActSeq = la.seq;
+      if(!firstGem){
+        var board = $("gem-board");
+        var chip = board.querySelector(
+          '.gem-pchip[data-pid="' + la.pid + '"]');
+        var marketEl = board.querySelector(".gem-market");
+        if(chip && la.kind === "take" && la.pid !== myId){
+          (la.picks || []).forEach(function(c, i){
+            var tok = board.querySelector(
+              '.gem-token[data-color="' + c + '"]');
+            if(tok) propFly(tok, chip, GEM.COLORS[c].icon,
+                            {delay: i * 110, dur: 640});
+          });
+        } else if(chip && la.kind === "buy"){
+          if(la.pid !== myId && marketEl)
+            propFly(marketEl, chip, GEM.COLORS[la.bonus].icon,
+                    {big: true, dur: 700, sfx: "pop"});
+          if(la.noble){
+            var nobleEl = board.querySelector(".gem-noble");
+            if(nobleEl){
+              nobleEl.classList.add("noble-bow");
+              propFly(nobleEl, chip, "👑",
+                      {big: true, delay: 260, dur: 720});
+            }
+          }
+        } else if(chip && la.kind === "reserve" &&
+                  la.pid !== myId){
+          if(marketEl)
+            propFly(marketEl, chip, "🂠", {dur: 640});
+          if(la.gold){
+            var goldEl = board.querySelectorAll(".gem-token")[5];
+            if(goldEl) propFly(goldEl, chip, "🪙",
+                                {delay: 180, dur: 620});
+          }
+        }
+      }
+    }
     Array.prototype.forEach.call(
       $("gem-board").querySelectorAll(".gem-card"), function(btn){
         btn.addEventListener("click", function(){
@@ -34551,7 +35026,16 @@ GAME_IMPL.gem = function(seed){
             var card2 = selectedCard(ui.lastState);
             if(card2 && me2 && gemCanAfford(
                  {tokens: me2.tokens, bonus: me2.bonus}, card2)){
-              propFly(btn, $("gem-btn-buy"), "🃏");
+              var mineEl = $("gem-board").querySelector(".gem-mine");
+              if(mineEl){
+                propFly(mineEl, btn, "💎", {dur: 480});
+                propFly(mineEl, btn, "🪙",
+                        {delay: 120, dur: 480});
+              }
+              propFly(btn, mineEl || $("gem-btn-buy"),
+                      GEM.COLORS[card2.bonus].icon,
+                      {big: true, delay: 300, dur: 640, sfx: "pop"});
+              beastSfx("grab");
               partySendAct(gemHostAct, "buy", ui.selCard);
               ui.selCard = null; ui.boardKey = "";
               buzz(40);
@@ -34588,6 +35072,8 @@ GAME_IMPL.gem = function(seed){
              同色对），别让篮子亮起来点了却被房主拒掉。 */
           if(count >= 2 ||
              (count === 1 && ui.selTokens.length > 1)){
+            propFly($("gem-btn-take"), btn, GEM.COLORS[c].icon,
+                    {dur: 460});
             ui.selTokens = ui.selTokens.filter(function(x){
               return x !== c;
             });
@@ -34642,7 +35128,10 @@ GAME_IMPL.gem = function(seed){
       return;
     }
     propPop($("gem-btn-take"));
-    propFly($("gem-btn-take"), $("gem-board"), "🧺");
+    propFly($("gem-btn-take"),
+            $("gem-board").querySelector(".gem-mine") ||
+              $("gem-board"), "🧺", {big: true, dur: 640});
+    beastSfx("grab");
     if(!partySendAct(gemHostAct, "take",
                      {picks: ui.selTokens.slice()})) return;
     ui.selTokens = [];
@@ -34660,7 +35149,15 @@ GAME_IMPL.gem = function(seed){
       return;
     }
     propPop($("gem-btn-buy"));
-    propFly($("gem-btn-buy"), $("gem-board"), "👛");
+    var cardEl = $("gem-board").querySelector(".gem-card.sel");
+    var mineEl2 = $("gem-board").querySelector(".gem-mine");
+    if(cardEl && mineEl2){
+      propFly(mineEl2, cardEl, "💎", {dur: 480});
+      propFly(cardEl, mineEl2, GEM.COLORS[card.bonus].icon,
+              {big: true, delay: 300, dur: 640, sfx: "pop"});
+    } else
+      propFly($("gem-btn-buy"), $("gem-board"), "👛");
+    beastSfx("grab");
     if(!partySendAct(gemHostAct, "buy", ui.selCard)) return;
     ui.selCard = null;
     ui.boardKey = "";
@@ -34674,7 +35171,13 @@ GAME_IMPL.gem = function(seed){
       return;
     }
     propPop($("gem-btn-reserve"));
-    propFly($("gem-btn-reserve"), $("gem-board"), "🗄️");
+    var resCardEl = $("gem-board").querySelector(".gem-card.sel");
+    if(resCardEl)
+      propFly(resCardEl, $("gem-btn-reserve"), "🂠",
+              {dur: 560, sfx: "pop"});
+    propFly($("gem-btn-reserve"),
+            $("gem-board").querySelector(".gem-mine") ||
+              $("gem-board"), "🪙", {delay: 320, dur: 560});
     if(!partySendAct(gemHostAct, "reserve",
                      {tier: ui.selCard.tier,
                       idx: ui.selCard.idx})) return;
@@ -34719,38 +35222,32 @@ GAME_IMPL.gem = function(seed){
       ui.selCard.src === "market" &&
       (state.myReserved || []).length < GEM.RESERVE_MAX);
     takeBtn.querySelector("small").textContent = ui.selTokens.length
-      ? (takeValid(state) ? "点篮子拿走 " : "篮子里 ") +
+      ? (takeValid(state) ? "点我拿走 " : "篮子里 ") +
         ui.selTokens.map(function(c){
           return GEM.COLORS[c].icon;
-        }).join("") + "（" + ui.selTokens.length + " 颗）"
-      : "点宝石装进篮子";
+        }).join("")
+      : "点宝石堆装进来";
     buyBtn.disabled = !canBuy;
     buyBtn.querySelector("small").textContent = card
-      ? (canBuy ? "点钱袋买" + GEM.COLORS[card.bonus].name +
-                  "卡 +" + card.prestige + "分"
-                : "宝石不够这张卡")
-      : "先点选一张卡";
+      ? (canBuy ? "买下 ★+" + card.prestige : "宝石不够")
+      : "先点一张卡";
     resBtn.disabled = !mine || !ui.selCard ||
       ui.selCard.src !== "market" ||
       (state.myReserved || []).length >= GEM.RESERVE_MAX;
     resBtn.querySelector("small").textContent =
       (state.myReserved || []).length >= GEM.RESERVE_MAX
         ? "架子满了 3/3"
-        : "架上 " + (state.myReserved || []).length +
-          "/3 · 扣卡送金币";
+        : "扣卡 +🪙 · " + (state.myReserved || []).length + "/3";
     if(state.over){
       statusEl.textContent = state.winnerId === myId
-        ? "🏆 你是彩宝工坊大亨！"
-        : "结算啦，工坊大亨诞生了！";
+        ? "🏆 工坊大亨！" : "🏁 结算啦";
     } else if(mine){
-      /* 目标分只在被桌面盖住的舞台 HUD 里，横屏桌游看不见；
-         状态行带上 ★进度/目标，新玩家知道要攒到多少。 */
-      statusEl.textContent = "轮到你：装宝石篮、掏钱袋买卡或上预留架（三选一，"
-        + Math.ceil(state.turnT) + " 秒）· ★" + me.prestige + "/" +
-        (state.target || GEM.TARGET);
+      statusEl.textContent = "▶ 你 · ★" + me.prestige + "/" +
+        (state.target || GEM.TARGET) + " · ⏰" +
+        Math.ceil(state.turnT) + "秒";
     } else {
-      statusEl.textContent = "等 " +
-        (turnPlayer ? turnPlayer.name : "") + " 行动… · ★" +
+      statusEl.textContent = "▶ " +
+        (turnPlayer ? turnPlayer.name : "") + " 行动 · ★" +
         me.prestige + "/" + (state.target || GEM.TARGET);
     }
   }
@@ -35778,11 +36275,27 @@ GAME_IMPL.quest = function(seed){
           "暗影，下次组队避开可疑的人"
         : "💡新手提示：任务成功，这队大概率干净，" +
           "下次可以继续用这队的人";
+    var noviceShort = !novice ? ""
+      : state.phase === "reveal" ? "🛡️ 成功3次 · 🌑 砸3次"
+      : state.phase === "propose" && state.leaderId === myId
+        ? "👆 点座位组队 → 🛶出发"
+      : state.phase === "propose" ? "👀 队长组队中"
+      : state.phase === "vote" ? "⚪同意 · ⚫反对"
+      : state.phase === "mission" && teamHasMe ? "🃏 扣一张任务牌"
+      : state.phase === "mission" ? "👀 等任务结果"
+      : state.phase === "assassin" &&
+        state.myRole === "assassin" ? "🗡️ 点座位猜星语者"
+      : state.phase === "assassin" ? "👀 刺客找星语者"
+      : state.phase === "voteReveal" ? "👀 看谁护着谁"
+      : state.phase === "result"
+        ? (state.failCount ? "💥 队里有暗影" : "✅ 这队干净")
+      : "💡 看座位行动";
     return '<div class="quest-role-card' + (evil ? " evil" : "") +
       '">你的身份：' + role.icon + " " + role.name +
       '<small>' + esc(note) + '</small>' +
-      (novice ? '<small class="quest-novice">' + esc(novice) +
-                '</small>' : "") +
+      (novice ? '<small class="quest-novice" title="' +
+                esc(novice.replace("💡新手提示：", "")) + '">' +
+                esc(noviceShort) + '</small>' : "") +
       '</div>';
   }
   function renderBoard(state){
@@ -38260,6 +38773,18 @@ function tableSyncScene(ui, state, tNow, dt){
   if(n > 4) dist *= 1.1;
   if(ui.kind === "athlete") dist *= 1.12;
    if(ui.tabletopOn) dist *= 0.88;
+  /* 有人出手时镜头轻推，焦点跟着行动处走 */
+  var tblSeq = state.lastAction ? state.lastAction.seq : 0;
+  if(tblSeq !== ui.camActSeq){
+    ui.camActSeq = tblSeq;
+    if(tblSeq) ui.camActAt = tNow;
+  }
+  var tblPush = (ui.camActAt && tNow - ui.camActAt < 1.3)
+    ? 0.93 : 1;
+  if(ui.camPush === undefined) ui.camPush = 1;
+  ui.camPush += (tblPush - ui.camPush) *
+    Math.min(1, dt * (ui.reducedMotion ? 30 : 3.2));
+  dist *= ui.camPush;
    ui.camera.position.set(0, 6.8 * (dist / 12.6) * (ui.tabletopOn ? 0.9 : 1), dist);
   ui.camera.lookAt(0, 1.1, 0);
   ui.renderer.render(ui.scene, ui.camera);
@@ -38336,31 +38861,70 @@ function tableAthleteBoard(state, me, ui){
   }, null);
   /* 结果只走一张小气泡（act-fx），桌边不再重复日志面板 */
   html += '<div class="tbl-mid">';
-  html += '<div class="tbl-felt">';
+  /* 选手以人物形象站在跑道上：大图标是身体，名字牌挂脚下，
+     能力只留图标+一句短话；点人物他跳进你的队伍 */
+  var ATH_SHORT = ["掷6→+3", "首掷+2", "垫底掷+2", "撞人推-2",
+    "近领先+2", "免疫陷阱", "掷1变4", "双数+1", "单数+2",
+    "星格2分", "双格再跳", "落后掷+3"];
+  html += '<div class="tbl-felt' +
+    (state.phase === "draft" || state.phase === "pick"
+      ? " ath-field" : "") + '">';
   if(state.phase === "draft"){
-    html += '<div class="tbl-grid tbl-grid-draft">' +
-      (state.pool || []).map(function(card){
+    var pool = state.pool || [];
+    /* 被选走的选手留空位，其他人站位不动，看得清谁被挑走了 */
+    var pickedN = 0;
+    (state.players || []).forEach(function(pl){
+      pickedN += (pl.teamCards || []).length;
+    });
+    var byUid = {};
+    pool.forEach(function(c){ byUid[c.uid] = c; });
+    var slots = [];
+    for(var su = 1; su <= pool.length + pickedN; su++)
+      slots.push(byUid[su] || null);
+    html += '<div class="ath-grid' +
+      (slots.length > 12 ? " ath-many" : "") + '">' +
+      slots.map(function(card, i){
+        if(!card)
+          return '<div class="ath-fig ath-empty" aria-hidden="true">' +
+            '<span class="ath-shadow"></span></div>';
         var a = ATHLETES[card.type];
-        return '<button type="button" class="table-card"' +
+        return '<button type="button" class="ath-fig' +
+          (mine ? " can-pick" : "") + '"' +
           ' data-tact="draft" data-uid="' + card.uid + '"' +
-          (mine ? "" : " disabled") + '><div class="tc-icon">' +
-          a.icon + '</div><div class="tc-name">' + a.name +
-          '</div><div class="tc-desc">' + a.desc + "</div></button>";
+          ' style="--d:' + (i % 6 * 0.22).toFixed(2) + 's"' +
+          ' aria-label="' + a.name + "，" + a.desc +
+          (mine ? "，点他加入队伍" : "，点他看能力") + '">' +
+          (ui.athTip === card.uid
+            ? '<span class="ath-tip">' + a.icon + " " + a.desc +
+              "</span>" : "") +
+          '<span class="ath-body">' + a.icon + "</span>" +
+          '<span class="ath-shadow"></span>' +
+          '<span class="ath-name">' + a.name + "</span>" +
+          '<span class="ath-abil">' + ATH_SHORT[card.type] +
+          "</span></button>";
       }).join("") + "</div>";
   } else if(state.phase === "pick"){
     var myTeam = me && me.teamCards ? me.teamCards : [];
-    html += '<div class="tbl-grid tbl-grid-pick">' + myTeam.map(
-      function(card){
+    html += '<div class="ath-grid ath-pick-grid">' + myTeam.map(
+      function(card, i){
         var a = ATHLETES[card.type];
         var picked = state.myPick === card.uid;
-        return '<button type="button" class="table-card' +
-          (picked ? " sel" : "") + '" data-tact="pickAthlete"' +
+        return '<button type="button" class="ath-fig can-pick' +
+          (card.used ? " used" : "") +
+          (picked ? " chosen" : "") + '" data-tact="pickAthlete"' +
           ' data-uid="' + card.uid + '"' +
-          (card.used || state.myPick ? " disabled" : "") +
-          '><div class="tc-icon">' + a.icon +
-          '</div><div class="tc-name">' + a.name + "</div>" +
-          '<div class="tc-desc">' + (card.used ? "已出场过" :
-            picked ? "✅ 已派上场" : a.desc) + "</div></button>";
+          ' style="--d:' + (i * 0.25).toFixed(2) + 's"' +
+          ' aria-label="' + a.name + "，" + a.desc +
+          (card.used ? "，已出场过" : picked ? "，已派上场"
+            : "，点他派上场") + '"' +
+          (card.used || state.myPick ? " disabled" : "") + ">" +
+          (picked ? '<span class="ath-badge">🏁</span>' : "") +
+          '<span class="ath-body">' + a.icon + "</span>" +
+          '<span class="ath-shadow"></span>' +
+          '<span class="ath-name">' + a.name + "</span>" +
+          '<span class="ath-abil">' + (card.used ? "已出场" :
+            picked ? "✅ 上场！" : ATH_SHORT[card.type]) +
+          "</span></button>";
       }).join("") + "</div>";
   } else {
     html += '<div class="race-lanes">' + (state.players || []).map(
@@ -38391,22 +38955,23 @@ function tableAthleteBoard(state, me, ui){
     function(c){ return ATHLETES[c.type].icon; }).join("") : "";
   html += '<div class="tbl-me" data-pid="' + esc(myId) +
     '"><span class="sm-fore">🏅 ' +
-    (me ? me.points || 0 : 0) + ' 分</span><small>我的队伍 ' +
-    (myTeamIcons || "待选") + " " +
+    (me ? me.points || 0 : 0) + ' 分</span>' +
+    '<span class="sm-team">' + (myTeamIcons || "❓❓❓") +
+    "</span><small>我的队伍 " +
     (me && me.teamCards ? me.teamCards.length : 0) + "/3</small></div>";
   if(state.phase === "draft"){
     html += '<div class="tbl-hint">' + (mine
-      ? "👆 点选手牌加入队伍（30秒）"
+      ? "👆 点选手，他跳进你的队伍"
       : "👀 " + esc(turnPl ? turnPl.name : "") +
-        " 选秀中…💡先看好想要的选手") +
+        " 选秀中 · 点选手看能力") +
       "</div>";
   } else if(state.phase === "pick"){
-    html += '<div class="tbl-hint">🏁 第 ' + state.round +
-      " 场比赛：" + (state.myPick
-        ? "✅ 已派上场，等其他人…"
-        : "点选手牌派上场（35秒）💡强将留第3场") +
-      "（已派 " + (state.picksDone || 0) + "/" +
-      (state.players || []).length + " 人）</div>";
+    html += '<div class="tbl-hint">🏁 第 ' + state.round + " 场 · " +
+      (state.myPick
+        ? "✅ 已派上场 " + (state.picksDone || 0) + "/" +
+          (state.players || []).length
+        : "👆 点选手派上场") +
+      "</div>";
   } else if(state.phase === "race"){
     html += '<button type="button" class="beast-btn prop-btn prop-die' +
       (mine ? " prop-ready" : "") + '"' +
@@ -38416,8 +38981,8 @@ function tableAthleteBoard(state, me, ui){
         "等 " + esc(turnPl ? turnPl.name : "") + " 掷骰") +
       "</small></span></button>" +
       '<div class="tbl-hint">' + (mine
-        ? "💡点🎲前进 · ⭐+1 · 🍌滑倒 · ➡️飞跃"
-        : "👀 等他掷完轮到你") +
+        ? "🎲 点大骰子前进！"
+        : "👀 " + esc(turnPl ? turnPl.name : "") + " 掷骰中") +
       "</div>";
   } else if(state.over){
     html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
@@ -38901,7 +39466,7 @@ function tableRenderBoard(ui, state){
               p.teamCards, p.runnerType, p.gold, p.silver, p.kills];
     }),
     ui.guessMode, ui.selCardUid, ui.selTargetId,
-    ui.showRole, state.lastAction
+    ui.showRole, state.lastAction, ui.athTip
   ]);
   if(key === ui.boardKey) return;
   ui.boardKey = key;
@@ -38911,12 +39476,61 @@ function tableRenderBoard(ui, state){
   else if(ui.kind === "vegas") html = tableVegasBoard(state, me, ui);
   else if(ui.kind === "stuck") html = tableStuckBoard(state, me, ui);
   else html = tableKingdomsBoard(state, me, ui);
+  /* 选秀：重渲染前记住每个选手站的位置，被选走的那个
+     跑向选他的人的座位（AI/真人/自己同一套） */
+  var oldFigs = {};
+  if(ui.kind === "athlete"){
+    Array.prototype.forEach.call(
+      ui.boardEl.querySelectorAll('[data-tact="draft"]'),
+      function(el){
+        var body = el.querySelector(".ath-body");
+        oldFigs[el.dataset.uid] = {
+          rect: el.getBoundingClientRect(),
+          icon: body ? body.textContent : "🏅"};
+      });
+  }
   /* 自由发言输入框跨重渲染保住草稿与焦点，不打断打字 */
   var oldInput = ui.boardEl.querySelector("#stuck-free-input");
   var hadFocus = oldInput && document.activeElement === oldInput;
   if(oldInput) ui.freeDraft = oldInput.value;
   ui.boardEl.innerHTML = html;
   seatActReapply();
+  if(ui.kind === "athlete" && state.lastAction &&
+     state.lastAction.seq !== ui.athActSeq){
+    var la = state.lastAction;
+    var firstAth = ui.athActSeq === undefined;
+    ui.athActSeq = la.seq;
+    if(!firstAth && la.kind === "draft"){
+      var goneUid = null;
+      Object.keys(oldFigs).forEach(function(uid){
+        if(!(state.pool || []).some(function(c){
+              return String(c.uid) === uid; }))
+          goneUid = uid;
+      });
+      var seatEl = la.pid === myId
+        ? ui.boardEl.querySelector(".tbl-me")
+        : ui.boardEl.querySelector(
+            '.tbl-seat[data-pid="' + la.pid + '"]');
+      if(goneUid && oldFigs[goneUid] && seatEl)
+        flyGhost(oldFigs[goneUid].rect, seatEl,
+                 oldFigs[goneUid].icon,
+                 {big: true, dur: 720, sfx: "pop"});
+    } else if(!firstAth && la.kind === "roll"){
+      var lanes = ui.boardEl.querySelectorAll(".race-lane");
+      var laneIdx = -1;
+      (state.players || []).forEach(function(pl, i){
+        if(pl.id === la.pid) laneIdx = i;
+      });
+      var runnerEl = laneIdx >= 0 && lanes[laneIdx]
+        ? lanes[laneIdx].querySelector(".rl-runner") : null;
+      var fromEl = la.pid === myId
+        ? ui.boardEl.querySelector(".tbl-me")
+        : ui.boardEl.querySelector(
+            '.tbl-seat[data-pid="' + la.pid + '"]');
+      if(runnerEl && fromEl)
+        propFly(fromEl, runnerEl, "🎲", {dur: 560});
+    }
+  }
   if(hadFocus){
     var newInput = ui.boardEl.querySelector("#stuck-free-input");
     if(newInput){
@@ -39032,6 +39646,18 @@ function makeTableGame(kind){
                                  : null;
       if(!el || el.disabled) return;
       var act = el.dataset.tact;
+      /* 选秀没轮到我：点选手他跳一下报能力，不发判定 */
+      if(act === "draft" && kind === "athlete" &&
+         (!ui.lastState || ui.lastState.turnId !== myId ||
+          ui.lastState.phase !== "draft")){
+        var tipUid = Number(el.dataset.uid);
+        ui.athTip = ui.athTip === tipUid ? null : tipUid;
+        el.classList.add("picked");
+        beastSfx("pop"); buzz(20);
+        ui.boardKey = "";
+        if(ui.lastState) tableRenderBoard(ui, ui.lastState);
+        return;
+      }
       /* 出手即锁定该道具，避免画面刷新前连点重复排队；
          暂停时不锁，否则恢复后按钮还是死的 */
       if(gamePaused && ["draft","pickAthlete","roll","place",
@@ -39054,7 +39680,15 @@ function makeTableGame(kind){
       if(act === "answerFree")
         flyLabel = el.dataset.choice === "yes" ? "✅" : "❌";
       if(act === "candidate" && ui.guessMode) flyLabel = "🎯";
-      if(flyLabel)
+      if(act === "draft" || act === "pickAthlete"){
+        /* 选手本人跳起来，跑向我的队伍区/起跑线 */
+        el.classList.add("picked");
+        var figBody = el.querySelector(".ath-body");
+        propFly(el, ui.boardEl.querySelector(".tbl-me") || el,
+                figBody ? figBody.textContent : "🏅",
+                {big: true, dur: 680});
+        beastSfx("throw");
+      } else if(flyLabel)
         propFly(el, ui.boardEl.querySelector(".tbl-felt") || el,
                 flyLabel);
       if(act === "draft") tableSend("draft", {uid: Number(el.dataset.uid)});
