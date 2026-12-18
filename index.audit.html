@@ -9238,6 +9238,36 @@ body.tbl-lite #table-shell .ath-runner.turn .ath-run-ring{
   .hor-jumpscare.go svg{animation:none}
   .hor-interact{animation:none}
 }
+/* 竖屏：HUD 左上 / 小地图右上 / 任务在 HUD 下且不进小地图列 /
+   横幅挪到底部中央——四者互不重叠；舞台吃掉标题与排名的高度 */
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #screen-game .panel:has(>.hor-stage),
+  body.in-game #screen-game .panel:has(.hor-stage){padding:8px}
+  body.in-game #screen-game .panel:has(.hor-stage) .game-head,
+  body.in-game #screen-game .panel:has(.hor-stage) .timer-bar,
+  body.in-game #screen-game .panel:has(.hor-stage) .score-line,
+  body.in-game #screen-game .panel:has(.hor-stage) .standings{display:none}
+  body.in-game #game-area:has(.hor-stage){margin-top:0}
+  .beast-stage.hor-stage .hor-hud{top:8px;left:8px;font-size:12.5px;
+    padding:4px 9px;max-width:calc(100% - 122px);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .beast-stage.hor-stage canvas.hor-map{top:8px;right:8px;
+    width:98px;height:98px}
+  .beast-stage.hor-stage .hor-task{top:42px;left:8px;
+    max-width:calc(100% - 122px);font-size:11.5px;line-height:1.35;
+    padding:5px 9px;border-width:2.5px;border-radius:13px}
+  .beast-stage.hor-stage .hor-banner{top:auto;bottom:132px;left:50%;
+    transform:translateX(-50%);width:max-content;max-width:92%;
+    font-size:12.5px;
+    padding:6px 12px;white-space:normal;text-align:center}
+  .beast-stage.hor-stage .hor-channel{bottom:178px}
+  .beast-stage.hor-stage .hor-actions{right:8px;bottom:10px;gap:6px}
+  .beast-stage.hor-stage .hor-btn{width:52px;height:52px;font-size:18px}
+  .beast-stage.hor-stage .hor-interact{min-width:104px;height:62px;
+    font-size:16px}
+  body.in-game #game-area:has(.hor-stage) .beast-status{
+    font-size:13px;margin-top:5px}
+}
 
 </style>
 
@@ -9456,8 +9486,8 @@ var GAMES = [
    desc:"⚔️ 三国萌将杀 · 2-6 人三国杀类身份卡牌：主公亮明身份，忠臣、反贼、内奸藏在暗处，每人还有一名带技能的萌将。回合摸 2 张牌，出斩攻击距离内的人（对方可出闪躲开），吃桃回血，用拆桥弃掉对手手牌、锦囊摸牌、烈酒让下一斩伤害翻倍，还能装备长枪和木甲。主公与忠臣要消灭反贼和内奸，反贼只要击杀主公，内奸必须先清场再单挑主公。手牌只有你自己看得见，身份靠出牌来猜！"},
   {id:"slap",     name:"甩巴掌对决", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
    desc:"👋 脸部特写快打：全程约 60 秒轮流攻守（2 人每场 25 秒交换攻防、3 人 16 秒、4 人 12 秒，人人当一次攻击方和防守方）！巴掌间隔 2.5 秒起、越打越快到 1.5 秒，出手速度也跟着加快；每第 3 巴掌是⚡加速巴掌，打中或完美躲开 +3 分。假动作冷却短，骗出躲闪后能立刻接真巴掌；连中或连躲 3 次起额外 +1 连击分。防守往反方向躲：完美 +2、擦边 +1，还能格挡反击 +1 并让攻击方手麻。越到最后越刺激！"},
-  {id:"horror", isNew:true, name:"逃离老宅", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#c22e3e", dur:372000, play:360000, durText:"约 6 分钟", unit:"颗星",
-   desc:"🏚️ 逃离老宅 · 2-6 人第一视角恐怖迷宫个人战（Dark Deception 式）：一层大迷宫走廊 + 右上角小地图，不分楼层不迷路。每人收集相同数量的 8 颗星星（自己的星星散布全图，小地图金点可见，踩到就拿），集齐后你的大门生成在离最后一颗星最远的外墙处——每人大门位置不同、只有本人能开，看小地图绿门冲过去，先逃出获胜！破损玩偶熊在迷宫巡逻听声辨位，平时不在小地图显示：它抓到人后全员小地图短暂显示它的位置，捡到📡雷达/👁️眼球也能让它在你的小地图现形一段时间。左摇杆走、右边拖动看、手电照路；跑步出声会引来它，蹲下关手电更隐蔽，躲进柜子保命。被抓贴脸尖叫跳吓、回出生点（星星保留）。6 分钟天亮还没逃出就被困住！"}
+  {id:"horror", isNew:true, name:"逃离老宅", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#c22e3e", dur:612000, play:600000, durText:"约 10 分钟", unit:"颗星",
+   desc:"🏚️ 逃离老宅 · 2-6 人第一视角恐怖迷宫个人战（Dark Deception 式）：一层超大迷宫走廊 + 右上角小地图，不分楼层不迷路。每人收集相同数量的 20 颗星星（自己的星星散布全图，小地图金点可见，踩到就拿），集齐后你的大门生成在离最后一颗星最远的外墙处——每人大门位置不同、只有本人能开，看小地图绿门冲过去，先逃出获胜！破损玩偶熊在迷宫巡逻听声辨位，还会优先追星星最多的人；鬼难度房主开局在大厅选（简单/普通/恐怖，影响它的速度、感知和抓捕）。它平时不在小地图显示：抓到人后全员短暂看见它，捡📡雷达/👁️眼球也能让它限时现形（显示剩余秒，到期消失）。左摇杆走、右边拖动看、手电照路；跑步出声会引来它，蹲下关手电更隐蔽，躲进柜子保命。被抓贴脸尖叫跳吓、回出生点（星星保留）。10 分钟天亮还没逃出就被困住！"}
 ];
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
 var GAME_ICONS = {beast:"🏰", hide:"🕵️", race:"🏁", turf:"🚩", liar:"🎭",
@@ -9518,9 +9548,9 @@ var GAME_GUIDE = {
     ["⚔️🛡️","出斩攻击，出闪躲开"],["🍑❤️","吃桃回血"],["👑🎭","身份藏着，靠出牌猜"]]},
   slap:{goal:"打中 / 躲开巴掌得分", steps:[
     ["👋👀","看巴掌从哪边来"],["🏃💨","往反方向躲"],["🛡️👊","格挡反击，假动作别上当"]]},
-  horror:{goal:"集齐 8 颗星，开自己的大门逃出老宅", steps:[
-    ["⭐🗺️","看小地图金点，集齐自己的 8 颗星"],
-    ["🧸💓","熊不在地图上，心跳越强它越近"],
+  horror:{goal:"集齐 20 颗星，开自己的大门逃出老宅", steps:[
+    ["⭐🗺️","看小地图金点，集齐自己的 20 颗星"],
+    ["🧸💓","熊优先追星星最多的人，心跳越强它越近"],
     ["🚪🏃","大门在最远处，看绿门冲过去逃出"]]}
 };
 function guideHTML(g){
@@ -9655,6 +9685,7 @@ function sanitizeRoom(r){
           queue:Array.isArray(r.queue) ? r.queue.filter(function(q){return modes.indexOf(q)>0;}).slice(0,GAMES.length) : [],
           qIndex:Math.max(0,Math.min(GAMES.length-1,num(r.qIndex))),
           aiLevel:["easy","normal","hard"].indexOf(r.aiLevel)>=0 ? r.aiLevel : "normal",
+          horDiff:["easy","normal","terror"].indexOf(r.horDiff)>=0 ? r.horDiff : "normal",
           matchLen:["short","std","full"].indexOf(r.matchLen)>=0 ? r.matchLen : "std",
           catchStarId:r.catchStarId ? String(r.catchStarId).slice(0,64) : null,
           players:sanitizePlayers(r.players)};
@@ -10473,6 +10504,24 @@ zooHomeDress();
    lobby/standings/results and fight on the host sim like solo bots.
    Room cap stays 4 including AI. */
 var AI_LEVELS = [{id:"easy",label:"简单"},{id:"normal",label:"普通"},{id:"hard",label:"困难"}];
+/* 逃离老宅鬼难度（房主开局在大厅选，同步给全员）：
+   影响鬼的速度 / 视野听力感知 / 抓捕半径与搜寻耐心 */
+var HOR_DIFFS = {
+  easy:  {label:"简单", patrol:1.9,  invest:2.5,  chase:3.0,
+          sight:0.72, hear:0.65, fov:0.55, grab:0.8,  lose:2.2, search:4},
+  normal:{label:"普通", patrol:2.4,  invest:3.05, chase:3.55,
+          sight:1,    hear:1,    fov:0.42, grab:0.95, lose:3,   search:6},
+  terror:{label:"恐怖", patrol:2.85, invest:3.55, chase:4.1,
+          sight:1.35, hear:1.45, fov:0.3,  grab:1.12, lose:4.5, search:9}
+};
+function horDiffId(){ return (room && HOR_DIFFS[room.horDiff])
+  ? room.horDiff : "normal"; }
+function horDiffLabel(){ return HOR_DIFFS[horDiffId()].label; }
+function setHorDiff(id){
+  if(!isHost || !room || !HOR_DIFFS[id]) return;
+  room.horDiff = id;
+  renderLobby(); broadcastState();
+}
 function aiLevelLabel(){
   var lv = room && room.aiLevel;
   return lv === "easy" ? "简单" : (lv === "hard" ? "困难" : "普通");
@@ -10515,9 +10564,16 @@ function renderAiBox(){
     return '<button type="button" class="seg-btn'+((room.aiLevel||"normal")===l.id?" selected":"")+'" data-ai-level="'+l.id+'"'
       + (isHost ? "" : " disabled") + '>' + l.label + '</button>';
   }).join("");
+  var horBtns = ["easy","normal","terror"].map(function(id){
+    return '<button type="button" class="seg-btn'+(horDiffId()===id?" selected":"")+'" data-hor-diff="'+id+'"'
+      + (isHost ? "" : " disabled") + '>' + HOR_DIFFS[id].label + '</button>';
+  }).join("");
   box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（全部 ' + GAMES.length + ' 关都能补）</h3>'
     + '<div class="ai-row"><span class="ai-label">AI 数量</span><span class="seg">' + countBtns + '</span></div>'
     + '<div class="ai-row"><span class="ai-label">AI 难度</span><span class="seg">' + lvBtns + '</span></div>'
+    + '<div class="ai-row"><span class="ai-label">🧸 鬼难度</span><span class="seg">' + horBtns + '</span></div>'
+    + '<p class="ai-note">🧸 鬼难度只影响《逃离老宅》：简单鬼慢、感知弱；恐怖鬼快、耳聪目明、抓得更准，还会优先追星星最多的人。'
+    + (isHost ? "开局前选好，全员同步。" : "房主已选：" + horDiffLabel() + "。") + '</p>'
     + '<p class="ai-note">' + (isHost
         ? "AI 会和真人同台竞技（选大冒险时也会参加其他关卡），但有 2 名以上真人时 AI 只是陪练：成绩展示、不占名次分，真人之间单独排名（单人练习时 AI 正常排名）。房间最多 6 人含 AI，朋友要进来先把 AI 减下来。"
         : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台玩全部 " + GAMES.length + " 关。")
@@ -10528,6 +10584,9 @@ function renderAiBox(){
     });
     Array.prototype.forEach.call(box.querySelectorAll("[data-ai-level]"), function(el){
       el.addEventListener("click", function(){ setAiLevel(el.dataset.aiLevel); });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-hor-diff]"), function(el){
+      el.addEventListener("click", function(){ setHorDiff(el.dataset.horDiff); });
     });
   }
 }
@@ -11224,7 +11283,7 @@ function createRoom(attempt, keepCode){
       if(settled) return;
       settled = true; clearTimeout(openTimer); setBusy(false); homeErr("");
       isHost = true; solo = false; myId = id;
-      room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal",
+      room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal",
         players:[{id:id, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
       enterRoomUI();
       startRelayHost(code, false);
@@ -11250,7 +11309,7 @@ function createRelayRoom(){
   var code = makeCode();
   setBusy(false); homeErr("");
   isHost = true; solo = false; myId = "host-" + code.toLowerCase();
-  room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal",
+  room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal",
     players:[{id:myId, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
   enterRoomUI();
   startRelayHost(code, true);
@@ -11851,7 +11910,7 @@ function leaveRoom(silent){
 function soloRoom(){
   readName(); homeErr("");
   isHost = true; solo = true; myId = "me";
-  room = {code:"SOLO", mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"easy",
+  room = {code:"SOLO", mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"easy", horDiff:"normal",
     players:[{id:"me", name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
   BOT_NAMES.slice(0,3).forEach(function(n,i){
     room.players.push({id:"bot"+i, name:n, color:COLORS[i+1], score:0, host:false, bot:true});
@@ -15235,7 +15294,7 @@ var GAME_TIPS = {
   stuck:"🤔 选问题牌或自己发言提问，点桌牌扣下排除项！",
   kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血！",
   slap:"👋 看准出手方向反向躲，格挡能反击，假动作别上当！",
-  horror:"⭐ 看小地图集齐 8 颗星，大门在最远处；熊平时不在地图上，别跑出声！"
+  horror:"⭐ 看小地图集齐 20 颗星，大门在最远处；熊优先追星星最多的人，别跑出声！"
 };
 var lastRankChip = "";
 var seenGuides = {}, cdHold = false;
@@ -46358,13 +46417,32 @@ GAME_IMPL.kingdoms = makeTableGame("kingdoms");
    性能：低多边形 + 雾 + 手电光圈 + 分块剔除，无阴影贴图。
    ================================================================ */
 var HOR = {
-  TIME: 360, STARS: 8, N: 9, CELL: 4.2,
+  TIME: 600, STARS: 20, N: 13, CELL: 4.2,
   WALK: 3.3, RUN: 5.0, CROUCH: 1.8,
   GHOST_PATROL: 2.4, GHOST_INVEST: 3.05, GHOST_CHASE: 3.55,
   R: 0.34, EYE: 1.62, EYE_CROUCH: 1.05
 };
 var horSim = null, horView = null, horUI = null;
 var horMazeCache = {seed: null, maze: null};
+/* spawn cells scale with the map: bottom-mid, bottom corners,
+   top-mid (ghost), top corners */
+function horSpawnCells(){
+  var N = HOR.N, mid = Math.floor(N / 2);
+  return [(N - 1) * N + mid, (N - 1) * N, N * N - 1,
+          mid, 0, N - 1];
+}
+function horDiffOf(sim){
+  return HOR_DIFFS[(sim && sim.diff) || "normal"] || HOR_DIFFS.normal;
+}
+/* current star leader (ghost prioritises hunting them) */
+function horLeader(sim){
+  var best = null;
+  sim.players.forEach(function(pl){
+    if(pl.gone || pl.escaped || pl.stars <= 0) return;
+    if(!best || pl.stars > best.stars) best = pl;
+  });
+  return best;
+}
 
 /* ---------- maze generation (deterministic from seed) ---------- */
 function horCellCenter(idx){
@@ -46386,8 +46464,9 @@ function horGenMaze(seed){
   for(k = 0; k < N * N; k++) open.push({});
   function link(a, b){ open[a][b] = 1; open[b][a] = 1; }
   /* recursive backtracker */
-  var seen = {}, stack = [40];
-  seen[40] = 1;
+  var center = Math.floor(N * N / 2);
+  var seen = {}, stack = [center];
+  seen[center] = 1;
   while(stack.length){
     var cur = stack[stack.length - 1];
     var ci = cur % N, cj = Math.floor(cur / N), opts = [];
@@ -46440,10 +46519,12 @@ function horGenMaze(seed){
     var tmp = cellOrder[k]; cellOrder[k] = cellOrder[sw];
     cellOrder[sw] = tmp;
   }
-  var spawnCells = {76:1, 72:1, 80:1, 4:1, 0:1, 8:1, 40:1};
+  var spawnCells = {};
+  horSpawnCells().concat([center]).forEach(function(c){
+    spawnCells[c] = 1; });
   var placed = 0;
   cellOrder.forEach(function(cell){
-    if(placed >= 30 || spawnCells[cell]) return;
+    if(placed >= 54 || spawnCells[cell]) return;
     if(rng() < 0.45) return;
     var cc = horCellCenter(cell);
     /* pick a side with a wall so the prop hugs it, corridor stays wide */
@@ -46504,6 +46585,31 @@ function horGenMaze(seed){
               boxGrid:boxGrid};
   horMazeCache = {seed:seed, maze:maze};
   return maze;
+}
+/* 出生朝向：选直通最远的开放走廊方向（同长时朝向地图中心），
+   不正对墙、也不对着一格就拐弯的死墙 */
+function horSpawnYaw(maze, cell){
+  var c = horCellCenter(cell), bestYaw = Math.PI, bestScore = -1;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var cur = cell, run = 0;
+    while(true){
+      var ci = cur % HOR.N, cj = Math.floor(cur / HOR.N);
+      var ni = ci + d[0], nj = cj + d[1];
+      if(ni < 0 || nj < 0 || ni >= HOR.N || nj >= HOR.N) break;
+      var nb = nj * HOR.N + ni;
+      if(!maze.open[cur][nb]) break;
+      run++; cur = nb;
+    }
+    if(!run) return;
+    var toCenter = -(c.x * d[0] + c.z * d[1]) /
+      (Math.hypot(c.x, c.z) || 1);
+    var score = run * 10 + toCenter;
+    if(score > bestScore){
+      bestScore = score;
+      bestYaw = Math.atan2(d[0], d[1]);
+    }
+  });
+  return bestYaw;
 }
 function horCellDist(maze, from){
   var dist = {}, queue = [from];
@@ -46675,22 +46781,20 @@ function horFinalValues(){
 function horInitSim(seed){
   var maze = horGenMaze(seed);
   var rng = mulberry32((seed || 1) ^ 0x77c3d);
-  var spawnCells = [76, 72, 80, 4, 0, 8];
+  var spawnCells = horSpawnCells();
   var aiLv = (room && room.aiLevel) || "normal";
+  var diff = (typeof horDiffId === "function") ? horDiffId() : "normal";
   var players = room.players.map(function(p, idx){
     var pl = partyPlayerBase(p, idx, rng);
     var sc = horCellCenter(spawnCells[idx % spawnCells.length]);
-    pl.x = sc.x; pl.z = sc.z; pl.y = 0;
-    /* face into the maze through an open side, not at a wall */
-    pl.yaw = Math.PI;
-    var openNb = Object.keys(maze.open[spawnCells[idx % spawnCells.length]])
-      .map(Number).sort(function(a, b){ return a - b; });
-    if(openNb.length){
-      var nc = horCellCenter(openNb[0]);
-      pl.yaw = Math.atan2(nc.x - sc.x, nc.z - sc.z);
-    }
-    pl.spawn = {x:sc.x, z:sc.z, cell:spawnCells[idx % spawnCells.length]};
-    pl.stars = 0; pl.door = null; pl.revealT = 0;
+    /* face down the longest open corridor, stepped back a little
+       so the opening reads as a corridor, not a wall */
+    pl.yaw = horSpawnYaw(maze, spawnCells[idx % spawnCells.length]);
+    pl.x = sc.x - Math.sin(pl.yaw) * 0.85;
+    pl.z = sc.z - Math.cos(pl.yaw) * 0.85; pl.y = 0;
+    pl.spawn = {x:pl.x, z:pl.z, yaw:pl.yaw,
+                cell:spawnCells[idx % spawnCells.length]};
+    pl.stars = 0; pl.door = null; pl.revealT = 0; pl.revealKind = "";
     pl.caught = 0; pl.escaped = false; pl.escapeT = 0;
     pl.hidden = false; pl.hideSpot = null; pl.crouch = false;
     pl.torch = true; pl.run = false; pl.moving = 0;
@@ -46699,7 +46803,13 @@ function horInitSim(seed){
     pl.input = {mx:0, mz:0, yaw:pl.yaw, run:0, crouch:0, torch:1};
     pl.aiPath = null; pl.aiTargetKey = ""; pl.aiWait = 0.6 + rng();
     pl.aiFleeT = 0; pl.aiHideT = 0; pl.aiHideCd = 0;
-    pl.aiSkill = aiLv === "easy" ? 0.8 : (aiLv === "hard" ? 1.04 : 0.92);
+    /* pace: AI used to beeline at near-run speed and finish in ~1min.
+       Slower legs + pauses + not-always-nearest stars put a normal
+       AI at ~2min to collect, ~2.5-3min to escape (6min cap stays).
+       Fleeing still sprints (see horStepAi), so it can shake the bear. */
+    pl.aiSkill = aiLv === "easy" ? 0.64 : (aiLv === "hard" ? 0.9 : 0.78);
+    pl.aiPauseT = 1.6 + rng() * 2.2;   /* hesitates at spawn */
+    pl.aiLastStars = 0; pl.aiPickFor = -1; pl.aiPickIdx = 0;
     /* own stars: spread over the maze, away from spawn */
     var dist = horCellDist(maze, pl.spawn.cell);
     var cands = [];
@@ -46731,20 +46841,22 @@ function horInitSim(seed){
     return pl;
   });
   var items = [];
-  ["radar","radar","radar","eye","eye"].forEach(function(kind, i){
+  ["radar","radar","radar","radar","eye","eye","eye"]
+  .forEach(function(kind, i){
     var cell = 0, guard = 0;
     do{ cell = Math.floor(rng() * HOR.N * HOR.N); guard++; }
-    while(guard < 40 && horCellDist(maze, 76)[cell] < 3);
+    while(guard < 40 && horCellDist(maze, spawnCells[0])[cell] < 3);
     var c = horCellCenter(cell);
     items.push({id:i, kind:kind, cell:cell, x:c.x, z:c.z,
-                state:"world", respawnT:0});
+                state:"world", respawnT:0, ttl:75 + rng() * 45});
   });
-  var gc = horCellCenter(4);
+  var gc = horCellCenter(spawnCells[3]);
   var sim = {
     t:0, rng:rng, maze:maze, players:players, items:items, doors:[],
+    diff:diff,
     ghost:{x:gc.x, z:gc.z, y:0, yaw:0, state:"patrol",
            path:null, target:null, loseT:0, searchT:0,
-           waitT:2, speed:HOR.GHOST_PATROL, jaw:0, walk:0},
+           waitT:2, speed:HOR_DIFFS[diff].patrol, jaw:0, walk:0},
     events:[], eventSeq:0, revealAllT:0,
     over:false, overT:0, ended:false, winnerId:null,
     escapeCount:0, lightningT:14 + rng() * 16, onEvent:null
@@ -46761,8 +46873,14 @@ function horNoise(sim, pl, radius){
   var g = sim.ghost;
   if(g.state === "chase" && g.target === pl.id) return;
   var dist = Math.hypot(pl.x - g.x, pl.z - g.z);
-  if(dist < radius){
+  if(dist < radius * horDiffOf(sim).hear){
+    /* already sniffing around the star leader: a lesser player's
+       noise doesn't pull it away */
+    var leader = horLeader(sim);
+    if(g.state === "investigate" && leader &&
+       g.investPid === leader.id && pl.id !== leader.id) return;
     g.state = "investigate";
+    g.investPid = pl.id;
     g.invest = {x:pl.x, z:pl.z, cell:horCellAt(pl.x, pl.z)};
     g.path = null;
   }
@@ -46851,9 +46969,9 @@ function horFinishChannel(sim, pl){
   if(!sim.winnerId) sim.winnerId = pl.id;
   horEmit(sim, "escape", pl.x, 1.8, pl.z,
     "🏃 " + pl.name + " 逃出老宅了！" +
-    (sim.escapeCount === 1 ? "其他人最后 8 秒冲刺！" : ""),
+    (sim.escapeCount === 1 ? "其他人最后 20 秒冲刺！" : ""),
     "#2ed573", pl.id, false);
-  if(!sim.over){ sim.over = true; sim.overT = 8; }
+  if(!sim.over){ sim.over = true; sim.overT = 20; }
 }
 function horGenDoor(sim, pl, lastStarCell){
   var dist = horCellDist(sim.maze, lastStarCell);
@@ -46891,13 +47009,16 @@ function horCollect(sim, pl){
   sim.items.forEach(function(it){
     if(it.state !== "world") return;
     if(Math.hypot(pl.x - it.x, pl.z - it.z) > 1.15) return;
-    it.state = "gone"; it.respawnT = 20;
-    var dur = it.kind === "eye" ? 30 : 15;
+    it.state = "gone"; it.respawnT = 25;
+    /* timed effect: radar 12s / eye 20s, then it expires and the
+       bear vanishes from the minimap (remaining secs in HUD) */
+    var dur = it.kind === "eye" ? 20 : 12;
+    if(dur >= pl.revealT) pl.revealKind = it.kind;
     pl.revealT = Math.max(pl.revealT, dur);
     horEmit(sim, "item", it.x, 1.3, it.z,
       it.kind === "eye"
-        ? "👁️ 捡到眼球！小地图显示破玩偶熊 " + dur + " 秒"
-        : "📡 捡到雷达！小地图显示破玩偶熊 " + dur + " 秒",
+        ? "👁️ 捡到眼球！破玩偶熊现形 " + dur + " 秒，到期消失"
+        : "📡 捡到雷达！破玩偶熊现形 " + dur + " 秒，到期消失",
       "#4dd8ff", pl.id, true);
   });
 }
@@ -46911,6 +47032,10 @@ function horCatch(sim, pl){
     "😱 " + pl.name + " 被破玩偶熊抓住了！小地图短暂显示它的位置",
     "#ff4757", pl.id, false);
   pl.x = pl.spawn.x; pl.z = pl.spawn.z; pl.y = 0;
+  if(typeof pl.spawn.yaw === "number"){
+    pl.yaw = pl.spawn.yaw; pl.input.yaw = pl.spawn.yaw;
+  }
+  pl.aiPath = null; pl.aiTargetKey = ""; pl.aiPickFor = -1;
   pl.invulnT = 5; pl.stamina = 100;
   /* ghost retreats to a far corner */
   var dist = horCellDist(sim.maze, pl.spawn.cell);
@@ -46918,7 +47043,8 @@ function horCatch(sim, pl){
   for(var cell = 0; cell < HOR.N * HOR.N; cell++)
     if(dist[cell] >= 12) far.push(cell);
   var fc = horCellCenter(far.length
-    ? far[Math.floor(sim.rng() * far.length)] : 4);
+    ? far[Math.floor(sim.rng() * far.length)]
+    : horSpawnCells()[3]);
   g.x = fc.x; g.z = fc.z; g.state = "patrol";
   g.path = null; g.target = null; g.waitT = 2.5;
 }
@@ -46930,7 +47056,16 @@ function horMoveEnt(sim, ent, vx, vz, dt){
 function horStepPlayer(sim, pl, dt){
   if(pl.gone || pl.escaped){ pl.moving = 0; return; }
   pl.invulnT = Math.max(0, pl.invulnT - dt);
-  pl.revealT = Math.max(0, pl.revealT - dt);
+  if(pl.revealT > 0){
+    pl.revealT = Math.max(0, pl.revealT - dt);
+    if(pl.revealT <= 0 && pl.revealKind && sim.revealAllT <= 0){
+      horEmit(sim, "itemExpire", pl.x, 1.6, pl.z,
+        (pl.revealKind === "eye" ? "👁️ 眼球" : "📡 雷达") +
+        "到期了，破玩偶熊从小地图消失",
+        "#9ad1ff", pl.id, true);
+      pl.revealKind = "";
+    }
+  }
   while(pl.acts.length){ pl.acts.shift(); horDoInteract(sim, pl); }
   var inp = pl.input;
   pl.crouch = !!inp.crouch && !pl.hidden;
@@ -46975,13 +47110,28 @@ function horAiTarget(sim, pl){
                       key:"door", door:true};
   var myCell = horCellAt(pl.x, pl.z);
   var dist = horCellDist(sim.maze, myCell);
-  var best = null, bd = 1e9;
+  var cands = [];
   pl.starList.forEach(function(st){
     if(st.taken) return;
     var d = (dist[st.cell] === undefined ? 99 : dist[st.cell]) +
       Math.hypot(pl.x - st.x, pl.z - st.z) * 0.05;
-    if(d < bd){ bd = d; best = st; }
+    cands.push({st:st, d:d});
   });
+  cands.sort(function(a, b){ return a.d - b.d; });
+  /* humans don't always pick the nearest star: per star-count the AI
+     commits to one specific star (1st/2nd/3rd nearest at pick time)
+     until it grabs it, so routes wander without flip-flopping */
+  var best = null;
+  if(pl.aiPickFor === pl.stars && pl.aiPickCell !== undefined)
+    cands.forEach(function(c){
+      if(c.st.cell === pl.aiPickCell) best = c.st; });
+  if(!best && cands.length){
+    pl.aiPickFor = pl.stars;
+    var roll = sim.rng();
+    var idx = roll < 0.62 ? 0 : (roll < 0.88 ? 1 : 2);
+    best = cands[Math.min(idx, cands.length - 1)].st;
+    pl.aiPickCell = best.cell;
+  }
   if(best) return {x:best.x, z:best.z, cell:best.cell,
                    key:"star" + best.cell + "_" + pl.stars};
   return null;
@@ -47015,6 +47165,21 @@ function horStepAi(sim, pl, dt){
     horStepPlayer(sim, pl, dt);
     return;
   }
+  /* pause to look around after grabbing a star (and at spawn);
+     never while the bear is close or hunting this AI */
+  if(pl.stars > (pl.aiLastStars || 0)){
+    pl.aiLastStars = pl.stars;
+    if(pl.stars < HOR.STARS)
+      pl.aiPauseT = (1.4 + sim.rng() * 1.7) * (0.78 / pl.aiSkill);
+  }
+  if(pl.aiPauseT > 0 && !chased && gDist > 7.5 && !pl.door){
+    pl.aiPauseT -= dt;
+    pl.input.mx = 0; pl.input.mz = 0;
+    pl.input.yaw += dt * 0.85;      /* scanning the corridor */
+    horStepPlayer(sim, pl, dt);
+    return;
+  }
+  pl.aiPauseT = 0;
   pl.aiHideCd = Math.max(0, (pl.aiHideCd || 0) - dt);
   if(((chased && gDist < 8) || gDist < 2.4) &&
      (pl.aiHideCd <= 0 || (chased && gDist < 3.5)))
@@ -47081,7 +47246,12 @@ function horStepAi(sim, pl, dt){
     pt = {x: pl.x + (-sdz / sd) * pl.aiSideSign * 2.2 + sdx / sd * 0.6,
           z: pl.z + (sdx / sd) * pl.aiSideSign * 2.2 + sdz / sd * 0.6};
   }
-  horSteer(sim, pl, pt, pl.aiSkill);
+  /* fleeing sprints for real; crouching isn't a crawl; the slow
+     pace only applies to ordinary star-hunting legs */
+  var paceMul = pl.aiFleeT > 0 ? 0.96
+    : pl.input.crouch ? Math.min(1, pl.aiSkill * 1.45)
+    : pl.aiSkill;
+  horSteer(sim, pl, pt, paceMul);
   horStepPlayer(sim, pl, dt);
   if(!pl.aiAnchor) pl.aiAnchor = {x:pl.x, z:pl.z, t:sim.t};
   if(sim.t - pl.aiAnchor.t > 1.3){
@@ -47108,22 +47278,29 @@ function horGhostSee(sim, pl){
   if(pl.gone || pl.escaped || pl.hidden || pl.invulnT > 0) return false;
   var dx = pl.x - g.x, dz = pl.z - g.z;
   var dist = Math.hypot(dx, dz);
-  var range = pl.crouch ? 5.8 : 10.5;
-  if(pl.torch) range += 1.4;
+  var diff = horDiffOf(sim);
+  var range = (pl.crouch ? 5.8 : 10.5) * diff.sight;
+  if(pl.torch) range += 1.4 * diff.sight;
   if(dist > range) return false;
   if(dist > 1.7){
     var dot = (dx * Math.sin(g.yaw) + dz * Math.cos(g.yaw)) / dist;
-    if(dot < 0.42) return false;
+    if(dot < diff.fov) return false;
   }
   return horLOS(g.x, g.z, pl.x, pl.z);
 }
 function horStepGhost(sim, dt){
   var g = sim.ghost;
+  var diff = horDiffOf(sim);
+  /* priority target: whoever currently holds the most stars
+     (nearest breaks ties), even mid-chase of someone poorer */
   var seen = null, seenDist = 1e9;
   sim.players.forEach(function(pl){
     if(horGhostSee(sim, pl)){
       var d = Math.hypot(pl.x - g.x, pl.z - g.z);
-      if(d < seenDist){ seenDist = d; seen = pl; }
+      if(!seen || pl.stars > seen.stars ||
+         (pl.stars === seen.stars && d < seenDist)){
+        seenDist = d; seen = pl;
+      }
     }
   });
   if(seen){
@@ -47137,22 +47314,22 @@ function horStepGhost(sim, dt){
     g.lastSeen = {x:seen.x, z:seen.z, cell:horCellAt(seen.x, seen.z)};
   } else if(g.state === "chase"){
     g.loseT += dt;
-    if(g.loseT > 3){
-      g.state = "search"; g.searchT = 6; g.path = null;
+    if(g.loseT > diff.lose){
+      g.state = "search"; g.searchT = diff.search; g.path = null;
       g.invest = g.lastSeen;
     }
   }
-  var speed = HOR.GHOST_PATROL, dest = null;
+  var speed = diff.patrol, dest = null;
   if(g.state === "chase"){
-    speed = HOR.GHOST_CHASE;
+    speed = diff.chase;
     var tp = partyPlayerById(sim, g.target);
     if(tp && !tp.escaped && !tp.gone && !tp.hidden)
       dest = {x:tp.x, z:tp.z, cell:horCellAt(tp.x, tp.z), direct:true};
-    else { g.state = "search"; g.searchT = 5; g.path = null;
+    else { g.state = "search"; g.searchT = diff.search; g.path = null;
            g.invest = g.lastSeen; }
   }
   if(g.state === "investigate" || g.state === "search"){
-    speed = HOR.GHOST_INVEST;
+    speed = diff.invest;
     dest = g.invest;
     if(g.state === "search"){
       g.searchT -= dt;
@@ -47163,6 +47340,17 @@ function horStepGhost(sim, dt){
     if(g.waitT > 0){ g.waitT -= dt; g.jaw = Math.max(0, g.jaw - dt * 3); return; }
     if(!g.patrolDest){
       var cell = Math.floor(sim.rng() * HOR.N * HOR.N);
+      /* patrol drifts toward the star leader's area, so leading
+         the race means living with the bear nearby */
+      var leader = horLeader(sim);
+      if(leader && !leader.hidden && sim.rng() < 0.72){
+        var ldist = horCellDist(sim.maze, horCellAt(leader.x, leader.z));
+        var near = [];
+        for(var nc = 0; nc < HOR.N * HOR.N; nc++)
+          if(ldist[nc] >= 2 && ldist[nc] <= 5) near.push(nc);
+        if(near.length)
+          cell = near[Math.floor(sim.rng() * near.length)];
+      }
       var c = horCellCenter(cell);
       g.patrolDest = {x:c.x, z:c.z, cell:cell};
       g.path = null;
@@ -47229,7 +47417,7 @@ function horStepGhost(sim, dt){
     if(g.state === "patrol"){
       g.patrolDest = null; g.waitT = 1 + sim.rng() * 2.5;
     } else if(g.state === "investigate"){
-      g.state = "search"; g.searchT = 4; g.path = null;
+      g.state = "search"; g.searchT = diff.search * 0.75; g.path = null;
     } else if(g.state === "search" && g.searchT < 2){
       var kk = Math.floor(sim.rng() * HOR.N * HOR.N);
       var c2 = horCellCenter(kk);
@@ -47239,7 +47427,8 @@ function horStepGhost(sim, dt){
   }
   sim.players.forEach(function(pl){
     if(pl.gone || pl.escaped || pl.hidden || pl.invulnT > 0) return;
-    if(Math.hypot(pl.x - g.x, pl.z - g.z) < 0.95) horCatch(sim, pl);
+    if(Math.hypot(pl.x - g.x, pl.z - g.z) < diff.grab)
+      horCatch(sim, pl);
   });
 }
 function horStep(sim, dt){
@@ -47251,12 +47440,23 @@ function horStep(sim, dt){
   });
   horStepGhost(sim, dt);
   sim.items.forEach(function(it){
-    if(it.state !== "gone") return;
+    if(it.state === "world"){
+      /* unpicked items expire and reappear elsewhere */
+      it.ttl -= dt;
+      if(it.ttl <= 0){
+        var cell0 = Math.floor(sim.rng() * HOR.N * HOR.N);
+        var c0 = horCellCenter(cell0);
+        it.cell = cell0; it.x = c0.x; it.z = c0.z;
+        it.ttl = 75 + sim.rng() * 45;
+      }
+      return;
+    }
     it.respawnT -= dt;
     if(it.respawnT <= 0){
       var cell = Math.floor(sim.rng() * HOR.N * HOR.N);
       var c = horCellCenter(cell);
       it.cell = cell; it.x = c.x; it.z = c.z; it.state = "world";
+      it.ttl = 75 + sim.rng() * 45;
     }
   });
   sim.lightningT -= dt;
@@ -47297,15 +47497,20 @@ function horSnapshotFor(sim, pid){
       walk:horR2(sim.ghost.walk || 0)},
     myStars: me ? me.starList.filter(function(st){ return !st.taken; })
       .map(function(st){ return {x:horR2(st.x), z:horR2(st.z)}; }) : [],
+    diff: sim.diff || "normal",
     items: sim.items.filter(function(it){ return it.state === "world"; })
       .map(function(it){
-        return {id:it.id, kind:it.kind, x:horR2(it.x), z:horR2(it.z)};
+        return {id:it.id, kind:it.kind, x:horR2(it.x), z:horR2(it.z),
+                ttl:Math.ceil(it.ttl || 0)};
       }),
     doors: sim.doors.map(function(d){
       return {owner:d.owner, x:horR2(d.x), z:horR2(d.z),
               dir:horR2(d.dir)};
     }),
     myReveal: me ? horR2(Math.max(me.revealT, sim.revealAllT)) : 0,
+    myRevealKind: me
+      ? (me.revealT >= sim.revealAllT ? (me.revealKind || "")
+         : "catch") : "",
     myPrompt: me && !me.bot
       ? ((horInteractTarget(sim, me) || {}).label || "") : "",
     events: sim.events.slice(-14).filter(function(ev){
@@ -47906,13 +48111,8 @@ function horCreateScene(stage, seed){
   var spawnYaw = Math.PI;
   var myIdx = 0;
   (room.players || []).forEach(function(p, i){ if(p.id === myId) myIdx = i; });
-  var mySpawnCell = [76, 72, 80, 4, 0, 8][myIdx % 6];
-  var openNb2 = Object.keys(maze.open[mySpawnCell]).map(Number)
-    .sort(function(a, b){ return a - b; });
-  if(openNb2.length){
-    var sc2 = horCellCenter(mySpawnCell), nc2 = horCellCenter(openNb2[0]);
-    spawnYaw = Math.atan2(nc2.x - sc2.x, nc2.z - sc2.z);
-  }
+  var mySpawnCell = horSpawnCells()[myIdx % 6];
+  spawnYaw = horSpawnYaw(maze, mySpawnCell);
   var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = false; /* perf: no shadow maps */
@@ -47929,7 +48129,8 @@ function horCreateScene(stage, seed){
     renderer:renderer, scene:scene, camera:camera, maze:maze,
     joy:{x:0, y:0, active:false, pointerId:null}, keys:{},
     input:{mx:0, mz:0, yaw:spawnYaw, run:0, crouch:0, torch:1},
-    camYaw:spawnYaw, camPitch:0, raf:null, dead:false,
+    camYaw:spawnYaw, camPitch:0, spawnYaw:spawnYaw,
+    raf:null, dead:false,
     playerViews:{}, starViews:[], itemViews:{}, doorViews:{},
     chunkGroups:[], bannerEl:null, bannerUntil:0, hudEl:null,
     lastEventSeq:0, pred:null, ghostPos:null, cullT:0, mapT:0,
@@ -47967,17 +48168,17 @@ function horCreateScene(stage, seed){
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = 3.4;
   scene.add(ceil);
-  /* walls+props in 3x3 chunks, culled by distance (phone perf) */
-  var chunkSize = size / 3;
-  for(var ci = 0; ci < 9; ci++){
+  /* walls+props in 4x4 chunks, culled by distance (phone perf) */
+  var chunkSize = size / 4;
+  for(var ci = 0; ci < 16; ci++){
     var cg = new THREE.Group();
     scene.add(cg);
     ui.chunkGroups.push(cg);
   }
   function chunkOf(x, z){
-    var cx = beastClamp(Math.floor((x + maze.half) / chunkSize), 0, 2);
-    var cz = beastClamp(Math.floor((z + maze.half) / chunkSize), 0, 2);
-    return ui.chunkGroups[cz * 3 + cx];
+    var cx = beastClamp(Math.floor((x + maze.half) / chunkSize), 0, 3);
+    var cz = beastClamp(Math.floor((z + maze.half) / chunkSize), 0, 3);
+    return ui.chunkGroups[cz * 4 + cx];
   }
   var trimMat = horMat(0x3a2a1e);
   maze.boxes.forEach(function(b, bi){
@@ -47993,7 +48194,8 @@ function horCreateScene(stage, seed){
   });
   /* sparse red lamps so corridors read at a distance */
   ui.lamps = [];
-  [20, 24, 56, 60, 40].forEach(function(cell, li){
+  [[3,3],[9,3],[3,9],[9,9],[6,6]].forEach(function(ij, li){
+    var cell = ij[1] * HOR.N + ij[0];
     var c = horCellCenter(cell);
     var lamp = new THREE.PointLight(li === 4 ? 0xff4030 : 0xff8c5a,
       li === 4 ? 16 : 9, 13, 1.7);
@@ -48050,6 +48252,12 @@ function horApplyEvent(ev){
 }
 function horJumpscare(ui){
   horSfx("scream", 1);
+  /* respawn at spawn: face down the open corridor again, not
+     whatever wall the bear caught us against */
+  if(typeof ui.spawnYaw === "number"){
+    ui.camYaw = ui.spawnYaw; ui.camPitch = 0;
+    if(ui.input) ui.input.yaw = ui.spawnYaw;
+  }
   buzz(320);
   ui.shake = ui.reducedMotion ? 0.15 : 1;
   var js = ui.jumpscareEl, black = ui.blackEl;
@@ -48089,6 +48297,13 @@ function horDrawMap(ui, state, me, myPos, tNow){
     ctx.beginPath();
     ctx.arc(mx(it.x), mz(it.z), 3.4, 0, 7);
     ctx.fill();
+    if(it.ttl && it.ttl <= 10){
+      ctx.strokeStyle = "rgba(255,255,255," +
+        (0.45 + 0.4 * Math.sin(tNow * 8)) + ")";
+      ctx.beginPath();
+      ctx.arc(mx(it.x), mz(it.z), 6.5, 0, 7);
+      ctx.stroke();
+    }
   });
   /* my remaining stars */
   (state.myStars || []).forEach(function(st){
@@ -48355,10 +48570,10 @@ function horSyncScene(ui, state, tNow, dt){
   ui.cullT -= dt;
   if(ui.cullT <= 0){
     ui.cullT = 0.25;
-    var chunkSize = ui.maze.half * 2 / 3;
+    var chunkSize = ui.maze.half * 2 / 4;
     ui.chunkGroups.forEach(function(cg, idx){
-      var cx = -ui.maze.half + (idx % 3 + 0.5) * chunkSize;
-      var cz = -ui.maze.half + (Math.floor(idx / 3) + 0.5) * chunkSize;
+      var cx = -ui.maze.half + (idx % 4 + 0.5) * chunkSize;
+      var cz = -ui.maze.half + (Math.floor(idx / 4) + 0.5) * chunkSize;
       cg.visible = Math.hypot(cx - myPos.x, cz - myPos.z) < 30;
     });
   }
@@ -48472,9 +48687,9 @@ GAME_IMPL.horror = function(seed){
     +   '<div class="hor-black hidden" id="hor-black" aria-hidden="true"></div>'
     + '</div>'
     + '<div class="beast-status" id="hor-status">左摇杆走 · 右边拖动看 · 看小地图找星星</div>'
-    + '<p class="hint" style="text-align:center">🏚️ <b>逃离老宅</b>：一层大迷宫 + 小地图，每人集齐 8 颗自己的星星（金点），'
+    + '<p class="hint" style="text-align:center">🏚️ <b>逃离老宅</b>：一层超大迷宫 + 小地图，每人集齐 20 颗自己的星星（金点），'
     + '大门会生成在离最后一颗星最远处（绿门），先开门逃出获胜！<b>破玩偶熊平时不在小地图显示</b>，'
-    + '它抓到人后全员短暂看见它，捡📡雷达/👁️眼球也能让它现形。跑步出声引来它；蹲下关手电隐蔽，躲柜子保命，被抓回出生点。'
+    + '它优先追星星最多的人；抓到人后全员短暂看见它，捡📡雷达/👁️眼球限时现形（看剩余秒）。跑步出声引来它；蹲下关手电隐蔽，躲柜子保命，被抓回出生点。'
     + '<br>键盘：WASD 移动 · 鼠标拖动视角 · E 互动 · C 蹲 · F 手电 · Shift 疾跑</p>';
   var stage = $("hor-stage");
   if(typeof THREE === "undefined"){
@@ -48485,6 +48700,11 @@ GAME_IMPL.horror = function(seed){
   ui.stage = stage;
   ui.bannerEl = $("hor-banner");
   ui.bannerUntil = Date.now() + 4200;
+  if(ui.bannerEl)
+    ui.bannerEl.textContent = "🧸 鬼难度：" + horDiffLabel() +
+      "，破玩偶熊在巡逻…别出声" +
+      (window.innerHeight > window.innerWidth
+        ? "（📱横屏视野更大）" : "");
   ui.hudEl = $("hor-hud");
   ui.taskEl = $("hor-task");
   ui.vignetteEl = $("hor-vignette");
@@ -48671,24 +48891,34 @@ GAME_IMPL.horror = function(seed){
     var statusEl = $("hor-status");
     if(!me){ statusEl.textContent = "正在散布星星…"; return; }
     var left = Math.max(0, HOR.TIME - (state.t || 0));
+    var revealLabel = state.myRevealKind === "eye" ? "👁️眼球"
+      : state.myRevealKind === "radar" ? "📡雷达" : "🧸现形";
+    var diffLabel = (HOR_DIFFS[state.diff] || HOR_DIFFS.normal).label;
     if(ui.hudEl)
       ui.hudEl.textContent = "⭐ " + me.stars + "/" + HOR.STARS +
-        " · ⏰ " + beastFmtTime(left) +
+        " · ⏰ " + beastFmtTime(left) + " · 🧸" + diffLabel +
         (state.myReveal > 0
-          ? " · 🧸现形" + Math.ceil(state.myReveal) + "秒" : "") +
+          ? " · " + revealLabel + "剩" +
+            Math.ceil(state.myReveal) + "秒" : "") +
         (me.caught ? " · 😱×" + me.caught : "");
     if(ui.taskEl){
       var dots = "";
       for(var di = 0; di < HOR.STARS; di++)
-        dots += di < me.stars ? "★" : "☆";
+        dots += (di === 10 ? " " : "") + (di < me.stars ? "★" : "☆");
       var hasDoor = (state.doors || []).some(function(d){
         return d.owner === myId; });
+      var iAmLeader = me.stars > 0 && (state.players || []).every(
+        function(pl){ return pl.id === myId || pl.escaped ||
+          (pl.stars || 0) <= me.stars; });
       ui.taskEl.innerHTML = "⭐ <b>星星 " + me.stars + "/" + HOR.STARS +
         "</b> " + dots + "<br>" + (hasDoor
           ? "🚪 大门已生成在最远处，看小地图绿门冲过去！"
           : "看小地图金点，踩到星星就收集") +
+        (iAmLeader && !me.escaped
+          ? "<br>👑 你星星最多，破玩偶熊优先追你！" : "") +
         (state.myReveal > 0
-          ? "<br>🧸 破玩偶熊在小地图现形中！" : "");
+          ? "<br>" + revealLabel + "：熊现形剩 " +
+            Math.ceil(state.myReveal) + " 秒，到期消失" : "");
     }
     if(ui.interactBtn){
       var prompt = state.myPrompt || "";
@@ -48737,6 +48967,7 @@ GAME_IMPL.horror = function(seed){
     emptyState: function(){
       return {t:0, over:false, winnerId:null, players:[],
               ghost:null, doors:[], items:[], myStars:[], myReveal:0,
+              myRevealKind:"", diff:horDiffId(),
               myPrompt:"", events:[]};
     },
     sync: horSyncScene,
