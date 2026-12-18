@@ -9118,6 +9118,75 @@ body.tbl-lite #table-shell .ath-run-body,
 body.tbl-lite #table-shell .ath-stand-fig.turn .ss-ava,
 body.tbl-lite #table-shell .ath-runner.turn .ath-run-ring{
   animation:none}
+#table-shell .ath-cell.tile-trap{border-color:#5b4a8a;
+  background:#e6def7}
+#table-shell .ath-cell.tile-portal{border-color:#7b2ff7;
+  background:#f3e8ff}
+#table-shell .ath-weather{position:absolute;z-index:8;left:10px;
+  top:8px;background:rgba(36,48,77,.85);color:#fff7ea;
+  border:2.5px solid rgba(255,255,255,.5);border-radius:14px;
+  font-size:12.5px;font-weight:900;line-height:1.35;
+  padding:4px 11px;pointer-events:none;max-width:34%;
+  box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#table-shell .ath-weather small{display:block;font-size:11px;
+  color:#ffe9b8}
+#table-shell .ath-race-hint.final{background:#c0392b;
+  border-color:#ffd93d}
+#table-shell .ath-race-hint.above-bet{top:calc(54% - 84px);bottom:auto}
+#table-shell .ath-race-hint.left-hint{left:10px;transform:none;
+  max-width:44%;white-space:normal;text-align:center}
+#table-shell .ath-bet-row{position:absolute;z-index:9;left:50%;
+  top:54%;transform:translate(-50%,-50%);display:flex;gap:6px;
+  justify-content:center;max-width:97%;flex-wrap:wrap}
+#table-shell .ath-bet-card{width:106px;border-radius:16px;
+  border:3px solid var(--tt-ink);background:linear-gradient(180deg,
+  #fffdf4,#ffe9b8);color:#24304d;font-family:inherit;cursor:pointer;
+  padding:4px 4px 5px;display:flex;flex-direction:column;
+  align-items:center;gap:0;line-height:1.25;
+  box-shadow:0 5px 0 rgba(0,0,0,.4)}
+#table-shell .ath-bet-card .bic{font-size:30px;line-height:1.1}
+#table-shell .ath-bet-card .bname{font-size:13px;font-weight:900;
+  white-space:nowrap}
+#table-shell .ath-bet-card .bskill{font-size:10.5px;font-weight:800;
+  color:#8a5a12;white-space:nowrap}
+#table-shell .ath-bet-card .bpay{margin-top:2px;background:#ff7b2e;
+  color:#fff;border-radius:99px;font-size:11px;font-weight:900;
+  padding:0 8px}
+#table-shell .ath-bet-card.chosen{outline:4px solid #2ed573;
+  background:linear-gradient(180deg,#eafff1,#c9f7d4)}
+#table-shell .ath-bet-card:disabled{opacity:.92;cursor:default}
+#table-shell .ath-bet-card:not(:disabled):active{
+  transform:translateY(3px)}
+#table-shell .ath-choose-row{position:absolute;z-index:9;right:70px;
+  bottom:8px;display:flex;gap:6px}
+#table-shell .ath-choose-btn{width:92px;min-height:64px;
+  border-radius:18px;border:3.5px solid var(--tt-ink);
+  background:linear-gradient(160deg,#ffffff,#ffe9b8);color:#24304d;
+  font-family:inherit;cursor:pointer;padding:4px 2px;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  line-height:1.25;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+#table-shell .ath-choose-btn .cval{font-size:21px;font-weight:900}
+#table-shell .ath-choose-btn .cland{font-size:11px;font-weight:900;
+  color:#8a5a12;white-space:nowrap}
+#table-shell .ath-choose-btn.sprint{background:linear-gradient(160deg,
+  #ffd93d,#ff7b2e);color:#fff}
+#table-shell .ath-choose-btn.sprint .cland{color:#fff3c4}
+#table-shell .ath-choose-btn:active{transform:translateY(3px)}
+#table-shell .ath-pick-weather{text-align:center;margin:2px auto 6px;
+  width:fit-content;max-width:96%;background:rgba(36,48,77,.88);
+  color:#ffe9b8;border:2.5px solid rgba(255,255,255,.45);
+  border-radius:99px;font-size:13px;font-weight:900;line-height:1.4;
+  padding:4px 16px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#table-shell .ath-stand-bet{font-size:11px;font-weight:900;
+  background:rgba(36,48,77,.85);color:#ffe9b8;border-radius:99px;
+  padding:0 6px;line-height:1.4;white-space:nowrap}
+@media(orientation:landscape) and (max-height:700px){
+  #table-shell .ath-bet-card{width:92px}
+  #table-shell .ath-bet-card .bic{font-size:24px}
+  #table-shell .ath-race-hint.above-bet{top:calc(54% - 76px)}
+  #table-shell .ath-choose-btn{width:82px;min-height:56px}
+  #table-shell .ath-weather{font-size:11.5px;max-width:30%}
+}
 @media(prefers-reduced-motion:reduce){
   #table-shell .ath-run-body,
   #table-shell .ath-stand-fig .ss-ava,
@@ -9332,8 +9401,8 @@ var GAMES = [
    desc:"💎 彩宝工坊 · 2-6 人同台经营宝石工坊（人数越多目标分越低）：轮到你时三选一——拿 3 颗不同颜色的宝石（或拿 2 颗同色）、用宝石买一张工坊卡、或预留一张卡并拿 1 颗金币（金币万能）。买下的卡永久给你 1 颗对应颜色的折扣，越买越便宜，还能攒声望分；凑齐卡面颜色还能请来贵客 +3 分。手里宝石最多 10 颗。先攒满目标声望（2-3 人 12 分 / 4 人 11 分 / 5 人 10 分 / 6 人 9 分）的人触发最后一轮，打完这一轮分高者胜；9 分钟到时按声望排名。规则一分钟学会，越玩越上头！"},
   {id:"quest", isNew:true, name:"雾湖圆桌", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#3b5bdb", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
    desc:"🌙 雾湖圆桌 · 2-6 人同台身份推理（人数不足 4 人时 AI 骑士补满圆桌）：骑士里藏着暗影（6 席有 2 名，其余 1 名），星语者知道谁是暗影却不能明说。每轮队长挑一队人去执行任务，全员投票同意才出发；出发的人秘密投成功/失败，出现 1 张失败任务就砸了（6 席时第 4 个任务要 2 张失败才砸）。任务成功 3 次骑士赢——但暗影刺客还有最后一次机会：猜中星语者就能翻盘！任务失败 3 次、或连续 5 次组队被否决，暗影赢。看发言、看投票、看谁在装好人！"},
-  {id:"athlete", isNew:true, name:"怪兽运动会", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff7a1a", dur:612000, play:600000, durText:"约 10 分钟", unit:"分",
-   desc:"🏅 怪兽运动会 · 2-6 人胡闹运动会类桌游：先蛇形选秀，每人挑 3 名带超能力的怪兽选手（弹簧、火箭、香蕉、磁力、盾牌…），再打 3 场比赛。每场秘密派 1 名选手上场，轮流掷骰沿 15 格赛道狂奔，踩星格得分、踩香蕉皮滑倒、踩箭头飞跃或倒退，选手能力还会自动触发连锁胡闹。前两名拿金银牌分，3 场总分最高夺冠！规则一分钟学会，落后也能靠能力翻盘。"},
+  {id:"athlete", isNew:true, name:"怪兽运动会", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff7a1a", dur:732000, play:720000, durText:"约 12 分钟", unit:"分",
+   desc:"🏅 怪兽运动会 · 2-6 人胡闹运动会类桌游：先蛇形选秀抢带技能的怪兽选手（冲刺、撞人、抄近道、不怕香蕉…技能选秀时就看得见），再打 3 场比赛。每场先看天气、秘密派 1 名选手上场，全员亮相后押注冠军（押别人押中 +3 分、押自己 +2 分），然后在加长的 30 格（两圈）共用赛道上狂奔：轮到你掷两颗骰子，选一颗稳走、或两颗相加冲刺（下回合喘气），选落点踩星格得分、撞开同格对手、躲香蕉皮和陷阱，落后还有追赶 +1。有人冲线后其他人各剩最后一次机会抢银牌，3 场总分最高夺冠，押注和事件随时翻盘！"},
   {id:"vegas", isNew:true, name:"霓虹骰场", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#8b3dff", dur:552000, play:540000, durText:"约 9 分钟", unit:"万",
    desc:"🎲 霓虹骰场 · 2-6 人拉斯维加斯类骰子桌游：6 个霓虹场馆编号 1-6，每馆压着两份奖金。轮到你掷出全部剩余骰子，选一个点数，把该点数的骰子全部押到对应场馆，其余留到下轮再掷。3 轮结算时每馆骰子最多的人拿头奖、第二名拿二奖——但同馆骰子数相同的人会互相抵消、一起出局！故意和领先者押成平局，把奖金拱手让给第三名，是这游戏的精髓。奖金总额最高获胜。"},
   {id:"stuck", isNew:true, name:"额头猜猜猜", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff5d8f", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
@@ -9392,7 +9461,9 @@ var GAME_GUIDE = {
   quest:{goal:"任务成功 3 次，暗影想搞砸", steps:[
     ["🌙😈","骑士里藏着暗影"],["🗳️👥","投票组队出发"],["✅❌","1 张失败，任务就砸"]]},
   athlete:{goal:"3 场比赛总分最高", steps:[
-    ["🦖🦄🐙","选秀挑 3 只怪兽"],["🎲🏃","掷骰沿赛道冲"],["⭐🍌","踩星得分，踩蕉滑倒"]]},
+    ["🦖⚡🛡️","选秀抢带技能的怪兽"],
+    ["🎫👑<i class='vg-badge good'>+3</i>","押注冠军，押别人中 +3"],
+    ["🎲🎲🔥","掷两颗选走法，冲刺翻盘"]]},
   vegas:{goal:"奖金总额最高", steps:[
     ["🎲🎲🎲","掷出全部骰子"],["🎯🏟️","选一个点数全押进场馆"],["⚖️💥","同数互相抵消出局"]]},
   stuck:{goal:"猜出自己额头上的卡", steps:[
@@ -37385,14 +37456,20 @@ function bluffApplyEvent(ev){
      return "";
    }
    if(kind === "athlete"){
+     if(state.phase === "bet" && mine && state.myBet)
+       return "🎫 已押注冠军";
      if(state.phase === "pick" && mine && state.myPick)
        return "✅ 已秘密派选手";
      if(!la || la.pid !== p.id) return "";
      if(la.kind === "draft" && typeof ATHLETES !== "undefined")
        return "🏅 选了 " + ATHLETES[la.athleteType].icon + " " +
          ATHLETES[la.athleteType].name;
+     if(la.kind === "dice" && la.dice)
+       return "🎲 掷出 " + la.dice[0] + " 和 " + la.dice[1] +
+         "，选走法中";
      if(la.kind === "roll")
-       return "🎲 掷出 " + la.die + " · 前进 " + la.move + " 格" +
+       return (la.sprint ? "🔥 冲刺 " : "🎲 选 ") + la.die +
+         " · 前进 " + la.move + " 格" +
          (la.medal ? " 🥇+" + la.medal + "分" : "");
      return "";
    }
@@ -37510,12 +37587,15 @@ function bluffApplyEvent(ev){
      stats = "🏅" + (p.points || 0) + "分" +
        (p.gold ? " 🥇×" + p.gold : "") +
        (p.silver ? " 🥈×" + p.silver : "") +
-       ((state.phase === "race" || state.phase === "raceEnd")
-         ? " · 🏁" + (p.pos || 0) + "/15" : "");
+       ((state.phase === "race" || state.phase === "choose" ||
+        state.phase === "raceEnd")
+         ? " · 🏁" + (p.pos || 0) + "/30" : "") +
+       (p.betId ? " 🎫" : "");
      var team = p.teamCards || [];
      visual = team.map(function(c){
        var a = ATHLETES[c.type];
-       var isRunner = (state.phase === "race" ||
+       var isRunner = (state.phase === "bet" ||
+         state.phase === "race" || state.phase === "choose" ||
          state.phase === "raceEnd") && p.runnerType === c.type &&
          c.used;
        return '<span class="ts-minicard' + (c.used && !isRunner
@@ -37744,15 +37824,33 @@ function bluffApplyEvent(ev){
        cards = tsBigCard(a.icon, a.name, a.desc, "");
        sub = state.phase === "draft"
          ? "▶ " + turnName + " 挑选手" : "选秀完成";
-     } else if(state.phase === "pick"){
+     } else if(state.phase === "pick" || state.phase === "bet"){
+       var isBet = state.phase === "bet";
        if(!state.over)
-         title = "🏁 第 " + state.round + " 场 · 秘密派选手";
+         title = "🏁 第 " + state.round + " 场 · " +
+           (isBet ? "🎫 押注冠军" : "秘密派选手");
+       var doneN = isBet ? (state.betsDone || 0)
+                         : (state.picksDone || 0);
        for(var pi = 0; pi < state.players.length; pi++)
-         cards += tsBigCard(pi < (state.picksDone || 0) ? "✅" : "❓",
-           pi < (state.picksDone || 0) ? "已派" : "等待", "选手卡",
-           pi < (state.picksDone || 0) ? "back" : "");
-       sub = "已派 " + (state.picksDone || 0) + "/" +
-         state.players.length + " 人，全员派完一起亮相";
+         cards += tsBigCard(pi < doneN ? "✅" : "❓",
+           pi < doneN ? (isBet ? "已押" : "已派") : "等待",
+           isBet ? "押注票" : "选手卡",
+           pi < doneN ? "back" : "");
+       sub = isBet
+         ? "点选手押冠军：押别人中 +3 分 · 押自己中 +2 分（" +
+           doneN + "/" + state.players.length + "）"
+         : "已派 " + doneN + "/" + state.players.length +
+           " 人，全员派完一起亮相";
+     } else if(la && la.kind === "dice" && la.dice){
+       var da = ATHLETES[la.athleteType];
+       if(!state.over)
+         title = "🎲 " + esc(tsName(state, la.pid)) + " 选走法";
+       cards = tsBigCard(da.icon, da.name, "第 " + la.pos + " 格", "") +
+         '<span class="ts-die-big hot">' + tsDieFace(la.dice[0]) +
+         '</span><span class="ts-die-big hot">' +
+         tsDieFace(la.dice[1]) + "</span>";
+       sub = "选一颗稳走，或 🔥冲刺 " +
+         (la.dice[0] + la.dice[1]) + " 格（下回合喘气）";
      } else if(la && la.kind === "roll"){
        var ra = ATHLETES[la.athleteType];
        if(!state.over)
@@ -37760,9 +37858,11 @@ function bluffApplyEvent(ev){
        cards = tsBigCard(ra.icon, ra.name, "第 " + la.pos + " 格", "") +
          '<span class="ts-die-big hot">' + tsDieFace(la.die) +
          '</span>';
-       sub = "掷出 " + la.die + " · 前进 " + la.move + " 格" +
+       sub = (la.sprint ? "🔥冲刺 " : "选 ") + la.die +
+         " · 前进 " + la.move + " 格" +
          (la.note ? " · " + esc(la.note) : "") +
-         (state.phase === "race" ? " · ▶ " + turnName : "");
+         ((state.phase === "race" || state.phase === "choose")
+           ? " · ▶ " + turnName : "");
      } else {
        if(!state.over)
          title = state.phase === "raceEnd"
@@ -37886,7 +37986,7 @@ function bluffApplyEvent(ev){
      "gold", "silver", "diceLeft", "roll", "secretPublic",
      "doneState", "asked", "askedQ", "correct", "heroIdx",
      "publicRole", "hp", "maxHp", "weapon", "armor", "wine", "dead",
-     "kills", "suspicion", "attacksUsed"];
+     "kills", "suspicion", "attacksUsed", "betId", "rolls"];
    var key = JSON.stringify([kind, state.phase, state.round,
      state.turnId, state.leaderId, state.team, state.results,
      state.rejects, state.lastVotes, state.votesCast,
@@ -37896,6 +37996,8 @@ function bluffApplyEvent(ev){
      state.loserId, state.forced, state.lastAction, state.lastQA,
      state.lastActorId, state.pending, state.casinos,
      state.payoutLog, state.picksDone, state.myPick,
+    state.betsDone, state.myBet, state.weather,
+    state.pendingDice, state.finalLap,
      state.finishedOrder, state.finalRound, state.deckCount,
      state.knowledge, state.myRole, state.myVote, state.myMission,
      ui.selTeam, ui.selTarget, ui.selTargetId,
@@ -37927,7 +38029,8 @@ function bluffApplyEvent(ev){
            : state.turnId === p.id &&
              (kind !== "bluff" || state.phase === "play") &&
              (kind !== "athlete" || state.phase === "draft" ||
-              state.phase === "race") &&
+              state.phase === "race" ||
+              state.phase === "choose") &&
              (kind !== "stuck" || state.phase === "ask" ||
               state.phase === "answer")));
      var out = (kind === "bluff" && !p.alive) ||
@@ -41635,11 +41738,11 @@ GAME_IMPL.quest = function(seed){
    掉线玩家由 AI 接管。规则刻意做简单：一分钟能学会。
    ================================================================ */
 var TABLE_KINDS = ["athlete", "vegas", "stuck", "kingdoms"];
-var TABLE_TIME = {athlete: 600, vegas: 540, stuck: 540, kingdoms: 480};
+var TABLE_TIME = {athlete: 720, vegas: 540, stuck: 540, kingdoms: 480};
 var TABLE_DEFS = {
-  athlete: {title: "🏅 怪兽运动会", role: "选秀挑选手 · 掷骰竞速拿奖牌",
+  athlete: {title: "🏅 怪兽运动会", role: "选秀抢技能 · 押冠军 · 选走法冲线",
     scoreLabel: "我的奖牌分", scoreUnit: "分",
-    hint: "🏅 全桌一屏玩：<b>选秀</b>时直接点桌上的选手牌挑 3 名怪兽选手（蛇形轮流，每名都有超能力，队伍挂在座位上）。<b>每场比赛</b>点自己桌边的选手牌秘密派 1 名上场，全员派完一起亮相，大家共用一条环形赛道，轮流点场边的<b>🎲大骰子</b>让选手跳格前进：⭐星格 +1 分、🍌香蕉皮滑倒、➡️箭头飞跃或倒退。前两名拿金牌/银牌分，3 场总分最高夺冠！选秀每人 30 秒、派选手 35 秒慢慢看能力，局内有💡新手提示。"},
+    hint: "🏅 全桌一屏玩：<b>选秀</b>蛇形轮流点桌上的选手，抢 3 名带技能的怪兽（技能图标选秀时就看得见：冲刺/撞人/不怕香蕉…）。<b>每场比赛</b>先看天气，点自己的选手秘密派 1 名上场；全员亮相后<b>🎫押注冠军</b>：点选手牌押他夺冠，押别人押中 <b>+3 分</b>、押自己 <b>+2 分</b>。比赛在大家共用的 <b>30 格（两圈）环形赛道</b>上跑：轮到你点场边<b>🎲大骰子</b>掷出两颗，<b>选一颗稳走</b>，或选<b>🔥冲刺</b>两颗相加（下回合喘气停一次）——按钮上直接写落到第几格，挑着踩⭐星格得分、撞开同格对手退 1 格、躲🍌香蕉皮/🕳️陷阱，落后最后一名还有追赶 +1。有人冲线拿金牌后，其他人各剩<b>最后一次机会</b>抢银牌；押中冠军再加分，3 场总分最高夺冠！"},
   vegas: {title: "🎲 霓虹骰场", role: "掷骰押场馆 · 平局互相抵消",
     scoreLabel: "我的奖金", scoreUnit: "万",
     hint: "🎲 6 个场馆编号 <b>1-6</b>，每馆压着两份奖金。轮到你时骰盘里掷出全部剩余骰子，<b>直接点桌上发光的场馆</b>，把<b>该点数的骰子全部</b>押过去，其余骰子留到下轮再掷。所有人押完后结算：每馆骰子<b>最多</b>的人拿头奖、第二名拿二奖；但<b>骰子数相同的人互相抵消</b>、一起出局——故意和领先者押成平局，就能把奖金让给第三名！共 3 轮，奖金总额最高获胜。每回合 40 秒慢慢算平局抵消，局内有💡新手提示。"},
@@ -41704,8 +41807,9 @@ function tableSyncPositions(sim){
   var n = sim.players.length;
   sim.players.forEach(function(pl, i){
     if(sim.kind === "athlete" &&
-       (sim.phase === "race" || sim.phase === "raceEnd")){
-      pl.x = -8 + Math.min(15, pl.pos) / 15 * 16;
+       (sim.phase === "bet" || sim.phase === "race" ||
+        sim.phase === "choose" || sim.phase === "raceEnd")){
+      pl.x = -8 + Math.min(30, pl.pos) / 30 * 16;
       pl.z = (i - (n - 1) / 2) * 1.75;
       pl.y = 0.85;
       pl.yaw = Math.PI / 2;
@@ -41730,7 +41834,7 @@ function tableBaseSim(kind, seed){
       pl.points = 0; pl.money = 0;
       pl.team = []; pl.runnerUid = null; pl.pos = 0;
       pl.finished = false; pl.skip = false; pl.rolls = 0;
-      pl.gold = 0; pl.silver = 0;
+      pl.gold = 0; pl.silver = 0; pl.betId = null;
       pl.diceLeft = 0; pl.roll = [];
       pl.secretIdx = -1; pl.eliminated = []; pl.doneState = "";
       pl.asked = 0; pl.askedQ = []; pl.correct = 0;
@@ -41752,9 +41856,9 @@ var ATHLETES = [
   {icon: "👟", name: "弹簧兔", power: 8, desc: "掷到 6 再前进 3 格"},
   {icon: "🚀", name: "火箭狐", power: 8, desc: "每场第一次掷骰 +2"},
   {icon: "🐢", name: "乌龟爷", power: 7, desc: "在最后一名时掷骰 +2"},
-  {icon: "🍌", name: "香蕉猴", power: 7, desc: "停在别人同格把对方推回 2 格"},
+  {icon: "🍌", name: "香蕉猴", power: 7, desc: "撞同格对手把对方推回 2 格"},
   {icon: "🧲", name: "磁力猫", power: 7, desc: "离领先者 3 格内时掷骰 +2"},
-  {icon: "🛡️", name: "盾牌熊", power: 6, desc: "免疫香蕉皮和倒退箭头"},
+  {icon: "🛡️", name: "盾牌熊", power: 6, desc: "不怕香蕉/陷阱/被撞"},
   {icon: "🍀", name: "幸运犬", power: 7, desc: "掷到 1 变成 4"},
   {icon: "💨", name: "疾风豹", power: 8, desc: "掷到双数再 +1"},
   {icon: "🪨", name: "石头象", power: 6, desc: "掷到单数再 +2"},
@@ -41762,9 +41866,53 @@ var ATHLETES = [
   {icon: "🦘", name: "跳跳鼠", power: 7, desc: "落在双数格再跳 1 格"},
   {icon: "🪞", name: "镜子鸟", power: 8, desc: "落后领先者 5 格以上时掷骰 +3"}
 ];
-var ATHLETE_TRACK = 15;
-var ATHLETE_TILES = {4: "star", 11: "star", 6: "banana", 13: "banana",
-                     8: "fwd", 14: "back"};
+var ATHLETE_TRACK = 30;
+var ATHLETE_TILES = {6: "star", 15: "star", 24: "star",
+                     8: "banana", 19: "banana", 11: "fwd",
+                     17: "trap", 22: "portal", 27: "back"};
+var ATHLETE_SHORT = ["掷6弹+3", "首掷+2", "垫底掷+2", "撞人推-2",
+  "近领先+2", "不怕陷阱", "掷1变4", "双数+1", "单数+2",
+  "星格2分", "双格再跳", "落后掷+3"];
+var ATHLETE_WEATHERS = [
+  {icon: "☀️", name: "晴天", desc: "⭐星格额外 +1 分"},
+  {icon: "💨", name: "顺风", desc: "掷双数再 +1 格"},
+  {icon: "🌪️", name: "逆风", desc: "领先者每步 -1 格"},
+  {icon: "🌧️", name: "雨天", desc: "🍌香蕉皮滑退 4 格"}];
+function athleteTileIcon(tile){
+  return tile === "star" ? "⭐" : tile === "banana" ? "🍌"
+    : tile === "fwd" ? "➡️" : tile === "trap" ? "🕳️"
+    : tile === "portal" ? "🌀" : tile === "back" ? "⬅️" : "";
+}
+/* 一步走多远：技能 + 追赶 + 天气，主机判定与按钮预览共用，
+   保证按钮上写的落点和实际走的一致。 */
+function athleteCalcMove(type, v, ctx){
+  var move = v, notes = [];
+  if(type === 6 && v === 1){ move = 4; notes.push("🍀 幸运犬把 1 变成了 4"); }
+  if(type === 0 && v === 6){ move += 3; notes.push("👟 弹簧兔弹射 +3"); }
+  if(type === 1 && ctx.rolls === 0){ move += 2; notes.push("🚀 火箭狐起步 +2"); }
+  if(type === 2 && ctx.isLast && ctx.pos < ctx.leader){
+    move += 2; notes.push("🐢 乌龟爷追赶 +2");
+  }
+  if(type === 4 && ctx.leader - ctx.pos > 0 &&
+     ctx.leader - ctx.pos <= 3){
+    move += 2; notes.push("🧲 磁力猫被吸向领先者 +2");
+  }
+  if(type === 7 && v % 2 === 0){ move += 1; notes.push("💨 疾风豹双数 +1"); }
+  if(type === 8 && v % 2 === 1){ move += 2; notes.push("🪨 石头象单数 +2"); }
+  if(type === 11 && ctx.leader - ctx.pos >= 5){
+    move += 3; notes.push("🪞 镜子鸟镜像追赶 +3");
+  }
+  if(ctx.isLast && ctx.pos < ctx.leader){
+    move += 1; notes.push("🐾 落后追赶 +1");
+  }
+  if(ctx.weather === 1 && v % 2 === 0){
+    move += 1; notes.push("💨 顺风双数 +1");
+  }
+  if(ctx.weather === 2 && ctx.pos >= ctx.leader && ctx.pos > 0){
+    move -= 1; notes.push("🌪️ 逆风领先者 -1");
+  }
+  return {move: Math.max(1, move), notes: notes};
+}
 var ATHLETE_MEDALS = [[5, 3], [6, 4], [7, 5]];
 
 function athleteInit(seed){
@@ -41823,18 +41971,26 @@ function athleteDraftPick(sim, pl, uid){
 function athleteStartPick(sim, race){
   sim.round = race;
   sim.phase = "pick";
-  sim.phaseT = 35;
+  sim.phaseT = 30;
   sim.lastAction = null;
   sim.picks = {};
+  sim.bets = {};
+  sim.pendingDice = null;
+  sim.finalLap = false;
+  sim.finalLeft = 0;
+  sim.finalJustStarted = false;
+  sim.weather = Math.floor(sim.rng() * ATHLETE_WEATHERS.length);
   sim.finishedOrder = [];
   sim.players.forEach(function(pl){
     pl.runnerUid = null; pl.pos = 0; pl.finished = false;
-    pl.skip = false; pl.rolls = 0;
+    pl.skip = false; pl.rolls = 0; pl.betId = null;
   });
   sim.botT = tableBotDelay(sim);
   tableSyncPositions(sim);
-  tableEmit(sim, "🏁 第 " + race + " 场比赛：秘密派 1 名选手上场！" +
-            "金牌 " + ATHLETE_MEDALS[race - 1][0] + " 分 / 银牌 " +
+  var w = ATHLETE_WEATHERS[sim.weather];
+  tableEmit(sim, "🏁 第 " + race + " 场比赛 " + w.icon + w.name +
+            "（" + w.desc + "）：秘密派 1 名选手上场！金牌 " +
+            ATHLETE_MEDALS[race - 1][0] + " 分 / 银牌 " +
             ATHLETE_MEDALS[race - 1][1] + " 分", "#ff7a1a", null);
 }
 function athletePick(sim, pl, uid){
@@ -41845,7 +42001,7 @@ function athletePick(sim, pl, uid){
   if(!card) return false;
   sim.picks[pl.id] = uid;
   if(Object.keys(sim.picks).length >= sim.players.length)
-    athleteStartRace(sim);
+    athleteStartBet(sim);
   else
     tableEmit(sim, "🏁 " + pl.name + " 已派选手上场（" +
               Object.keys(sim.picks).length + "/" +
@@ -41853,16 +42009,17 @@ function athletePick(sim, pl, uid){
               pl.color, pl);
   return true;
 }
-function athleteStartRace(sim){
+/* 全员派完一起亮相，进入押注：点选手押冠军，
+   押别人押中 +3、押自己 +2，押注保密到开跑揭晓。 */
+function athleteStartBet(sim){
   sim.players.forEach(function(pl){
     pl.runnerUid = sim.picks[pl.id];
     pl.team.forEach(function(c){
       if(c.uid === pl.runnerUid) c.used = true;
     });
   });
-  sim.phase = "race";
-  sim.phaseT = 25;
-  sim.turnIdx = (sim.round - 1) % sim.players.length;
+  sim.phase = "bet";
+  sim.phaseT = 20;
   sim.botT = tableBotDelay(sim);
   tableSyncPositions(sim);
   var names = sim.players.map(function(pl){
@@ -41872,7 +42029,40 @@ function athleteStartRace(sim){
     return pl.name + "·" + ATHLETES[card.type].icon +
            ATHLETES[card.type].name;
   }).join("、");
-  tableEmit(sim, "🏁 第 " + sim.round + " 场开跑：" + names,
+  tableEmit(sim, "🏁 第 " + sim.round + " 场亮相：" + names +
+            "。🎫 点选手押冠军：押别人中 +3 分，押自己中 +2 分！",
+            "#ff7a1a", null);
+}
+function athleteBet(sim, pl, targetId){
+  if(sim.phase !== "bet" || sim.over) return false;
+  if(sim.bets[pl.id] !== undefined) return false;
+  var target = partyPlayerById(sim, targetId);
+  if(!target) return false;
+  sim.bets[pl.id] = target.id;
+  pl.betId = target.id;
+  tableAct(sim, pl, {kind: "bet"});
+  if(Object.keys(sim.bets).length >= sim.players.length)
+    athleteStartRace(sim);
+  else
+    tableEmit(sim, "🎫 " + pl.name + " 已押注（" +
+              Object.keys(sim.bets).length + "/" +
+              sim.players.length + "），押谁保密",
+              pl.color, pl);
+  return true;
+}
+function athleteStartRace(sim){
+  sim.phase = "race";
+  sim.phaseT = 20;
+  sim.turnIdx = (sim.round - 1) % sim.players.length;
+  sim.botT = tableBotDelay(sim);
+  tableSyncPositions(sim);
+  var betText = sim.players.map(function(pl){
+    var target = partyPlayerById(sim, sim.bets[pl.id]);
+    return pl.name + "押" + (target === pl ? "自己" :
+      target ? target.name : "?");
+  }).join("、");
+  tableEmit(sim, "🎫 押注揭晓：" + betText +
+            "。🏁 开跑！轮流掷两颗骰子选走法！",
             "#ff7a1a", null);
 }
 function athleteRunnerType(pl){
@@ -41888,33 +42078,56 @@ function athleteLeaderPos(sim){
   });
   return best;
 }
-function athleteRoll(sim, pl){
-  if(sim.phase !== "race" || sim.over) return false;
-  if(tableTurn(sim) !== pl || pl.finished) return false;
-  var type = athleteRunnerType(pl);
-  var a = ATHLETES[type];
-  var die = 1 + Math.floor(sim.rng() * 6);
-  var move = die, notes = [];
+function athleteMoveCtx(sim, pl){
   var leader = athleteLeaderPos(sim);
   var isLast = sim.players.every(function(o){
     return o.finished || o.pos >= pl.pos;
   });
-  if(type === 6 && die === 1){ move = 4; notes.push("🍀 幸运犬把 1 变成了 4"); }
-  if(type === 0 && die === 6){ move += 3; notes.push("👟 弹簧兔弹射 +3"); }
-  if(type === 1 && pl.rolls === 0){ move += 2; notes.push("🚀 火箭狐起步 +2"); }
-  if(type === 2 && isLast && pl.pos < leader){ move += 2; notes.push("🐢 乌龟爷追赶 +2"); }
-  if(type === 4 && leader - pl.pos > 0 && leader - pl.pos <= 3){
-    move += 2; notes.push("🧲 磁力猫被吸向领先者 +2");
-  }
-  if(type === 7 && die % 2 === 0){ move += 1; notes.push("💨 疾风豹双数 +1"); }
-  if(type === 8 && die % 2 === 1){ move += 2; notes.push("🪨 石头象单数 +2"); }
-  if(type === 11 && leader - pl.pos >= 5){
-    move += 3; notes.push("🪞 镜子鸟镜像追赶 +3");
-  }
+  return {rolls: pl.rolls, pos: pl.pos, leader: leader,
+          isLast: isLast, weather: sim.weather};
+}
+/* 掷骰只掷出两颗待选（phase race -> choose），一回合只能
+   掷一次：掷完阶段立刻切换，重复点/排队指令都会被拒。 */
+function athleteRoll(sim, pl){
+  if(sim.phase !== "race" || sim.over) return false;
+  if(tableTurn(sim) !== pl || pl.finished) return false;
+  if(sim.pendingDice) return false;
+  var dice = [1 + Math.floor(sim.rng() * 6),
+              1 + Math.floor(sim.rng() * 6)];
+  sim.pendingDice = {pid: pl.id, dice: dice};
+  sim.phase = "choose";
+  sim.phaseT = 15;
+  sim.botT = tableBotDelay(sim) * 0.75;
+  var a = ATHLETES[athleteRunnerType(pl)];
+  tableAct(sim, pl, {kind: "dice", dice: dice.slice(),
+    athleteType: athleteRunnerType(pl), pos: pl.pos});
+  tableEmit(sim, "🎲 " + pl.name + " 的 " + a.icon + a.name +
+            " 掷出 " + dice[0] + " 和 " + dice[1] +
+            "，选一颗稳走，或 🔥冲刺 " + (dice[0] + dice[1]) +
+            " 格（下回合喘气）", pl.color, pl);
+  return true;
+}
+/* choice: 0/1 选对应骰子稳走，2 两颗相加冲刺（下回合喘气） */
+function athleteChoose(sim, pl, choice){
+  if(sim.phase !== "choose" || sim.over) return false;
+  if(tableTurn(sim) !== pl || pl.finished) return false;
+  if(!sim.pendingDice || sim.pendingDice.pid !== pl.id)
+    return false;
+  choice = Math.max(0, Math.min(2, Math.floor(num(choice))));
+  var dice = sim.pendingDice.dice;
+  var sprint = choice === 2;
+  var v = sprint ? dice[0] + dice[1] : dice[choice];
+  sim.pendingDice = null;
+  var type = athleteRunnerType(pl);
+  var a = ATHLETES[type];
+  var calc = athleteCalcMove(type, v, athleteMoveCtx(sim, pl));
+  var move = calc.move, notes = calc.notes;
   pl.rolls++;
   pl.pos += move;
-  var text = "🎲 " + pl.name + " 的 " + a.icon + a.name +
-             " 掷出 " + die + "，前进 " + move + " 格";
+  var text = (sprint ? "🔥 " : "🎲 ") + pl.name + " 的 " +
+             a.icon + a.name + (sprint
+               ? " 冲刺 " + v + " 格" : " 选 " + v + " 点") +
+             "，前进 " + move + " 格";
   if(notes.length) text += "（" + notes.join("；") + "）";
   if(pl.pos >= ATHLETE_TRACK){
     pl.pos = ATHLETE_TRACK;
@@ -41928,30 +42141,52 @@ function athleteRoll(sim, pl){
     }
     text += "，冲线！" + (place === 1 ? "🥇 金牌 +" + medal + " 分" :
             place === 2 ? "🥈 银牌 +" + medal + " 分" : "");
-    tableAct(sim, pl, {kind: "roll", die: die, move: move,
-      pos: pl.pos, athleteType: type, medal: medal,
-      note: notes.join("；")});
+    if(place === 1 && sim.players.length > 1){
+      sim.finalLap = true;
+      sim.finalJustStarted = true;
+      sim.finalLeft = sim.players.filter(function(o){
+        return !o.finished;
+      }).length;
+      text += "。🏁 冲线倒计时：其他人各剩最后一次机会抢银牌！";
+    }
+    tableAct(sim, pl, {kind: "roll", die: v, dice: dice.slice(),
+      sprint: sprint, move: move, pos: pl.pos,
+      athleteType: type, medal: medal, note: notes.join("；")});
     tableEmit(sim, text, pl.color, pl);
     tableSyncPositions(sim);
     athleteAfterTurn(sim);
     return true;
   }
+  if(sprint) pl.skip = true;
   var tile = ATHLETE_TILES[pl.pos];
   if(tile === "star"){
-    var gain = type === 9 ? 2 : 1;
+    var gain = (type === 9 ? 2 : 1) + (sim.weather === 0 ? 1 : 0);
     pl.points += gain;
     text += "，⭐ 踩到星格 +" + gain + " 分";
   } else if(tile === "banana"){
     if(type === 5) text += "，🍌 香蕉皮被盾牌熊挡下";
-    else { pl.skip = true; text += "，🍌 踩到香蕉皮滑倒，停一回合"; }
+    else {
+      var slip = sim.weather === 3 ? 4 : 2;
+      pl.pos = Math.max(0, pl.pos - slip);
+      text += "，🍌 踩到香蕉皮滑倒，退 " + slip + " 格";
+    }
   } else if(tile === "fwd"){
     pl.pos = Math.min(ATHLETE_TRACK - 1, pl.pos + 3);
-    text += "，➡️ 箭头飞跃到第 " + pl.pos + " 格";
+    text += "，➡️ 抄近道飞跃到第 " + pl.pos + " 格";
     if(ATHLETE_TILES[pl.pos] === "star"){
-      var g2 = type === 9 ? 2 : 1;
+      var g2 = (type === 9 ? 2 : 1) + (sim.weather === 0 ? 1 : 0);
       pl.points += g2;
       text += "，⭐ 再踩星格 +" + g2 + " 分";
     }
+  } else if(tile === "trap"){
+    if(type === 5) text += "，🕳️ 陷阱被盾牌熊挡下";
+    else {
+      pl.pos = Math.max(0, pl.pos - 3);
+      text += "，🕳️ 掉进陷阱，退 3 格";
+    }
+  } else if(tile === "portal"){
+    pl.pos = 12 + Math.floor(sim.rng() * 15);
+    text += "，🌀 传送门把他送到第 " + pl.pos + " 格";
   } else if(tile === "back"){
     if(type === 5) text += "，⬅️ 倒退箭头被盾牌熊挡下";
     else {
@@ -41964,48 +42199,145 @@ function athleteRoll(sim, pl){
     pl.pos = Math.min(ATHLETE_TRACK - 1, pl.pos + 1);
     text += "，🦘 跳跳鼠再跳 1 格";
   }
-  if(type === 3){
-    sim.players.forEach(function(o){
-      if(o !== pl && !o.finished && o.pos === pl.pos && o.pos > 0){
-        o.pos = Math.max(0, o.pos - 2);
-        text += "，🍌 香蕉猴把 " + o.name + " 推回 2 格";
+  /* 撞开同格对手：普通退 1 格，香蕉猴退 2 格，盾牌熊不怕撞 */
+  var bumped = [];
+  sim.players.forEach(function(o){
+    if(o !== pl && !o.finished && o.pos === pl.pos && o.pos > 0){
+      if(athleteRunnerType(o) === 5){
+        text += "，🛡️ " + o.name + " 的盾牌熊纹丝不动";
+      } else {
+        var back = type === 3 ? 2 : 1;
+        o.pos = Math.max(0, o.pos - back);
+        bumped.push(o.name);
+        text += "，💥 撞开 " + o.name + " 退 " + back + " 格";
       }
-    });
-  }
-  tableAct(sim, pl, {kind: "roll", die: die, move: move,
-    pos: pl.pos, athleteType: type, medal: 0,
-    note: notes.join("；")});
+    }
+  });
+  if(sprint) text += "，下回合喘气";
+  tableAct(sim, pl, {kind: "roll", die: v, dice: dice.slice(),
+    sprint: sprint, move: move, pos: pl.pos,
+    athleteType: type, medal: 0, note: notes.join("；")});
   tableEmit(sim, text, pl.color, pl);
   tableSyncPositions(sim);
   athleteAfterTurn(sim);
   return true;
 }
+function athleteEndRace(sim){
+  sim.phase = "raceEnd";
+  sim.phaseT = 4.5;
+  sim.pendingDice = null;
+  var champId = sim.finishedOrder[0];
+  var first = partyPlayerById(sim, champId);
+  var betWins = [];
+  sim.players.forEach(function(pl){
+    if(sim.bets[pl.id] === champId){
+      var gain = pl.id === champId ? 2 : 3;
+      pl.points += gain;
+      betWins.push(pl.name + " 🎫+" + gain);
+    }
+  });
+  tableEmit(sim, "🏁 第 " + sim.round + " 场结束！" +
+            (first ? first.name + " 拿下金牌！" : "") +
+            (betWins.length ? "押中冠军：" + betWins.join("、")
+                            : "没人押中冠军，押注全灭！"),
+            "#ffd32a", first);
+}
 function athleteAfterTurn(sim){
-  var need = Math.min(2, sim.players.length);
-  if(sim.finishedOrder.length >= need){
-    sim.phase = "raceEnd";
-    sim.phaseT = 3.6;
-    var first = partyPlayerById(sim, sim.finishedOrder[0]);
-    tableEmit(sim, "🏁 第 " + sim.round + " 场结束！" +
-              (first ? first.name + " 拿下金牌！" : ""),
-              "#ffd32a", first);
+  if(sim.finishedOrder.length >= Math.min(2, sim.players.length)){
+    athleteEndRace(sim);
     return;
   }
+  if(sim.finalLap && !sim.finalJustStarted){
+    sim.finalLeft--;
+    if(sim.finalLeft <= 0){ athleteEndRace(sim); return; }
+  }
+  sim.finalJustStarted = false;
+  /* 严格轮到下一个人：跳过已冲线和喘气的人，
+     绝不跳过正常行动者（旧版多跳一人导致能连续掷骰） */
   var guard = 0;
-  do{
+  while(guard < sim.players.length * 2){
     sim.turnIdx = (sim.turnIdx + 1) % sim.players.length;
     guard++;
     var pl = tableTurn(sim);
-    if(!pl.finished && pl.skip){
+    if(pl.finished) continue;
+    if(pl.skip){
       pl.skip = false;
-      tableEmit(sim, "🍌 " + pl.name + " 滑倒爬起来，跳过这一回合",
+      tableEmit(sim, "💨 " + pl.name + " 冲刺后喘气，跳过这一回合",
                 pl.color, pl);
+      if(sim.finalLap){
+        sim.finalLeft--;
+        if(sim.finalLeft <= 0){ athleteEndRace(sim); return; }
+      }
       continue;
     }
-  }while((tableTurn(sim).finished || guard <= 1) &&
-         guard < sim.players.length * 2);
-  sim.phaseT = 25;
+    break;
+  }
+  sim.phase = "race";
+  sim.phaseT = sim.finalLap ? 12 : 20;
   sim.botT = tableBotDelay(sim);
+}
+function athleteBotBet(sim, pl){
+  var lv = tableAiLevel();
+  if(lv === "easy" && sim.rng() < 0.6){
+    var any = sim.players[Math.floor(sim.rng() *
+      sim.players.length)];
+    athleteBet(sim, pl, any.id);
+    return;
+  }
+  var best = null, bestScore = -1e9;
+  sim.players.forEach(function(o){
+    var type = athleteRunnerType(o);
+    var score = ATHLETES[type].power +
+      (o.id !== pl.id ? 0.8 : 0) + sim.rng() *
+      (lv === "hard" ? 0.7 : 1.6);
+    if(sim.weather === 0 && type === 9) score += 1;
+    if(sim.weather === 3 && type === 5) score += 1;
+    if(sim.weather === 2 && (type === 11 || type === 2))
+      score += 1;
+    if(sim.weather === 1 && type === 7) score += 1;
+    if(score > bestScore){ bestScore = score; best = o; }
+  });
+  if(best) athleteBet(sim, pl, best.id);
+}
+function athleteBotChoose(sim, pl){
+  if(!sim.pendingDice) return;
+  var lv = tableAiLevel();
+  if(lv === "easy" && sim.rng() < 0.45){
+    athleteChoose(sim, pl, Math.floor(sim.rng() * 3));
+    return;
+  }
+  var type = athleteRunnerType(pl);
+  var ctx = athleteMoveCtx(sim, pl);
+  var dice = sim.pendingDice.dice;
+  var values = [dice[0], dice[1], dice[0] + dice[1]];
+  var bestChoice = 0, bestScore = -1e9;
+  values.forEach(function(v, choice){
+    var calc = athleteCalcMove(type, v, ctx);
+    var land = pl.pos + calc.move;
+    var score = Math.min(ATHLETE_TRACK, land) * 2 +
+      sim.rng() * (lv === "hard" ? 1 : 4);
+    if(land >= ATHLETE_TRACK) score += 100;
+    else {
+      var tile = ATHLETE_TILES[land];
+      if(tile === "star") score += 18;
+      else if(tile === "fwd") score += 12;
+      else if(tile === "portal") score += 5;
+      else if(tile === "banana") score -= type === 5 ? 0 : 16;
+      else if(tile === "trap") score -= type === 5 ? 0 : 18;
+      else if(tile === "back") score -= type === 5 ? 0 : 14;
+      var bump = sim.players.some(function(o){
+        return o !== pl && !o.finished && o.pos === land &&
+               land > 0 && athleteRunnerType(o) !== 5;
+      });
+      if(bump) score += 12;
+    }
+    if(choice === 2 && land < ATHLETE_TRACK){
+      score -= sim.finalLap ? 0 : 9;
+      if(ctx.leader - pl.pos >= 6) score += 6;
+    }
+    if(score > bestScore){ bestScore = score; bestChoice = choice; }
+  });
+  athleteChoose(sim, pl, bestChoice);
 }
 function athleteBot(sim, pl){
   var lv = tableAiLevel();
@@ -42030,8 +42362,12 @@ function athleteBot(sim, pl){
       Math.min(left.length - 1, Math.floor(sim.rng() * left.length));
     if(lv === "hard" && sim.round < 3) idx = left.length - 1;
     athletePick(sim, pl, left[idx].uid);
+  } else if(sim.phase === "bet"){
+    athleteBotBet(sim, pl);
   } else if(sim.phase === "race"){
     athleteRoll(sim, pl);
+  } else if(sim.phase === "choose"){
+    athleteBotChoose(sim, pl);
   }
 }
 function athleteValue(pl){
@@ -43143,8 +43479,14 @@ function tableFinalValues(kind){
 function tablePlayerExtras(sim, pl, pid){
   var runnerType = -1;
   if(sim.kind === "athlete" &&
-     (sim.phase === "race" || sim.phase === "raceEnd" || sim.over))
+     (sim.phase === "bet" || sim.phase === "race" ||
+      sim.phase === "choose" || sim.phase === "raceEnd" || sim.over))
     runnerType = athleteRunnerType(pl);
+  var betPublic = null;
+  if(sim.kind === "athlete" &&
+     (sim.phase === "race" || sim.phase === "choose" ||
+      sim.phase === "raceEnd" || sim.over))
+    betPublic = pl.betId || null;
   var secretPublic = -1;
   if(sim.kind === "stuck" &&
      (pl.id !== pid || pl.doneState || sim.phase === "reveal" ||
@@ -43162,6 +43504,7 @@ function tablePlayerExtras(sim, pl, pid){
     }),
     runnerType: runnerType, pos: pl.pos, finished: !!pl.finished,
     skip: !!pl.skip, gold: pl.gold, silver: pl.silver,
+    betId: betPublic, rolls: pl.rolls || 0,
     diceLeft: pl.diceLeft,
     roll: tableTurn(sim) === pl ? pl.roll.slice() : [],
     secretPublic: secretPublic, doneState: pl.doneState,
@@ -43188,6 +43531,13 @@ function tableSnapshotFor(sim, pid){
       return {uid: c.uid, type: c.type};
     }) : [],
     picksDone: sim.picks ? Object.keys(sim.picks).length : 0,
+    betsDone: sim.bets ? Object.keys(sim.bets).length : 0,
+    myBet: sim.bets && me ? (sim.bets[me.id] || null) : null,
+    weather: sim.weather === undefined ? -1 : sim.weather,
+    pendingDice: sim.pendingDice ? {
+      pid: sim.pendingDice.pid,
+      dice: sim.pendingDice.dice.slice()} : null,
+    finalLap: !!sim.finalLap,
     finishedOrder: sim.finishedOrder ? sim.finishedOrder.slice() : [],
     casinos: sim.casinos ? sim.casinos.map(function(c){
       return {num: c.num, prizes: c.prizes.slice(),
@@ -43262,7 +43612,9 @@ function tableDoAct(sim, pl, a){
   if(sim.kind === "athlete"){
     if(a.act === "draft") athleteDraftPick(sim, pl, a.uid);
     else if(a.act === "pick") athletePick(sim, pl, a.uid);
+    else if(a.act === "bet") athleteBet(sim, pl, a.targetId);
     else if(a.act === "roll") athleteRoll(sim, pl);
+    else if(a.act === "choose") athleteChoose(sim, pl, a.idx);
   } else if(sim.kind === "vegas"){
     if(a.act === "place") vegasPlace(sim, pl, a.face);
   } else if(sim.kind === "stuck"){
@@ -43321,24 +43673,28 @@ function tableStep(sim, dt){
   var turn = tableTurn(sim);
   var turnIsBot = turn && (turn.bot || turn.gone);
   if(sim.kind === "athlete"){
-    if(sim.phase === "draft" || sim.phase === "race"){
+    if(sim.phase === "draft" || sim.phase === "race" ||
+       sim.phase === "choose"){
       if(turnIsBot && sim.botT <= 0) athleteBot(sim, turn);
       else if(!turnIsBot && sim.phaseT <= 0) athleteBot(sim, turn);
-    } else if(sim.phase === "pick"){
+    } else if(sim.phase === "pick" || sim.phase === "bet"){
+      var waitMap = sim.phase === "pick" ? sim.picks : sim.bets;
       if(sim.botT <= 0){
         var waitingBot = sim.players.filter(function(pl){
           return (pl.bot || pl.gone) &&
-                 sim.picks[pl.id] === undefined;
+                 waitMap[pl.id] === undefined;
         })[0];
         if(waitingBot){
           athleteBot(sim, waitingBot);
           sim.botT = tableBotDelay(sim);
         }
       }
-      if(sim.phase === "pick" && sim.phaseT <= 0){
+      if((sim.phase === "pick" || sim.phase === "bet") &&
+         sim.phaseT <= 0){
+        var phaseNow = sim.phase;
         sim.players.slice().forEach(function(pl){
-          if(sim.phase === "pick" &&
-             sim.picks[pl.id] === undefined)
+          if(sim.phase === phaseNow &&
+             waitMap[pl.id] === undefined)
             athleteBot(sim, pl);
         });
       }
@@ -43884,7 +44240,7 @@ function tablePlayerChip(state, pl, selectable, selTargetId){
   return '<span class="' + cls + '">' + inner + "</span>";
 }
 /* 比赛地图坐标：1000×560 体育场，环形赛道中心线下直道
-   左→右、右弯道上行、上直道右→左，0 格起点、15 格终点。
+   左→右、右弯道上行、上直道右→左，0 格起点、30 格终点（两圈）。
    返回百分比坐标，地图拉伸到任何横屏尺寸都对得齐。 */
 function athTrackPoint(pos){
   var d = Math.max(0, Math.min(ATHLETE_TRACK, pos)) /
@@ -43903,11 +44259,14 @@ function athTrackPoint(pos){
    在顶部看台欢呼，大骰子放在场边草地上点掷。 */
 function athleteRaceMapHTML(state, me, ui){
   var players = state.players || [];
-  var mine = state.turnId === myId && !state.over &&
-             state.phase === "race";
+  var phase = state.phase;
+  var racing = phase === "race" || phase === "choose";
+  var mine = state.turnId === myId && !state.over && racing;
   var turnPl = players.filter(function(p){
     return p.id === state.turnId;
   })[0];
+  var weather = state.weather >= 0
+    ? ATHLETE_WEATHERS[state.weather] : null;
   var medalOf = {};
   (state.finishedOrder || []).forEach(function(pid, i){
     medalOf[pid] = i === 0 ? "🥇" : i === 1 ? "🥈" : "🏁";
@@ -43965,7 +44324,7 @@ function athleteRaceMapHTML(state, me, ui){
     'stroke="url(#athTrackGrad)" stroke-width="106"/>' +
     '<path d="M240,425 H760 A125,125 0 0 0 760,175 H240 ' +
     'A125,125 0 0 0 240,425 Z" fill="none" stroke="#ffffff" ' +
-    'stroke-width="106" stroke-dasharray="3 92.5" opacity=".26"/>' +
+    'stroke-width="106" stroke-dasharray="3 56.7" opacity=".26"/>' +
     '<path d="M240,425 H760 A125,125 0 0 0 760,175 H240 ' +
     'A125,125 0 0 0 240,425 Z" fill="none" stroke="#ffffff" ' +
     'stroke-width="3" stroke-dasharray="14 18" opacity=".5"/>' +
@@ -43990,7 +44349,7 @@ function athleteRaceMapHTML(state, me, ui){
       '%;top:' + d[1] + '%;font-size:' + d[3] + 'px">' + d[2] +
       "</span>";
   }).join("");
-  if(state.phase === "race")
+  if(racing || phase === "bet")
     decor += '<span class="ath-decor" style="left:50%;top:56%;' +
       'font-size:34px">🏆</span>';
   var cells = "";
@@ -44001,35 +44360,35 @@ function athleteRaceMapHTML(state, me, ui){
       cells += '<span class="ath-cell tile" style="left:' + pt.x +
         '%;top:' + pt.y + '%">🏁</span>';
     } else if(tile){
-      var tIcon = tile === "star" ? "⭐" : tile === "banana" ? "🍌"
-        : tile === "fwd" ? "➡️" : "⬅️";
       cells += '<span class="ath-cell tile tile-' + tile +
         '" style="left:' + pt.x + '%;top:' + pt.y + '%">' +
-        tIcon + "</span>";
+        athleteTileIcon(tile) + "</span>";
     } else {
       cells += '<span class="ath-cell" style="left:' + pt.x +
         '%;top:' + pt.y + '%">' + cp + "</span>";
     }
   }
-  cells += [[2.5, 0], [7.5, -90], [12.5, 180]].map(function(cv){
+  cells += [[4, 0], [12, -90], [20, 180]].map(function(cv){
     var p = athTrackPoint(cv[0]);
     return '<span class="ath-chev" style="left:' + p.x +
       '%;top:' + p.y + '%;--rot:' + cv[1] + 'deg">❯</span>';
   }).join("");
   cells += '<span class="ath-gate-label" style="left:24%;' +
-    'top:18.6%">🏁 终点</span>' +
+    'top:18.6%">🏁 终点 ' + ATHLETE_TRACK + '格</span>' +
     '<span class="ath-gate-label" style="left:24%;top:86.5%">' +
     '🚩 起点</span>';
   var stands = '<div class="ath-stands">' + players.map(
     function(pl){
-      var isTurn = state.turnId === pl.id && !state.over &&
-                   state.phase === "race";
+      var isTurn = state.turnId === pl.id && !state.over && racing;
       var team = (pl.teamCards || []).map(function(c){
         var a = ATHLETES[c.type];
         var isRunner = pl.runnerType === c.type && c.used;
         return '<span class="' + (c.used && !isRunner ? "used" : "") +
           '" title="' + esc(a.name) + '">' + a.icon + "</span>";
       }).join("");
+      var betTarget = pl.betId ? players.filter(function(o){
+        return o.id === pl.betId;
+      })[0] : null;
       return '<div class="ath-stand-fig' + (isTurn ? " turn" : "") +
         (pl.id === myId ? " me" : "") + '" data-pid="' +
         esc(pl.id) + '" style="--own:' +
@@ -44043,7 +44402,11 @@ function athleteRaceMapHTML(state, me, ui){
         " 🏅" + (pl.points || 0) +
         (pl.gold ? " 🥇×" + pl.gold : "") +
         (pl.silver ? " 🥈×" + pl.silver : "") + "</span>" +
-        '<span class="ath-stand-team">' + team + "</span></div>";
+        '<span class="ath-stand-team">' + team + "</span>" +
+        (betTarget && betTarget.runnerType >= 0
+          ? '<span class="ath-stand-bet">🎫押 ' +
+            ATHLETES[betTarget.runnerType].icon + "</span>" : "") +
+        "</div>";
     }).join("") + "</div>";
   var runners = players.slice().sort(function(a, b){
     return athTrackPoint(a.pos || 0).y -
@@ -44058,9 +44421,8 @@ function athleteRaceMapHTML(state, me, ui){
     var a = pl.runnerType >= 0 ? ATHLETES[pl.runnerType] : null;
     var badge = medalOf[pl.id] ||
       (maxN === 1 && pos === maxPos && pos > 0 && !pl.finished
-        ? "👑" : pl.skip ? "💫" : "");
-    var isTurn = state.turnId === pl.id && !state.over &&
-                 state.phase === "race";
+        ? "👑" : pl.skip ? "💨" : "");
+    var isTurn = state.turnId === pl.id && !state.over && racing;
     return '<div class="ath-runner' + (isTurn ? " turn" : "") +
       (pl.id === myId ? " me" : "") +
       (pl.finished ? " finished" : "") + '" data-pid="' +
@@ -44076,16 +44438,25 @@ function athleteRaceMapHTML(state, me, ui){
       '<span class="ath-run-body">' + (a ? a.icon : "🐾") +
       '</span><span class="ath-run-ring"></span>' +
       '<span class="ath-run-tag">' + esc(pl.name) + " " +
-      (pl.finished ? (medalOf[pl.id] || "🏁") : pos + "/15") +
+      (pl.finished ? (medalOf[pl.id] || "🏁")
+                   : pos + "/" + ATHLETE_TRACK) +
       "</span></div>";
   }).join("");
   var myTeamIcons = me && me.teamCards ? me.teamCards.map(
     function(c){ return ATHLETES[c.type].icon; }).join("") : "";
+  var myBetPl = state.myBet ? players.filter(function(o){
+    return o.id === state.myBet;
+  })[0] : null;
   var html = '<div class="tbl-table ath-race"><div class="tbl-mid">' +
     '<div class="tbl-felt ath-map-felt"><div class="ath-map" ' +
-    'aria-label="怪兽运动会体育场：所有选手共用一条环形赛道">' +
+    'aria-label="怪兽运动会体育场：所有选手共用一条 ' +
+    ATHLETE_TRACK + ' 格环形赛道">' +
     bg + decor + cells + stands + runners;
-  if(state.phase === "raceEnd" || state.over){
+  if(weather)
+    html += '<div class="ath-weather">' + weather.icon + " 第" +
+      state.round + "场 · " + weather.name + "<small>" +
+      weather.desc + "</small></div>";
+  if(phase === "raceEnd" || state.over){
     var champ = players.filter(function(p){
       return p.id === (state.finishedOrder || [])[0] ||
              (state.over && p.id === state.winnerId);
@@ -44098,20 +44469,107 @@ function athleteRaceMapHTML(state, me, ui){
   }
   html += '<div class="ath-my-chip">🏅 ' +
     (me ? me.points || 0 : 0) + " 分 · 我的队伍 " +
-    (myTeamIcons || "❓❓❓") + "</div>";
-  if(state.phase === "race"){
-    html += '<div class="ath-race-hint">' + (mine
-      ? "🎲 轮到你！点场边大骰子"
-      : "👀 " + esc(turnPl ? turnPl.name : "") +
-        " 掷骰中，看他的选手跳格") + "</div>" +
+    (myTeamIcons || "❓❓❓") +
+    (myBetPl && myBetPl.runnerType >= 0
+      ? " · 🎫押 " + ATHLETES[myBetPl.runnerType].icon +
+        (myBetPl.id === myId ? "自己" : esc(myBetPl.name)) : "") +
+    "</div>";
+  if(phase === "bet"){
+    html += '<div class="ath-race-hint above-bet">' +
+      (state.myBet
+        ? "🎫 已押注，等其他人押完开跑（" +
+          (state.betsDone || 0) + "/" + players.length + "）"
+        : "🎫 点选手押冠军：押别人中 +3 分 · 押自己中 +2 分") +
+      "</div>" + '<div class="ath-bet-row">' + players.map(
+      function(pl){
+        var a = pl.runnerType >= 0 ? ATHLETES[pl.runnerType] : null;
+        var chosen = state.myBet === pl.id;
+        return '<button type="button" class="ath-bet-card' +
+          (chosen ? " chosen" : "") + '" data-tact="betAthlete"' +
+          ' data-target="' + esc(pl.id) + '"' +
+          (state.myBet ? " disabled" : "") +
+          ' aria-label="押' + esc(pl.name) + "的" +
+          (a ? a.name : "选手") + "夺冠" +
+          (pl.id === myId ? "，押中加2分" : "，押中加3分") + '">' +
+          '<span class="bic">' + (a ? a.icon : "🐾") + "</span>" +
+          '<span class="bname">' + (a ? a.name : "选手") +
+          "</span>" +
+          '<span class="bskill">' + esc(pl.name) + " · " +
+          (a ? ATHLETE_SHORT[pl.runnerType] : "") + "</span>" +
+          '<span class="bpay">' + (chosen ? "✅ 已押 " : "🎫 ") +
+          (pl.id === myId ? "押自己 +2" : "押他 +3") +
+          "</span></button>";
+      }).join("") + "</div>";
+  } else if(phase === "choose" && state.pendingDice){
+    var dice = state.pendingDice.dice;
+    if(mine && me){
+      var leader = 0, isLast = true;
+      players.forEach(function(pl){
+        if(!pl.finished) leader = Math.max(leader, pl.pos || 0);
+        if(!pl.finished && (pl.pos || 0) < (me.pos || 0))
+          isLast = false;
+      });
+      var ctx = {rolls: me.rolls || 0, pos: me.pos || 0,
+        leader: leader, isLast: isLast, weather: state.weather};
+      var opts = [dice[0], dice[1], dice[0] + dice[1]];
+      html += '<div class="ath-race-hint left-hint' +
+        (state.finalLap ? " final" : "") + '">' +
+        (state.finalLap ? "🏁 最后一次机会！" : "") +
+        "🎲 掷出 " + dice[0] + " 和 " + dice[1] +
+        "，选走法（按钮写了落点）</div>" +
+        '<div class="ath-choose-row">' + opts.map(
+        function(v, i){
+          var calc = athleteCalcMove(me.runnerType, v, ctx);
+          var land = (me.pos || 0) + calc.move;
+          var landText = land >= ATHLETE_TRACK ? "🏁 冲线！"
+            : "→第" + land + "格" +
+              athleteTileIcon(ATHLETE_TILES[land]);
+          var bump = land < ATHLETE_TRACK && players.some(
+            function(o){
+              return o.id !== myId && !o.finished &&
+                     (o.pos || 0) === land && land > 0;
+            });
+          if(bump) landText += "💥撞人";
+          return '<button type="button" class="ath-choose-btn' +
+            (i === 2 ? " sprint" : "") +
+            '" data-tact="chooseDie" data-idx="' + i +
+            '" aria-label="' + (i === 2
+              ? "冲刺" + v + "格，下回合喘气"
+              : "选" + v + "点稳走") + "，" + landText + '">' +
+            '<span class="cval">' + (i === 2 ? "🔥" : "🎲") +
+            v + "</span>" +
+            '<span class="cland">' + landText + "</span>" +
+            '<span class="cland">' + (i === 2
+              ? "冲刺·下回合喘气" : "稳走 " + calc.move + " 格") +
+            "</span></button>";
+        }).join("") + "</div>";
+    } else {
+      html += '<div class="ath-race-hint' +
+        (state.finalLap ? " final" : "") + '">🎲 ' +
+        esc(turnPl ? turnPl.name : "") + " 掷出 " + dice[0] +
+        " 和 " + dice[1] + "，选走法中…</div>";
+    }
+  } else if(phase === "race"){
+    var nearFinish = maxPos >= ATHLETE_TRACK - 4 && maxPos > 0;
+    html += '<div class="ath-race-hint' +
+      (state.finalLap ? " final" : "") + '">' +
+      (state.finalLap
+        ? "🏁 冲线倒计时！每人最后一次机会抢银牌"
+        : mine
+          ? "🎲 轮到你！点大骰子掷两颗，选一颗走"
+          : nearFinish
+            ? "🔥 有人快冲线了！看 " +
+              esc(turnPl ? turnPl.name : "") + " 掷骰"
+            : "👀 " + esc(turnPl ? turnPl.name : "") +
+              " 掷骰中，看他的选手跳格") + "</div>" +
       '<button type="button" class="beast-btn prop-btn prop-die ' +
       'ath-dice' + (mine ? " prop-ready" : "") +
       '" data-tact="roll"' + (mine ? "" : " disabled") +
-      ' aria-label="大骰子，点它掷骰前进">' +
+      ' aria-label="大骰子，点它掷两颗骰子">' +
       '<span class="prop-ico">🎲</span>' +
       '<span class="prop-txt"><span class="prop-name">' +
-      (mine ? "掷大骰子" : "等掷骰") + "</span><small>" +
-      (mine ? "点骰子前进！" :
+      (mine ? "掷两颗骰子" : "等掷骰") + "</span><small>" +
+      (mine ? "选一颗走，或冲刺！" :
         "等 " + esc(turnPl ? turnPl.name : "") + " 掷") +
       "</small></span></button>";
   } else {
@@ -44124,7 +44582,8 @@ function athleteRaceMapHTML(state, me, ui){
 /* 怪兽运动会全桌视角：选秀/派选手时座位贴顶、选手站在
    场上直接点；比赛阶段换成整张体育场地图（见上）。 */
 function tableAthleteBoard(state, me, ui){
-  if(state.phase === "race" || state.phase === "raceEnd" ||
+  if(state.phase === "bet" || state.phase === "race" ||
+     state.phase === "choose" || state.phase === "raceEnd" ||
      state.over)
     return athleteRaceMapHTML(state, me, ui);
   var mine = state.turnId === myId && !state.over;
@@ -44145,16 +44604,15 @@ function tableAthleteBoard(state, me, ui){
       (pl.gold ? " 🥇×" + pl.gold : "") +
       (pl.silver ? " 🥈×" + pl.silver : "") +
       ((state.phase === "race" || state.phase === "raceEnd")
-        ? " · 🏁" + (pl.pos || 0) + "/15" : "") + "</div>" +
+        ? " · 🏁" + (pl.pos || 0) + "/" + ATHLETE_TRACK
+        : "") + "</div>" +
       '<div class="ss-visual">' + team + "</div>"};
   }, null);
   /* 结果只走一张小气泡（act-fx），桌边不再重复日志面板 */
   html += '<div class="tbl-mid">';
   /* 选手以人物形象站在跑道上：大图标是身体，名字牌挂脚下，
      能力只留图标+一句短话；点人物他跳进你的队伍 */
-  var ATH_SHORT = ["掷6→+3", "首掷+2", "垫底掷+2", "撞人推-2",
-    "近领先+2", "免疫陷阱", "掷1变4", "双数+1", "单数+2",
-    "星格2分", "双格再跳", "落后掷+3"];
+  var ATH_SHORT = ATHLETE_SHORT;
   html += '<div class="tbl-felt' +
     (state.phase === "draft" || state.phase === "pick"
       ? " ath-field" : "") + '">';
@@ -44193,6 +44651,13 @@ function tableAthleteBoard(state, me, ui){
           "</span></button>";
       }).join("") + "</div>";
   } else if(state.phase === "pick"){
+    var pickWeather = state.weather >= 0
+      ? ATHLETE_WEATHERS[state.weather] : null;
+    if(pickWeather)
+      html += '<div class="ath-pick-weather">' +
+        pickWeather.icon + " 第" + state.round + "场 " +
+        pickWeather.name + "：" + pickWeather.desc +
+        " · 派完选手还要押冠军（押别人 +3 / 押自己 +2）</div>";
     var myTeam = me && me.teamCards ? me.teamCards : [];
     html += '<div class="ath-grid ath-pick-grid">' + myTeam.map(
       function(card, i){
@@ -44783,6 +45248,8 @@ function tableRenderBoard(ui, state){
   var key = JSON.stringify([
     state.phase, state.round, state.turnId, state.over,
     state.lastLog, state.pool, state.picksDone, state.myPick,
+    state.betsDone, state.myBet, state.weather,
+    state.pendingDice, state.finalLap,
     state.casinos, state.payoutLog, state.lastQA, state.freeQ,
     state.qaLog, state.pending,
     state.deckCount, state.myEliminated, state.myHand, state.myRole,
@@ -44790,7 +45257,8 @@ function tableRenderBoard(ui, state){
       return [p.points, p.money, p.pos, p.finished, p.diceLeft,
               p.roll, p.secretPublic, p.doneState, p.asked, p.hp,
               p.handCount, p.weapon, p.armor, p.dead, p.publicRole,
-              p.teamCards, p.runnerType, p.gold, p.silver, p.kills];
+              p.teamCards, p.runnerType, p.gold, p.silver, p.kills,
+              p.skip, p.betId, p.rolls];
     }),
     ui.guessMode, ui.selCardUid, ui.selTargetId,
     ui.showRole, state.lastAction, ui.athTip
@@ -44952,18 +45420,26 @@ function tableRenderBoard(ui, state){
           fxText = ((state.finishedOrder || [])[0] === la.pid
             ? "🥇 金牌 +" : "🥈 银牌 +") + la.medal + " 分";
         else if(log.indexOf("🍌 踩到香蕉皮滑倒") >= 0)
-          fxText = "🍌 滑倒！停一回合";
+          fxText = "🍌 滑倒退格！";
+        else if(log.indexOf("🕳️ 掉进陷阱") >= 0)
+          fxText = "🕳️ 陷阱退 3 格";
+        else if(log.indexOf("🌀 传送门") >= 0)
+          fxText = "🌀 传送啦";
+        else if(log.indexOf("💥 撞开") >= 0)
+          fxText = "💥 撞开对手！";
+        else if(la.sprint)
+          fxText = "🔥 冲刺！下回合喘气";
         else if(log.indexOf("被盾牌熊挡下") >= 0)
           fxText = "🛡️ 挡下啦";
         else if(log.indexOf("⭐ 踩到星格") >= 0 ||
                 log.indexOf("⭐ 再踩星格") >= 0)
           fxText = "⭐ 星格得分";
-        else if(log.indexOf("➡️ 箭头飞跃") >= 0)
-          fxText = "➡️ 箭头飞跃";
+        else if(log.indexOf("➡️ 抄近道飞跃") >= 0)
+          fxText = "➡️ 抄近道飞跃";
         else if(log.indexOf("⬅️ 倒退箭头") >= 0)
           fxText = "⬅️ 退回 2 格";
-        else if(log.indexOf("推回 2 格") >= 0)
-          fxText = "🍌 推人啦";
+        else if(log.indexOf("纹丝不动") >= 0)
+          fxText = "🛡️ 撞不动";
         if(fxText){
           var fxEl = document.createElement("span");
           fxEl.className = "ath-tile-fx";
@@ -45105,12 +45581,26 @@ function makeTableGame(kind){
       }
       /* 出手即锁定该道具，避免画面刷新前连点重复排队；
          暂停时不锁，否则恢复后按钮还是死的 */
-      if(gamePaused && ["draft","pickAthlete","roll","place",
+      if(gamePaused && ["draft","pickAthlete","betAthlete",
+          "chooseDie","roll","place",
           "ask","answerFree","cancelFree","pass","playCard",
           "respond","endTurn","freeAsk"].indexOf(act) >= 0){
         toast("⏸ 已暂停，恢复后再出牌"); return;
       }
-      if(["draft","pickAthlete","roll","place","ask",
+      /* 怪兽运动会防连点：同一回合/同一阶段只发一次，
+         掷完骰子按钮立刻失效，直到轮回自己 */
+      if(kind === "athlete" &&
+         ["roll","chooseDie","betAthlete","pickAthlete"]
+           .indexOf(act) >= 0 && ui.lastState){
+        var athKey = act + "|" + ui.lastState.round + "|" +
+          ui.lastState.phase + "|" + ui.lastState.turnId + "|" +
+          (ui.lastState.lastAction
+            ? ui.lastState.lastAction.seq : 0);
+        if(ui.athSentKey === athKey) return;
+        ui.athSentKey = athKey;
+      }
+      if(["draft","pickAthlete","betAthlete","chooseDie","roll",
+          "place","ask",
           "answerFree","cancelFree","pass","playCard",
           "respond","endTurn"].indexOf(act) >= 0 ||
          (act === "candidate" && ui.guessMode) ||
@@ -45119,6 +45609,7 @@ function makeTableGame(kind){
       beastSfx("click");
       propPop(el); buzz(25);
       var flyLabel = {draft: "🏅", pickAthlete: "🏁",
+        betAthlete: "🎫", chooseDie: "🎲",
         roll: "🎲", place: "🎲", ask: "🤔", freeAsk: "🎤",
         pass: "🔔", playCard: "🥁", endTurn: "🔔",
         respond: "🛡️"}[act];
@@ -45139,6 +45630,12 @@ function makeTableGame(kind){
       if(act === "draft") tableSend("draft", {uid: Number(el.dataset.uid)});
       else if(act === "pickAthlete")
         tableSend("pick", {uid: Number(el.dataset.uid)});
+      else if(act === "betAthlete")
+        tableSend("bet", {targetId: el.dataset.target});
+      else if(act === "chooseDie"){
+        propPop(el);
+        tableSend("choose", {idx: Number(el.dataset.idx)});
+      }
       else if(act === "roll"){ propPop(el); tableSend("roll", {}); }
       else if(act === "place"){
         propPop(el);
@@ -45268,6 +45765,13 @@ function makeTableGame(kind){
       else if(kind === "athlete" && state.phase === "pick")
         text = "🏁 已派 " + (state.picksDone || 0) + "/" +
                (state.players || []).length + " 人 · ⏰" + secs + "秒";
+      else if(kind === "athlete" && state.phase === "bet")
+        text = "🎫 押冠军 已押 " + (state.betsDone || 0) + "/" +
+               (state.players || []).length + " 人 · ⏰" + secs + "秒";
+      else if(kind === "athlete" && state.phase === "choose")
+        text = (state.turnId === myId ? "🎲 选走法！"
+                : "🎲 " + (turnPl ? turnPl.name : "") + " 选走法中") +
+               " · ⏰" + secs + "秒";
       else if(kind === "stuck" && state.phase === "freeWait" &&
               state.freeQ)
         text = (state.freeQ.pid === myId ? "🗣️ 等大家回答"
@@ -45298,6 +45802,8 @@ function makeTableGame(kind){
                 phase: "start", phaseT: 0, round: 1, turnId: null,
                 lastLog: "开局中…", lastAction: null,
                 lastActorId: "", pool: [], picksDone: 0,
+                betsDone: 0, myBet: null, weather: -1,
+                pendingDice: null, finalLap: false,
                 casinos: [], payoutLog: [], lastQA: null,
                 freeQ: null, qaLog: [],
                 pending: null, deckCount: 0, myPick: null,
