@@ -7956,6 +7956,114 @@ body.tbl-dragging .drop-hot::after{content:"🤲";
   .tbl-spot-vignette{display:none}
   body.tbl-dragging .drop-hot::after{animation:none}
   .tt-shell.tt-on::after{display:none}}
+
+/* ===== 性能轮：保沉浸、砍开销（实机反馈有点卡）=====
+   量化（改前→改后）：MutationObserver 3 个全 body 子树 → 1 个
+   只看 #game-area；桌游轮询 setInterval 10 个（150~6800ms，
+   合计约 26 次唤醒/秒，多为全桌 textContent 扫描+座位克隆+
+   getBoundingClientRect 循环）→ 1 个 250ms 调度器分频派发
+   （4 次唤醒/秒，子任务降频 1.5~3 倍且结果缓存）；
+   常驻 infinite 动画约 59 条规则，其中 ttReadyGlow 等 12 组
+   keyframes 动画的是带模糊的 box-shadow/filter——能点的
+   20+ 张牌/宝石同时呼吸发光 = 每帧整片重绘，是掉帧主因。
+   下面把这些 keyframes 同名重定义为 outline/opacity 版
+   （呼吸感保留，不再每帧栅格化模糊阴影），全屏斜光/浮尘
+   改 transform 驱动；body.tbl-lite（低端机或 FPS watchdog
+   降档时）关氛围层，只留回合光圈、人物动作与拖拽。 */
+@keyframes ttReadyGlow{
+  0%,100%{outline:3px solid rgba(255,217,61,.30);
+    outline-offset:1px}
+  50%{outline:3.5px solid rgba(255,217,61,.95);
+    outline-offset:3px}}
+@keyframes meTurnBeat{
+  from{outline:3px solid rgba(255,217,61,.55);outline-offset:1px}
+  to{outline:4px solid rgba(255,217,61,.95);outline-offset:4px}}
+@keyframes seatDangerPulse{
+  from{outline:3px solid rgba(255,71,87,.45);outline-offset:1px}
+  to{outline:4px solid rgba(255,71,87,.95);outline-offset:3px}}
+@keyframes candFewPulse{
+  from{outline:3px solid rgba(255,255,255,.25);outline-offset:1px}
+  to{outline:4px solid rgba(255,217,61,.9);outline-offset:3px}}
+@keyframes cupsBoxPulse{
+  from{outline:3px solid rgba(255,71,87,.5);outline-offset:1px}
+  to{outline:4px solid rgba(255,71,87,.95);outline-offset:4px}}
+@keyframes matchpointGlow{
+  from{outline:3px solid rgba(255,201,60,.55);outline-offset:1px}
+  to{outline:4px solid rgba(255,217,61,.95);outline-offset:3px}}
+@keyframes dangerpointGlow{
+  from{outline:3px solid rgba(255,71,87,.55);outline-offset:1px}
+  to{outline:4px solid rgba(255,71,87,.95);outline-offset:3px}}
+@keyframes gemAfford{
+  from{outline:2.5px solid rgba(46,213,115,.55);outline-offset:1px}
+  to{outline:3.5px solid rgba(46,213,115,.95);outline-offset:3px}}
+@keyframes venuePulse{
+  from{outline:2.5px solid rgba(46,230,255,.45);outline-offset:1px}
+  to{outline:3.5px solid rgba(46,230,255,.9);outline-offset:3px}}
+@keyframes questSeatPulse{
+  from{outline:2.5px solid rgba(255,217,61,.4);outline-offset:1px}
+  to{outline:3.5px solid rgba(255,217,61,.9);outline-offset:3px}}
+@keyframes finaleEdge{
+  from{box-shadow:inset 0 0 0 3px rgba(255,201,60,.4)}
+  to{box-shadow:inset 0 0 0 5px rgba(255,201,60,.9)}}
+@keyframes urgentEdge{
+  from{box-shadow:inset 0 0 0 3px rgba(255,71,87,.5)}
+  to{box-shadow:inset 0 0 0 6px rgba(255,71,87,.95)}}
+@keyframes gemTwinkle{0%,100%{opacity:1}50%{opacity:.72}}
+@keyframes kdLastBreath{from{opacity:.88}to{opacity:1}}
+/* 浮尘/斜光：原 background-position 全屏重绘 → transform 合成；
+   斜光带留在桌内小幅漂移+明暗，不扫出桌外 */
+.tbl-motes{transform:scale(1.04)}
+@keyframes motesDrift{
+  from{transform:scale(1.04) translate(0,0)}
+  to{transform:scale(1.04) translate(10px,-14px)}}
+.tt-shell.tt-on::after{
+  background:linear-gradient(115deg,transparent 36%,
+    rgba(255,244,200,.10) 47%,rgba(255,244,200,.15) 50%,
+    rgba(255,244,200,.10) 53%,transparent 64%);
+  background-size:auto;will-change:transform,opacity}
+@keyframes tblSheenSweep{
+  0%,68%{transform:translateX(-4%);opacity:0}
+  80%{opacity:1}
+  92%,100%{transform:translateX(4%);opacity:0}}
+/* 桌灯滑行交给 CSS transition，JS 只需 500ms 更新一次目标 */
+.tbl-lamp{transition:opacity .45s ease-out,
+  transform .55s ease-out;will-change:transform}
+.tbl-pointer-glow{will-change:transform}
+.drag-ghost,.prop-ghost{will-change:transform}
+/* 后台切走：整桌动画暂停，不在后台烧电 */
+body.tbl-hidden .tt-shell.tt-on *,
+body.tbl-hidden .tt-shell.tt-on::after,
+body.tbl-hidden .tbl-lamp,body.tbl-hidden .tbl-pointer-glow{
+  animation-play-state:paused!important}
+/* 低端/降档：关氛围层（雾/尘/斜光/待机律动/闪光/跟手光/
+   头像投影），保留回合跳动光圈、能点呼吸圈、人物出招与拖拽 */
+body.tbl-lite .ts-seat:not(.turn) .ts-ava,
+body.tbl-lite .tbl-seat:not(.turn) .avatar,
+body.tbl-lite .tbl-seat:not(.turn) .sm-fore,
+body.tbl-lite .ts-felt::before,
+body.tbl-lite #quest-shell .ts-layer::before,
+body.tbl-lite #quest-shell .ts-layer::after,
+body.tbl-lite #quest-shell .ts-tray::before,
+body.tbl-lite .tt-shell[data-tt-skin="neon"] .casino-card .cc-die,
+body.tbl-lite .casino-card .dice-stack:nth-child(odd),
+body.tbl-lite #gem-shell .gem-noble::after,
+body.tbl-lite .ath-fig .ath-shadow,
+body.tbl-lite .ath-fig.can-pick .ath-name,
+body.tbl-lite .tbl-felt .candidate-grid .table-card .tc-icon,
+body.tbl-lite .bluff-stand::before,
+body.tbl-lite .bluff-pile .bp-back::after,
+body.tbl-lite .bluff-cup,
+body.tbl-lite .tbl-motes{animation:none}
+body.tbl-lite .tt-shell.tt-on::after,
+body.tbl-lite .tbl-lamp,body.tbl-lite .tbl-pointer-glow,
+body.tbl-lite .tbl-glare{display:none}
+body.tbl-lite .tt-shell.tt-on [data-pid] .ss-ava,
+body.tbl-lite .tt-shell.tt-on [data-pid] .ts-ava,
+body.tbl-lite .tt-shell.tt-on [data-pid] .avatar{filter:none}
+body.tbl-lite .tt-shell.tt-on .bluff-hand{filter:none}
+body.tbl-lite .tt-shell.tt-on .ath-fig .ath-body{filter:none}
+@media(prefers-reduced-motion:reduce){
+  .tbl-lamp{transition:none}}
 </style>
 
 </head>
@@ -9543,6 +9651,14 @@ function registerRenderer(r){
     r._frameNo = 0;
     var origRender = r.render.bind(r);
     r.render = function(scene, camera){
+      /* 桌游一屏时 3D 只是桌布背景：隔帧渲染（低端隔两帧），
+         省下的填充率给 DOM 牌桌动画，人物动作不受影响 */
+      if(window.__tblFull){
+        r._skipNo = (r._skipNo || 0) + 1;
+        var skipMod = (typeof qualityStep !== "undefined" &&
+                       qualityStep >= 1) ? 3 : 2;
+        if(r._skipNo % skipMod !== 0) return;
+      }
       if(r.shadowMap && r.shadowMap.enabled){
         var halfRate = deviceTier() <= 1 || qualityStep >= 1;
         r.shadowMap.autoUpdate = !halfRate;
@@ -9585,6 +9701,7 @@ function qwTick(t){
     if(++qwGood >= 4){
       qwGood = 0;
       qualityStep--;
+      if(typeof tblSyncLite === "function") tblSyncLite();
       activeRenderers.forEach(function(r){ r._prApplied = 0; });
       applyQualityToRenderers();
     }
@@ -9594,6 +9711,7 @@ function qwTick(t){
   if(avg <= 25) return;
   qualityStep = Math.min(QUALITY_SCALES.length - 1,
                          qualityStep + (avg > 42 ? 2 : 1));
+  if(typeof tblSyncLite === "function") tblSyncLite();
   activeRenderers = activeRenderers.filter(function(r){
     return r.domElement && r.domElement.isConnected;
   });
@@ -10778,6 +10896,67 @@ function enableMotion(){
 }
 $("btn-motion").addEventListener("click", enableMotion);
 function buzz(ms){ if(sfxMuted) return; if(navigator.vibrate) navigator.vibrate(ms||30); }
+/* ===== 性能轮核心：单调度器 + 缓存 + 低端降级 =====
+   桌游沉浸 17 轮叠了 3 个全 body MutationObserver 与 10 个
+   轮询 interval，实机有点卡。这里收口：观察器合并为 1 个
+   （见 tblDealPopCheck 后），轮询全部走 tblEvery 由单个
+   250ms 调度器分频派发；shell/倒计时/回合座位结果短缓存，
+   避免每轮全桌扫描与强制布局；body.tbl-lite 时关氛围层
+   （CSS）并停粒子/注视/拖尾，只留人物动作与拖拽。 */
+var tblLiteOn = false;
+function tblSyncLite(){
+  var lite = (typeof deviceTier === "function" &&
+              deviceTier() === 0) ||
+             (typeof qualityStep !== "undefined" &&
+              qualityStep >= 1);
+  if(lite === tblLiteOn) return;
+  tblLiteOn = lite;
+  document.body.classList.toggle("tbl-lite", lite);
+}
+var tblTasks = [], tblSchedTimer = 0;
+function tblEvery(ms, fn){
+  tblTasks.push({ms: ms, fn: fn, next: 0});
+  if(tblSchedTimer) return;
+  tblSchedTimer = setInterval(function(){
+    if(document.hidden) return;
+    var now = Date.now();
+    /* 桌游全屏时背景 3D 隔帧渲染（registerRenderer 读此标记） */
+    var sh = tblShellCached();
+    window.__tblFull = !!(sh &&
+      sh.classList.contains("tbl-full") &&
+      document.body.classList.contains("in-game"));
+    for(var i = 0; i < tblTasks.length; i++){
+      var t = tblTasks[i];
+      if(now < t.next) continue;
+      t.next = now + t.ms;
+      try{ t.fn(); }catch(e){}
+    }
+  }, 250);
+}
+var tblShellCache = null;
+function tblShellCached(){
+  if(tblShellCache && tblShellCache.isConnected &&
+     tblShellCache.classList.contains("tt-on"))
+    return tblShellCache;
+  tblShellCache = document.querySelector(".tt-shell.tt-on");
+  return tblShellCache;
+}
+var tblClockCache = {at: 0, left: 999, shell: null};
+function tblClockLeft(shell){
+  var now = Date.now();
+  if(tblClockCache.shell === shell &&
+     now - tblClockCache.at < 240)
+    return tblClockCache.left;
+  var m = (shell.textContent || "").match(/⏰\s*(\d+)\s*秒/);
+  tblClockCache = {at: now, shell: shell,
+    left: m ? Number(m[1]) : 999};
+  return tblClockCache.left;
+}
+document.addEventListener("visibilitychange", function(){
+  document.body.classList.toggle("tbl-hidden", document.hidden);
+  if(!document.hidden) tblSyncLite();
+});
+tblSyncLite();
 /* 道具化操作反馈：选中的宝石/牌飞进对应道具（篮子/托盘/场馆） */
 function burstAt(el){
   try{
@@ -10788,12 +10967,13 @@ function burstAt(el){
     var b = el.getBoundingClientRect();
     if(!b.width) return;
     var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-    for(var i = 0; i < 7; i++){
+    var burstN = tblLiteOn ? 3 : 5;
+    for(var i = 0; i < burstN; i++){
       var sp = document.createElement("span");
       sp.className = "prop-burst"; sp.textContent = "✦";
       sp.style.left = cx + "px"; sp.style.top = cy + "px";
       document.body.appendChild(sp);
-      var ang = i / 7 * Math.PI * 2 + Math.random() * 0.5;
+      var ang = i / burstN * Math.PI * 2 + Math.random() * 0.5;
       var dist = 34 + Math.random() * 30;
       var anim = sp.animate([
         {transform: "translate(-50%,-50%) scale(.5)", opacity: 1},
@@ -10833,7 +11013,7 @@ function flyGhost(fromRect, toEl, label, opts){
     var lift = Math.max(40, Math.min(120,
       Math.sqrt(dx * dx + dy * dy) * 0.32));
     var dur = opts.dur || 620;
-    var trailTimer = setInterval(function(){
+    var trailTimer = tblLiteOn ? 0 : setInterval(function(){
       try{
         var r = g.getBoundingClientRect();
         if(!r.width) return;
@@ -10849,7 +11029,7 @@ function flyGhost(fromRect, toEl, label, opts){
         ta.onfinish = function(){ tr.remove(); };
         setTimeout(function(){ if(tr.parentNode) tr.remove(); }, 460);
       }catch(e){}
-    }, 55);
+    }, 95);
     var anim = g.animate([
       {transform: "translate(-50%,-50%) scale(1) rotate(0deg)",
        opacity: 1},
@@ -11077,7 +11257,7 @@ function seatActEvent(ev){
     tblRound17Event(ev, type);
     /* 拍桌/重击/阵亡：整张桌布轻震一下，力度看得见 */
     if(type === "slam" || type === "attack" || type === "death"){
-      var shellEl = document.querySelector(".tt-shell.tt-on");
+      var shellEl = tblShellCached();
       if(shellEl){
         shellEl.classList.remove("tbl-shake");
         void shellEl.offsetWidth;
@@ -11343,7 +11523,7 @@ document.addEventListener("pointerdown", function(e){
       rect: rule.src.getBoundingClientRect()};
   }catch(err){}
 }, true);
-document.addEventListener("pointermove", function(e){
+function tblDragMove(e){
   try{
     if(!tblDrag || e.pointerId !== tblDrag.id) return;
     tblDrag.x = e.clientX; tblDrag.y = e.clientY;
@@ -11446,6 +11626,21 @@ document.addEventListener("pointermove", function(e){
     }
     tblDragHintUpdate();
   }catch(err){}
+}
+/* 拖拽移动合并到动画帧：120Hz 触摸事件不再逐个做
+   elementFromPoint+量距+预告牌，一帧最多算一次 */
+var tblDragRaf = 0, tblDragEvt = null;
+document.addEventListener("pointermove", function(e){
+  if(!tblDrag || e.pointerId !== tblDrag.id) return;
+  tblDrag.x = e.clientX; tblDrag.y = e.clientY;
+  if(tblDrag.active) e.preventDefault();
+  tblDragEvt = e;
+  if(tblDragRaf) return;
+  tblDragRaf = requestAnimationFrame(function(){
+    tblDragRaf = 0;
+    if(tblDragEvt) tblDragMove(tblDragEvt);
+    tblDragEvt = null;
+  });
 }, {passive: false});
 /* 第十二轮：拖拽落点预告牌。拖到能放的地方上方冒图标
    （扣牌🃏/装篮🧺/买卡🛒/预留🔒/组队🧭/押注🎲/
@@ -11612,13 +11807,21 @@ function seatCrowdReact(ev, type){
    轮到谁谁头上冒 💭，不用读「X 行动中」的字。
    只看座位 DOM 的 turn 类，不碰各游戏判定。 */
 var tblTurnPid = null, tblTurnTimer = 0;
+var tblTurnCache = {at: 0, el: null};
 function tblTurnSeatEl(){
+  var nowMs = Date.now();
+  if(nowMs - tblTurnCache.at < 140 &&
+     (!tblTurnCache.el || tblTurnCache.el.isConnected))
+    return tblTurnCache.el;
   var els = document.querySelectorAll(
     ".ts-seat.turn,.tbl-seat.turn,.gem-pchip.turn," +
     ".tbl-me.mine-turn");
   for(var i = 0; i < els.length; i++)
-    if(els[i].getClientRects().length && els[i].dataset.pid)
+    if(els[i].getClientRects().length && els[i].dataset.pid){
+      tblTurnCache = {at: nowMs, el: els[i]};
       return els[i];
+    }
+  tblTurnCache = {at: nowMs, el: null};
   return null;
 }
 function tblTurnCheck(){
@@ -11642,7 +11845,7 @@ function tblTurnCheck(){
     var prev = tblTurnPid; tblTurnPid = pid;
     /* 轮到我：手牌逐张醒过来，不用读「轮到你」 */
     if(pid && myId && pid === myId){
-      var shellEl = document.querySelector(".tt-shell.tt-on");
+      var shellEl = tblShellCached();
       if(shellEl){
         shellEl.classList.remove("hand-wake");
         void shellEl.offsetWidth;
@@ -11660,15 +11863,6 @@ function tblTurnCheck(){
       if(pid === myId) buzz(25);
     }
   }catch(e){}
-}
-if(window.MutationObserver){
-  var tblTurnObs = new MutationObserver(function(){
-    clearTimeout(tblTurnTimer);
-    tblTurnTimer = setTimeout(tblTurnCheck, 90);
-  });
-  tblTurnObs.observe(document.body, {childList: true,
-    subtree: true, attributes: true,
-    attributeFilter: ["class"]});
 }
 /* 长按看大牌：按住 0.34 秒，牌放大浮到眼前看清小字，
    松手消失且不误出牌；一拖动就取消长按、照常拖拽出手。
@@ -11875,25 +12069,16 @@ function tblPreviewUpdate(){
     });
   }catch(e){}
 }
-if(window.MutationObserver){
-  var tblPreviewTimer = 0;
-  new MutationObserver(function(){
-    clearTimeout(tblPreviewTimer);
-    tblPreviewTimer = setTimeout(tblPreviewUpdate, 60);
-  }).observe(document.body, {childList: true, subtree: true,
-    attributes: true, attributeFilter: ["class"]});
-}
-setInterval(tblPreviewUpdate, 380);
+tblEvery(750, tblPreviewUpdate);
 /* 倒计时紧迫感：读桌上已有的 ⏰N秒，≤10 秒回合圈变红，
    轮到我且 ≤5 秒屏边红光 + 震一下提醒（每回合只震一次） */
 var tblUrgentBuzzedFor = "";
-setInterval(function(){
+tblEvery(500, function(){
   try{
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     if(!shell || !document.body.classList.contains("in-game"))
       return;
-    var m = (shell.textContent || "").match(/⏰\s*(\d+)\s*秒/);
-    var left = m ? Number(m[1]) : 999;
+    var left = tblClockLeft(shell);
     var urgent = left <= 10;
     shell.classList.toggle("tbl-urgent", urgent);
     var turnEl = tblTurnSeatEl();
@@ -11911,13 +12096,13 @@ setInterval(function(){
     }
     if(!urgent) tblUrgentBuzzedFor = "";
   }catch(e){}
-}, 420);
+});
 /* 第八轮：回合倒计时环 + 摸牌飞入 + 结果弹跳 + 桌面浮尘。
    全部只读桌上已有 DOM（⏰ 秒数/牌数/点数/库存），不碰判定。 */
 var tblRingState = {pid: null, total: 0, last: 999};
-setInterval(function(){
+tblEvery(500, function(){
   try{
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     var el = (shell &&
       document.body.classList.contains("in-game"))
       ? tblTurnSeatEl() : null;
@@ -11925,9 +12110,9 @@ setInterval(function(){
       if(!el || r.parentNode !== el) r.remove();
     });
     if(!el){ tblRingState.pid = null; return; }
-    var m = (shell.textContent || "").match(/⏰\s*(\d+)\s*秒/);
-    if(!m) return;
-    var left = Number(m[1]), pid = el.dataset.pid || "";
+    var left = tblClockLeft(shell);
+    if(left >= 999) return;
+    var pid = el.dataset.pid || "";
     if(pid !== tblRingState.pid ||
        left > tblRingState.last + 2){
       tblRingState.pid = pid;
@@ -11955,7 +12140,7 @@ setInterval(function(){
       shell.appendChild(motes);
     }
   }catch(e){}
-}, 300);
+});
 var tblDealCounts = {}, tblPopSigs = {};
 var tblSeatInState = {key: "", n: 0};
 function tblDealPopCheck(){
@@ -12011,7 +12196,7 @@ function tblDealPopCheck(){
       tblPopSigs[cfg[0]] = next;
     });
     /* 开局入座：换桌/人数变多时，新座位逐个滑进来落定 */
-    var shellEl = document.querySelector(".tt-shell.tt-on");
+    var shellEl = tblShellCached();
     if(shellEl){
       var seenPid = {}, seatEls = [];
       shellEl.querySelectorAll("[data-pid]").forEach(
@@ -12061,12 +12246,22 @@ function tblDealPopCheck(){
     });
   }catch(e){}
 }
+/* 单观察器收口（原 3 个全 body 子树观察器合并）：只看
+   #game-area，110ms 防抖后三件套一起查，各自早退；
+   自己贴的气泡/戳不在 game-area 内，不会自我触发打转 */
 if(window.MutationObserver){
-  var tblDealTimer = 0;
+  var tblObsTimer = 0;
   new MutationObserver(function(){
-    clearTimeout(tblDealTimer);
-    tblDealTimer = setTimeout(tblDealPopCheck, 70);
-  }).observe(document.body, {childList: true, subtree: true});
+    if(document.hidden ||
+       !document.body.classList.contains("in-game")) return;
+    clearTimeout(tblObsTimer);
+    tblObsTimer = setTimeout(function(){
+      tblTurnCheck(); tblPreviewUpdate(); tblDealPopCheck();
+    }, 110);
+  }).observe(document.getElementById("game-area") ||
+             document.body,
+    {childList: true, subtree: true, attributes: true,
+     attributeFilter: ["class"]});
 }
 /* 第九轮：全桌注视 + 大招聚光 + 等待小动作 + 久不动
    手指指引。全部只读座位/实物 DOM，不碰各游戏判定，
@@ -12125,11 +12320,12 @@ function tblGazeSpot(ev, type){
 }
 /* 等待小动作：等别人思考时，随机座位冒小表情伸懒腰，
    桌子不冷场；轮到我时不演，不分散注意力 */
-setInterval(function(){
+tblEvery(6800, function(){
   try{
-    if(document.hidden || tblReducedMotion()) return;
+    if(document.hidden || tblReducedMotion() || tblLiteOn)
+      return;
     if(!document.body.classList.contains("in-game")) return;
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     if(!shell || Math.random() < 0.45) return;
     var turnEl = tblTurnSeatEl();
     var turnPid = turnEl ? turnEl.dataset.pid : null;
@@ -12157,15 +12353,16 @@ setInterval(function(){
       em.remove(); el.classList.remove("idle-stretch");
     }, 1450);
   }catch(e){}
-}, 6800);
+});
 /* 第十六轮：桌面跟手、人物跟看。手指/鼠标在桌上移动，
    暖光跟随、摸到的实物朝手指倾身带高光、全桌头像
    跟着手指看；拖拽时人物盯着手里的道具。只读 DOM，
    不碰判定；移动节流到动画帧，注视再降频。 */
 function tblGazeAt(x, y, dur){
   try{
-    if(tblReducedMotion() || document.hidden) return;
-    var shell = document.querySelector(".tt-shell.tt-on");
+    if(tblReducedMotion() || document.hidden || tblLiteOn)
+      return;
+    var shell = tblShellCached();
     if(!shell || !document.body.classList.contains("in-game"))
       return;
     var seen = {};
@@ -12242,18 +12439,18 @@ function tblPointerGlowOff(){
 }
 function tblPointerTouch(e){
   try{
-    if(tblReducedMotion() || document.hidden ||
+    if(tblReducedMotion() || document.hidden || tblLiteOn ||
        !document.body.classList.contains("in-game")){
       tblLeanClear(); tblPointerGlowOff(); return;
     }
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     if(!shell || !e.target || !shell.contains(e.target)){
       tblLeanClear(); tblPointerGlowOff(); return;
     }
     tblPointerGlowAt(e.clientX, e.clientY,
       !!(tblDrag && tblDrag.active));
     var now = Date.now();
-    if(now - tblGazeAtMs > 95){
+    if(now - tblGazeAtMs > 170){
       tblGazeAtMs = now;
       tblGazeAt(e.clientX, e.clientY, 720);
     }
@@ -12321,7 +12518,7 @@ document.addEventListener("pointermove", function(e){
 }, {passive: true});
 document.addEventListener("pointerdown", function(e){
   try{
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     if(!shell || !e.target || !shell.contains(e.target) ||
        !document.body.classList.contains("in-game")) return;
     tblPointerGlowAt(e.clientX, e.clientY, false);
@@ -12529,9 +12726,9 @@ document.addEventListener("pointerdown", function(){
   tblLastTouch = Date.now();
   tblHintClear();
 }, true);
-setInterval(function(){
+tblEvery(900, function(){
   try{
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     var turnEl = (shell &&
       document.body.classList.contains("in-game"))
       ? tblTurnSeatEl() : null;
@@ -12589,14 +12786,14 @@ setInterval(function(){
       tblHintLaunch(pairs[tblHintIdx % pairs.length]);
     }
   }catch(e){}
-}, 900);
+});
 /* 拖拽星尘 + 放对爆点：道具在手里有轨迹，落桌有结果 */
 var tblSparkAt = 0;
 function tblDragSpark(x, y){
   try{
-    if(tblReducedMotion()) return;
+    if(tblReducedMotion() || tblLiteOn) return;
     var now = Date.now();
-    if(now - tblSparkAt < 75) return;
+    if(now - tblSparkAt < 115) return;
     tblSparkAt = now;
     var s = document.createElement("span");
     s.className = "drag-spark";
@@ -12616,14 +12813,15 @@ function tblDragSpark(x, y){
 function tblDropBurst(x, y){
   try{
     if(tblReducedMotion()) return;
-    for(var i = 0; i < 7; i++){
+    var dropN = tblLiteOn ? 3 : 5;
+    for(var i = 0; i < dropN; i++){
       var s = document.createElement("span");
       s.className = "drag-spark";
       s.textContent = i % 2 ? "✦" : "⭐";
       s.setAttribute("aria-hidden", "true");
       s.style.left = x + "px"; s.style.top = y + "px";
       document.body.appendChild(s);
-      var ang = (i / 7) * Math.PI * 2 + Math.random() * .5;
+      var ang = (i / dropN) * Math.PI * 2 + Math.random() * .5;
       var dist = 34 + Math.random() * 30;
       (function(el, dx, dy){
         var a = el.animate([
@@ -12837,9 +13035,9 @@ function tblActBody(ev, type, icon){
 var tblTrailAt = 0;
 function tblDragTrail(ghost){
   try{
-    if(!ghost || tblReducedMotion()) return;
+    if(!ghost || tblReducedMotion() || tblLiteOn) return;
     var now = Date.now();
-    if(now - tblTrailAt < 95) return;
+    if(now - tblTrailAt < 160) return;
     tblTrailAt = now;
     var c = ghost.cloneNode(true);
     c.removeAttribute("id");
@@ -12860,9 +13058,9 @@ function tblDragTrail(ghost){
   }catch(e){}
 }
 /* 轮到我：桌毯中心泛暖光，余光就知道该我出手 */
-setInterval(function(){
+tblEvery(750, function(){
   try{
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     if(!shell) return;
     var turnEl = document.body.classList.contains("in-game")
       ? tblTurnSeatEl() : null;
@@ -12871,7 +13069,7 @@ setInterval(function(){
     if(shell.classList.contains("my-turn-felt") !== mine)
       shell.classList.toggle("my-turn-felt", mine);
   }catch(e){}
-}, 520);
+});
 /* 第十三轮：状态长在人物身上。只读座位上本来就公开的
    文字（分数/血量/杯数/手牌数/场馆筹码/候选牌数），
    领先戴小皇冠、危险冒汗、骰场同数抵消亮紫边、
@@ -12882,12 +13080,18 @@ function tblSetClass(el, name, on){
     el.classList.toggle(name, !!on);
 }
 function tblSeatPublicText(el){
+  /* 文字没变就不克隆座位重算（克隆+删节点是轮询大头） */
+  var raw = el.textContent || "";
+  if(el._tblRaw === raw && el._tblPub !== undefined)
+    return el._tblPub;
+  el._tblRaw = raw;
   var clone = el.cloneNode(true);
   clone.querySelectorAll(".ts-bubble,.seat-state-badge," +
     ".think-bubble,.combo-badge,.seat-emote,.turn-ring," +
     ".seat-act-fx,.win-crown,.act-stamp,.seat-equip-badge")
     .forEach(function(n){ n.remove(); });
-  return clone.textContent || "";
+  el._tblPub = clone.textContent || "";
+  return el._tblPub;
 }
 function tblSeatScore(shell, text){
   var m = null;
@@ -12910,10 +13114,10 @@ function tblSeatDanger(text){
   if(/🃏×1(?!\d)/.test(text)) return true;
   return false;
 }
-setInterval(function(){
+tblEvery(1250, function(){
   try{
     if(document.hidden) return;
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     if(!shell || !document.body.classList.contains("in-game"))
       return;
     var seen = {}, seats = [];
@@ -12987,16 +13191,16 @@ setInterval(function(){
                   "guess-ready", few);
     }
   }catch(e){}
-}, 650);
+});
 /* 第十四轮：桌面算得清。只读桌上本来就公开的数字
    （我的篮子/卡面费用/场馆筹码/跑者位置/剩杯/任务
    结果/装备图标/候选扣下数），把进度画到道具本身，
    不用读字在心里算；不碰判定，不泄露隐藏信息；
    只在状态真的变了才动 DOM。 */
-setInterval(function(){
+tblEvery(1000, function(){
   try{
     if(document.hidden) return;
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     if(!shell || !document.body.classList.contains("in-game"))
       return;
     /* 彩宝：卡底边进度条 + 凑齐的颜色打勾 */
@@ -13173,7 +13377,7 @@ setInterval(function(){
       }
     }
   }catch(e){}
-}, 460);
+});
 /* 第十五轮：行动足迹戳 + 桌灯跟随 + 最后一轮金边。
    足迹只记公开行动图标（谁出手/谁挨打），8 秒淡掉，
    气泡没了也回头看得见刚发生了什么；桌灯滑向行动者
@@ -13194,9 +13398,10 @@ function tblStampEvent(ev, type, icon){
 }
 var tblLampEl = null, tblLampX = 0, tblLampY = 0,
     tblLampInit = false;
-setInterval(function(){
+var tblFinaleAt = 0;
+tblEvery(500, function(){
   try{
-    var shell = document.querySelector(".tt-shell.tt-on");
+    var shell = tblShellCached();
     var inGame = document.body.classList.contains("in-game");
     /* 足迹戳：重渲染换掉座位 DOM 后重新贴，超时淡掉 */
     var now = Date.now();
@@ -13238,8 +13443,8 @@ setInterval(function(){
       if(!tblLampInit || tblReducedMotion()){
         tblLampX = tx; tblLampY = ty; tblLampInit = true;
       } else {
-        tblLampX += (tx - tblLampX) * .16;
-        tblLampY += (ty - tblLampY) * .16;
+        tblLampX += (tx - tblLampX) * .6;
+        tblLampY += (ty - tblLampY) * .6;
       }
       tblLampEl.style.transform = "translate(" +
         Math.round(tblLampX) + "px," + Math.round(tblLampY) +
@@ -13251,14 +13456,16 @@ setInterval(function(){
       tblLampEl.classList.remove("on");
       tblLampInit = false;
     }
-    /* 最后一轮/赛点：整桌泛金边 */
-    if(shell && inGame)
+    /* 最后一轮/赛点：整桌泛金边（全桌文字扫描降到 2 秒一次） */
+    if(shell && inGame && now - tblFinaleAt > 2000){
+      tblFinaleAt = now;
       tblSetClass(shell, "tbl-finale",
         (shell.textContent || "").indexOf("🔥 最后一轮") >= 0 ||
         shell.classList.contains("quest-matchpoint") ||
         shell.classList.contains("quest-dangerpoint"));
+    }
   }catch(e){}
-}, 150);
+});
 
 /* 第十七轮：全桌鼓掌波浪 + 大事件暗角聚光 + 影子跟桌灯。
    欢呼时所有座位按离行动者的距离依次起立鼓掌；斩击/
@@ -13325,10 +13532,10 @@ function tblRound17Event(ev, type){
     });
   }catch(e){}
 }
-setInterval(function(){
+tblEvery(1000, function(){
   try{
     if(!document.body.classList.contains("in-game") ||
-       document.hidden || !tblLampInit) return;
+       document.hidden || !tblLampInit || tblLiteOn) return;
     var seen = {};
     document.querySelectorAll(
       ".tt-shell.tt-on [data-pid]").forEach(function(el){
@@ -13343,7 +13550,7 @@ setInterval(function(){
         el.style.setProperty("--lamp-sh-x", v);
     });
   }catch(e){}
-}, 240);
+});
 var actFxLayer = null;
 function actFeedback(ev){
   try{
