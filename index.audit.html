@@ -8917,6 +8917,212 @@ body.in-game #table-shell .stuck-seat.turn::before{
   inset:-2px -12px;border-radius:50%}
 body.in-game #table-shell .stuck-rack .candidate-grid>button{
   animation:none}
+
+/* ===== 怪兽运动会比赛：整张体育场地图 =====
+   不再一人一条跑道：所有选手共用一条环形赛道，按进度
+   站在同一张地图上；玩家人物缩成看台小人欢呼，大骰子
+   放在场边草地上。选秀/派选手阶段保持原样。 */
+body.in-game #game-area #table-shell .tbl-table.ath-race{
+  padding:42px 6px calc(6px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));gap:0}
+#table-shell .tbl-felt.ath-map-felt{position:relative;padding:0;
+  border:none;border-radius:22px;background:none;box-shadow:none;
+  overflow:hidden}
+#table-shell .ath-map{position:absolute;inset:0;overflow:hidden;
+  border-radius:22px;border:3.5px solid rgba(36,48,77,.55);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.22),
+    0 8px 0 rgba(0,0,0,.30);background:#57b84c}
+#table-shell .ath-map-bg{position:absolute;inset:0;width:100%;
+  height:100%;display:block}
+#table-shell .ath-decor{position:absolute;z-index:2;line-height:1;
+  transform:translate(-50%,-50%);pointer-events:none;
+  filter:drop-shadow(0 3px 2px rgba(20,60,20,.35))}
+/* 看台小人物：头像+名字分牌+队伍小图标，行动者发光欢呼 */
+#table-shell .ath-stands{position:absolute;z-index:7;top:5px;left:50%;
+  transform:translateX(-50%);display:flex;justify-content:center;
+  align-items:flex-start;gap:8px;max-width:82%;pointer-events:none}
+#table-shell .ath-stand-fig{position:relative;flex:none;width:66px;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  text-align:center}
+#table-shell .ath-stand-fig .ss-ava{display:block;width:38px;
+  height:38px;border-radius:50%;overflow:hidden;background:#fff7ea;
+  border:3px solid var(--own,#ffc312);
+  box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#table-shell .ath-stand-fig .ss-ava svg{width:100%;height:100%;
+  display:block}
+#table-shell .ath-stand-name{margin-top:-7px;z-index:2;max-width:72px;
+  background:#fffdf4;color:#24304d;border:2.5px solid var(--tt-ink);
+  border-radius:99px;font-size:11px;font-weight:900;line-height:1.35;
+  padding:0 7px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+#table-shell .ath-stand-team{font-size:12px;line-height:1.25;
+  letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+#table-shell .ath-stand-team .used{filter:grayscale(.9);opacity:.45}
+#table-shell .ath-stand-fig.turn .ss-ava{border-color:#ffd93d;
+  box-shadow:0 0 0 3px rgba(255,217,61,.75),
+    0 0 16px rgba(255,217,61,.8),0 3px 0 rgba(0,0,0,.35);
+  animation:athStandCheer .55s ease-in-out infinite alternate}
+#table-shell .ath-stand-fig.cheer .ss-ava{
+  animation:athStandCheer .42s ease-in-out 3 alternate}
+@keyframes athStandCheer{from{transform:translateY(0) rotate(-3deg)}
+  to{transform:translateY(-6px) rotate(3deg)}}
+#table-shell .ath-stand-badge{position:absolute;top:-4px;right:4px;
+  z-index:3;background:#2ed573;color:#fff;border:2px solid #fff;
+  border-radius:99px;font-size:10px;font-weight:900;line-height:1.3;
+  padding:0 6px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+#table-shell .ath-stand-fig.me .ath-stand-badge{background:#ff7b2e}
+/* 赛道格子标记与特殊格 */
+#table-shell .ath-cell{position:absolute;z-index:3;width:21px;
+  height:21px;transform:translate(-50%,-50%);border-radius:50%;
+  background:rgba(255,253,244,.82);color:#8a4a12;border:2px solid
+  rgba(255,255,255,.9);font-size:10.5px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none}
+#table-shell .ath-cell.tile{width:32px;height:32px;font-size:19px;
+  background:#fffdf4;border:3px solid var(--tt-ink);
+  box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#table-shell .ath-cell.tile-star{border-color:#e8a33d;
+  background:#fff3c4}
+#table-shell .ath-cell.tile-banana{border-color:#d9b400;
+  background:#fffbe0}
+#table-shell .ath-cell.tile-fwd{border-color:#1d8a4c;
+  background:#d8f7e3}
+#table-shell .ath-cell.tile-back{border-color:#e84118;
+  background:#ffe3ec}
+#table-shell .ath-chev{position:absolute;z-index:3;color:#fff;
+  font-size:24px;font-weight:900;line-height:1;opacity:.75;
+  transform:translate(-50%,-50%) rotate(var(--rot,0deg));
+  pointer-events:none;text-shadow:0 2px 2px rgba(120,50,0,.4)}
+#table-shell .ath-gate-label{position:absolute;z-index:4;
+  transform:translate(-50%,-50%);background:#24304d;color:#fff7ea;
+  border:2.5px solid #fff;border-radius:99px;font-size:12px;
+  font-weight:900;line-height:1.35;padding:1px 10px;white-space:nowrap;
+  box-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none}
+/* 共用赛道上的选手：主人色圈+名字牌，同格错开站 */
+#table-shell .ath-runner{position:absolute;z-index:5;width:76px;
+  margin-left:-38px;display:flex;flex-direction:column;
+  align-items:center;pointer-events:none;
+  transform:translate(var(--ox,0px),calc(-100% + 14px + var(--oy,0px)))}
+#table-shell .ath-run-badge{font-size:19px;line-height:1.1;
+  min-height:21px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
+#table-shell .ath-run-body{font-size:clamp(34px,7.2vh,52px);
+  line-height:1.05;filter:drop-shadow(0 5px 3px rgba(90,40,0,.45));
+  animation:athBob 1.5s ease-in-out infinite alternate;
+  animation-delay:var(--d,0s);transform-origin:50% 90%}
+#table-shell .ath-runner.turn .ath-run-body{
+  animation:athHop .45s ease-in-out infinite alternate}
+#table-shell .ath-runner.just-moved .ath-run-body{
+  animation:athJump .6s cubic-bezier(.2,1.4,.4,1) both}
+#table-shell .ath-runner.finished .ath-run-body{
+  animation:athHop .5s ease-in-out infinite alternate}
+#table-shell .ath-run-ring{width:52px;height:15px;margin-top:-7px;
+  border-radius:50%;border:4px solid var(--own,#ffc312);
+  background:color-mix(in srgb,var(--own,#ffc312) 38%,transparent);
+  box-shadow:0 3px 4px rgba(60,30,0,.35)}
+#table-shell .ath-runner.turn .ath-run-ring{
+  animation:athRingPulse .7s ease-in-out infinite alternate}
+@keyframes athRingPulse{from{box-shadow:0 0 0 0
+    rgba(255,217,61,.0),0 3px 4px rgba(60,30,0,.35)}
+  to{box-shadow:0 0 0 6px rgba(255,217,61,.65),
+    0 3px 4px rgba(60,30,0,.35)}}
+#table-shell .ath-run-tag{margin-top:1px;max-width:76px;
+  background:rgba(255,253,244,.96);color:#24304d;
+  border:2.5px solid var(--own,#ffc312);border-radius:99px;
+  font-size:11px;font-weight:900;line-height:1.35;padding:0 7px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 2px 0 rgba(0,0,0,.3)}
+#table-shell .ath-tile-fx{position:absolute;left:50%;top:-8px;z-index:9;
+  transform:translate(-50%,0);background:#fffdf4;color:#24304d;
+  border:3px solid var(--tt-ink);border-radius:99px;font-size:14px;
+  font-weight:900;line-height:1.35;padding:2px 11px;white-space:nowrap;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);pointer-events:none;
+  animation:athTileFx 1.6s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes athTileFx{0%{opacity:0;transform:translate(-50%,10px)
+    scale(.6)}18%{opacity:1;transform:translate(-50%,-14px)
+    scale(1.12)}32%{transform:translate(-50%,-20px) scale(1)}
+  78%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)
+    scale(1)}}
+/* 场边草地：大骰子、我的队伍小牌、回合小气泡、场次牌 */
+#table-shell .ath-dice{position:absolute;z-index:8;right:74px;
+  bottom:10px;width:132px;height:auto;min-height:62px;
+  border-radius:24px;
+  border:3.5px solid var(--tt-ink);padding:5px 10px;
+  box-shadow:0 6px 0 rgba(0,0,0,.4),0 12px 18px rgba(0,0,0,.3);
+  cursor:pointer;font-family:inherit}
+#table-shell .ath-dice .prop-ico{font-size:38px}
+#table-shell .ath-dice:active:not(:disabled){
+  transform:translateY(4px) scale(.97)}
+#table-shell .ath-dice:disabled{opacity:.82;filter:grayscale(.25)}
+#table-shell .ath-my-chip{position:absolute;z-index:8;left:10px;
+  bottom:10px;background:rgba(36,48,77,.82);color:#fff7ea;
+  border:2.5px solid rgba(255,255,255,.45);border-radius:99px;
+  font-size:13px;font-weight:900;line-height:1.4;padding:4px 13px;
+  white-space:nowrap;pointer-events:none;
+  box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#table-shell .ath-race-hint{position:absolute;z-index:8;left:50%;
+  bottom:12px;transform:translateX(-50%);
+  background:rgba(36,48,77,.78);color:#fff7ea;
+  border:2.5px solid rgba(255,255,255,.4);border-radius:99px;
+  font-size:13.5px;font-weight:900;line-height:1.4;padding:4px 15px;
+  white-space:nowrap;pointer-events:none;
+  box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#table-shell .ath-race-plaque{position:absolute;z-index:8;left:50%;
+  top:53.5%;transform:translate(-50%,-50%) rotate(-2deg);
+  background:linear-gradient(180deg,#fffdf4,#ffe9b8);color:#24304d;
+  border:3.5px solid var(--tt-ink);border-radius:18px;
+  font-size:19px;font-weight:900;line-height:1.35;padding:7px 20px;
+  text-align:center;white-space:nowrap;pointer-events:none;
+  box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#table-shell .ath-race-plaque small{display:block;font-size:13px;
+  color:#8a5a12}
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game #game-area #table-shell .tbl-table.ath-race{
+    padding-top:40px}
+  #table-shell .ath-stand-fig{width:58px}
+  #table-shell .ath-stand-fig .ss-ava{width:32px;height:32px}
+  #table-shell .ath-stand-name{font-size:10.5px;max-width:64px}
+  #table-shell .ath-stand-team{font-size:11px}
+  #table-shell .ath-run-body{font-size:clamp(30px,8.5vh,42px)}
+  #table-shell .ath-run-badge{font-size:16px;min-height:18px}
+  #table-shell .ath-dice{width:122px;min-height:56px;right:70px;
+    bottom:8px}
+  #table-shell .ath-dice .prop-ico{font-size:32px}
+  #table-shell .ath-race-hint{font-size:12.5px;bottom:10px}
+  #table-shell .ath-my-chip{font-size:12px;bottom:8px}
+}
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #game-area #table-shell .tbl-table.ath-race{
+    padding-top:52px}
+  #table-shell .ath-stands{max-width:96%;gap:4px;flex-wrap:wrap}
+  #table-shell .ath-stand-fig{width:54px}
+  #table-shell .ath-stand-fig .ss-ava{width:32px;height:32px}
+  #table-shell .ath-race-hint{bottom:82px;font-size:12.5px;
+    max-width:92%;overflow:hidden;text-overflow:ellipsis}
+  #table-shell .ath-dice{right:68px;width:122px}
+  #table-shell .ath-race-plaque{font-size:16px}
+}
+@media(min-width:1000px) and (min-height:700px){
+  #table-shell .ath-stand-fig{width:80px}
+  #table-shell .ath-stand-fig .ss-ava{width:48px;height:48px}
+  #table-shell .ath-stand-name{font-size:13px;max-width:88px}
+  #table-shell .ath-stand-team{font-size:15px}
+  #table-shell .ath-run-body{font-size:64px}
+  #table-shell .ath-run-tag{font-size:13px;max-width:92px}
+  #table-shell .ath-runner{width:92px;margin-left:-46px}
+  #table-shell .ath-cell{width:26px;height:26px;font-size:12px}
+  #table-shell .ath-cell.tile{width:40px;height:40px;font-size:24px}
+  #table-shell .ath-dice{width:150px;min-height:72px}
+  #table-shell .ath-dice .prop-ico{font-size:44px}
+}
+body.tbl-lite #table-shell .ath-run-body,
+body.tbl-lite #table-shell .ath-stand-fig.turn .ss-ava,
+body.tbl-lite #table-shell .ath-runner.turn .ath-run-ring{
+  animation:none}
+@media(prefers-reduced-motion:reduce){
+  #table-shell .ath-run-body,
+  #table-shell .ath-stand-fig .ss-ava,
+  #table-shell .ath-runner.turn .ath-run-ring,
+  #table-shell .ath-tile-fx{animation:none}}
 </style>
 
 </head>
@@ -12317,7 +12523,7 @@ function tblDragRule(el){
   if(src = hit('#table-shell [data-tact="draft"],' +
                '#table-shell [data-tact="pickAthlete"]'))
     return {src: src, hint: "🏅",
-      targets: "#table-shell .tbl-me,#table-shell .race-lane.me",
+      targets: "#table-shell .tbl-me",
       drop: function(){ src.click(); }};
   if(src = hit("#table-shell .die-face.eligible")){
     var faces = {"⚀":1,"⚁":2,"⚂":3,"⚃":4,"⚄":5,"⚅":6};
@@ -13435,7 +13641,7 @@ function tblIdlePairs(shell, cands){
   fromCands("button.gem-card.afford", ["#gem-btn-buy"]);
   fromCands("button.ts-seat", ["#quest-shell .ts-tray"]);
   fromCands(".ath-fig.can-pick",
-    ["#table-shell .tbl-me", "#table-shell .race-lane.me"]);
+    ["#table-shell .tbl-me"]);
   fromCands("button.hand-card",
     ['#table-shell [data-tact="target"]',
      "#table-shell .tbl-felt",
@@ -14146,27 +14352,8 @@ tblEvery(1000, function(){
                       counts[i] === second);
         });
       });
-    /* 怪兽赛道：拖尾进度 + 领先金光 + 近终点冲刺 */
-    var lanes = shell.querySelectorAll(".race-lane");
-    if(lanes.length){
-      var pcts = [];
-      lanes.forEach(function(lane){
-        var r = lane.querySelector(".rl-runner");
-        pcts.push(r ? parseFloat(r.style.left) || 0 : 0);
-      });
-      var maxP = Math.max.apply(null, pcts);
-      var maxN = pcts.filter(function(p){
-        return p === maxP;
-      }).length;
-      lanes.forEach(function(lane, i){
-        var v = Math.round(pcts[i]) + "%";
-        if(lane.style.getPropertyValue("--run-pct") !== v)
-          lane.style.setProperty("--run-pct", v);
-        tblSetClass(lane, "lane-lead",
-                    maxP > 10 && maxN === 1 && pcts[i] === maxP);
-        tblSetClass(lane, "lane-near-finish", pcts[i] >= 78);
-      });
-    }
+    /* 怪兽运动会比赛地图的领先皇冠/回合光圈由渲染时
+       直接算好，不再轮询旧跑道 */
     /* 吹牛：剩杯越少杯子抖得越厉害 */
     var cupsBox = shell.querySelector(
       ".bluff-cups:not(.hidden)");
@@ -41452,7 +41639,7 @@ var TABLE_TIME = {athlete: 600, vegas: 540, stuck: 540, kingdoms: 480};
 var TABLE_DEFS = {
   athlete: {title: "🏅 怪兽运动会", role: "选秀挑选手 · 掷骰竞速拿奖牌",
     scoreLabel: "我的奖牌分", scoreUnit: "分",
-    hint: "🏅 全桌一屏玩：<b>选秀</b>时直接点桌上的选手牌挑 3 名怪兽选手（蛇形轮流，每名都有超能力，队伍挂在座位上）。<b>每场比赛</b>点自己桌边的选手牌秘密派 1 名上场，全员派完一起亮相，赛道就在桌上，轮流点桌边的<b>🎲大骰子</b>前进：⭐星格 +1 分、🍌香蕉皮滑倒、➡️箭头飞跃或倒退。前两名拿金牌/银牌分，3 场总分最高夺冠！选秀每人 30 秒、派选手 35 秒慢慢看能力，局内有💡新手提示。"},
+    hint: "🏅 全桌一屏玩：<b>选秀</b>时直接点桌上的选手牌挑 3 名怪兽选手（蛇形轮流，每名都有超能力，队伍挂在座位上）。<b>每场比赛</b>点自己桌边的选手牌秘密派 1 名上场，全员派完一起亮相，大家共用一条环形赛道，轮流点场边的<b>🎲大骰子</b>让选手跳格前进：⭐星格 +1 分、🍌香蕉皮滑倒、➡️箭头飞跃或倒退。前两名拿金牌/银牌分，3 场总分最高夺冠！选秀每人 30 秒、派选手 35 秒慢慢看能力，局内有💡新手提示。"},
   vegas: {title: "🎲 霓虹骰场", role: "掷骰押场馆 · 平局互相抵消",
     scoreLabel: "我的奖金", scoreUnit: "万",
     hint: "🎲 6 个场馆编号 <b>1-6</b>，每馆压着两份奖金。轮到你时骰盘里掷出全部剩余骰子，<b>直接点桌上发光的场馆</b>，把<b>该点数的骰子全部</b>押过去，其余骰子留到下轮再掷。所有人押完后结算：每馆骰子<b>最多</b>的人拿头奖、第二名拿二奖；但<b>骰子数相同的人互相抵消</b>、一起出局——故意和领先者押成平局，就能把奖金让给第三名！共 3 轮，奖金总额最高获胜。每回合 40 秒慢慢算平局抵消，局内有💡新手提示。"},
@@ -43696,9 +43883,250 @@ function tablePlayerChip(state, pl, selectable, selTargetId){
       inner + "</button>";
   return '<span class="' + cls + '">' + inner + "</span>";
 }
-/* 怪兽运动会全桌视角：座位贴顶（队伍小牌挂座位上），选秀池/
-   赛道铺满桌心直接点，掷骰与提示在桌边，不再有下方文字面板。 */
+/* 比赛地图坐标：1000×560 体育场，环形赛道中心线下直道
+   左→右、右弯道上行、上直道右→左，0 格起点、15 格终点。
+   返回百分比坐标，地图拉伸到任何横屏尺寸都对得齐。 */
+function athTrackPoint(pos){
+  var d = Math.max(0, Math.min(ATHLETE_TRACK, pos)) /
+          ATHLETE_TRACK * 1432.7;
+  var x, y;
+  if(d < 520){ x = 240 + d; y = 425; }
+  else if(d < 912.7){
+    var a = (d - 520) / 125;
+    x = 760 + 125 * Math.sin(a);
+    y = 300 + 125 * Math.cos(a);
+  } else { x = 760 - (d - 912.7); y = 175; }
+  return {x: x / 10, y: y / 5.6};
+}
+/* 比赛阶段整张体育场地图：大家共用一条环形赛道，选手按
+   进度站在赛道上（同格错开、主人色圈+名字牌），玩家人物
+   在顶部看台欢呼，大骰子放在场边草地上点掷。 */
+function athleteRaceMapHTML(state, me, ui){
+  var players = state.players || [];
+  var mine = state.turnId === myId && !state.over &&
+             state.phase === "race";
+  var turnPl = players.filter(function(p){
+    return p.id === state.turnId;
+  })[0];
+  var medalOf = {};
+  (state.finishedOrder || []).forEach(function(pid, i){
+    medalOf[pid] = i === 0 ? "🥇" : i === 1 ? "🥈" : "🏁";
+  });
+  var maxPos = 0, maxN = 0;
+  players.forEach(function(pl){
+    if(!pl.finished && (pl.pos || 0) > maxPos){
+      maxPos = pl.pos || 0; maxN = 1;
+    } else if(!pl.finished && (pl.pos || 0) === maxPos && maxPos > 0)
+      maxN++;
+  });
+  var sameAt = {};
+  players.forEach(function(pl){
+    var k = Math.min(ATHLETE_TRACK, pl.pos || 0);
+    sameAt[k] = (sameAt[k] || 0) + 1;
+  });
+  var seenAt = {};
+  var offsets = [[0, 0], [-27, 11], [27, 11], [-27, -17],
+                 [27, -17], [0, 22]];
+  var bg = '<svg class="ath-map-bg" viewBox="0 0 1000 560" ' +
+    'preserveAspectRatio="none" aria-hidden="true"><defs>' +
+    '<pattern id="athGrass" width="90" height="12" ' +
+    'patternUnits="userSpaceOnUse"><rect width="90" height="12" ' +
+    'fill="#57b84c"/><rect x="45" width="45" height="12" ' +
+    'fill="rgba(255,255,255,.07)"/></pattern>' +
+    '<pattern id="athCrowd" width="26" height="18" ' +
+    'patternUnits="userSpaceOnUse">' +
+    '<circle cx="5" cy="6" r="3.4" fill="#ff4757"/>' +
+    '<circle cx="16" cy="4" r="3.4" fill="#ffc312"/>' +
+    '<circle cx="23" cy="12" r="3.4" fill="#12c2b8"/>' +
+    '<circle cx="10" cy="14" r="3.4" fill="#ff6b9d"/>' +
+    '<circle cx="20" cy="16" r="2.6" fill="#ffffff"/></pattern>' +
+    '<pattern id="athCheck" width="16" height="16" ' +
+    'patternUnits="userSpaceOnUse"><rect width="16" height="16" ' +
+    'fill="#ffffff"/><rect width="8" height="8" fill="#24304d"/>' +
+    '<rect x="8" y="8" width="8" height="8" fill="#24304d"/>' +
+    '</pattern>' +
+    '<linearGradient id="athTrackGrad" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0" stop-color="#ff9a52"/>' +
+    '<stop offset=".55" stop-color="#ff7b2e"/>' +
+    '<stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>' +
+    '<rect width="1000" height="560" fill="url(#athGrass)"/>' +
+    '<rect width="1000" height="86" fill="#2c3e70"/>' +
+    '<rect width="1000" height="82" fill="url(#athCrowd)" ' +
+    'opacity=".8"/><rect y="82" width="1000" height="6" ' +
+    'fill="#ffd93d"/>' +
+    '<rect x="180" y="242" width="640" height="116" rx="58" ' +
+    'fill="#6fca5e" stroke="rgba(255,255,255,.55)" ' +
+    'stroke-width="3" stroke-dasharray="10 8"/>' +
+    '<path d="M240,425 H760 A125,125 0 0 0 760,175 H240 ' +
+    'A125,125 0 0 0 240,425 Z" fill="none" stroke="#ffffff" ' +
+    'stroke-width="118" opacity=".92"/>' +
+    '<path d="M240,425 H760 A125,125 0 0 0 760,175 H240 ' +
+    'A125,125 0 0 0 240,425 Z" fill="none" ' +
+    'stroke="url(#athTrackGrad)" stroke-width="106"/>' +
+    '<path d="M240,425 H760 A125,125 0 0 0 760,175 H240 ' +
+    'A125,125 0 0 0 240,425 Z" fill="none" stroke="#ffffff" ' +
+    'stroke-width="106" stroke-dasharray="3 92.5" opacity=".26"/>' +
+    '<path d="M240,425 H760 A125,125 0 0 0 760,175 H240 ' +
+    'A125,125 0 0 0 240,425 Z" fill="none" stroke="#ffffff" ' +
+    'stroke-width="3" stroke-dasharray="14 18" opacity=".5"/>' +
+    '<rect x="231" y="121" width="18" height="108" ' +
+    'fill="url(#athCheck)" stroke="#ffffff" stroke-width="3"/>' +
+    '<rect x="231" y="371" width="18" height="108" ' +
+    'fill="url(#athCheck)" stroke="#ffffff" stroke-width="3"/>' +
+    '<rect x="235" y="96" width="10" height="30" fill="#e84118"/>' +
+    '<rect x="235" y="222" width="10" height="26" fill="#12c2b8"/>' +
+    '<g stroke="#39406e" stroke-width="6">' +
+    '<line x1="52" y1="150" x2="52" y2="96"/>' +
+    '<line x1="948" y1="150" x2="948" y2="96"/></g>' +
+    '<rect x="30" y="74" width="44" height="24" rx="7" ' +
+    'fill="#fff3c4" stroke="#39406e" stroke-width="4"/>' +
+    '<rect x="926" y="74" width="44" height="24" rx="7" ' +
+    'fill="#fff3c4" stroke="#39406e" stroke-width="4"/></svg>';
+  var decor = [[33, 50, "⛺", 30], [67, 50, "🌳", 34],
+               [50, 46.5, "🎪", 30], [42, 58, "🌲", 26],
+               [58, 58, "🌲", 26], [4.5, 90, "🌳", 34],
+               [95.5, 64, "🌳", 30]].map(function(d){
+    return '<span class="ath-decor" style="left:' + d[0] +
+      '%;top:' + d[1] + '%;font-size:' + d[3] + 'px">' + d[2] +
+      "</span>";
+  }).join("");
+  if(state.phase === "race")
+    decor += '<span class="ath-decor" style="left:50%;top:56%;' +
+      'font-size:34px">🏆</span>';
+  var cells = "";
+  for(var cp = 0; cp <= ATHLETE_TRACK; cp++){
+    var pt = athTrackPoint(cp);
+    var tile = ATHLETE_TILES[cp];
+    if(cp === ATHLETE_TRACK){
+      cells += '<span class="ath-cell tile" style="left:' + pt.x +
+        '%;top:' + pt.y + '%">🏁</span>';
+    } else if(tile){
+      var tIcon = tile === "star" ? "⭐" : tile === "banana" ? "🍌"
+        : tile === "fwd" ? "➡️" : "⬅️";
+      cells += '<span class="ath-cell tile tile-' + tile +
+        '" style="left:' + pt.x + '%;top:' + pt.y + '%">' +
+        tIcon + "</span>";
+    } else {
+      cells += '<span class="ath-cell" style="left:' + pt.x +
+        '%;top:' + pt.y + '%">' + cp + "</span>";
+    }
+  }
+  cells += [[2.5, 0], [7.5, -90], [12.5, 180]].map(function(cv){
+    var p = athTrackPoint(cv[0]);
+    return '<span class="ath-chev" style="left:' + p.x +
+      '%;top:' + p.y + '%;--rot:' + cv[1] + 'deg">❯</span>';
+  }).join("");
+  cells += '<span class="ath-gate-label" style="left:24%;' +
+    'top:18.6%">🏁 终点</span>' +
+    '<span class="ath-gate-label" style="left:24%;top:86.5%">' +
+    '🚩 起点</span>';
+  var stands = '<div class="ath-stands">' + players.map(
+    function(pl){
+      var isTurn = state.turnId === pl.id && !state.over &&
+                   state.phase === "race";
+      var team = (pl.teamCards || []).map(function(c){
+        var a = ATHLETES[c.type];
+        var isRunner = pl.runnerType === c.type && c.used;
+        return '<span class="' + (c.used && !isRunner ? "used" : "") +
+          '" title="' + esc(a.name) + '">' + a.icon + "</span>";
+      }).join("");
+      return '<div class="ath-stand-fig' + (isTurn ? " turn" : "") +
+        (pl.id === myId ? " me" : "") + '" data-pid="' +
+        esc(pl.id) + '" style="--own:' +
+        safeColor(pl.color, 0) + '">' +
+        (isTurn ? '<span class="ath-stand-badge">' +
+          (pl.id === myId ? "▶ 轮到你" : "▶ 行动") + "</span>"
+          : pl.id === myId
+            ? '<span class="ath-stand-badge">我</span>' : "") +
+        '<span class="ss-ava">' + animalFaceSVG(pl.color) +
+        '</span><span class="ath-stand-name">' + esc(pl.name) +
+        " 🏅" + (pl.points || 0) +
+        (pl.gold ? " 🥇×" + pl.gold : "") +
+        (pl.silver ? " 🥈×" + pl.silver : "") + "</span>" +
+        '<span class="ath-stand-team">' + team + "</span></div>";
+    }).join("") + "</div>";
+  var runners = players.slice().sort(function(a, b){
+    return athTrackPoint(a.pos || 0).y -
+           athTrackPoint(b.pos || 0).y;
+  }).map(function(pl){
+    var pos = Math.min(ATHLETE_TRACK, pl.pos || 0);
+    var pt = athTrackPoint(pos);
+    var idx = seenAt[pos] || 0;
+    seenAt[pos] = idx + 1;
+    var off = sameAt[pos] > 1
+      ? offsets[Math.min(idx, offsets.length - 1)] : [0, 0];
+    var a = pl.runnerType >= 0 ? ATHLETES[pl.runnerType] : null;
+    var badge = medalOf[pl.id] ||
+      (maxN === 1 && pos === maxPos && pos > 0 && !pl.finished
+        ? "👑" : pl.skip ? "💫" : "");
+    var isTurn = state.turnId === pl.id && !state.over &&
+                 state.phase === "race";
+    return '<div class="ath-runner' + (isTurn ? " turn" : "") +
+      (pl.id === myId ? " me" : "") +
+      (pl.finished ? " finished" : "") + '" data-pid="' +
+      esc(pl.id) + '" data-pos="' + pos + '" style="left:' +
+      pt.x.toFixed(2) + '%;top:' + pt.y.toFixed(2) +
+      '%;--ox:' + off[0] + 'px;--oy:' + off[1] + 'px;--own:' +
+      safeColor(pl.color, 0) + ';--d:' +
+      (players.indexOf(pl) % 6 * 0.22).toFixed(2) + 's;z-index:' +
+      (5 + Math.round(pt.y / 10)) + '" title="' + esc(pl.name) +
+      "的" + (a ? a.icon + a.name : "选手") + " · 第 " + pos +
+      ' 格">' +
+      '<span class="ath-run-badge">' + badge + "</span>" +
+      '<span class="ath-run-body">' + (a ? a.icon : "🐾") +
+      '</span><span class="ath-run-ring"></span>' +
+      '<span class="ath-run-tag">' + esc(pl.name) + " " +
+      (pl.finished ? (medalOf[pl.id] || "🏁") : pos + "/15") +
+      "</span></div>";
+  }).join("");
+  var myTeamIcons = me && me.teamCards ? me.teamCards.map(
+    function(c){ return ATHLETES[c.type].icon; }).join("") : "";
+  var html = '<div class="tbl-table ath-race"><div class="tbl-mid">' +
+    '<div class="tbl-felt ath-map-felt"><div class="ath-map" ' +
+    'aria-label="怪兽运动会体育场：所有选手共用一条环形赛道">' +
+    bg + decor + cells + stands + runners;
+  if(state.phase === "raceEnd" || state.over){
+    var champ = players.filter(function(p){
+      return p.id === (state.finishedOrder || [])[0] ||
+             (state.over && p.id === state.winnerId);
+    })[0];
+    html += '<div class="ath-race-plaque">' +
+      (state.over ? "🏆 本局结束" :
+        "🏁 第 " + state.round + " 场结束") +
+      (champ ? "<small>" + (state.over ? "冠军 " : "🥇 金牌 ") +
+        esc(champ.name) + "</small>" : "") + "</div>";
+  }
+  html += '<div class="ath-my-chip">🏅 ' +
+    (me ? me.points || 0 : 0) + " 分 · 我的队伍 " +
+    (myTeamIcons || "❓❓❓") + "</div>";
+  if(state.phase === "race"){
+    html += '<div class="ath-race-hint">' + (mine
+      ? "🎲 轮到你！点场边大骰子"
+      : "👀 " + esc(turnPl ? turnPl.name : "") +
+        " 掷骰中，看他的选手跳格") + "</div>" +
+      '<button type="button" class="beast-btn prop-btn prop-die ' +
+      'ath-dice' + (mine ? " prop-ready" : "") +
+      '" data-tact="roll"' + (mine ? "" : " disabled") +
+      ' aria-label="大骰子，点它掷骰前进">' +
+      '<span class="prop-ico">🎲</span>' +
+      '<span class="prop-txt"><span class="prop-name">' +
+      (mine ? "掷大骰子" : "等掷骰") + "</span><small>" +
+      (mine ? "点骰子前进！" :
+        "等 " + esc(turnPl ? turnPl.name : "") + " 掷") +
+      "</small></span></button>";
+  } else {
+    html += '<div class="ath-race-hint">' + (state.over
+      ? "🏁 本局结束，看结算排名" : "🏁 准备下一场…") + "</div>";
+  }
+  html += "</div></div></div></div>";
+  return html;
+}
+/* 怪兽运动会全桌视角：选秀/派选手时座位贴顶、选手站在
+   场上直接点；比赛阶段换成整张体育场地图（见上）。 */
 function tableAthleteBoard(state, me, ui){
+  if(state.phase === "race" || state.phase === "raceEnd" ||
+     state.over)
+    return athleteRaceMapHTML(state, me, ui);
   var mine = state.turnId === myId && !state.over;
   var turnPl = (state.players || []).filter(function(p){
     return p.id === state.turnId;
@@ -43787,28 +44215,6 @@ function tableAthleteBoard(state, me, ui){
             picked ? "✅ 上场！" : ATH_SHORT[card.type]) +
           "</span></button>";
       }).join("") + "</div>";
-  } else {
-    html += '<div class="race-lanes">' + (state.players || []).map(
-      function(pl){
-        var tiles = Object.keys(ATHLETE_TILES).map(function(pos){
-          var icon = ATHLETE_TILES[pos] === "star" ? "⭐" :
-            ATHLETE_TILES[pos] === "banana" ? "🍌" :
-            ATHLETE_TILES[pos] === "fwd" ? "➡️" : "⬅️";
-          return '<span class="rl-tile" style="left:' +
-            (Number(pos) / ATHLETE_TRACK * 92 + 4) + '%">' + icon +
-            "</span>";
-        }).join("");
-        var runner = pl.runnerType >= 0
-          ? ATHLETES[pl.runnerType].icon : "🐾";
-        return '<div class="race-lane' +
-          (pl.id === myId ? " me" : "") +
-          '"><span class="rl-name">' + esc(pl.name) + " 🏅" +
-          (pl.points || 0) + "</span>" + tiles +
-          '<span class="rl-runner" style="left:' +
-          (Math.min(ATHLETE_TRACK, pl.pos || 0) / ATHLETE_TRACK * 92 +
-           4) + '%">' + runner + "</span>" +
-          '<span class="rl-finish">🏁</span></div>';
-      }).join("") + "</div>";
   }
   html += "</div></div>";
   html += '<div class="tbl-hand"><div class="tbl-controls">';
@@ -43834,18 +44240,6 @@ function tableAthleteBoard(state, me, ui){
         ? "✅ 已派上场 " + (state.picksDone || 0) + "/" +
           (state.players || []).length
         : "👆 点选手派上场") +
-      "</div>";
-  } else if(state.phase === "race"){
-    html += '<button type="button" class="beast-btn prop-btn prop-die' +
-      (mine ? " prop-ready" : "") + '"' +
-      ' data-tact="roll"' + (mine ? "" : " disabled") +
-      ' aria-label="大骰子，点它掷骰前进"><span class="prop-ico">🎲</span><span class="prop-txt"><span class="prop-name">掷大骰子</span><small>' +
-      (mine ? "点骰子前进！" :
-        "等 " + esc(turnPl ? turnPl.name : "") + " 掷骰") +
-      "</small></span></button>" +
-      '<div class="tbl-hint">' + (mine
-        ? "🎲 点大骰子前进！"
-        : "👀 " + esc(turnPl ? turnPl.name : "") + " 掷骰中") +
       "</div>";
   } else if(state.over){
     html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
@@ -44412,6 +44806,7 @@ function tableRenderBoard(ui, state){
   /* 选秀：重渲染前记住每个选手站的位置，被选走的那个
      跑向选他的人的座位（AI/真人/自己同一套） */
   var oldFigs = {};
+  var oldRunners = {};
   if(ui.kind === "athlete"){
     Array.prototype.forEach.call(
       ui.boardEl.querySelectorAll('[data-tact="draft"]'),
@@ -44420,6 +44815,14 @@ function tableRenderBoard(ui, state){
         oldFigs[el.dataset.uid] = {
           rect: el.getBoundingClientRect(),
           icon: body ? body.textContent : "🏅"};
+      });
+    /* 比赛地图：记住每个选手旧位置，重渲染后跳格过去 */
+    Array.prototype.forEach.call(
+      ui.boardEl.querySelectorAll(".ath-runner"),
+      function(el){
+        oldRunners[el.dataset.pid] = {
+          rect: el.getBoundingClientRect(),
+          pos: Number(el.dataset.pos) || 0};
       });
   }
   /* 自由发言输入框跨重渲染保住草稿与焦点，不打断打字 */
@@ -44496,19 +44899,81 @@ function tableRenderBoard(ui, state){
                  oldFigs[goneUid].icon,
                  {big: true, dur: 720, sfx: "pop"});
     } else if(!firstAth && la.kind === "roll"){
-      var lanes = ui.boardEl.querySelectorAll(".race-lane");
-      var laneIdx = -1;
-      (state.players || []).forEach(function(pl, i){
-        if(pl.id === la.pid) laneIdx = i;
-      });
-      var runnerEl = laneIdx >= 0 && lanes[laneIdx]
-        ? lanes[laneIdx].querySelector(".rl-runner") : null;
-      var fromEl = la.pid === myId
-        ? ui.boardEl.querySelector(".tbl-me")
-        : ui.boardEl.querySelector(
-            '.tbl-seat[data-pid="' + la.pid + '"]');
-      if(runnerEl && fromEl)
-        propFly(fromEl, runnerEl, "🎲", {dur: 560});
+      /* 谁掷骰：看台小人欢呼，骰子飞向他的选手，选手在
+         共用赛道上跳格前进，踩格效果在原地冒泡 */
+      var standEl = ui.boardEl.querySelector(
+        '.ath-stand-fig[data-pid="' + la.pid + '"]');
+      var runnerEl = ui.boardEl.querySelector(
+        '.ath-runner[data-pid="' + la.pid + '"]');
+      if(standEl) standEl.classList.add("cheer");
+      if(runnerEl && standEl)
+        propFly(standEl, runnerEl, "🎲", {dur: 520});
+      var reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)")
+          .matches;
+      Array.prototype.forEach.call(
+        ui.boardEl.querySelectorAll(".ath-runner"),
+        function(el){
+          var old = oldRunners[el.dataset.pid];
+          if(!old) return;
+          var newPos = Number(el.dataset.pos) || 0;
+          if(newPos === old.pos) return;
+          var r = el.getBoundingClientRect();
+          var dx = (old.rect.left + old.rect.width / 2) -
+                   (r.left + r.width / 2);
+          var dy = (old.rect.top + old.rect.height / 2) -
+                   (r.top + r.height / 2);
+          if(Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+          el.classList.add("just-moved");
+          setTimeout(function(){
+            el.classList.remove("just-moved");
+          }, 720);
+          if(reduceMotion || !el.animate) return;
+          var cells = Math.max(1, Math.abs(newPos - old.pos));
+          var frames = [];
+          var hops = Math.min(4, cells);
+          for(var hi = 0; hi <= hops * 2; hi++){
+            var t = hi / (hops * 2);
+            var arc = hi % 2 === 1 ? -20 : 0;
+            frames.push({transform: "translate(calc(" +
+              (dx * (1 - t)).toFixed(1) + "px + var(--ox,0px))," +
+              "calc(-100% + 14px + var(--oy,0px) + " +
+              (dy * (1 - t) + arc).toFixed(1) + "px))",
+              offset: t});
+          }
+          el.animate(frames, {
+            duration: Math.min(980, 420 + cells * 95),
+            easing: "cubic-bezier(.3,.8,.35,1)"});
+        });
+      if(runnerEl){
+        var log = state.lastLog || "";
+        var fxText = "";
+        if(la.medal)
+          fxText = ((state.finishedOrder || [])[0] === la.pid
+            ? "🥇 金牌 +" : "🥈 银牌 +") + la.medal + " 分";
+        else if(log.indexOf("🍌 踩到香蕉皮滑倒") >= 0)
+          fxText = "🍌 滑倒！停一回合";
+        else if(log.indexOf("被盾牌熊挡下") >= 0)
+          fxText = "🛡️ 挡下啦";
+        else if(log.indexOf("⭐ 踩到星格") >= 0 ||
+                log.indexOf("⭐ 再踩星格") >= 0)
+          fxText = "⭐ 星格得分";
+        else if(log.indexOf("➡️ 箭头飞跃") >= 0)
+          fxText = "➡️ 箭头飞跃";
+        else if(log.indexOf("⬅️ 倒退箭头") >= 0)
+          fxText = "⬅️ 退回 2 格";
+        else if(log.indexOf("推回 2 格") >= 0)
+          fxText = "🍌 推人啦";
+        if(fxText){
+          var fxEl = document.createElement("span");
+          fxEl.className = "ath-tile-fx";
+          fxEl.textContent = fxText;
+          runnerEl.appendChild(fxEl);
+          setTimeout(function(){
+            if(fxEl.parentNode) fxEl.parentNode.removeChild(fxEl);
+          }, 1700);
+        }
+      }
     }
   }
   if(hadFocus){
