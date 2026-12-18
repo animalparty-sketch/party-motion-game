@@ -8064,6 +8064,494 @@ body.tbl-lite .tt-shell.tt-on .bluff-hand{filter:none}
 body.tbl-lite .tt-shell.tt-on .ath-fig .ath-body{filter:none}
 @media(prefers-reduced-motion:reduce){
   .tbl-lamp{transition:none}}
+/* ===== 彩宝工坊整桌重做（对照璀璨宝石类桌面）=====
+   整张桌面铺满：左玩家肖像列 / 中三行插画卡（高等级在上，
+   牌堆竖立左侧）/ 右宝石筹码堆 / 贵客肖像列 / 底部自己
+   一条（肖像+宝石槽+预留）+ 三个圆形道具。几乎无文字：
+   分值大字左上、产出宝石右上、费用圆圈左下、买得起绿边。
+   原创 CSS 场景美术（矿山/工坊/城市），不用参考图版权图。
+   常驻闪烁动画关掉，保性能；人物动作走肖像面板。 */
+body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+  inset:44px 6px calc(6px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));
+  overflow:hidden;touch-action:none;
+  display:grid;gap:8px;padding:10px;
+  grid-template-columns:minmax(88px,112px)
+    minmax(0,calc(100dvh * .94)) 78px minmax(86px,106px);
+  justify-content:center;
+  grid-template-rows:minmax(0,1fr) 58px;
+  grid-template-areas:"players market bank nobles"
+    "mine mine mine mine";
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 38%,
+      rgba(255,214,170,.20),transparent 62%),
+    radial-gradient(ellipse 120% 100% at 50% 50%,
+      transparent 55%,rgba(10,4,18,.55) 100%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 2px,
+      transparent 2px 5px),
+    linear-gradient(160deg,#5b3a56,#43283f 55%,#33202f);
+  box-shadow:inset 0 0 0 3px rgba(201,162,39,.75),
+    inset 0 0 0 6px rgba(0,0,0,.35),
+    inset 0 0 90px rgba(0,0,0,.5)}
+/* 左：玩家肖像面板 */
+body.in-game #gem-shell .gem-board .gem-players{
+  grid-area:players;display:flex;flex-direction:column;gap:8px;
+  margin:0;min-height:0;overflow:hidden}
+body.in-game #gem-shell .gem-board .gem-pchip{
+  position:relative;flex:1 1 0;min-height:0;min-width:0;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;padding:5px 4px;
+  border-radius:14px;border:3px solid #c9a227;
+  background:radial-gradient(circle at 50% 30%,
+      rgba(255,233,196,.28),transparent 62%),
+    linear-gradient(180deg,#4a3358,#2a1c38);
+  color:#fff7ea;box-shadow:0 5px 0 rgba(0,0,0,.4),
+    0 10px 18px rgba(0,0,0,.4);overflow:visible}
+body.in-game #gem-shell .gem-board .gem-pchip .avatar{
+  width:clamp(38px,10vh,68px);height:clamp(38px,10vh,68px);
+  flex:none}
+body.in-game #gem-shell .gem-board .gem-pchip .pchip-name{
+  max-width:100%;font-size:13px;font-weight:900;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.in-game #gem-shell .gem-board .gem-pchip .pchip-score{
+  position:absolute;top:-8px;right:-8px;z-index:2;
+  min-width:32px;height:32px;padding:0 5px;border-radius:99px;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#d9a441 72%);
+  border:2.5px solid #6e4d12;color:#4a3200;
+  font-size:14px;font-weight:900;
+  box-shadow:0 3px 0 rgba(0,0,0,.4)}
+body.in-game #gem-shell .gem-board .gem-pchip .pchip-stats{
+  font-size:11.5px;font-weight:800;opacity:.92;line-height:1.2;
+  white-space:nowrap}
+body.in-game #gem-shell .gem-board .gem-pchip.turn{
+  border-color:#2ee66b;
+  box-shadow:0 0 0 2px rgba(46,230,107,.8),
+    0 0 20px rgba(46,230,107,.65),0 6px 0 rgba(0,0,0,.4)}
+/* 中：三行卡，宽度按高度收，卡保持竖版比例，余下是桌面 */
+body.in-game #gem-shell .gem-board .gem-market{
+  grid-area:market;display:flex;flex-direction:column;gap:8px;
+  min-height:0;min-width:0;justify-self:center;
+  width:100%}
+body.in-game #gem-shell .gem-board .gem-tier{
+  flex:1 1 0;min-height:0;margin:0;gap:8px;
+  display:flex;align-items:stretch}
+body.in-game #gem-shell .gem-board .gem-tier-label{
+  width:40px;flex:none;position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;color:#fff7ea}
+body.in-game #gem-shell .gem-board .gem-deck{
+  display:block;width:31px;height:76%;min-height:44px;
+  border-radius:6px;border:2.5px solid #1c1440;position:relative;
+  transform:perspective(140px) rotateY(-26deg);
+  box-shadow:5px 4px 0 rgba(0,0,0,.38),9px 7px 0 rgba(0,0,0,.22),
+    0 12px 18px rgba(0,0,0,.4)}
+body.in-game #gem-shell .gem-board .gem-deck::after{
+  content:"◆";position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;
+  color:rgba(255,255,255,.92);font-size:17px;
+  text-shadow:0 2px 3px rgba(0,0,0,.6)}
+body.in-game #gem-shell .gem-board .gt0 .gem-deck{
+  background:repeating-linear-gradient(45deg,#1e7a4c 0 7px,
+    #145c38 7px 14px)}
+body.in-game #gem-shell .gem-board .gt1 .gem-deck{
+  background:repeating-linear-gradient(45deg,#b8862e 0 7px,
+    #8a641e 7px 14px)}
+body.in-game #gem-shell .gem-board .gt2 .gem-deck{
+  background:repeating-linear-gradient(45deg,#2e5a9e 0 7px,
+    #1f4174 7px 14px)}
+body.in-game #gem-shell .gem-board .gem-tier-label small{
+  font-size:14px;font-weight:900;line-height:1;
+  text-shadow:0 2px 3px rgba(0,0,0,.7)}
+body.in-game #gem-shell .gem-board .gem-cards{
+  flex:1;min-width:0;display:grid;
+  grid-template-columns:repeat(4,1fr);gap:8px;min-height:0}
+/* 卡面：场景插画 + 大分 + 产出宝石 + 费用圆圈 */
+body.in-game #gem-shell .gem-board .gem-card{
+  position:relative;min-height:0;height:100%;padding:0;
+  overflow:hidden;border-radius:12px;
+  border:3px solid #241832;background:#1c1440;color:#fff;
+  box-shadow:0 4px 0 rgba(0,0,0,.45),0 12px 20px rgba(0,0,0,.45);
+  transform:none;transition:transform .16s ease,
+    box-shadow .16s ease;cursor:pointer}
+body.in-game #gem-shell .gem-board .gem-card .gc-art{
+  position:absolute;inset:0;display:block;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--gc) 42%,#cfe8ff) 0%,
+    color-mix(in srgb,var(--gc) 62%,#7fa8c9) 46%,
+    color-mix(in srgb,var(--gc) 55%,#3d5a44) 100%)}
+body.in-game #gem-shell .gem-board .gem-card.gc-t1 .gc-art{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--gc) 45%,#ffd9a8) 0%,
+    color-mix(in srgb,var(--gc) 65%,#c97e5a) 48%,
+    color-mix(in srgb,var(--gc) 50%,#5a3d2c) 100%)}
+body.in-game #gem-shell .gem-board .gem-card.gc-t2 .gc-art{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--gc) 40%,#2c3a6e) 0%,
+    color-mix(in srgb,var(--gc) 58%,#4a4a7a) 50%,
+    color-mix(in srgb,var(--gc) 45%,#241832) 100%)}
+body.in-game #gem-shell .gem-board .gc-sun{
+  position:absolute;top:11%;left:17%;width:17%;aspect-ratio:1;
+  border-radius:50%;opacity:.92;
+  background:radial-gradient(circle,#fff8d6,#ffd93d 72%,
+    rgba(255,217,61,0))}
+body.in-game #gem-shell .gem-board .gc-t2 .gc-sun{
+  width:13%;left:auto;right:26%;top:8%;
+  background:radial-gradient(circle at 38% 38%,#ffffff,#dfe6f5 68%,
+    rgba(223,230,245,0))}
+body.in-game #gem-shell .gem-board .gc-ridge{
+  position:absolute;left:0;right:0;bottom:13%;height:63%;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--gc) 30%,#54678c),
+    color-mix(in srgb,var(--gc) 28%,#232c46));
+  clip-path:polygon(0 100%,0 62%,14% 30%,26% 55%,40% 12%,
+    54% 48%,66% 22%,80% 58%,92% 34%,100% 60%,100% 100%)}
+body.in-game #gem-shell .gem-board .gc-t1 .gc-ridge{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--gc) 30%,#8a5a44),
+    color-mix(in srgb,var(--gc) 28%,#453026));
+  clip-path:polygon(0 100%,0 55%,10% 55%,10% 38%,16% 38%,16% 55%,
+    30% 55%,38% 34%,52% 55%,64% 55%,64% 30%,70% 30%,70% 55%,
+    84% 55%,92% 40%,100% 55%,100% 100%)}
+body.in-game #gem-shell .gem-board .gc-t2 .gc-ridge{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--gc) 26%,#3d4470),
+    color-mix(in srgb,var(--gc) 24%,#1c2038));
+  clip-path:polygon(0 100%,0 40%,9% 40%,9% 18%,20% 18%,20% 48%,
+    31% 48%,31% 8%,44% 8%,44% 38%,56% 38%,56% 22%,68% 22%,
+    68% 52%,79% 52%,79% 14%,90% 14%,90% 44%,100% 44%,100% 100%)}
+body.in-game #gem-shell .gem-board .gc-fore{
+  position:absolute;left:0;right:0;bottom:0;height:32%;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--gc) 38%,#2e5a38),
+    color-mix(in srgb,var(--gc) 30%,#16281c));
+  clip-path:polygon(0 100%,0 45%,22% 22%,45% 42%,68% 18%,
+    88% 40%,100% 28%,100% 100%)}
+body.in-game #gem-shell .gem-board .gc-t1 .gc-fore{
+  clip-path:polygon(0 100%,0 42%,14% 18%,30% 42%,46% 14%,
+    62% 42%,78% 20%,100% 44%,100% 100%);
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--gc) 36%,#6e4530),
+    color-mix(in srgb,var(--gc) 26%,#2c1c12))}
+body.in-game #gem-shell .gem-board .gc-t2 .gc-fore{
+  height:25%;clip-path:polygon(0 100%,0 22%,100% 22%,100% 100%);
+  background:
+    radial-gradient(circle,rgba(255,217,120,.9) 1.4px,
+      transparent 2px) 5px 7px/16px 14px,
+    linear-gradient(180deg,
+      color-mix(in srgb,var(--gc) 30%,#33304e),
+      color-mix(in srgb,var(--gc) 22%,#161222))}
+body.in-game #gem-shell .gem-board .gem-card .gc-pres{
+  position:absolute;top:1px;left:9px;z-index:2;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(24px,4.6vh,42px);font-weight:900;line-height:1.1;
+  color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),
+    0 0 12px rgba(0,0,0,.4)}
+body.in-game #gem-shell .gem-board .gem-card .gc-gem{
+  position:absolute;top:8px;right:10px;z-index:2;
+  width:clamp(22px,3.6vh,34px);aspect-ratio:.82;
+  background:linear-gradient(135deg,rgba(255,255,255,.98),
+    var(--gc) 42%,color-mix(in srgb,var(--gc) 52%,#000));
+  clip-path:polygon(50% 0,100% 36%,50% 100%,0 36%);
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+body.in-game #gem-shell .gem-board .gem-card .gc-cost{
+  position:absolute;left:7px;bottom:7px;z-index:2;
+  display:flex;flex-wrap:wrap;gap:3px;width:58px;
+  min-height:0;margin:0;justify-content:flex-start}
+body.in-game #gem-shell .gem-board .gem-pip{
+  width:26px;height:26px;padding:0;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:#fff;line-height:1;
+  border:2px solid rgba(255,255,255,.9);
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
+  box-shadow:0 2px 4px rgba(0,0,0,.45),
+    inset 0 -4px 6px rgba(0,0,0,.3),
+    inset 0 3px 4px rgba(255,255,255,.45)}
+body.in-game #gem-shell .gem-board .gem-pip.pip-met::after{
+  font-size:11px;margin-left:1px}
+body.in-game #gem-shell .gem-board .gem-card.afford{
+  border-color:#2ee66b;animation:none;
+  box-shadow:0 0 0 2px #2ee66b,0 0 18px rgba(46,230,107,.7),
+    0 6px 0 rgba(0,0,0,.4),0 14px 22px rgba(0,0,0,.45)}
+body.in-game #gem-shell .gem-board .gem-card.afford .gc-gem{
+  animation:none}
+body.in-game #gem-shell .gem-board .gem-card.sel{
+  transform:translateY(-9px) scale(1.05);z-index:3;
+  border-color:#ffd93d;
+  box-shadow:0 0 0 3px #ffd93d,0 0 24px rgba(255,217,61,.8),
+    0 16px 26px rgba(0,0,0,.5)}
+body.in-game #gem-shell .gem-board .gem-card:active{
+  transform:translateY(-3px) scale(.97)}
+/* 右一：宝石筹码堆，数量挂在堆边 */
+body.in-game #gem-shell .gem-board .gem-bank{
+  grid-area:bank;display:flex;flex-direction:column;
+  justify-content:space-evenly;align-items:center;
+  margin:0;min-height:0}
+body.in-game #gem-shell .gem-board .gem-token{
+  position:relative;flex:none;
+  width:clamp(40px,9.5vh,62px);height:clamp(40px,9.5vh,62px);
+  border-radius:50%;border:3px solid rgba(20,10,30,.65);
+  display:flex;align-items:center;justify-content:center;
+  padding:0;overflow:visible;animation:none;
+  box-shadow:0 3px 0 rgba(0,0,0,.4),0 6px 0 rgba(0,0,0,.26),
+    0 11px 16px rgba(0,0,0,.45),
+    inset 0 -8px 12px rgba(0,0,0,.3),
+    inset 0 5px 8px rgba(255,255,255,.4);
+  transition:transform .15s ease,box-shadow .15s ease}
+body.in-game #gem-shell .gem-board .gem-token::before{
+  content:"";position:absolute;inset:5px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.5);pointer-events:none;
+  box-shadow:inset 0 3px 6px rgba(255,255,255,.5),
+    inset 0 -6px 9px rgba(0,0,0,.3)}
+body.in-game #gem-shell .gem-board .gem-token::after{
+  content:none;animation:none}
+body.in-game #gem-shell .gem-board .gem-token .gt-gem{
+  width:42%;aspect-ratio:.82;display:block;
+  background:linear-gradient(135deg,rgba(255,255,255,.98),
+    rgba(255,255,255,.55) 45%,rgba(0,0,0,.28));
+  clip-path:polygon(50% 0,100% 36%,50% 100%,0 36%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+body.in-game #gem-shell .gem-board .gem-token.gt-gold .gt-gem{
+  border-radius:50%;aspect-ratio:1;clip-path:none;
+  background:radial-gradient(circle at 36% 30%,#fff3c4,#ffd93d 58%,
+    #b8862e)}
+body.in-game #gem-shell .gem-board .gem-token small{
+  position:absolute;left:-11px;bottom:-5px;z-index:2;
+  min-width:24px;height:24px;padding:0 5px;border-radius:99px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(18,10,28,.92);border:2px solid rgba(255,255,255,.75);
+  color:#fff;font-size:14px;font-weight:900;line-height:1}
+body.in-game #gem-shell .gem-board .gem-token .gt-pick{
+  position:absolute;top:-8px;right:-8px;z-index:3;
+  min-width:26px;height:26px;padding:0 5px;border-radius:99px;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#d9a441 72%);
+  border:2.5px solid #6e4d12;color:#4a3200;
+  font-size:13px;font-weight:900}
+body.in-game #gem-shell .gem-board .gem-token.sel{
+  transform:translateY(-7px) scale(1.1);outline:none;
+  box-shadow:0 0 0 3px #ffd93d,0 0 20px rgba(255,217,61,.85),
+    0 12px 18px rgba(0,0,0,.5),
+    inset 0 -8px 12px rgba(0,0,0,.3)}
+body.in-game #gem-shell .gem-board .gem-token:disabled{
+  opacity:.94;box-shadow:0 3px 0 rgba(0,0,0,.4),
+    0 6px 0 rgba(0,0,0,.26),0 11px 16px rgba(0,0,0,.45),
+    inset 0 -8px 12px rgba(0,0,0,.3),
+    inset 0 5px 8px rgba(255,255,255,.4)}
+/* 右二：贵客肖像卡竖排，需求圆圈在左，3 分在右下 */
+body.in-game #gem-shell .gem-board .gem-nobles{
+  grid-area:nobles;display:flex;flex-direction:column;gap:8px;
+  align-items:stretch;justify-content:flex-start;
+  margin:0;min-height:0;min-width:0}
+body.in-game #gem-shell .gem-board .gem-noble{
+  position:relative;flex:1 1 0;min-height:0;display:block;
+  padding:0;border-radius:12px;overflow:hidden;
+  border:3px solid #c9a227;color:#fff;
+  background:radial-gradient(circle at 62% 30%,
+      rgba(255,240,200,.75),transparent 58%),
+    linear-gradient(165deg,
+      color-mix(in srgb,var(--nh,#7a2e4d) 62%,#ffe9c4),
+      var(--nh,#7a2e4d) 74%);
+  box-shadow:0 5px 0 rgba(0,0,0,.4),0 12px 20px rgba(0,0,0,.45)}
+body.in-game #gem-shell .gem-board .gem-noble::after{
+  content:none;animation:none}
+body.in-game #gem-shell .gem-board .gem-noble::before{
+  content:"👑";position:absolute;top:2px;right:9px;z-index:2;
+  font-size:16px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+body.in-game #gem-shell .gem-board .gn-face{
+  position:absolute;right:10px;bottom:1px;line-height:1;
+  font-size:clamp(30px,6.8vh,50px);
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+body.in-game #gem-shell .gem-board .gn-req{
+  position:absolute;left:6px;top:6px;z-index:2;
+  display:flex;flex-direction:column;gap:3px}
+body.in-game #gem-shell .gem-board .gn-req .gem-pip{
+  width:23px;height:23px;font-size:13.5px}
+body.in-game #gem-shell .gem-board .gn-pts{
+  position:absolute;right:8px;bottom:1px;z-index:2;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(21px,4vh,32px);font-weight:900;line-height:1.1;
+  color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+/* 底：自己一条（肖像 + 宝石/折扣槽），预留扇在桌边 */
+body.in-game #gem-shell .gem-board .gem-mine{
+  grid-area:mine;margin:0;padding:5px 262px 5px 140px;
+  border-radius:16px;border:3px solid #c9a227;color:#fff7ea;
+  background:linear-gradient(180deg,#3a2a48,#211631);
+  box-shadow:inset 0 2px 0 rgba(255,233,184,.35),
+    0 6px 0 rgba(0,0,0,.4);overflow:visible;position:relative}
+body.in-game #gem-shell .gem-board .gem-mine-row{
+  display:flex;align-items:center;gap:7px;flex-wrap:nowrap;
+  justify-content:flex-start;height:100%}
+body.in-game #gem-shell .gem-board .gem-mine .gem-pchip{
+  flex:none;flex-direction:row;gap:6px;padding:3px 10px 3px 4px;
+  border-radius:99px}
+body.in-game #gem-shell .gem-board .gem-mine .gem-pchip .avatar{
+  width:38px;height:38px}
+body.in-game #gem-shell .gem-board .gem-mine .pchip-name{
+  max-width:58px;font-size:13.5px;margin-right:16px}
+body.in-game #gem-shell .gem-board .gem-mine .pchip-stats{
+  display:none}
+body.in-game #gem-shell .gem-board .gem-have{
+  flex:none;width:58px;height:44px;padding:0 2px;
+  border-radius:11px;border:2.5px solid rgba(255,255,255,.8);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;
+  white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.55);
+  box-shadow:0 3px 0 rgba(0,0,0,.4),
+    inset 0 -6px 9px rgba(0,0,0,.28),
+    inset 0 4px 6px rgba(255,255,255,.35)}
+body.in-game #gem-shell .gem-board .gem-reserved{
+  position:absolute;right:268px;bottom:64px;z-index:5;
+  display:flex;gap:5px;margin:0;flex-wrap:nowrap}
+body.in-game #gem-shell .gem-board .gem-reserved .gem-card{
+  width:46px;height:60px;flex:none;border-radius:9px}
+body.in-game #gem-shell .gem-board .gem-reserved .gc-pres{
+  font-size:17px;left:5px}
+body.in-game #gem-shell .gem-board .gem-reserved .gc-gem{
+  width:15px;top:4px;right:5px}
+body.in-game #gem-shell .gem-board .gem-reserved .gc-cost{
+  width:34px;left:4px;bottom:4px;gap:2px}
+body.in-game #gem-shell .gem-board .gem-reserved .gem-pip{
+  width:16px;height:16px;font-size:10.5px;border-width:1.5px}
+body.in-game #gem-shell .gem-board .gem-novice{
+  position:absolute;left:50%;bottom:66px;z-index:5;
+  transform:translateX(-50%);margin:0;max-width:72%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(18,10,28,.88);color:#ffe9a8;
+  border:2px solid rgba(255,217,61,.65);border-radius:99px;
+  padding:3px 14px;font-size:13px;font-weight:800;line-height:1.35}
+/* 三个圆形道具贴在底条右端，不再整排大按钮压桌面 */
+body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
+  left:auto;right:68px;bottom:calc(11px +
+    max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  height:auto;padding:0;gap:9px;background:none;z-index:17}
+body.in-game #gem-shell>.gem-actions .beast-btn{
+  position:relative;flex:none;width:54px;height:54px;min-width:0;
+  border-radius:50%;padding:0;gap:0;
+  display:flex;align-items:center;justify-content:center;
+  border:3px solid #c9a227;
+  background:radial-gradient(circle at 35% 28%,#5a4370,#2a1c38 74%);
+  box-shadow:0 4px 0 rgba(0,0,0,.45),0 10px 18px rgba(0,0,0,.45)}
+body.in-game #gem-shell>.gem-actions .prop-ico{
+  font-size:27px;line-height:1}
+body.in-game #gem-shell>.gem-actions .beast-btn small{
+  position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+  white-space:nowrap;font-size:11.5px;font-weight:900;color:#ffe9a8;
+  background:rgba(18,10,28,.92);border:1.5px solid rgba(255,217,61,.6);
+  border-radius:99px;padding:0 7px;line-height:1.45}
+body.in-game #gem-shell>.gem-actions .beast-btn small:empty{
+  display:none}
+body.in-game #gem-shell>.gem-actions .beast-btn:disabled{
+  opacity:.78;filter:grayscale(.3)}
+body.in-game #gem-shell>.gem-actions .beast-btn.prop-ready{
+  border-color:#2ee66b;
+  box-shadow:0 0 0 2px rgba(46,230,107,.85),
+    0 0 20px rgba(46,230,107,.75),0 5px 0 rgba(0,0,0,.45)}
+/* 状态小牌贴底条左端 */
+body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
+  top:auto;right:auto;left:16px;
+  bottom:calc(22px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));
+  width:118px;max-width:118px;z-index:17;
+  font-size:12px;padding:5px 8px;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(18,10,28,.88);color:#fff7ea;
+  border:2px solid rgba(201,162,39,.8);border-radius:99px}
+/* 窄横屏：列收一档，底条给宝石槽让位 */
+@media(orientation:landscape) and (max-width:920px){
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    grid-template-columns:92px minmax(0,1fr) 64px 86px;gap:6px;
+    padding:8px}
+  body.in-game #gem-shell .gem-board .gem-mine{
+    padding:4px 206px 4px 118px}
+  body.in-game #gem-shell .gem-board .gem-have{
+    width:47px;height:42px;font-size:13px}
+  body.in-game #gem-shell .gem-board .gem-mine .gem-pchip .avatar{
+    width:32px;height:32px}
+  body.in-game #gem-shell .gem-board .gem-mine .pchip-name{
+    max-width:46px;font-size:12.5px}
+  body.in-game #gem-shell .gem-board .gem-reserved{right:212px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
+    right:62px;gap:7px}
+  body.in-game #gem-shell>.gem-actions .beast-btn{
+    width:47px;height:47px}
+  body.in-game #gem-shell>.gem-actions .prop-ico{font-size:23px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
+    width:100px;max-width:100px;left:13px}
+  body.in-game #gem-shell .gem-board .gem-card .gc-cost{width:50px}
+  body.in-game #gem-shell .gem-board .gem-pip{
+    width:23px;height:23px;font-size:13.5px}
+  body.in-game #gem-shell .gem-board .gem-tier-label{width:34px}
+  body.in-game #gem-shell .gem-board .gem-deck{width:27px}
+}
+/* 竖屏兜底：一屏堆叠，肖像行/卡/筹码行/贵客行/底条 */
+@media(orientation:portrait){
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto auto 58px;
+    grid-template-areas:"players" "market" "bank" "nobles" "mine";
+    gap:7px;padding:9px}
+  body.in-game #gem-shell .gem-board .gem-players{
+    flex-direction:row}
+  body.in-game #gem-shell .gem-board .gem-pchip{
+    flex-direction:row;padding:3px 10px 3px 4px;border-radius:99px;
+    justify-content:flex-start}
+  body.in-game #gem-shell .gem-board .gem-pchip .avatar{
+    width:34px;height:34px}
+  body.in-game #gem-shell .gem-board .gem-pchip .pchip-stats{
+    display:none}
+  body.in-game #gem-shell .gem-board .gem-market{width:100%}
+  body.in-game #gem-shell .gem-board .gem-bank{
+    flex-direction:row;justify-content:center;gap:12px;
+    padding:4px 0 2px}
+  body.in-game #gem-shell .gem-board .gem-token{
+    width:46px;height:46px}
+  body.in-game #gem-shell .gem-board .gem-nobles{
+    flex-direction:row}
+  body.in-game #gem-shell .gem-board .gem-noble{height:66px}
+  body.in-game #gem-shell .gem-board .gn-face{font-size:40px}
+  body.in-game #gem-shell .gem-board .gem-mine{
+    padding:4px 196px 4px 8px}
+  body.in-game #gem-shell .gem-board .gem-have{
+    width:42px;height:42px;font-size:12.5px}
+  body.in-game #gem-shell .gem-board .gem-mine .pchip-name{
+    display:none}
+  body.in-game #gem-shell .gem-board .gem-reserved{
+    right:202px;bottom:64px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
+    display:none}
+  body.in-game #gem-shell .gem-board .gem-novice{display:none}
+  body.in-game #gem-shell .gem-board .gem-pchip .avatar{
+    width:26px;height:26px}
+  body.in-game #gem-shell .gem-board .gem-pchip .pchip-name{
+    font-size:12px}
+  body.in-game #gem-shell .gem-board .gem-card .gc-pres{
+    font-size:21px;left:6px}
+  body.in-game #gem-shell .gem-board .gem-card .gc-gem{
+    width:19px;top:5px;right:6px}
+  body.in-game #gem-shell .gem-board .gem-card .gc-cost{
+    width:44px;left:5px;bottom:5px;gap:2px}
+  body.in-game #gem-shell .gem-board .gem-pip{
+    width:20px;height:20px;font-size:12px}
+  body.in-game #gem-shell .gem-board .gem-bank{gap:9px;flex-wrap:nowrap}
+  body.in-game #gem-shell .gem-board .gem-token{
+    width:42px;height:42px}
+  body.in-game #gem-shell .gem-board .gn-face{font-size:34px;right:12px}
+  body.in-game #gem-shell .gem-board .gem-mine{
+    padding:4px 8px}
+  body.in-game #gem-shell .gem-board .gem-have{
+    width:39px;height:42px;font-size:12px}
+  body.in-game #gem-shell .gem-board .gem-mine-row{gap:5px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
+    right:64px;bottom:calc(72px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.in-game #gem-shell .gem-board .gem-reserved{
+    right:8px;bottom:128px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.in-game #gem-shell .gem-board .gem-card,
+  body.in-game #gem-shell .gem-board .gem-token{transition:none}}
 </style>
 
 </head>
@@ -38747,10 +39235,10 @@ GAME_IMPL.gem = function(seed){
     +   '<div class="party-role" id="gem-role">轮流行动：拿宝石 / 买卡 / 预留</div>'
     + '</div>'
     + '<div class="gem-board" id="gem-board"></div>'
-    + '<div class="gem-actions prop-shelf" aria-label="桌沿道具架">'
-    +   '<button type="button" class="beast-btn prop-btn prop-basket" id="gem-btn-take" aria-label="宝石篮，点它拿走选好的宝石"><span class="prop-ico">🧺</span><span class="prop-txt"><span class="prop-name">宝石篮</span><small>拖宝石进篮子</small></span></button>'
-    +   '<button type="button" class="beast-btn prop-btn prop-bag" id="gem-btn-buy" aria-label="钱袋，点它买下选中的卡"><span class="prop-ico">👛</span><span class="prop-txt"><span class="prop-name">钱袋买卡</span><small>先点选一张卡</small></span></button>'
-    +   '<button type="button" class="beast-btn prop-btn prop-rack" id="gem-btn-reserve" aria-label="预留架，点它扣下选中的卡"><span class="prop-ico">🗄️</span><span class="prop-txt"><span class="prop-name">预留架</span><small>扣卡送 1 金币</small></span></button>'
+    + '<div class="gem-actions prop-shelf" aria-label="桌沿道具">'
+    +   '<button type="button" class="beast-btn prop-btn prop-basket" id="gem-btn-take" aria-label="宝石篮：选好宝石后点它拿走，也可把宝石拖进来"><span class="prop-ico">🧺</span><small></small></button>'
+    +   '<button type="button" class="beast-btn prop-btn prop-bag" id="gem-btn-buy" aria-label="钱袋：点选一张卡后点它买下，也可把卡拖过来"><span class="prop-ico">👛</span><small></small></button>'
+    +   '<button type="button" class="beast-btn prop-btn prop-rack" id="gem-btn-reserve" aria-label="预留：点选一张卡后点它扣下并拿 1 金币，也可把卡拖过来"><span class="prop-ico">🔒</span><small></small></button>'
     + '</div>'
     + '<div class="beast-status" id="gem-status">开张中…</div>'
      + '</div>'
@@ -38796,7 +39284,7 @@ GAME_IMPL.gem = function(seed){
     return card.cost.map(function(c, i){
       if(!c) return "";
       return '<span class="gem-pip" style="background-color:' +
-        GEM.COLORS[i].css + '">' + GEM.COLORS[i].icon + c + '</span>';
+        GEM.COLORS[i].css + '">' + c + '</span>';
     }).join("");
   }
   function cardHTML(card, src, tier, idx, me, mine){
@@ -38807,10 +39295,10 @@ GAME_IMPL.gem = function(seed){
     var costTxt = card.cost.map(function(c, i){
       return c ? GEM.COLORS[i].name + c + "颗" : "";
     }).filter(Boolean).join("、");
-    return '<button type="button" class="gem-card' +
+    return '<button type="button" class="gem-card gc-t' + card.tier +
       (afford && mine ? " afford" : "") + (sel ? " sel" : "") +
-      '" style="--tilt:' + ((idx % 4 - 1.5) * 1.1).toFixed(1) +
-      'deg" data-src="' + src + '" data-tier="' + tier +
+      '" style="--gc:' + GEM.COLORS[card.bonus].css +
+      '" data-src="' + src + '" data-tier="' + tier +
       '" data-idx="' + idx + '" aria-pressed="' + (sel ? "true" : "false") +
       '" aria-label="' + (src === "reserve" ? "预留卡" :
         ["一级","二级","三级"][tier] + "卡") + "，" +
@@ -38818,12 +39306,14 @@ GAME_IMPL.gem = function(seed){
       (card.prestige ? "，★" + card.prestige + "分" : "") +
       "，要" + costTxt +
       (afford ? "，买得起" : "，还买不起") + '">' +
+      '<span class="gc-art" aria-hidden="true">' +
+      '<i class="gc-sun"></i><i class="gc-ridge"></i>' +
+      '<i class="gc-fore"></i></span>' +
       '<span class="gc-pres">' +
-      (card.prestige ? "★" + card.prestige : "") + '</span>' +
-      '<div class="gc-gem" style="color:' +
-      GEM.COLORS[card.bonus].css + '">' + GEM.COLORS[card.bonus].icon +
-      '</div><div class="gc-cost">' + costHTML(card) +
-      '</div></button>';
+      (card.prestige ? card.prestige : "") + '</span>' +
+      '<span class="gc-gem" aria-hidden="true"></span>' +
+      '<span class="gc-cost">' + costHTML(card) +
+      '</span></button>';
   }
   function renderBoard(state){
     var me = partyMyPlayer(state);
@@ -38843,33 +39333,47 @@ GAME_IMPL.gem = function(seed){
     ]);
     if(key === ui.boardKey) return;
     ui.boardKey = key;
-    var playersHTML = state.players.map(function(p){
+    function pchipHTML(p){
       return '<span class="gem-pchip' +
         (state.turnId === p.id && !state.over ? " turn" : "") +
         (p.id === myId ? " me" : "") + '" data-pid="' + esc(p.id) +
         '">' + avatarHTML(p.color) +
         '<span class="pchip-name">' + esc(p.name) + '</span>' +
-        '<span class="pchip-stats"> ★' + p.prestige +
-        '<span class="pchip-extra"> 🃏' + p.cards +
+        '<span class="pchip-score">★' + p.prestige + '</span>' +
+        '<span class="pchip-stats">🃏' + p.cards +
         ' 💎' + p.tokens.reduce(function(a, b){ return a + b; }, 0) +
-        '</span></span></span>';
-    }).join("");
+        (p.reserveCount ? ' 🔒' + p.reserveCount : "") +
+        '</span></span>';
+    }
+    var playersHTML = state.players.filter(function(p){
+      return p.id !== myId;
+    }).map(pchipHTML).join("");
+    var nobleFaces = ["🦊", "🐼", "🦉", "🐯", "🐰"];
+    var nobleHues = ["#7a2e4d", "#2e4d7a", "#2e7a5a", "#7a5a2e",
+                     "#4d2e7a"];
     var noblesHTML = state.nobles.length
-      ? '<div class="gem-nobles">' + state.nobles.map(function(nb){
-          return '<span class="gem-noble" title="凑齐颜色，贵客上门 +3 分">👑贵客+3 ' +
+      ? '<div class="gem-nobles">' + state.nobles.map(function(nb, ni){
+          return '<span class="gem-noble" style="--nh:' +
+            nobleHues[ni % nobleHues.length] +
+            '" title="凑齐这些颜色的卡，贵客上门 +3 分">' +
+            '<span class="gn-req">' +
             nb.req.map(function(c, i){
               return c ? '<span class="gem-pip" style="background-color:' +
-                GEM.COLORS[i].css + '">' + GEM.COLORS[i].icon + c +
-                '</span>' : "";
-            }).join(" ") + '</span>';
+                GEM.COLORS[i].css + '">' + c + '</span>' : "";
+            }).join("") + '</span>' +
+            '<span class="gn-face" aria-hidden="true">' +
+            nobleFaces[ni % nobleFaces.length] + '</span>' +
+            '<span class="gn-pts">3</span></span>';
         }).join("") + '</div>'
       : "";
-    var tierNames = ["一级", "二级", "三级"];
-    var marketHTML = state.market.map(function(row, tier){
-      return '<div class="gem-tier"><div class="gem-tier-label">' +
+    var marketHTML = [2, 1, 0].map(function(tier){
+      var row = state.market[tier] || [];
+      return '<div class="gem-tier"><div class="gem-tier-label gt' +
+        tier + '" aria-label="' + ["一级", "二级", "三级"][tier] +
+        '牌堆还剩 ' + state.deckCounts[tier] + ' 张">' +
         '<span class="gem-deck" aria-hidden="true"></span>' +
-        tierNames[tier] + '<small>牌堆×' + state.deckCounts[tier] +
-        '</small></div><div class="gem-cards">' +
+        '<small>' + state.deckCounts[tier] + '</small></div>' +
+        '<div class="gem-cards">' +
         row.map(function(card, idx){
           return cardHTML(card, "market", tier, idx, me, mine);
         }).join("") + '</div></div>';
@@ -38887,13 +39391,16 @@ GAME_IMPL.gem = function(seed){
           "颗" + (picked ? "，已装进篮子" + picked + "颗" : "") +
           "，点它装进篮子" + '"' +
           (mine && state.bank[i] > 0 ? "" : " disabled") + '>' +
-          c.icon + '<small>×' + state.bank[i] + '</small>' +
+          '<span class="gt-gem" aria-hidden="true"></span>' +
+          '<small>' + state.bank[i] + '</small>' +
           (picked ? '<span class="gt-pick">×' + picked + '</span>' : "") +
           '</button>';
       }).join("") +
-      '<span class="gem-token" style="background-color:' + GEM.GOLD.css +
-      '" title="金币只能靠预留获得">' + GEM.GOLD.icon +
-      '<small>×' + state.bank[5] + '</small></span></div>';
+      '<span class="gem-token gt-gold" style="background-color:' +
+      GEM.GOLD.css +
+      '" title="金币只能靠预留获得">' +
+      '<span class="gt-gem" aria-hidden="true"></span>' +
+      '<small>' + state.bank[5] + '</small></span></div>';
     var gemNovice = "", gemNoviceFull = "";
     if(me && !state.over){
       var affordN = 0;
@@ -38955,7 +39462,7 @@ GAME_IMPL.gem = function(seed){
     var mineHTML = "";
     if(me){
       mineHTML = '<div class="gem-mine"><div class="gem-mine-row">' +
-        '<span class="gem-mine-title">🧺 我的篮子</span>' +
+        pchipHTML(me) +
         GEM.COLORS.map(function(c, i){
           return '<span class="gem-have" style="background-color:' + c.css +
             '">' + c.icon + ' ' + me.tokens[i] +
@@ -38963,12 +39470,9 @@ GAME_IMPL.gem = function(seed){
             '</span>';
         }).join("") +
         '<span class="gem-have" style="background-color:' + GEM.GOLD.css +
-        '">' + GEM.GOLD.icon + ' ' + me.tokens[5] + '</span>' +
-        '<span class="gem-mine-title">★' + me.prestige +
-        ' 分 · 🃏' + me.cards + ' 张</span></div>' +
+        '">' + GEM.GOLD.icon + ' ' + me.tokens[5] + '</span></div>' +
         ((state.myReserved || []).length
           ? '<div class="gem-reserved">' +
-            '<span class="gem-mine-title">📌</span>' +
             state.myReserved.map(function(card, idx){
               return cardHTML(card, "reserve", card.tier, idx, me, mine);
             }).join("") + '</div>'
@@ -38980,8 +39484,8 @@ GAME_IMPL.gem = function(seed){
     }
     $("gem-board").innerHTML =
       '<div class="gem-players">' + playersHTML + '</div>' +
-      noblesHTML + '<div class="gem-market">' + marketHTML + '</div>' +
-      bankHTML + mineHTML;
+      '<div class="gem-market">' + marketHTML + '</div>' +
+      bankHTML + noblesHTML + mineHTML;
     seatActReapply();
     /* 谁拿了/买了/预留了，看道具飞到他座位上，不看字：
        宝石从堆里飞过去、卡滑过去、贵客走过来点头 */
@@ -39237,29 +39741,25 @@ GAME_IMPL.gem = function(seed){
       ui.selCard.src === "market" &&
       (state.myReserved || []).length < GEM.RESERVE_MAX);
     takeBtn.querySelector("small").textContent = ui.selTokens.length
-      ? (takeValid(state) ? "点我拿走 " : "篮子里 ") +
-        ui.selTokens.map(function(c){
+      ? ui.selTokens.map(function(c){
           return GEM.COLORS[c].icon;
         }).join("")
-      : "点宝石堆装进来";
+      : "";
     buyBtn.disabled = !canBuy;
-    buyBtn.querySelector("small").textContent = card
-      ? (canBuy ? "买下 ★+" + card.prestige : "宝石不够")
-      : "先点一张卡";
+    buyBtn.querySelector("small").textContent =
+      canBuy && card.prestige ? "★+" + card.prestige : "";
     resBtn.disabled = !mine || !ui.selCard ||
       ui.selCard.src !== "market" ||
       (state.myReserved || []).length >= GEM.RESERVE_MAX;
     resBtn.querySelector("small").textContent =
-      (state.myReserved || []).length >= GEM.RESERVE_MAX
-        ? "架子满了 3/3"
-        : "扣卡 +🪙 · " + (state.myReserved || []).length + "/3";
+      (state.myReserved || []).length + "/3";
     if(state.over){
       statusEl.textContent = state.winnerId === myId
         ? "🏆 工坊大亨！" : "🏁 结算啦";
     } else if(mine){
-      statusEl.textContent = "▶ 你 · ★" + me.prestige + "/" +
-        (state.target || GEM.TARGET) + " · ⏰" +
-        Math.ceil(state.turnT) + "秒";
+      statusEl.textContent = "▶你 ★" + me.prestige + "/" +
+        (state.target || GEM.TARGET) + " ⏰" +
+        Math.ceil(state.turnT);
     } else {
       statusEl.textContent = "▶ " +
         (turnPlayer ? turnPlayer.name : "") + " 行动 · ★" +
