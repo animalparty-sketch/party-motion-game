@@ -8565,6 +8565,358 @@ body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
 @media(prefers-reduced-motion:reduce){
   body.in-game #gem-shell .gem-board .gem-card,
   body.in-game #gem-shell .gem-board .gem-token{transition:none}}
+
+/* ===== 额头猜猜猜：房间圆桌（参考 Stuck on Me 的比例）=====
+   人物围桌占画面主体，候选牌只是桌前一副小牌架
+   （宽约 46%、高约 36%），谁提问气泡就挂在谁身前。 */
+body.in-game #table-shell .tbl-table.stuck-room{
+  position:absolute;inset:0;padding:0;gap:0;display:block;
+  overflow:hidden;border-radius:18px;
+  background:
+    radial-gradient(ellipse 62% 44% at 50% 30%,
+      rgba(255,214,140,.5),transparent 70%),
+    linear-gradient(180deg,#7a4a3a 0,#8a5a44 34%,#6e4234 55%,
+      #4e2e26 56%,#5d382c 100%)}
+.stuck-scene{position:absolute;inset:0;pointer-events:none}
+.stuck-scene::before{content:"";position:absolute;left:0;right:0;
+  top:55%;height:5px;background:rgba(46,26,20,.55);
+  box-shadow:0 3px 0 rgba(255,220,170,.18)}
+.stuck-window{position:absolute;top:9%;width:11%;height:30%;
+  border:5px solid #4e2e26;border-radius:10px 10px 4px 4px;
+  background:linear-gradient(180deg,#2e3a5c,#54648c 70%,#8a7a6a);
+  box-shadow:inset 0 0 0 3px rgba(255,240,200,.25)}
+.stuck-window::before,.stuck-window::after{content:"";
+  position:absolute;background:#4e2e26}
+.stuck-window::before{left:50%;top:0;bottom:0;width:4px;
+  transform:translateX(-50%)}
+.stuck-window::after{top:46%;left:0;right:0;height:4px}
+.stuck-window.wl{left:3.5%}
+.stuck-window.wr{right:3.5%}
+.stuck-lamp{position:absolute;left:50%;top:0;width:110px;height:64px;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse 50% 62% at 50% 78%,
+    rgba(255,224,150,.95),rgba(255,190,90,.35) 62%,transparent 72%)}
+.stuck-lamp::before{content:"";position:absolute;left:50%;top:0;
+  width:3px;height:26px;background:#3a241c;transform:translateX(-50%)}
+.stuck-lamp::after{content:"";position:absolute;left:50%;top:24px;
+  width:64px;height:26px;transform:translateX(-50%);
+  background:linear-gradient(180deg,#c65a3a,#9c3f28);
+  clip-path:polygon(32% 0,68% 0,100% 100%,0 100%);
+  border-radius:4px}
+.stuck-bunting{position:absolute;left:16%;right:16%;top:6.5%;height:22px;
+  background:
+    conic-gradient(from 135deg at 12px 0,#ff6b9d 90deg,transparent 0),
+    conic-gradient(from 135deg at 12px 0,#ffd93d 90deg,transparent 0),
+    conic-gradient(from 135deg at 12px 0,#2ee6ff 90deg,transparent 0);
+  background-size:72px 20px;background-position:0 0,24px 0,48px 0;
+  background-repeat:repeat-x;opacity:.85}
+/* 大圆桌：透视椭圆铺满下半画面 */
+.stuck-tabletop{position:absolute;left:50%;top:47%;width:112%;
+  height:74%;transform:translate(-50%,0);border-radius:50%;
+  background:
+    radial-gradient(ellipse 46% 40% at 50% 42%,
+      rgba(255,226,170,.34),transparent 72%),
+    repeating-radial-gradient(ellipse at 50% 46%,
+      #8a5a34 0 26px,#7c4f2c 26px 30px),
+    linear-gradient(180deg,#96653a,#6e4525);
+  border:6px solid #54331d;
+  box-shadow:inset 0 0 0 5px rgba(255,220,170,.22),
+    inset 0 -26px 34px rgba(40,20,10,.45),
+    0 14px 26px rgba(30,16,10,.5)}
+.stuck-doily{position:absolute;left:50%;top:9%;width:17%;
+  aspect-ratio:2.1;transform:translateX(-50%);border-radius:50%;
+  background:repeating-conic-gradient(#f3e2c2 0 12deg,#e6cfa4 12deg 24deg);
+  opacity:.9}
+.stuck-bowl{position:absolute;left:50%;top:4%;transform:translateX(-50%);
+  font-size:clamp(22px,5.2vh,40px);line-height:1;
+  filter:drop-shadow(0 4px 3px rgba(40,20,10,.45))}
+.stuck-mug{position:absolute;top:17%;font-size:clamp(18px,4.4vh,32px);
+  line-height:1;filter:drop-shadow(0 4px 3px rgba(40,20,10,.45))}
+.stuck-mug.ml{left:21%}
+.stuck-mug.mr{right:21%}
+/* 对手人物围桌 */
+body.in-game #table-shell .stuck-seats{
+  position:absolute;inset:0;margin:0;padding:0;display:block;
+  pointer-events:none}
+body.in-game #table-shell .stuck-seat{
+  position:absolute;left:var(--x);top:var(--y);
+  transform:translateX(-50%);width:min(17.5%,196px);min-width:0;
+  flex:none;padding:0;background:none;border:none;box-shadow:none;
+  color:#fff7ea;text-align:center;pointer-events:auto;
+  font-family:inherit;z-index:3}
+body.in-game #table-shell .stuck-seat.turn{
+  border:none;transform:translateX(-50%);box-shadow:none}
+body.in-game #table-shell .stuck-seat.done{filter:grayscale(.55);
+  opacity:.78}
+body.in-game #table-shell button.stuck-seat{cursor:pointer}
+body.in-game #table-shell button.stuck-seat:active{
+  transform:translateX(-50%) scale(.97)}
+.stuck-fig{position:relative;display:flex;flex-direction:column;
+  align-items:center}
+.stuck-head{position:relative;width:58%;max-width:108px;aspect-ratio:1;
+  border-radius:50%;background:rgba(255,247,234,.92);
+  border:3px solid rgba(62,36,26,.85);
+  box-shadow:0 6px 12px rgba(30,16,10,.45);z-index:2}
+.stuck-head svg{width:100%;height:100%;display:block}
+.stuck-seat.turn .stuck-head{
+  box-shadow:0 0 0 4px rgba(255,211,42,.85),
+    0 6px 12px rgba(30,16,10,.45)}
+.stuck-body{width:78%;height:clamp(32px,8vh,58px);
+  margin-top:-14%;border-radius:44% 44% 14px 14px/96% 96% 14px 14px;
+  border:3px solid rgba(62,36,26,.85);
+  box-shadow:inset 0 -10px 14px rgba(0,0,0,.28),
+    0 8px 12px rgba(30,16,10,.4)}
+.stuck-mood{position:absolute;right:-16%;top:-6%;
+  font-size:clamp(16px,3.6vh,26px);line-height:1;
+  filter:drop-shadow(0 2px 2px rgba(30,16,10,.5))}
+/* 额头卡：竖卡贴在头顶，像真的贴在额头上 */
+body.in-game #table-shell .stuck-seat .ss-fore.stuck-fore{
+  position:absolute;left:50%;top:-34px;z-index:4;
+  transform:translateX(-50%) rotate(-4deg);
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  background:linear-gradient(170deg,#fffdf4,#ffe9f2);
+  color:#24304d;border:3px solid #3e241a;border-radius:9px;
+  padding:2px 9px 3px;white-space:nowrap;line-height:1.05;
+  box-shadow:0 5px 8px rgba(30,16,10,.45)}
+.stuck-fore .sf-icon{font-size:clamp(17px,3.8vh,27px);line-height:1.05}
+.stuck-fore .sf-name{font-size:clamp(11px,2.2vh,15px);font-weight:900}
+body.in-game #table-shell .stuck-seat .ss-fore.stuck-fore.down{
+  opacity:.5;filter:grayscale(.9);text-decoration:line-through}
+.stuck-plate{display:flex;flex-direction:column;align-items:center;
+  margin-top:3px;line-height:1.15}
+body.in-game #table-shell .stuck-seat .ss-name{
+  font-size:clamp(13px,2.7vh,18px);font-weight:900;color:#fff7ea;
+  max-width:100%;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;text-shadow:0 2px 3px rgba(30,16,10,.8)}
+body.in-game #table-shell .stuck-seat .ss-stats{
+  font-size:clamp(11px,2.2vh,14.5px);font-weight:900;
+  color:#ffe3b3;white-space:nowrap;
+  text-shadow:0 2px 3px rgba(30,16,10,.85)}
+/* 人物动作：思考歪头 / 提问前倾 / 答对点头 / 答错摇头 / 猜对欢呼 */
+.stuck-fig.think{animation:stuckThink 1.6s ease-in-out infinite}
+.stuck-fig.lean{animation:stuckLean .9s ease-in-out infinite alternate}
+.stuck-fig.nod{animation:stuckNod .5s ease-in-out 3}
+.stuck-fig.shake{animation:stuckShake .45s ease-in-out 3}
+.stuck-fig.cheer{animation:stuckCheer .55s ease-in-out infinite alternate}
+@keyframes stuckThink{0%,100%{transform:rotate(-2.4deg)}
+  50%{transform:rotate(2.4deg) translateY(2px)}}
+@keyframes stuckLean{from{transform:translateY(0) scale(1)}
+  to{transform:translateY(5px) scale(1.045)}}
+@keyframes stuckNod{0%,100%{transform:translateY(0)}
+  40%{transform:translateY(7px)}}
+@keyframes stuckShake{0%,100%{transform:translateX(0) rotate(0)}
+  25%{transform:translateX(-5px) rotate(-2deg)}
+  75%{transform:translateX(5px) rotate(2deg)}}
+@keyframes stuckCheer{from{transform:translateY(0)}
+  to{transform:translateY(-9px) rotate(-1.6deg)}}
+/* 提问气泡挂在提问者身前，回答大字 */
+body.in-game #table-shell .stuck-speech{
+  position:absolute;left:50%;bottom:calc(100% + 44px);z-index:8;
+  transform:translateX(-50%);width:max-content;max-width:230px;
+  background:#fffdf4;color:#24304d;border:3px solid #3e241a;
+  border-radius:16px;padding:6px 13px;font-weight:900;
+  font-size:clamp(14px,2.9vh,19px);line-height:1.25;text-align:center;
+  box-shadow:0 6px 12px rgba(30,16,10,.45);white-space:nowrap;
+  animation:stuckSpeechPop .34s cubic-bezier(.2,1.6,.4,1) both}
+.stuck-speech::before{content:"";position:absolute;left:50%;
+  bottom:-9px;width:14px;height:14px;background:#fffdf4;
+  border-right:3px solid #3e241a;border-bottom:3px solid #3e241a;
+  transform:translateX(-50%) rotate(45deg)}
+/* 顶排人物头顶没空间：气泡偏到头侧上方，尾巴指回额头 */
+body.in-game #table-shell .stuck-speech.side{
+  left:64%;bottom:auto;top:-46px;transform:none;
+  animation-name:stuckSpeechPopSide}
+body.in-game #table-shell .stuck-speech.side.side-l{
+  left:auto;right:64%}
+.stuck-speech.side::before{left:18px;bottom:-9px}
+.stuck-speech.side.side-l::before{left:auto;right:18px}
+@keyframes stuckSpeechPopSide{from{transform:scale(.6);opacity:0}
+  to{transform:scale(1);opacity:1}}
+.stuck-speech .sb-ans{display:inline-block;margin-left:5px;
+  font-size:clamp(19px,4.4vh,29px);line-height:1.15;white-space:nowrap}
+.stuck-speech .sb-ans.yes{color:#1d8a4c}
+.stuck-speech .sb-ans.no{color:#e84118}
+.stuck-speech .sb-sub{display:block;white-space:normal;font-size:12px;opacity:.75}
+.stuck-speech.thinking{font-size:14px;padding:4px 12px;opacity:.96}
+body.in-game #table-shell .stuck-speech.mine{
+  left:50%;top:auto;bottom:calc(37% + 12px)}
+.stuck-room.asking-me .stuck-speech.mine{bottom:calc(64% + 8px)}
+body.in-game #table-shell .stuck-reveal{
+  position:absolute;left:50%;top:38%;z-index:9;
+  transform:translateX(-50%);max-width:88%;
+  background:#fffdf4;color:#24304d;border:3px solid #3e241a;
+  border-radius:16px;padding:8px 16px;font-weight:900;
+  font-size:clamp(14px,3vh,19px);text-align:center;
+  box-shadow:0 6px 14px rgba(30,16,10,.5)}
+@keyframes stuckSpeechPop{from{transform:translateX(-50%) scale(.6);
+  opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+/* 问答记录小纸条（左侧） */
+body.in-game #table-shell .tbl-log.stuck-notes{
+  position:absolute;left:8px;top:56%;z-index:5;width:158px;
+  display:flex;flex-direction:column;align-items:stretch;gap:5px;
+  margin:0;max-height:none;overflow:visible}
+body.in-game #table-shell .tbl-log.stuck-notes span{
+  background:rgba(255,248,225,.94);color:#5a4632;
+  border:2px solid rgba(90,70,50,.5);border-radius:4px 10px 10px 4px;
+  font-size:11.5px;font-weight:800;padding:3px 8px;text-align:left;
+  white-space:normal;line-height:1.3;transform:rotate(-1.2deg);
+  box-shadow:0 3px 6px rgba(30,16,10,.35)}
+body.in-game #table-shell .tbl-log.stuck-notes span:nth-child(2){
+  transform:rotate(1deg)}
+/* 轮到我的短提示 */
+.stuck-myhint{position:absolute;left:50%;bottom:calc(37% + 10px);
+  transform:translateX(-50%);z-index:6;width:max-content;max-width:92%;
+  background:rgba(36,48,77,.88);color:#fff7ea;
+  border:2.5px solid rgba(255,255,255,.4);border-radius:99px;
+  font-weight:900;font-size:clamp(12.5px,2.6vh,15.5px);
+  padding:5px 16px;text-align:center;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+/* 桌前小牌架：宽约 46%、高约 36%，三排小牌 */
+body.in-game #table-shell .tbl-felt.stuck-rack{
+  position:absolute;left:50%;z-index:6;flex:none;
+  bottom:calc(6px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));
+  transform:translateX(-50%);width:min(46%,640px);height:36%;
+  display:flex;flex-direction:column;gap:4px;
+  padding:20px 10px 9px;border:4px solid #54331d;border-radius:14px;
+  background:
+    linear-gradient(180deg,rgba(255,226,170,.28),transparent 30%),
+    repeating-linear-gradient(0deg,#7c4f2c 0 14px,#71482a 14px 16px);
+  box-shadow:inset 0 0 0 3px rgba(255,220,170,.25),
+    0 10px 18px rgba(30,16,10,.55)}
+body.in-game #table-shell .tbl-felt.stuck-rack::after{display:none}
+.stuck-rack-label{position:absolute;left:50%;top:-13px;
+  transform:translateX(-50%);width:max-content;max-width:104%;
+  background:#fff3d6;color:#5a3a1e;border:2.5px solid #54331d;
+  border-radius:99px;font-weight:900;
+  font-size:clamp(11px,2.3vh,14px);padding:2px 14px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;z-index:2}
+.stuck-rack.guessing .stuck-rack-label{background:#ffe3e3;color:#a11;
+  border-color:#c62828}
+body.in-game #game-area #table-shell .stuck-rack .candidate-grid{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(3,1fr);
+  gap:5px}
+body.in-game #game-area #table-shell .stuck-rack .candidate-grid
+  .table-card{
+  min-height:0;height:auto;padding:1px;border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:0;overflow:hidden;
+  transform:rotate(-1deg);transition:transform .16s ease}
+body.in-game #game-area #table-shell .stuck-rack .candidate-grid
+  .table-card:nth-child(even){transform:rotate(1deg)}
+body.in-game #table-shell .stuck-rack .candidate-grid .tc-icon{
+  font-size:clamp(15px,3.6vh,27px);line-height:1.05}
+body.in-game #table-shell .stuck-rack .candidate-grid .tc-name{
+  font-size:clamp(9.5px,2vh,13px);line-height:1.1;white-space:nowrap}
+body.in-game #table-shell .stuck-rack .table-card.down{
+  transform:rotate(84deg) scale(.82);opacity:.42}
+.stuck-room.guessing .stuck-rack .table-card:not(.down){
+  animation:stuckGuessPulse .7s ease-in-out infinite alternate}
+@keyframes stuckGuessPulse{from{box-shadow:0 0 0 2px rgba(255,71,87,.5)}
+  to{box-shadow:0 0 0 4px rgba(255,71,87,.95)}}
+/* 提问面板：牌架上方一小块，不铺满画面 */
+body.in-game #table-shell .tbl-hand.stuck-hand{
+  position:absolute;inset:0;z-index:7;pointer-events:none;
+  display:block;min-height:0}
+.stuck-askpanel{position:absolute;left:50%;bottom:calc(37% + 12px);
+  transform:translateX(-50%);width:min(60%,760px);
+  pointer-events:auto;display:flex;flex-direction:column;gap:6px;
+  background:rgba(255,248,225,.94);border:3px solid #54331d;
+  border-radius:16px;padding:8px 10px;
+  box-shadow:0 10px 20px rgba(30,16,10,.5)}
+body.in-game #table-shell .stuck-askpanel .tbl-qrow{
+  display:flex;flex-wrap:wrap;gap:5px;justify-content:center;
+  overflow:visible;padding:0}
+body.in-game #table-shell .stuck-askpanel .tbl-qcard{
+  flex:1 1 17%;min-width:0;height:32px;font-size:13px;
+  padding:2px 4px;border-radius:11px;white-space:nowrap}
+body.in-game #table-shell .stuck-askpanel .tbl-freerow{
+  display:flex;gap:6px;padding:0}
+body.in-game #table-shell .stuck-askpanel .tbl-freerow input{
+  flex:1;min-width:0;height:40px;font-size:15px;border-radius:13px}
+body.in-game #game-area #table-shell .stuck-askpanel
+  .tbl-freerow .beast-btn{
+  height:40px;min-height:40px;font-size:15px;padding:4px 16px}
+/* 我的卡左下 / 行动键右下（给聊天钮让位） */
+body.in-game #table-shell .tbl-controls.stuck-controls{
+  position:absolute;left:0;right:0;bottom:0;padding:0;
+  display:block;pointer-events:none}
+body.in-game #table-shell .stuck-controls .tbl-me{
+  position:absolute;left:10px;pointer-events:auto;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));
+  min-width:118px;padding:6px 12px;border-radius:16px}
+body.in-game #table-shell .stuck-controls .tbl-me .sm-fore{
+  font-size:18px}
+.stuck-actions{position:absolute;right:66px;display:flex;gap:7px;
+  pointer-events:auto;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)))}
+body.in-game #game-area #table-shell .stuck-actions .beast-btn{
+  min-height:54px;font-size:15.5px;border-radius:16px;padding:5px 14px}
+body.in-game #table-shell .stuck-controls .tbl-hint.stuck-hint{
+  position:absolute;right:66px;max-width:250px;pointer-events:none;
+  bottom:calc(12px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));
+  font-size:13.5px;padding:7px 14px;border-radius:14px}
+/* 提问时牌架略收，面板不压人物头 */
+.stuck-room.asking-me .tbl-felt.stuck-rack{height:31%}
+.stuck-room.asking-me .stuck-askpanel{bottom:calc(32% + 28px)}
+/* 竖屏：人物一排在上，牌架贴底宽一点，操作键在牌架下 */
+@media(orientation:portrait) and (max-width:760px){
+  .stuck-window{width:16%;height:20%}
+  .stuck-tabletop{top:34%;height:80%;width:150%}
+  body.in-game #table-shell .stuck-seats{
+    display:flex;flex-wrap:wrap;justify-content:center;
+    align-content:flex-start;gap:8px 4px;
+    padding:138px 6px 0;pointer-events:none}
+  body.in-game #table-shell .stuck-seat{
+    position:relative;left:auto;top:auto;transform:none;
+    width:min(31%,132px)}
+  body.in-game #table-shell .stuck-seat.turn{transform:none}
+  body.in-game #table-shell button.stuck-seat:active{
+    transform:scale(.97)}
+  body.in-game #table-shell .stuck-seat .ss-fore.stuck-fore{
+    top:-30px}
+  body.in-game #table-shell .stuck-speech{max-width:190px}
+  body.in-game #table-shell .tbl-log.stuck-notes{
+    top:auto;bottom:calc(31% + 128px);width:132px}
+  .stuck-room.asking-me .tbl-log.stuck-notes{display:none}
+  body.in-game #table-shell .tbl-felt.stuck-rack{
+    width:96%;height:29%;
+    bottom:calc(66px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+  .stuck-room.asking-me .tbl-felt.stuck-rack{height:25%}
+  .stuck-askpanel{width:96%;bottom:calc(29% + 78px)}
+  .stuck-room.asking-me .stuck-askpanel{bottom:calc(25% + 78px)}
+  .stuck-myhint{bottom:calc(29% + 80px)}
+  body.in-game #table-shell .stuck-speech.mine{
+    bottom:calc(29% + 80px)}
+  body.in-game #table-shell .stuck-controls .tbl-me{min-width:104px}
+  .stuck-actions{right:64px}
+  body.in-game #game-area #table-shell .stuck-actions .beast-btn{
+    min-height:50px;font-size:14px;padding:4px 10px}
+  body.in-game #table-shell .stuck-controls .tbl-hint.stuck-hint{
+    right:64px;max-width:190px;font-size:12.5px}
+}
+/* 低端/减少动效：关人物与气泡动画 */
+body.tbl-lite .stuck-fig,body.tbl-lite .stuck-speech,
+body.tbl-lite .stuck-room.guessing .stuck-rack .table-card{
+  animation:none}
+@media(prefers-reduced-motion:reduce){
+  .stuck-fig,.stuck-speech,
+  .stuck-room.guessing .stuck-rack .table-card{animation:none}
+  body.in-game #game-area #table-shell .stuck-rack .candidate-grid
+    .table-card{transition:none}}
+
+/* 与旧沉浸层共存：动作光圈不把围桌座位改回相对定位，
+   回合圈贴人物成椭圆，牌架 24 张小牌不一起呼吸发光 */
+body.in-game #table-shell .stuck-seat.seat-act{position:absolute}
+body.in-game #table-shell .stuck-seat.turn::before{
+  inset:-2px -12px;border-radius:50%}
+body.in-game #table-shell .stuck-rack .candidate-grid>button{
+  animation:none}
 </style>
 
 </head>
@@ -43629,130 +43981,195 @@ function tableStuckBoard(state, me, ui){
     (state.phase === "ask" || state.phase === "answer" ||
      state.phase === "freeWait");
   var eliminated = state.myEliminated || [];
-  var html = '<div class="tbl-table">';
+  var candLeft = 24 - eliminated.length;
+  var askingMe = mine && state.phase === "ask" &&
+                 (me ? me.asked : 0) < 4;
+  var html = '<div class="tbl-table stuck-room' +
+    (askingMe ? " asking-me" : "") +
+    (ui.guessMode ? " guessing" : "") + '">';
 
-  /* 对面座位（不含自己，自己在桌边手牌区） */
-  html += '<div class="tbl-seats">' + players.filter(function(pl){
-    return pl.id !== myId;
-  }).map(function(pl){
+  /* 房间场景：墙面/窗/吊灯 + 一张大圆桌铺满画面，
+     人物围桌坐，自己的候选牌只是桌前一副小牌架 */
+  html += '<div class="stuck-scene" aria-hidden="true">' +
+    '<span class="stuck-window wl"></span>' +
+    '<span class="stuck-window wr"></span>' +
+    '<span class="stuck-lamp"></span>' +
+    '<span class="stuck-bunting"></span>' +
+    '<div class="stuck-tabletop"><span class="stuck-doily"></span>' +
+    '<span class="stuck-bowl">🍿</span>' +
+    '<span class="stuck-mug ml">☕</span>' +
+    '<span class="stuck-mug mr">🧋</span></div></div>';
+
+  /* 谁在说话：等回答的提问者 / 刚问完的人 / 正在思考的人 */
+  var speakerId = "", speech = "", speechCls = "";
+  if(state.phase === "freeWait" && state.freeQ && !state.over){
+    speakerId = state.freeQ.pid;
+    speech = "「" + esc(state.freeQ.text) + "」" +
+      '<span class="sb-sub">' +
+      (state.freeQ.pid === myId ? "等大家回答…" :
+       "看他的额头，举✅/❌牌！") + "</span>";
+    speechCls = " asking";
+  } else if(state.lastQA && state.phase === "answer" && !state.over){
+    speakerId = state.lastQA.pid;
+    speech = "「" + esc(stuckQaText(state.lastQA)) + "」" +
+      '<span class="sb-ans ' +
+      (state.lastQA.answer ? "yes" : "no") + '">' +
+      (state.lastQA.answer ? "✅ 是！" : "❌ 不是") + "</span>";
+    speechCls = state.lastQA.answer ? " yes" : " no";
+  } else if(turnPl && turnPl.id !== myId && !state.over &&
+            (state.phase === "ask" || state.phase === "answer")){
+    speakerId = turnPl.id;
+    speech = "💭 想一想…";
+    speechCls = " thinking";
+  } else if(state.lastQA && state.phase !== "reveal" && !state.over){
+    speakerId = state.lastQA.pid;
+    speech = "「" + esc(stuckQaText(state.lastQA)) + "」" +
+      '<span class="sb-ans ' +
+      (state.lastQA.answer ? "yes" : "no") + '">' +
+      (state.lastQA.answer ? "✅ 是！" : "❌ 不是") + "</span>";
+    speechCls = state.lastQA.answer ? " yes" : " no";
+  }
+
+  /* 对手围桌：上/左右大人物，额头卡贴头顶，
+     名字+分数在人物脚下，气泡从他身前冒出来 */
+  var opps = players.filter(function(pl){ return pl.id !== myId; });
+  var POS = {
+    1: [[50, 19]],
+    2: [[31, 18], [69, 18]],
+    3: [[14, 28], [50, 17], [86, 28]],
+    4: [[12, 31], [37, 17], [63, 17], [88, 31]],
+    5: [[10, 39], [26, 18], [50, 16], [74, 18], [90, 39]]
+  };
+  var pos = POS[Math.max(1, Math.min(5, opps.length))] || POS[5];
+  html += '<div class="tbl-seats stuck-seats">' + opps.map(
+    function(pl, i){
     var card = pl.secretPublic >= 0 ? STUCK_CARDS[pl.secretPublic]
                                      : null;
     var down = card && eliminated.indexOf(pl.secretPublic) >= 0;
-    var inner = '<span class="ss-fore' + (down ? " down" : "") + '">' +
-      (card ? card.icon + " " + esc(card.name) : "❓") + "</span>" +
-      '<span class="ss-head"><span class="ss-ava">' +
-      animalFaceSVG(pl.color) + '</span><span class="ss-name">' +
-      esc(pl.name) + (pl.bot ? " 🤖" : "") + "</span></span>" +
-      '<div class="ss-stats">🤔' + (pl.points || 0) + "分 · 问" +
+    var isTurn = state.turnId === pl.id && !state.over;
+    var isSpeaker = speakerId === pl.id && speech;
+    var mood = pl.doneState === "correct" ? "🎉" :
+      pl.doneState ? "💥" :
+      isSpeaker && speechCls === " yes" ? "😄" :
+      isSpeaker && speechCls === " no" ? "😖" :
+      isSpeaker && speechCls === " asking" ? "🗣️" :
+      isTurn ? "💭" : "";
+    var actCls = pl.doneState === "correct" ? " cheer" :
+      isSpeaker && speechCls === " yes" ? " nod" :
+      isSpeaker && speechCls === " no" ? " shake" :
+      isSpeaker && speechCls === " asking" ? " lean" :
+      isTurn ? " think" : "";
+    var inner =
+      (isSpeaker
+        ? '<span class="tbl-bubble stuck-speech' + speechCls +
+          (pos[i][1] < 24 ? " side" : "") +
+          (pos[i][0] > 60 ? " side-l" : "") +
+          '">' + speech + "</span>" : "") +
+      '<span class="ss-fore stuck-fore' + (down ? " down" : "") +
+      '"><span class="sf-icon">' +
+      (card ? card.icon : "❓") + '</span><span class="sf-name">' +
+      (card ? esc(card.name) : "？") + "</span></span>" +
+      '<span class="stuck-fig' + actCls + '">' +
+      '<span class="stuck-head">' + animalFaceSVG(pl.color) +
+      (mood ? '<span class="stuck-mood">' + mood + "</span>" : "") +
+      '</span><span class="stuck-body" style="background:' +
+      safeColor(pl.color, i) + '"></span></span>' +
+      '<span class="stuck-plate"><span class="ss-name">' +
+      esc(pl.name) + (pl.bot ? " 🤖" : "") + "</span>" +
+      '<span class="ss-stats">🤔' + (pl.points || 0) + "分 · 问" +
       (pl.asked || 0) + "/4" +
       (pl.doneState === "correct" ? " · ✅猜对" :
-       pl.doneState ? " · 💥出局" : "") + "</div>";
-    var cls = "tbl-seat" +
-      (state.turnId === pl.id && !state.over ? " turn" : "") +
-      (pl.doneState ? " done" : "");
+       pl.doneState ? " · 💥出局" : "") + "</span></span>";
+    var cls = "tbl-seat stuck-seat" + (isTurn ? " turn" : "") +
+      (pl.doneState ? " done" : "") +
+      (isSpeaker ? " speaking" : "");
+    var style = ' style="--x:' + pos[i][0] + "%;--y:" + pos[i][1] +
+      '%"';
     if(card && canToggle)
-      return '<button type="button" class="' + cls +
-        '" data-tact="seatCard" data-idx="' + pl.secretPublic +
+      return '<button type="button" class="' + cls + '"' + style +
+        ' data-tact="seatCard" data-idx="' + pl.secretPublic +
         '" data-pid="' + esc(pl.id) +
         '" aria-label="把' + esc(card.name) + '在我的板上扣下">' +
         inner + "</button>";
-    return '<div class="' + cls + '" data-pid="' + esc(pl.id) +
-      '">' + inner + "</div>";
+    return '<div class="' + cls + '"' + style +
+      ' data-pid="' + esc(pl.id) + '">' + inner + "</div>";
   }).join("") + "</div>";
 
-  html += '<div class="tbl-mid"><div class="tbl-side">';
-  /* 问答气泡：正在等回答 / 上一个问答 / 当前提示 */
-  if(state.phase === "freeWait" && state.freeQ){
-    var asker = byId[state.freeQ.pid];
-    html += '<div class="tbl-bubble asking">🗣️ ' +
-      esc(asker ? asker.name : "") + " 问：「" +
-      esc(state.freeQ.text) + "」" +
-      (state.freeQ.pid === myId
-        ? '<br><span class="sb-ans">等大家回答…</span>'
-        : '<br><span class="sb-ans">看他的额头如实回答，' +
-          '举✅/❌牌！</span>') +
-      "</div>";
-  } else if(state.lastQA && state.phase !== "reveal" && !state.over){
-    var qaAsker = byId[state.lastQA.pid];
-    var qaBy = state.lastQA.byId ? byId[state.lastQA.byId] : null;
-    html += '<div class="tbl-bubble ' +
-      (state.lastQA.answer ? "yes" : "no") + '">🗣️ ' +
-      esc(qaAsker ? qaAsker.name : "") + " 问「" +
-      esc(stuckQaText(state.lastQA)) + "」→ " +
-      (qaBy ? esc(qaBy.name) + " 答 " : "") +
-      '<span class="sb-ans">' +
-      (state.lastQA.answer ? "✅ 是！" : "❌ 不是") + "</span>" +
-      (myTurn && state.phase === "answer"
-        ? "<br>💡点桌牌扣下排除项，剩少了再猜" : "") +
-      "</div>";
-  } else if(state.phase === "reveal" || state.over){
-    html += '<div class="tbl-bubble">🎴 揭晓：' + players.map(
-      function(pl){
+  /* 我在说话时气泡贴在牌架上方；揭晓牌挂桌心 */
+  if(speakerId === myId && speech)
+    html += '<div class="tbl-bubble stuck-speech mine' + speechCls +
+      '">' + speech + "</div>";
+  if(state.phase === "reveal" || state.over)
+    html += '<div class="tbl-bubble stuck-reveal">🎴 揭晓：' +
+      players.map(function(pl){
         var card = pl.secretPublic >= 0
           ? STUCK_CARDS[pl.secretPublic] : null;
         return esc(pl.name) + " 是 " +
           (card ? card.icon + card.name : "❓");
       }).join(" · ") + "</div>";
-  } else {
-    var candLeft = 24 - eliminated.length;
-    html += '<div class="tbl-bubble">🤔 ' +
-      (myTurn
-        ? (me && me.asked === 0
-           ? "轮到你！💡先问大类：动物/食物/用品？（55秒）"
-           : "轮到你！剩 " + candLeft + " 张" +
-             (candLeft <= 4
-              ? "，💡点❓我的卡猜，猜错出局"
-              : "，💡问能排除很多牌的问题") +
-             "（问 " + (me ? me.asked : 0) + "/4）")
-        : esc(turnPl ? turnPl.name : "") +
-          " 提问中…可先扣自己的候选牌") +
-      "</div>";
-  }
-  /* 问答记录就在桌上 */
-  var log = (state.qaLog || []).slice(-3);
-  html += '<div class="tbl-log">' + log.map(function(entry){
-    var who = byId[entry.pid];
-    return "<span>" + esc(who ? who.name : "") + "「" +
-      esc(entry.text) + "」" + (entry.answer ? "✅" : "❌") + "</span>";
-  }).join("") + "</div>";
-  html += "</div>";
 
-  /* 桌上候选牌 */
-  html += '<div class="tbl-felt' + (ui.guessMode ? " guessing" : "") +
-    '"><div class="candidate-grid">' + STUCK_CARDS.map(
+  /* 问答记录：左侧小纸条，不挡桌 */
+  var log = (state.qaLog || []).slice(-3);
+  if(log.length)
+    html += '<div class="tbl-log stuck-notes">' + log.map(
+      function(entry){
+      var who = byId[entry.pid];
+      return "<span>" + esc(who ? who.name : "") + "「" +
+        esc(entry.text) + "」" + (entry.answer ? "✅" : "❌") +
+        "</span>";
+    }).join("") + "</div>";
+
+  /* 轮到我时的短提示，贴在牌架上方一小条 */
+  if(myTurn && state.phase !== "freeWait" && !askingMe &&
+     speakerId !== myId)
+    html += '<div class="stuck-myhint">' +
+      (state.phase === "answer"
+        ? "💡 点牌架上的牌扣下排除，剩 " + candLeft +
+          " 张" + (candLeft <= 4 ? "，点❓我的卡猜！" : "")
+        : "🤔 轮到你，剩 " + candLeft + " 张候选") + "</div>";
+
+  /* 桌前小牌架：24 张只占画面下中一小块，
+     点一下翻倒排除，长按放大看 */
+  html += '<div class="tbl-felt stuck-rack' +
+    (ui.guessMode ? " guessing" : "") + '">' +
+    '<div class="stuck-rack-label">' +
+    (ui.guessMode ? "🎯 猜哪张？点它确认，猜错出局！"
+      : "🂠 我的候选 · 剩 " + candLeft +
+        " 张 · 点牌翻倒排除 · 长按放大") +
+    '</div><div class="candidate-grid">' + STUCK_CARDS.map(
     function(card, idx){
       var down = eliminated.indexOf(idx) >= 0;
       var enabled = ui.guessMode ? mine : canToggle;
       return '<button type="button" class="table-card' +
         (down ? " down" : "") + '" data-tact="candidate"' +
         ' data-idx="' + idx + '"' + (enabled ? "" : " disabled") +
-        ' aria-label="' + esc(card.name) + '"><div class="tc-icon">' +
+        ' aria-label="' + esc(card.name) +
+        (down ? "，已排除" : "") + '"><div class="tc-icon">' +
         card.icon + '</div><div class="tc-name">' + card.name +
         "</div></button>";
-    }).join("") + "</div></div></div>";
+    }).join("") + "</div></div>";
 
-  /* 桌边手牌区 */
-  html += '<div class="tbl-hand">';
-  if(mine && state.phase === "ask" && (me ? me.asked : 0) < 4){
-    html += '<div class="tbl-qrow">' + STUCK_QUESTIONS.filter(
-      function(q){
+  /* 桌边操作：问题牌+自己发言在牌架上方一小块，
+     我的卡左下、行动键右下 */
+  html += '<div class="tbl-hand stuck-hand">';
+  if(askingMe){
+    html += '<div class="stuck-askpanel"><div class="tbl-qrow">' +
+      STUCK_QUESTIONS.filter(function(q){
         return !me || (me.askedQ || []).indexOf(q.id) < 0;
       }).map(function(q){
         return '<button type="button" class="tbl-qcard"' +
           ' data-tact="ask" data-qid="' + q.id + '">' + q.text +
           "</button>";
-      }).join("") + "</div>";
-  }
-  if(mine && state.phase === "ask" && (me ? me.asked : 0) < 4){
-    html += '<div class="tbl-freerow">' +
+      }).join("") + "</div>" +
+      '<div class="tbl-freerow">' +
       '<input id="stuck-free-input" type="text" maxlength="40"' +
       ' placeholder="🗣️ 自己问：是水果吗？"' +
       ' value="' + esc(ui.freeDraft || "") + '" autocomplete="off"' +
       ' enterkeyhint="send" aria-label="自己发言提问">' +
       '<button type="button" class="beast-btn prop-btn prop-mic prop-ready"' +
-      ' data-tact="freeAsk" aria-label="喊话筒，点它把问题喊出来"><span class="prop-ico">🎤</span><span class="prop-txt"><span class="prop-name">喊出来</span></span></button></div>';
+      ' data-tact="freeAsk" aria-label="喊话筒，点它把问题喊出来"><span class="prop-ico">🎤</span><span class="prop-txt"><span class="prop-name">喊出来</span></span></button></div></div>';
   }
-  html += '<div class="tbl-controls">';
+  html += '<div class="tbl-controls stuck-controls">';
   var myCard = me && me.secretPublic >= 0
     ? STUCK_CARDS[me.secretPublic] : null;
   html += '<button type="button" class="tbl-me' +
@@ -43761,42 +44178,42 @@ function tableStuckBoard(state, me, ui){
     ' data-pid="' + esc(myId) + '"' +
     (mine ? "" : " disabled") + '><span class="sm-fore">' +
     (myCard ? myCard.icon + " " + esc(myCard.name) : "❓ 我的卡") +
-    "</span><small>" + (ui.guessMode ? "🎯 点桌牌猜它" :
+    "</span><small>" + (ui.guessMode ? "🎯 点牌架猜它" :
       (me ? me.points || 0 : 0) + "分·问" +
       (me ? me.asked || 0 : 0) + "/4" +
       (mine ? "·点我猜" : "")) + "</small></button>";
   if(state.phase === "freeWait" && state.freeQ &&
      state.freeQ.pid !== myId && !state.over){
-    html += '<button type="button" class="beast-btn prop-btn prop-paddle-yes prop-ready"' +
+    html += '<span class="stuck-actions">' +
+      '<button type="button" class="beast-btn prop-btn prop-paddle-yes prop-ready"' +
       ' data-tact="answerFree" data-choice="yes" aria-label="举是牌"><span class="prop-ico">✅</span><span class="prop-txt"><span class="prop-name">举「是」牌</span><small>如实回答</small></span></button>' +
       '<button type="button" class="beast-btn prop-btn prop-paddle-no prop-ready"' +
-      ' data-tact="answerFree" data-choice="no" aria-label="举不是牌"><span class="prop-ico">❌</span><span class="prop-txt"><span class="prop-name">举「不是」牌</span><small>如实回答</small></span></button>';
+      ' data-tact="answerFree" data-choice="no" aria-label="举不是牌"><span class="prop-ico">❌</span><span class="prop-txt"><span class="prop-name">举「不是」牌</span><small>如实回答</small></span></button></span>';
   } else if(state.phase === "freeWait" && state.freeQ &&
             state.freeQ.pid === myId){
-    html += '<button type="button" class="beast-btn prop-btn prop-bell2"' +
-      ' data-tact="cancelFree" aria-label="收回话筒取消提问"><span class="prop-ico">🎤</span><span class="prop-txt"><span class="prop-name">收回话筒</span><small>取消不扣次数</small></span></button>';
+    html += '<span class="stuck-actions"><button type="button" class="beast-btn prop-btn prop-bell2"' +
+      ' data-tact="cancelFree" aria-label="收回话筒取消提问"><span class="prop-ico">🎤</span><span class="prop-txt"><span class="prop-name">收回话筒</span><small>取消不扣次数</small></span></button></span>';
   } else if(mine && state.phase === "ask"){
-    html += '<button type="button" class="beast-btn prop-btn prop-bell2"' +
+    html += '<span class="stuck-actions"><button type="button" class="beast-btn prop-btn prop-bell2"' +
       ' data-tact="pass" aria-label="结束铃，拍它结束回合"><span class="prop-ico">🔔</span><span class="prop-txt"><span class="prop-name">拍铃结束</span><small>' +
       ((me ? me.asked : 0) < 4
         ? "问完拍铃结束"
         : "问满4题，有把握就猜") +
-      "</small></span></button>";
+      "</small></span></button></span>";
   } else if(mine && state.phase === "answer"){
-    html += '<button type="button" class="beast-btn prop-btn prop-bell2"' +
+    html += '<span class="stuck-actions"><button type="button" class="beast-btn prop-btn prop-bell2"' +
       ' data-tact="pass" aria-label="结束铃，拍它结束回合"><span class="prop-ico">🔔</span><span class="prop-txt"><span class="prop-name">拍铃结束</span><small>' +
-      "扣桌牌排除，有把握点❓猜</small></span></button>";
+      "扣牌排除，有把握点❓猜</small></span></button></span>";
   } else if(state.over){
-    html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
+    html += '<div class="tbl-hint stuck-hint">🏁 本局结束，看结算排名</div>';
   } else if(me && me.doneState){
-    html += '<div class="tbl-hint">' +
+    html += '<div class="tbl-hint stuck-hint">' +
       (me.doneState === "correct" ? "🎉 你本轮猜对了，看其他人继续"
                                   : "💥 你本轮已出局，看其他人继续") +
       "</div>";
   } else {
-    html += '<div class="tbl-hint">👀 ' +
-      esc(turnPl ? turnPl.name : "") +
-      " 行动中 · 你可以先点桌上的牌整理自己的候选板</div>";
+    html += '<div class="tbl-hint stuck-hint">👀 ' +
+      esc(turnPl ? turnPl.name : "") + " 行动中</div>";
   }
   html += "</div></div></div>";
   return html;
