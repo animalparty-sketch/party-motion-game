@@ -5373,6 +5373,91 @@ button.casino-card{font-family:inherit;cursor:pointer;width:100%}
 
 </style>
 
+<style id="ls-p0-style">
+/* LS-P0-20261218 横屏优化样板层：纯叠加，不改原规则。
+   P1-4 字号下限/日志两行 · P1-5 ≤400px 紧凑档 · P1-6 安全区左右对称
+   P1-7 聊天钮半透明 · P1-8 游戏中暂停装饰动画 · P0-2 键盘跟随支撑 */
+/* P1-6 兜底：横屏下保证 --sl/--sr/--st/--sb 一定有值（旋转 180° 时 env 自动交换） */
+@media(orientation:landscape){
+  body{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+    --st:env(safe-area-inset-top,0px);
+    --sb:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  /* 左上工具钮与右侧同等待遇 */
+  #btn-exit{left:calc(8px + var(--sl))}
+  #btn-orient{left:calc(8px + var(--sl))}
+  /* 桌游壳内左上 HUD（原层 left:8px 未带安全区） */
+  body.in-game #table-shell .race-hud{left:calc(8px + var(--sl))}
+  body.in-game .tt-shell .race-hud{left:calc(8px + var(--sl))}
+  body.in-game #table-shell .beast-hud{left:calc(8px + var(--sl))}
+  /* 左下摇杆与右下动作键对称 */
+  body.in-game .beast-joy{left:calc(14px + var(--sl))}
+  /* 桌游座位行左右都让开刘海 */
+  body.in-game #table-shell .tbl-seats{padding-left:calc(6px + var(--sl));padding-right:calc(6px + var(--sr))}
+}
+/* P1-4 游戏状态文字横屏下限 12px + 桌游日志允许两行 */
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game .stand-row,body.in-game .stand-row .sname,body.in-game .stand-val{font-size:12px}
+  body.in-game .beast-status{font-size:12px}
+  body.in-game .race-hud{font-size:12px}
+  body.in-game #rank-chip{font-size:12px}
+  body.in-game #table-shell .tbl-log span{font-size:12px}
+  body.in-game #table-shell .tbl-seat .ss-stats{font-size:12px}
+  body.in-game #table-shell .ss-mini-name{font-size:12px}
+  body.in-game .hand-card .tc-desc,body.in-game .table-card .tc-desc{font-size:12px}
+  body.in-game .gem-pip,body.in-game .gem-noble,body.in-game .gem-have{font-size:12px}
+  body.in-game .fish-chip{font-size:12px}
+  body.in-game .tbl-me small{font-size:12px}
+  /* 日志不再一行省略号截断：允许两行 */
+  body.in-game #table-shell .tbl-log{max-height:104px}
+  body.in-game #table-shell .tbl-log span{
+    white-space:normal;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden;text-overflow:clip;
+    line-height:1.35;border-radius:14px}
+}
+/* P1-5 ≤400px 高紧凑档（667×375 / 740×360 等小横屏） */
+@media(orientation:landscape) and (max-height:400px){
+  /* 座位压成单行小条：头像+名字+数据一行 */
+  body.in-game #table-shell .tbl-seat{
+    display:flex;flex-direction:row;align-items:center;gap:4px;
+    padding:2px 6px;min-height:0}
+  body.in-game #table-shell .ss-visual{min-height:0;margin:0}
+  body.in-game #table-shell .ss-ava{width:18px;height:18px;flex:none}
+  body.in-game #table-shell .tbl-seat .ss-name{font-size:12px;max-width:56px}
+  body.in-game #table-shell .tbl-seat .ss-stats{font-size:12px;white-space:nowrap}
+  /* 日志只留最新一条（qaLog/payoutLog 均为时间序，最新在末尾） */
+  body.in-game #table-shell .tbl-log{max-height:36px}
+  body.in-game #table-shell .tbl-log span:not(:last-child){display:none}
+  /* 手牌再小约 15%，把高度还给桌毯 */
+  body.in-game .tbl-hand .hand-card,body.in-game .hand-card{
+    min-height:56px;padding:3px 2px}
+  body.in-game .hand-card .tc-icon{font-size:18px}
+  body.in-game .hand-card .tc-name{font-size:12px}
+  /* 倒计时再收紧一档 */
+  body.in-game .countdown .game-art{width:56px;height:56px;font-size:34px}
+  body.in-game .countdown .cnum{font-size:38px}
+}
+/* P1-7 聊天钮横屏游戏中半透明，有未读或按下时恢复不透明，不再压计时区 */
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game #chat-fab{opacity:.55}
+  body.in-game #chat-fab:active,body.in-game #chat-fab:focus-visible{opacity:1}
+  body.in-game #chat-fab:has(#chat-badge:not(.hidden)){opacity:1}
+}
+/* P1-8 游戏中暂停隐藏画面与纯装饰无限动画（状态反馈类动画不动） */
+body.in-game #screen-home *,body.in-game #screen-lobby *,
+body.in-game #screen-result *{animation-play-state:paused!important}
+body.in-game .zoo-wheel .zw-spin,body.in-game .zoo-stroller,
+body.in-game #zoo-mascot .zm-face,body.in-game .zoo-fountain .zf-drops{
+  animation-play-state:paused!important}
+/* P0-2 键盘跟随：JS 置 body.ls-kb 后抽屉贴合 visualViewport */
+body.ls-kb #chat-drawer{
+  height:var(--ls-vvh,100dvh)!important;top:var(--ls-vvt,0px)!important;
+  bottom:auto!important;max-height:none!important;transform:none!important}
+body.ls-kb #chat-messages{min-height:0!important;flex:1}
+#chat-messages{overscroll-behavior:contain}
+/* P0-1 等横屏状态：倒计时数字位改提示文案，不跳动 */
+body.ls-waiting .countdown .cnum{animation:none;font-size:30px;line-height:1.3}
+
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -5528,7 +5613,7 @@ button.casino-card{font-family:inherit;cursor:pointer;width:100%}
   <div id="chat-messages"></div>
   <div class="quick-row" id="quick-row"></div>
   <div class="chat-input-row">
-    <input id="chat-input" class="text-input" maxlength="120" placeholder="说点什么…" autocomplete="off">
+    <input id="chat-input" class="text-input" maxlength="120" placeholder="说点什么…" autocomplete="off" enterkeyhint="send">
     <button id="chat-send" class="btn btn-yellow">发送</button>
   </div>
 </div>
@@ -37244,6 +37329,294 @@ GAME_IMPL.athlete = makeTableGame("athlete");
 GAME_IMPL.vegas = makeTableGame("vegas");
 GAME_IMPL.stuck = makeTableGame("stuck");
 GAME_IMPL.kingdoms = makeTableGame("kingdoms");
+</script>
+<script>
+/* LS-P0-20261218 横屏优化样板层（纯叠加包装，不改原函数体）。
+   P0-1 房主横屏门控 · P0-2 聊天键盘跟随 · P0-3 小地图 DPR。
+   每块独立 try/catch：任何一块失败都退回原行为，不拖垮游戏。 */
+(function(){
+"use strict";
+var LS_MARK = "LS-P0-20261218";
+try{ document.documentElement.setAttribute("data-ls-p0", LS_MARK); }catch(e){}
+function lsEl(id){ return document.getElementById(id); }
+function lsReady(){
+  try{
+    if(typeof isPhoneLike === "function" && !isPhoneLike()) return true;
+    var phys = (typeof physicalOrientation === "function")
+      ? physicalOrientation()
+      : (window.innerWidth > window.innerHeight ? "landscape" : "portrait");
+    if(phys === "landscape") return true;
+    /* 已在游戏画面且玩家手动切了竖屏：尊重手动选择，不门控 */
+    if(typeof currentScreen !== "undefined" && currentScreen === "game" &&
+       typeof fsOrientation !== "undefined" && fsOrientation === "portrait")
+      return true;
+    return false;
+  }catch(e){ return true; }
+}
+
+/* ---------- P0-1 房主横屏门控 ---------- */
+try{
+  var orientState = {};   /* peerId -> {ls:bool, at:ms} */
+  var gate = null;        /* {token,t0,timer,lastNames} */
+  var gateSeq = 0;
+  var GATE_TIMEOUT_MS = 10000, LEGACY_GRACE_MS = 1500;
+
+  function humanGuests(){
+    if(!room || !room.players) return [];
+    return room.players.filter(function(p){
+      return p && !p.bot && p.id !== myId &&
+        conns[p.id] && conns[p.id].open;
+    });
+  }
+  function waitingGuests(){
+    var now = Date.now();
+    return humanGuests().filter(function(p){
+      var s = orientState[p.id];
+      if(s && s.ls) return false;
+      if(!s && now - gate.t0 > LEGACY_GRACE_MS) return false; /* 旧版客人从不上报：宽限后按就绪 */
+      return true;
+    });
+  }
+  function waitingNames(){
+    var names = waitingGuests().map(function(p){ return p.name; });
+    if(!lsReady()) names.push("你（房主）");
+    return names;
+  }
+  function showWaitUI(g, names){
+    try{
+      if(typeof showScreen === "function") showScreen("game");
+      document.body.classList.add("ls-waiting");
+      var cd = lsEl("countdown"); if(!cd) return;
+      if(typeof setGameArt === "function" && g) setGameArt(lsEl("cd-img"), g);
+      if(g) lsEl("cd-name").textContent = g.name;
+      lsEl("cd-tip").textContent = "📱 横屏准备中";
+      lsEl("cd-num").textContent = "等玩家横屏";
+      lsEl("cd-desc").textContent = names.length
+        ? ("等玩家横屏：" + names.join("、") + "。把手机横过来就自动开局，最多等 10 秒。")
+        : "马上开局…";
+      lsEl("cd-skip").classList.add("hidden");
+      cd.classList.remove("hidden");
+    }catch(e){}
+  }
+  function hideWaitUI(){
+    try{
+      document.body.classList.remove("ls-waiting");
+      var cd = lsEl("countdown"); if(cd) cd.classList.add("hidden");
+    }catch(e){}
+  }
+  function gateCheck(){
+    if(!gate) return;
+    if(!room || room.phase !== "playing"){ clearGate(); return; }
+    var names = waitingNames();
+    var g = (typeof gameById === "function") ? gameById(gate.gameId) : null;
+    var key = names.join(",");
+    if(key !== gate.lastNames){
+      gate.lastNames = key;
+      showWaitUI(g, names);
+      try{ broadcast({type:"roundWait", game:gate.gameId, names:names}); }catch(e){}
+    }
+    if(!names.length){ openGate(false); return; }
+    if(Date.now() - gate.t0 >= GATE_TIMEOUT_MS) openGate(true);
+  }
+  function clearGate(){
+    if(gate && gate.timer) clearInterval(gate.timer);
+    gate = null;
+    hideWaitUI();
+  }
+  function openGate(timedOut){
+    var gt = gate; if(!gt) return;
+    if(gt.timer) clearInterval(gt.timer);
+    gate = null;
+    document.body.classList.remove("ls-waiting");
+    if(timedOut){
+      var names = [];
+      try{ names = waitingNames(); }catch(e){}
+      var txt = "⏰ 等太久了，先开局！" +
+        (names.length ? names.join("、") + " 还没横屏，横过来继续玩。" : "");
+      try{ toast(txt); }catch(e){}
+      try{ addChatMsg({sys:true, text:txt}); }catch(e){}
+      try{ broadcast({type:"sys", text:txt}); }catch(e){}
+    }
+    origStartRoundHost();
+  }
+  var origStartRoundHost = startRoundHost;
+  startRoundHost = function(){
+    try{
+      if(!room || solo || !isHost) return origStartRoundHost();
+      if(!humanGuests().length) return origStartRoundHost();
+      var gameId = room.queue[room.qIndex];
+      var g = gameById(gameId);
+      room.phase = "playing";
+      gate = {token:++gateSeq, t0:Date.now(), gameId:gameId, lastNames:null, timer:null};
+      var names = waitingNames();
+      gate.lastNames = names.join(",");
+      showWaitUI(g, names);
+      broadcast({type:"roundWait", game:gameId, names:names});
+      gate.timer = setInterval(gateCheck, 250);
+      gateCheck();
+    }catch(e){
+      try{ origStartRoundHost(); }catch(e2){}
+    }
+  };
+  var origHandleGuestMsg = handleGuestMsg;
+  handleGuestMsg = function(conn, msg){
+    try{
+      if(msg && msg.type === "orient" && conn && conn.peer){
+        if(typeof allowGuestMessage === "function" && !allowGuestMessage(conn, msg)) return;
+        orientState[conn.peer] = {ls:!!msg.ls, at:Date.now()};
+        if(gate) gateCheck();
+        return;
+      }
+    }catch(e){}
+    return origHandleGuestMsg(conn, msg);
+  };
+  var origStopRoundLocal = stopRoundLocal;
+  stopRoundLocal = function(){
+    try{ clearGate(); }catch(e){}
+    return origStopRoundLocal();
+  };
+  var origGuestLeft = guestLeft;
+  guestLeft = function(conn){
+    try{
+      if(conn && conn.peer) delete orientState[conn.peer];
+    }catch(e){}
+    var r = origGuestLeft(conn);
+    try{ if(gate) gateCheck(); }catch(e){}
+    return r;
+  };
+  /* 客人侧：收到 roundWait → 进游戏画面（触发横屏默认+提示条），等房主开局 */
+  var origHandleHostMsg = handleHostMsg;
+  handleHostMsg = function(msg){
+    try{
+      if(msg && msg.type === "roundWait"){
+        if(room) room.phase = "playing";
+        var g = (typeof gameById === "function") ? gameById(msg.game) : null;
+        var names = Array.isArray(msg.names)
+          ? msg.names.map(function(n){ return String(n).slice(0,8); }) : [];
+        showWaitUI(g, names);
+        sendOrient();
+        return;
+      }
+      if(msg && msg.type === "roundStart"){
+        document.body.classList.remove("ls-waiting");
+      }
+    }catch(e){}
+    return origHandleHostMsg(msg);
+  };
+  /* 客人侧：上报方向（变化时 + 2.5s 心跳；PeerJS 与 MQTT 备用通道共用 hostConn.send） */
+  function sendOrient(){
+    try{
+      if(isHost || solo || !room) return;
+      if(hostConn && hostConn.open)
+        hostConn.send({type:"orient", ls: lsReady() ? 1 : 0});
+    }catch(e){}
+  }
+  setInterval(sendOrient, 2500);
+  var orientDeb = 0;
+  function onOrientChange(){
+    clearTimeout(orientDeb);
+    orientDeb = setTimeout(function(){
+      sendOrient();
+      try{ if(gate) gateCheck(); }catch(e){}
+    }, 120);
+  }
+  window.addEventListener("resize", onOrientChange);
+  window.addEventListener("orientationchange", onOrientChange);
+  window.__lsP0 = {mark:LS_MARK, ready:lsReady, sendOrient:sendOrient,
+    gateActive:function(){ return !!gate; },
+    orientState:function(){ return orientState; }};
+}catch(e){}
+
+/* ---------- P0-2 聊天键盘跟随 ---------- */
+try{
+  var ci = lsEl("chat-input"), drawer = lsEl("chat-drawer"), msgs = lsEl("chat-messages");
+  if(ci) ci.setAttribute("enterkeyhint", "send");
+  function scrollChatBottom(){
+    try{ if(msgs) msgs.scrollTop = msgs.scrollHeight; }catch(e){}
+  }
+  function chatFit(){
+    try{
+      if(!drawer || drawer.classList.contains("hidden")) return;
+      var vv = window.visualViewport;
+      if(!vv){ scrollChatBottom(); return; }
+      var kb = vv.height < window.innerHeight - 60;
+      if(kb || document.activeElement === ci){
+        document.documentElement.style.setProperty("--ls-vvh", Math.round(vv.height) + "px");
+        document.documentElement.style.setProperty("--ls-vvt", Math.round(vv.offsetTop || 0) + "px");
+        document.body.classList.add("ls-kb");
+      }else{
+        document.body.classList.remove("ls-kb");
+      }
+      requestAnimationFrame(scrollChatBottom);
+    }catch(e){}
+  }
+  if(ci){
+    ci.addEventListener("focus", function(){
+      chatFit();
+      setTimeout(chatFit, 80); setTimeout(chatFit, 320);
+    });
+    ci.addEventListener("blur", function(){
+      setTimeout(function(){
+        if(document.activeElement !== ci)
+          document.body.classList.remove("ls-kb");
+      }, 160);
+    });
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", chatFit);
+    window.visualViewport.addEventListener("scroll", chatFit);
+  }
+  var fab = lsEl("chat-fab");
+  if(fab) fab.addEventListener("click", function(){
+    setTimeout(chatFit, 30); setTimeout(scrollChatBottom, 60);
+  });
+  var closeBtn = lsEl("chat-close");
+  if(closeBtn) closeBtn.addEventListener("click", function(){
+    document.body.classList.remove("ls-kb");
+  });
+}catch(e){}
+
+/* ---------- P0-3 地盘小地图 DPR（唯一可见 2D 画布；3D 已有分档像素比） ---------- */
+try{
+  function fitTurfMap(cv){
+    try{
+      var cw = cv.clientWidth || 96;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      /* 地板 160 = 原固定缓冲，永不比原来糊；上限 384 防浪费 */
+      var want = Math.max(160, Math.min(384, Math.round(cw * dpr)));
+      if(cv.width !== want){ cv.width = want; cv.height = want; }
+    }catch(e){}
+  }
+  function watchTurfMap(cv){
+    fitTurfMap(cv);
+    if(window.ResizeObserver){
+      try{ new ResizeObserver(function(){ fitTurfMap(cv); }).observe(cv); }catch(e){}
+    }
+  }
+  var existing = lsEl("turf-map");
+  if(existing) watchTurfMap(existing);
+  if(window.MutationObserver){
+    new MutationObserver(function(muts){
+      for(var i = 0; i < muts.length; i++){
+        var added = muts[i].addedNodes;
+        for(var j = 0; j < added.length; j++){
+          var n = added[j];
+          if(!n || n.nodeType !== 1) continue;
+          if(n.id === "turf-map") watchTurfMap(n);
+          else if(n.querySelector){
+            var inner = n.querySelector("#turf-map");
+            if(inner) watchTurfMap(inner);
+          }
+        }
+      }
+    }).observe(document.body, {childList:true, subtree:true});
+  }
+  window.addEventListener("resize", function(){
+    var cv = lsEl("turf-map"); if(cv) fitTurfMap(cv);
+  });
+}catch(e){}
+})();
+
 </script>
 </body>
 </html>
