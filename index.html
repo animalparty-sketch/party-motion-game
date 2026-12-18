@@ -8364,10 +8364,11 @@ body.in-game #gem-shell .gem-board .gn-face{
   font-size:clamp(30px,6.8vh,50px);
   filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
 body.in-game #gem-shell .gem-board .gn-req{
-  position:absolute;left:6px;top:6px;z-index:2;
-  display:flex;flex-direction:column;gap:3px}
+  position:absolute;left:5px;top:50%;z-index:2;width:44px;
+  transform:translateY(-50%);
+  display:flex;flex-direction:row;flex-wrap:wrap;gap:2px}
 body.in-game #gem-shell .gem-board .gn-req .gem-pip{
-  width:23px;height:23px;font-size:13.5px}
+  width:20px;height:20px;font-size:12px}
 body.in-game #gem-shell .gem-board .gn-pts{
   position:absolute;right:8px;bottom:1px;z-index:2;
   font-family:Georgia,"Times New Roman",serif;
@@ -8375,7 +8376,7 @@ body.in-game #gem-shell .gem-board .gn-pts{
   color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 /* 底：自己一条（肖像 + 宝石/折扣槽），预留扇在桌边 */
 body.in-game #gem-shell .gem-board .gem-mine{
-  grid-area:mine;margin:0;padding:5px 262px 5px 140px;
+  grid-area:mine;margin:0;padding:5px 186px 5px 36px;
   border-radius:16px;border:3px solid #c9a227;color:#fff7ea;
   background:linear-gradient(180deg,#3a2a48,#211631);
   box-shadow:inset 0 2px 0 rgba(255,233,184,.35),
@@ -8393,7 +8394,7 @@ body.in-game #gem-shell .gem-board .gem-mine .pchip-name{
 body.in-game #gem-shell .gem-board .gem-mine .pchip-stats{
   display:none}
 body.in-game #gem-shell .gem-board .gem-have{
-  flex:none;width:58px;height:44px;padding:0 2px;
+  flex:none;width:54px;height:44px;padding:0 2px;
   border-radius:11px;border:2.5px solid rgba(255,255,255,.8);
   display:flex;align-items:center;justify-content:center;
   color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;
@@ -8402,7 +8403,7 @@ body.in-game #gem-shell .gem-board .gem-have{
     inset 0 -6px 9px rgba(0,0,0,.28),
     inset 0 4px 6px rgba(255,255,255,.35)}
 body.in-game #gem-shell .gem-board .gem-reserved{
-  position:absolute;right:268px;bottom:64px;z-index:5;
+  position:absolute;right:76px;bottom:64px;z-index:5;
   display:flex;gap:5px;margin:0;flex-wrap:nowrap}
 body.in-game #gem-shell .gem-board .gem-reserved .gem-card{
   width:46px;height:60px;flex:none;border-radius:9px}
@@ -8423,9 +8424,18 @@ body.in-game #gem-shell .gem-board .gem-novice{
   padding:3px 14px;font-size:13px;font-weight:800;line-height:1.35}
 /* 三个圆形道具贴在底条右端，不再整排大按钮压桌面 */
 body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
-  left:auto;right:68px;bottom:calc(11px +
+  left:auto;right:64px;width:180px;justify-content:flex-end;
+  bottom:calc(17px +
     max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   height:auto;padding:0;gap:9px;background:none;z-index:17}
+body.in-game #gem-shell>.gem-actions::before{content:none}
+body.in-game #gem-shell>.gem-actions .prop-btn{transform:none}
+body.in-game #gem-shell>.gem-actions .prop-btn:active:not(:disabled){
+  transform:translateY(3px) scale(.96)}
+/* 行动足迹小手戳贴肖像牌上沿，不再压名字/统计行 */
+body.in-game #gem-shell .gem-board .gem-pchip .act-stamp{
+  left:10px;right:auto;top:-7px;bottom:auto;
+  font-size:11px;line-height:1.3;padding:0 4px}
 body.in-game #gem-shell>.gem-actions .beast-btn{
   position:relative;flex:none;width:54px;height:54px;min-width:0;
   border-radius:50%;padding:0;gap:0;
@@ -8464,16 +8474,16 @@ body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
     grid-template-columns:92px minmax(0,1fr) 64px 86px;gap:6px;
     padding:8px}
   body.in-game #gem-shell .gem-board .gem-mine{
-    padding:4px 206px 4px 118px}
+    padding:4px 176px 4px 118px}
   body.in-game #gem-shell .gem-board .gem-have{
     width:47px;height:42px;font-size:13px}
   body.in-game #gem-shell .gem-board .gem-mine .gem-pchip .avatar{
     width:32px;height:32px}
   body.in-game #gem-shell .gem-board .gem-mine .pchip-name{
     max-width:46px;font-size:12.5px}
-  body.in-game #gem-shell .gem-board .gem-reserved{right:212px}
+  body.in-game #gem-shell .gem-board .gem-reserved{right:70px}
   body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
-    right:62px;gap:7px}
+    right:62px;width:155px;gap:7px}
   body.in-game #gem-shell>.gem-actions .beast-btn{
     width:47px;height:47px}
   body.in-game #gem-shell>.gem-actions .prop-ico{font-size:23px}
@@ -8510,6 +8520,9 @@ body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
   body.in-game #gem-shell .gem-board .gem-nobles{
     flex-direction:row}
   body.in-game #gem-shell .gem-board .gem-noble{height:66px}
+  body.in-game #gem-shell .gem-board .gn-req{width:38px;left:4px}
+  body.in-game #gem-shell .gem-board .gn-req .gem-pip{
+    width:17px;height:17px;font-size:10.5px}
   body.in-game #gem-shell .gem-board .gn-face{font-size:40px}
   body.in-game #gem-shell .gem-board .gem-mine{
     padding:4px 196px 4px 8px}
