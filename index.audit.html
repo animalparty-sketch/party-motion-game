@@ -5843,7 +5843,7 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
     <div class="hero">
       <h1>动物派对<span class="hl">大冒险！</span></h1>
       <p>🐼 熊猫 · 🐰 兔子 · 🦊 狐狸 · 🐧 企鹅 · 🐱 小猫 · 🐶 柴犬 — 2–6 人同台竞技</p>
-      <figure class="hero-keyart"><img src="data:BASE64_STRIPPED_FOR_AUDIT" width="1280" height="720" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
+      <figure class="hero-keyart"><img src="data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__" width="1280" height="720" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
       <div class="hero-animals" id="hero-animals"></div>
     </div>
 
@@ -6005,41 +6005,41 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
 <script>
 "use strict";
 var GAMES = [
-  {id:"beast",    name:"兽人擂台", img:"data:BASE64_STRIPPED_FOR_AUDIT",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
+  {id:"beast",    name:"兽人擂台", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
    desc:"🏰 5 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕对方：每条命第一次只晕 2.2 秒，之后每次被打晕多晕 0.9 秒、最多 6 秒（狂按挣扎最多提前四成），举起人会变重变慢，转圈蓄力再甩出去飞得更远！2 分半后擂台开始缩小，3 分钟后命数领先者戴👑王冠、被打飞得更远；出局者变观众捣乱者，每 20 秒能往场内扔香蕉皮。时间到按命数→击倒数→血量排名！"},
-  {id:"hide",     name:"谁是真人", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#7c5cff", dur:95000, play:90000, durText:"约 90 秒", unit:"分",
+  {id:"hide",     name:"谁是真人", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#7c5cff", dur:95000, play:90000, durText:"约 90 秒", unit:"分",
    desc:"🕵️ 谁是真人 · 一局 90 秒：二十多只熊猫长得一模一样，真人藏在路人中间！每 20 秒刷一颗星星任务点，踩到 +12 分，路人也会慢吞吞绕路去抢；靠近真人时心跳和红圈越跳越强（不标方向），贴身试探出拳——打中真人 +20 分并扣 1 颗心（2 心出局，击倒再 +10），打错路人只短晕一下，但头顶 ❗ 暴露 2 秒。每 30 秒全场事件：冻结、跳舞或朝箭头跑，路人反应慢还会做错；你静止或匀速走太久会冒汗闪烁，必须变速转弯装路人。最后 30 秒红圈缩场把所有人挤到一起，时间到按剩余爱心（30/颗）+命中+星星总分判胜！"},
-  {id:"race",     name:"糖果障碍竞速", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
+  {id:"race",     name:"糖果障碍竞速", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
    desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——落后 25 单位以上的最后一名必拿强力道具，落后太远还会自动补给加速/翅膀（故意垫底刷不到闪电换位）。换位门只和前一名差距不大时才换位，差距太大改为向前传送。第一个冲线后其他人还有 25 秒，完赛者可每 10 秒往赛道扔香蕉皮捣乱。"},
-    {id:"elevator", isNew:true, name:"最后的电梯", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#5b6ee1", dur:120000, durText:"约 90 秒", unit:"分",
+    {id:"elevator", isNew:true, name:"最后的电梯", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#5b6ee1", dur:120000, durText:"约 90 秒", unit:"分",
    desc:"🛗 最后的电梯 · 12 站约 90 秒：电梯从 50 楼降到 1 楼，全场 15 只小动物等你救！每站门自动打开，你只有一个「关门」按钮：小动物上车 +10/只（金色乘客 +25、老爷爷 +15，最后一位上车后 0.4 秒内关上是完美关门 +3）；走到一半变脸的是伪装怪（混在队伍里的也有），关在门外 +5，放进来 -15 且下一站故障跳过；发抖的不一定是怪，看脸！被追的小家伙一上车立刻关门；空走廊侧门可能有人，但天花板也可能掉伏击者（-10）。连续成功攒连击 ×2/×3，救满 8 只后超载关门变慢，还能用「捣乱」给对手丢烟雾。越往下变脸越晚、时限越短，还会门卡住、灯闪烁。同分比放怪次数、完美关门次数。"},
-  {id:"turf",     name:"抢地盘", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#2ed573", dur:65000, play:60000, durText:"约 60 秒", unit:"格",
+  {id:"turf",     name:"抢地盘", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#2ed573", dur:65000, play:60000, durText:"约 60 秒", unit:"格",
    desc:"🚩 踩地板抢地盘 · 一局 60 秒：16×16 格大地板，踩过的格子就变成你的颜色，踩进别人的地盘也能抢过来！有人站在格子上时那格暂时抢不走（站超过 1.2 秒封堵失效），推人把对手推开；跳跃落地溅射染 3×3 一片，翻滚冲刺刷三格宽。最后 15 秒格数最少者狂热染色（刷得更宽），平局加时 10 秒先领先 5 格获胜！"},
-  {id:"liar",     name:"骗子马戏", img:"data:BASE64_STRIPPED_FOR_AUDIT",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
+  {id:"liar",     name:"骗子马戏", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
    desc:"🎭 骗子马戏：演技淘汰赛 · 3 轮共约 3 分半：马戏舞台下是水池，每轮一名破坏者接到秘密任务——把人推进水里、倒着走、站着发呆、跟在人身后、贴边走钢丝…其他人收集星星并观察微操，贴近按指认：抓对 +30 提前结束本轮（破坏者保留任务进度分），抓错 -10、对方 +5 且 AI 不再怀疑他。每轮只能指认一次；人数不足 4 人时 AI 演员补满舞台。演技和眼力缺一不可！"},
-  {id:"paparazzi", name:"狗仔大乱斗", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#d90429", dur:160000, play:150000, durText:"约 2 分半", unit:"粉丝",
+  {id:"paparazzi", name:"狗仔大乱斗", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#d90429", dur:160000, play:150000, durText:"约 2 分半", unit:"粉丝",
    desc:"📸 别看镜头！狗仔大乱斗 · 一局 2 分半：4 人同场（真人优先，AI 只补位到 4 人）每人一台闪光灯相机，C 位聚光灯随机刷新，站进去涨粉丝（3.5 粉丝/秒，摆 Pose 2.6 倍）；长按快门蓄力扩大拍摄扇形，松开闪光拍中正脸的人定身 2.5 秒并抢走约三分之一粉丝（上限 40，一次最多拍中最近 2 人），背对镜头拍不到！最后 10 秒抢粉减半。结算生成全员黑历史丑照四宫格海报，还能下载。"},
-  {id:"rules",    name:"盲盒规则制造机", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#f368e0", dur:185000, play:180000, durText:"约 3 分钟", unit:"颗",
+  {id:"rules",    name:"盲盒规则制造机", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#f368e0", dur:185000, play:180000, durText:"约 3 分钟", unit:"颗",
    desc:"🎲 盲盒规则制造机 · 一局 3 分钟：4 人同场抢星星、推人下岛的乱斗（真人优先，AI 只补位到 4 人，投票全由真人主导），每约 38 秒弹出 3 张离谱的世界法则卡——地板变冰面、头变大近 3 倍、重力反转倒立打、跳跃变瞬移、摇杆反转、岛屿缩小…跑去踩场上的投票按钮决定下一阶段规则（投票期间不能推人）！落后时就投最离谱的那张掀翻领先者，星星最多获胜！"},
-  {id:"fish",     name:"湖上钓鱼", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#2e9bff", dur:185000, play:180000, durText:"约 3 分钟", unit:"分",
+  {id:"fish",     name:"湖上钓鱼", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#2e9bff", dur:185000, play:180000, durText:"约 3 分钟", unit:"分",
    desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：每人固定在自己的小船上不用划船，推摇杆或倾斜手机选抛竿方向，按住抛竿蓄力、松开决定落点，落进彩色涟漪圈就抢到钓点！鱼上钩后弹出读条：鱼在读条里左右挣扎冲刺，按住左右键或倾斜手机移动绿色读条罩住鱼，保持在读条内进度就上涨、跑出去就下跌，进度满钓上来、掉光脱钩。难度越高读条越小、鱼挣扎越快。钓成功钓点消失。钓点被占可以改抛别的，也可以落进它的圈排队等——他失败后排队的人接上。绿简单12分、蓝普通20分、紫困难32分、金传说50分，分数最高获胜！排队后不能再抛竿（6 秒过期、按排队顺序接管，想改主意点放弃）；最后 15 秒只刷新绿/蓝钓点，进行中的对抗按进度折算一半分。"},
-  {id:"dodge", isNew:true, name:"超级躲闪", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#2ed573", dur:128000, play:120000, durText:"约 2 分钟", unit:"分",
+  {id:"dodge", isNew:true, name:"超级躲闪", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#2ed573", dur:128000, play:120000, durText:"约 2 分钟", unit:"分",
    desc:"🏃 超级躲闪 · 一局 2 分钟：2-6 人同台每人一条跑道，障碍从大门里不停冲来！低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）蹲下躲，看箭头颜色别搞反。难度陡增、花样逐阶段解锁：20 秒左右摆动的摆锤判定更严，40 秒假动作障碍临近突然翻面，58 秒火箭障碍看着远冲得快，78 秒双段障碍跳完立刻蹲，98 秒后还有三连双段，最后一阶段全速冲刺。真人 8 颗心（热身 15 秒护盾不扣心、倒下还能复活一次），AI 6 颗心，撞上扣心摔倒，心碎出局；躲过 +10、特殊障碍 +15、完美躲闪再 +5、连躲每 10 个 +20，活到最后按剩余心数加分。体感摇一摇跳、手机前倾蹲，也能触控/滑动/键盘玩！"},
-  {id:"bluff", isNew:true, name:"吹牛酒馆", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#b5651d", dur:462000, play:450000, durText:"约 7 分钟", unit:"杯",
+  {id:"bluff", isNew:true, name:"吹牛酒馆", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#b5651d", dur:462000, play:450000, durText:"约 7 分钟", unit:"杯",
    desc:"🍻 吹牛酒馆 · 2-6 人同台吹牛出牌：每轮定一个声称点数（A/K/Q，★万能牌），轮流扣出 1-3 张牌声称全是这个点数，下家可以跟牌，也可以质疑翻牌——全是真的质疑者输，掺了假牌出牌者输。输家面前 6 杯酒里有 1 杯毒酒，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家必须质疑。活到最后获胜，7 分半到时按剩余杯数排名。镜头聚焦桌面，出牌放大、质疑翻牌特写，看清出了什么。规则一分钟学会，演技和胆量缺一不可！"},
-  {id:"gem", isNew:true, name:"彩宝工坊", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#0ea5a4", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
+  {id:"gem", isNew:true, name:"彩宝工坊", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#0ea5a4", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
    desc:"💎 彩宝工坊 · 2-6 人同台经营宝石工坊（人数越多目标分越低）：轮到你时三选一——拿 3 颗不同颜色的宝石（或拿 2 颗同色）、用宝石买一张工坊卡、或预留一张卡并拿 1 颗金币（金币万能）。买下的卡永久给你 1 颗对应颜色的折扣，越买越便宜，还能攒声望分；凑齐卡面颜色还能请来贵客 +3 分。手里宝石最多 10 颗。先攒满目标声望（2-3 人 12 分 / 4 人 11 分 / 5 人 10 分 / 6 人 9 分）的人触发最后一轮，打完这一轮分高者胜；9 分钟到时按声望排名。规则一分钟学会，越玩越上头！"},
-  {id:"quest", isNew:true, name:"雾湖圆桌", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#3b5bdb", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
+  {id:"quest", isNew:true, name:"雾湖圆桌", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#3b5bdb", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
    desc:"🌙 雾湖圆桌 · 2-6 人同台身份推理（人数不足 4 人时 AI 骑士补满圆桌）：骑士里藏着暗影（6 席有 2 名，其余 1 名），星语者知道谁是暗影却不能明说。每轮队长挑一队人去执行任务，全员投票同意才出发；出发的人秘密投成功/失败，出现 1 张失败任务就砸了（6 席时第 4 个任务要 2 张失败才砸）。任务成功 3 次骑士赢——但暗影刺客还有最后一次机会：猜中星语者就能翻盘！任务失败 3 次、或连续 5 次组队被否决，暗影赢。看发言、看投票、看谁在装好人！"},
-  {id:"athlete", isNew:true, name:"怪兽运动会", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff7a1a", dur:612000, play:600000, durText:"约 10 分钟", unit:"分",
+  {id:"athlete", isNew:true, name:"怪兽运动会", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#ff7a1a", dur:612000, play:600000, durText:"约 10 分钟", unit:"分",
    desc:"🏅 怪兽运动会 · 2-6 人胡闹运动会类桌游：先蛇形选秀，每人挑 3 名带超能力的怪兽选手（弹簧、火箭、香蕉、磁力、盾牌…），再打 3 场比赛。每场秘密派 1 名选手上场，轮流掷骰沿 15 格赛道狂奔，踩星格得分、踩香蕉皮滑倒、踩箭头飞跃或倒退，选手能力还会自动触发连锁胡闹。前两名拿金银牌分，3 场总分最高夺冠！规则一分钟学会，落后也能靠能力翻盘。"},
-  {id:"vegas", isNew:true, name:"霓虹骰场", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#8b3dff", dur:552000, play:540000, durText:"约 9 分钟", unit:"万",
+  {id:"vegas", isNew:true, name:"霓虹骰场", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#8b3dff", dur:552000, play:540000, durText:"约 9 分钟", unit:"万",
    desc:"🎲 霓虹骰场 · 2-6 人拉斯维加斯类骰子桌游：6 个霓虹场馆编号 1-6，每馆压着两份奖金。轮到你掷出全部剩余骰子，选一个点数，把该点数的骰子全部押到对应场馆，其余留到下轮再掷。3 轮结算时每馆骰子最多的人拿头奖、第二名拿二奖——但同馆骰子数相同的人会互相抵消、一起出局！故意和领先者押成平局，把奖金拱手让给第三名，是这游戏的精髓。奖金总额最高获胜。"},
-  {id:"stuck", isNew:true, name:"额头猜猜猜", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff5d8f", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
+  {id:"stuck", isNew:true, name:"额头猜猜猜", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#ff5d8f", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
    desc:"🤔 额头猜猜猜 · 2-6 人 Stuck on Me 类猜词桌游，全桌一屏玩：对面座位额头上的卡全看得见，自己的看不见！轮到你选一张问题牌，或直接自己发言打字提问（是水果吗？甜的吗？黄色的吗？…）——真人同桌由大家回答是/不是，单人时 AI 如实回答。点桌上 24 张候选牌把排除的扣下（点对面座位也能扣他那张），有把握点自己的 ❓ 猜——猜对得分，猜错本轮出局。每人最多问 4 个问题，共 3 轮。提问 55 秒、扣牌思考 45 秒，局内有💡新手提示。"},
-  {id:"kingdoms", isNew:true, name:"三国萌将杀", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#c62828", dur:492000, play:480000, durText:"约 8 分钟", unit:"分",
+  {id:"kingdoms", isNew:true, name:"三国萌将杀", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#c62828", dur:492000, play:480000, durText:"约 8 分钟", unit:"分",
    desc:"⚔️ 三国萌将杀 · 2-6 人三国杀类身份卡牌：主公亮明身份，忠臣、反贼、内奸藏在暗处，每人还有一名带技能的萌将。回合摸 2 张牌，出斩攻击距离内的人（对方可出闪躲开），吃桃回血，用拆桥弃掉对手手牌、锦囊摸牌、烈酒让下一斩伤害翻倍，还能装备长枪和木甲。主公与忠臣要消灭反贼和内奸，反贼只要击杀主公，内奸必须先清场再单挑主公。手牌只有你自己看得见，身份靠出牌来猜！"},
-  {id:"slap",     name:"甩巴掌对决", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
+  {id:"slap",     name:"甩巴掌对决", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
    desc:"👋 脸部特写快打：全程约 60 秒轮流攻守（2 人每场 25 秒交换攻防、3 人 16 秒、4 人 12 秒，人人当一次攻击方和防守方）！巴掌间隔 2.5 秒起、越打越快到 1.5 秒，出手速度也跟着加快；每第 3 巴掌是⚡加速巴掌，打中或完美躲开 +3 分。假动作冷却短，骗出躲闪后能立刻接真巴掌；连中或连躲 3 次起额外 +1 连击分。防守往反方向躲：完美 +2、擦边 +1，还能格挡反击 +1 并让攻击方手麻。越到最后越刺激！"}
 ];
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
@@ -7211,7 +7211,7 @@ function peerOpts(relayOnly){
 function ensurePeerLib(cb){
   if(typeof Peer !== "undefined"){ cb(true); return; }
   var srcs = [
-    "data:BASE64_STRIPPED_FOR_AUDIT",
+    "data:application/javascript;base64,__BASE64_STRIPPED_FOR_AUDIT__",
     "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"
   ];
@@ -7235,7 +7235,7 @@ function ensureThreeLib(cb){
   if(threeWaiters){ threeWaiters.push(cb); return; }
   threeWaiters = [cb];
   var s = document.createElement("script");
-  s.src = "data:BASE64_STRIPPED_FOR_AUDIT";
+  s.src = "data:application/javascript;base64,__BASE64_STRIPPED_FOR_AUDIT__";
   s.onload = s.onerror = function(){
     var ok = typeof THREE !== "undefined";
     var ws = threeWaiters; threeWaiters = null;
