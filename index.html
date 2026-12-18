@@ -49369,6 +49369,85 @@ GAME_IMPL.horror = function(seed){
   }
 })();
 </script>
+<!-- ===== Bugfix (2026-12-19, Hang screenshot): 逃离老宅横屏小地图被挡 =====
+     横屏全屏时全局 HUD 与老宅自己的 HUD 抢同一批角落: 分数药丸
+     (top:48 右) 压住小地图上沿、排名列 (top:48 左) 与任务牌
+     (top:52 左) 互相裁切、标题药丸钻到「玩法」钮底下。竖屏早已
+     用隐藏全局件解决, 横屏漏了。这一层只作用于老宅横屏:
+     隐藏与 hor-hud 重复的标题/计时条/分数药丸 (星数/时间 hor-hud
+     都有, 名次看排名列), 排名列保留在左上, hor-hud 与任务牌
+     叠在排名列右侧, 小地图右上完整露出, 聊天钮钉在顶部工具栏
+     不进小地图列。纯 CSS, 不动玩法逻辑。 -->
+<style id="fix-horror-landscape-hud">
+@media(orientation:landscape) and (max-height:700px) and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (hover:none){
+  /* 全局重复件隐藏: 标题与「玩法」钮重叠, 分数药丸压小地图,
+     计时条与 hor-hud 的倒计时重复 (竖屏同款处理) */
+  body.in-game #screen-game .panel:has(.hor-stage) .game-head,
+  body.in-game #screen-game .panel:has(.hor-stage) .timer-bar,
+  body.in-game #screen-game .panel:has(.hor-stage) .score-line{
+    display:none}
+  /* 排名列保留 (全员星数是竞速信息): 左上固定一列 */
+  body.in-game:has(.hor-stage) .standings{
+    top:calc(48px + var(--st,0px));left:calc(8px + var(--sl,0px));
+    width:130px}
+  /* hor-hud 在排名列右侧, 宽度封顶不进小地图列
+     (146 起点 + 148 地图 + 12 右边距 + 12 间距) */
+  body.in-game .beast-stage.hor-stage .hor-hud{
+    top:calc(48px + var(--st,0px));left:calc(146px + var(--sl,0px));
+    max-width:calc(100vw - 318px - var(--sl,0px) - var(--sr,0px));
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 任务牌叠在 hor-hud 下方同一列, 不再与排名列同处左上 */
+  body.in-game .beast-stage.hor-stage .hor-task{
+    top:calc(88px + var(--st,0px));left:calc(146px + var(--sl,0px));
+    max-width:min(340px,
+      calc(100vw - 318px - var(--sl,0px) - var(--sr,0px)));
+    font-size:13px;line-height:1.4;padding:7px 11px;
+    transform-origin:left center}
+  /* 小地图右上完整露出: 上方只有工具栏 (底边约 48px), 无药丸压顶 */
+  body.in-game .beast-stage.hor-stage canvas.hor-map{
+    top:calc(54px + var(--st,0px));right:calc(12px + var(--sr,0px));
+    width:148px;height:148px}
+  /* 聊天钮钉顶部工具栏, 不落进小地图列 */
+  body.in-game:has(.hor-stage) #chat-fab{
+    top:calc(4px + var(--st,0px));right:calc(236px + var(--sr,0px));
+    bottom:auto;left:auto;width:44px;height:44px}
+  /* 横幅/状态条居中但封宽, 不压摇杆与动作键; 横幅抬到状态条上方 */
+  body.in-game .beast-stage.hor-stage .hor-banner{
+    top:auto;bottom:calc(54px + var(--sb,0px));
+    max-width:min(420px,calc(100vw - 470px))}
+  body.in-game #game-area:has(.hor-stage) .beast-status{
+    max-width:min(520px,calc(100vw - 440px))}
+  /* 互动键出现时动作区变宽, 状态条/横幅整体抬高不被压 */
+  body.in-game #game-area:has(.hor-interact:not(.hidden)) .beast-status{
+    bottom:calc(98px + var(--sb,0px))}
+  body.in-game .beast-stage.hor-stage:has(.hor-interact:not(.hidden))
+    .hor-banner{bottom:calc(144px + var(--sb,0px))}
+}
+/* 小屏横屏 (≤760px 宽): 排名列收窄, HUD/任务列整体左移一档 */
+@media(orientation:landscape) and (max-height:700px) and (max-width:760px)
+    and (pointer:coarse),
+  (orientation:landscape) and (max-height:700px) and (max-width:760px)
+    and (hover:none){
+  body.in-game:has(.hor-stage) .standings{width:124px}
+  body.in-game .beast-stage.hor-stage .hor-hud,
+  body.in-game .beast-stage.hor-stage .hor-task{
+    left:calc(138px + var(--sl,0px));
+    max-width:calc(100vw - 310px - var(--sl,0px) - var(--sr,0px))}
+  body.in-game .beast-stage.hor-stage .hor-task{
+    max-width:min(320px,
+      calc(100vw - 310px - var(--sl,0px) - var(--sr,0px)))}
+  body.in-game:has(.hor-stage) #chat-fab{
+    right:calc(212px + var(--sr,0px));width:40px;height:40px}
+}
+/* 矮横屏 (≤400px 高): 小地图收一档, 底边与动作键留足间距 */
+@media(orientation:landscape) and (max-height:400px) and (pointer:coarse),
+  (orientation:landscape) and (max-height:400px) and (hover:none){
+  body.in-game .beast-stage.hor-stage canvas.hor-map{
+    width:132px;height:132px}
+  body.in-game .beast-stage.hor-stage .hor-task{font-size:12.5px}
+}
+</style>
 </body>
 </html>
 
