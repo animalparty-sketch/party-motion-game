@@ -4348,6 +4348,431 @@ html,body{overflow-x:clip}
   body.in-game .gem-actions .beast-btn,
   body.in-game .quest-actions .beast-btn{height:58px;font-size:16px}
 }
+/* ===== 桌游全桌视角（怪兽/骰场/额头/三国共用） =====
+   舞台铺满整个游戏区：对面座位的额头卡、问答气泡、问答记录、
+   桌上 24 张候选牌、问题牌和自己发言输入全部叠在同一张桌上
+   一屏操作，不再舞台与操作板分开滚动。仅 tbl-full 生效，
+   其他桌游布局不动。 */
+.tt-shell.tt-on.tbl-full{position:relative;display:block;
+  height:clamp(580px,82dvh,800px);min-height:0}
+body.in-game #game-area .tt-shell.tt-on.tbl-full>.beast-stage{
+  position:absolute;inset:0;width:100%;height:auto;min-height:0;
+  flex:none;margin:0}
+#table-shell .ts-layer,#gem-shell .ts-layer,
+#quest-shell .ts-layer{display:none}
+body.in-game #game-area .tt-shell.tt-on.tbl-full>.table-board,
+.tt-shell.tt-on.tbl-full>.table-board{
+  position:absolute;inset:0;z-index:12;margin:0;padding:0;
+  background:none;border:none;box-shadow:none;overflow:hidden;
+  flex:none;width:auto}
+body.in-game #game-area .tt-shell.tt-on.tbl-full>.beast-status,
+.tt-shell.tt-on.tbl-full>.beast-status{
+  position:absolute;z-index:15;top:8px;left:auto;right:8px;bottom:auto;
+  transform:none;margin:0;width:max-content;max-width:56%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:13.5px;padding:5px 14px}
+.tt-shell.tt-on.tbl-full .race-hud{
+  top:8px;left:8px;z-index:15;font-size:12.5px;padding:5px 10px;
+  max-width:52%;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+body.in-game:has(.tbl-full) .standings{display:none}
+body.in-game:has(.tbl-full) .game-head{display:none}
+body.in-game:has(#game-area .tbl-full) #chat-fab{
+  top:auto;left:auto;right:8px;
+  bottom:calc(8px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)))}
+.tbl-table{position:absolute;inset:0;display:flex;flex-direction:column;
+  gap:6px;padding:54px 8px
+    calc(8px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+/* 对面座位：额头卡大字贴在头顶，点座位把那张牌在自己板上扣下 */
+.tbl-seats{display:flex;justify-content:center;align-items:stretch;
+  gap:7px;flex:none;flex-wrap:wrap;margin-top:12px}
+.tbl-seat{position:relative;flex:0 1 122px;min-width:88px;
+  background:var(--tt-panel);color:var(--tt-paper);
+  border:3px solid var(--tt-ink);border-radius:16px;
+  padding:15px 6px 6px;text-align:center;font-family:inherit;
+  box-shadow:0 5px 0 rgba(0,0,0,.35)}
+button.tbl-seat{cursor:pointer}
+button.tbl-seat:active{transform:scale(.97)}
+.tbl-seat.turn{border-color:var(--tt-accent);transform:translateY(-3px);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--tt-glow) 65%,transparent),
+    0 7px 0 rgba(0,0,0,.35)}
+.tbl-seat.done{filter:grayscale(.65);opacity:.72}
+.tbl-seat .ss-fore{position:absolute;left:50%;top:-15px;
+  transform:translateX(-50%) rotate(-3deg);background:#fffdf4;
+  color:#24304d;border:3px solid var(--tt-ink);border-radius:11px;
+  font-size:16.5px;font-weight:900;padding:2px 12px;white-space:nowrap;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);z-index:2}
+.tbl-seat .ss-fore.down{opacity:.45;filter:grayscale(.9);
+  text-decoration:line-through}
+.tbl-seat .ss-head{display:flex;align-items:center;
+  justify-content:center;gap:4px;min-height:27px}
+.tbl-seat .ss-ava{width:26px;height:26px;flex:none;border-radius:50%;
+  overflow:hidden;background:#fff7ea;border:2px solid var(--tt-ink)}
+.tbl-seat .ss-ava svg{width:100%;height:100%;display:block}
+.tbl-seat .ss-name{font-weight:900;font-size:13.5px;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px}
+.tbl-seat .ss-stats{font-size:12px;font-weight:900;line-height:1.3;
+  color:var(--tt-paper);opacity:.88;white-space:nowrap}
+.tbl-mid{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}
+.tbl-side{display:contents}
+/* 问答气泡 + 记录：日志就在桌上，不用切出去看 */
+.tbl-bubble{flex:none;align-self:center;max-width:97%;
+  background:#fffdf4;color:#24304d;border:3px solid var(--tt-ink);
+  border-radius:18px;padding:6px 16px;font-weight:900;font-size:15.5px;
+  text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.35);line-height:1.35}
+.tbl-bubble .sb-ans{font-size:19px;white-space:nowrap}
+.tbl-bubble.yes{border-color:#1d8a4c}
+.tbl-bubble.no{border-color:#e84118}
+.tbl-bubble.asking{border-color:var(--tt-accent);
+  animation:tsBubblePop .34s cubic-bezier(.2,1.6,.4,1) both}
+.tbl-log{flex:none;display:flex;justify-content:center;gap:6px;
+  flex-wrap:wrap;min-height:24px}
+.tbl-log span{background:rgba(36,48,77,.74);color:#fff7ea;
+  border:2px solid rgba(255,255,255,.35);border-radius:99px;
+  font-size:12px;font-weight:800;padding:2px 10px;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 桌心牌毯：24 张候选牌直接铺在桌上点选扣下 / 猜 */
+.tbl-felt{flex:1;min-height:0;display:flex;border:4px solid var(--tt-ink);
+  border-radius:24px;padding:10px;
+  background:radial-gradient(ellipse at 50% 38%,
+      rgba(255,182,213,.30),transparent 72%),
+    linear-gradient(180deg,rgba(128,54,90,.86),rgba(86,32,64,.90));
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),
+    0 8px 0 rgba(0,0,0,.35)}
+.tbl-felt.guessing{border-color:#ff4757;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),
+    0 0 0 4px rgba(255,71,87,.55),0 8px 0 rgba(0,0,0,.35)}
+.tbl-felt .candidate-grid{flex:1;display:grid;min-height:0;
+  grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;gap:7px}
+.tbl-felt .candidate-grid .table-card{min-height:0;height:100%;
+  padding:3px 2px;border-radius:13px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:0}
+.tbl-felt .candidate-grid .tc-icon{font-size:28px;line-height:1.05}
+.tbl-felt .candidate-grid .tc-name{font-size:13.5px}
+.tbl-felt .table-card:disabled{opacity:1}
+.tbl-felt .table-card.down{opacity:.34}
+/* 桌边手牌区：我的额头卡 + 问题牌 + 自己发言 + 猜/结束 */
+.tbl-hand{flex:none;display:flex;flex-direction:column;gap:7px;
+  justify-content:flex-end;min-height:0}
+.tbl-qrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tbl-qcard{flex:1 1 9%;min-width:62px;height:38px;border-radius:14px;
+  border:3px solid var(--tt-ink);background:linear-gradient(160deg,#fffdf4,#ffe9f2);
+  color:#24304d;font-family:inherit;font-weight:900;font-size:14.5px;
+  cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);padding:2px 4px;
+  line-height:1.15}
+.tbl-qcard:active{transform:scale(.95)}
+.tbl-controls{display:flex;gap:8px;align-items:stretch;
+  padding-right:58px}
+.tbl-me{flex:none;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:0;background:var(--tt-panel);
+  color:var(--tt-paper);border:3px solid var(--tt-accent);
+  border-radius:16px;padding:4px 12px;font-family:inherit;cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.35);min-width:86px}
+.tbl-me .sm-fore{font-size:19px;font-weight:900;line-height:1.15;
+  background:#fffdf4;color:#24304d;border:2.5px solid var(--tt-ink);
+  border-radius:9px;padding:0 10px;transform:rotate(-3deg)}
+.tbl-me small{font-size:11.5px;font-weight:900;color:var(--tt-paper);opacity:.88;
+  line-height:1.3;white-space:nowrap}
+.tbl-me.guessing{border-color:#ff4757;background:#5e1f2e}
+.tbl-freerow{display:flex;gap:7px;padding-right:58px}
+.tbl-freerow input{flex:1;min-width:0;height:48px;
+  border:3px solid var(--tt-ink);border-radius:16px;padding:6px 13px;
+  font-family:inherit;font-size:16px;font-weight:800;color:#24304d;
+  background:#fffdf4;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.tbl-freerow input::placeholder{color:#8a93b8;font-weight:700}
+.tbl-freerow .beast-btn{flex:none;width:auto;height:48px;
+  border-radius:16px;font-size:17px;padding:4px 20px}
+.tbl-me:disabled{cursor:default;opacity:1;color:var(--tt-paper)}
+.tbl-controls .beast-btn{flex:1;min-width:0;width:auto;height:auto;
+  min-height:54px;border-radius:18px;font-size:17px;flex-direction:column;
+  gap:1px;padding:4px 8px}
+.tbl-controls .beast-btn small{font-size:11.5px;font-weight:900;
+  opacity:.88;line-height:1.2}
+.tbl-controls .beast-btn:disabled{opacity:.45;filter:grayscale(.5)}
+.tbl-hint{flex:1;display:flex;align-items:center;justify-content:center;
+  text-align:center;background:rgba(36,48,77,.74);color:#fff7ea;
+  border:2.5px solid rgba(255,255,255,.35);border-radius:16px;
+  font-weight:900;font-size:15px;padding:8px 14px;line-height:1.4}
+/* 各桌游桌心牌毯配色与内容 */
+.tt-shell[data-tt-skin="stadium"] .tbl-felt{
+  background:radial-gradient(ellipse at 50% 38%,
+      rgba(255,243,196,.35),transparent 72%),
+    linear-gradient(180deg,rgba(46,125,50,.88),rgba(27,84,36,.92))}
+.tt-shell[data-tt-skin="neon"] .tbl-felt{
+  background:radial-gradient(ellipse at 50% 38%,
+      rgba(46,230,255,.28),transparent 72%),
+    linear-gradient(180deg,rgba(43,24,92,.90),rgba(24,14,56,.94))}
+.tt-shell[data-tt-skin="bamboo"] .tbl-felt{
+  background:radial-gradient(ellipse at 50% 38%,
+      rgba(255,233,184,.32),transparent 72%),
+    linear-gradient(180deg,rgba(110,74,38,.90),rgba(74,48,24,.94))}
+.tbl-seat.sel{background:var(--yellow);color:#24304d}
+.tbl-seat.sel .ss-stats{color:#5a4300}
+.ss-visual{display:flex;align-items:center;justify-content:center;
+  gap:3px;min-height:26px;margin-top:1px}
+.ss-mini{width:24px;height:24px;border-radius:7px;flex:none;
+  background:linear-gradient(160deg,#fffdf4,#f3ead2);
+  border:2px solid var(--tt-ink);display:inline-flex;align-items:center;
+  justify-content:center;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.ss-mini.used{filter:grayscale(.9);opacity:.45}
+.ss-mini-name{font-size:11.5px;font-weight:900;white-space:nowrap}
+.tbl-grid{flex:1;min-height:0;width:100%;display:grid;gap:7px;
+  grid-auto-rows:1fr}
+.tbl-grid-draft{grid-template-columns:repeat(6,1fr)}
+.tbl-grid>*{min-width:0;min-height:0}
+body.in-game #game-area .tbl-felt .table-card{min-width:0;min-height:0;width:auto}
+.tbl-grid-pick{grid-template-columns:repeat(3,1fr)}
+.tbl-felt .table-card{min-height:0;height:100%;padding:4px 3px;
+  border-radius:13px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:0}
+.tbl-felt .table-card .tc-icon{font-size:27px;line-height:1.05}
+.tbl-felt .table-card .tc-name{font-size:13.5px;line-height:1.15}
+.tbl-felt .table-card .tc-desc{font-size:10.5px;line-height:1.25;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden}
+.tbl-grid-draft .table-card .tc-icon{font-size:38px}
+.tbl-grid-draft .table-card .tc-name{font-size:15.5px}
+.tbl-grid-pick .table-card .tc-icon{font-size:44px}
+.tbl-grid-pick .table-card .tc-name{font-size:18px}
+.tbl-grid-pick .table-card .tc-desc{font-size:13px;-webkit-line-clamp:3}
+.tbl-felt .race-lanes{flex:1;min-height:0;width:100%;display:flex;
+  flex-direction:column;gap:7px;justify-content:center}
+.tbl-felt .race-lane{flex:1;min-height:42px;height:auto}
+.tbl-felt .race-lane.me{outline:3px solid var(--tt-accent)}
+.tbl-felt .casino-grid{flex:1;min-height:0;width:100%;display:grid;
+  grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:7px}
+.tbl-felt .casino-card{min-height:0;padding:7px 5px;display:flex;
+  flex-direction:column;align-items:center;justify-content:center}
+.tbl-dice{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tbl-dice .die-face{width:44px;height:44px;font-size:27px}
+.tbl-center-plaque{flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;text-align:center;
+  color:#fff7ea;padding:10px}
+.tcp-big{font-size:26px;font-weight:900;line-height:1.25;
+  text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.tcp-sub{font-size:14.5px;font-weight:800;line-height:1.45;opacity:.95}
+.tcp-role{background:rgba(36,48,77,.66);border:2.5px solid var(--tt-accent);
+  border-radius:16px;padding:8px 16px;font-weight:900;font-size:15.5px;
+  line-height:1.45}
+.tcp-role small{display:block;font-size:12.5px;font-weight:800;
+  opacity:.92}
+.tbl-hand .hand-row{display:flex;gap:6px;justify-content:center;
+  flex-wrap:nowrap;margin:0}
+.tbl-hand .hand-card{flex:1 1 0;min-width:0;max-width:98px;width:auto;
+  min-height:104px;padding:6px 3px}
+.tbl-hand .hand-card .tc-icon{font-size:29px}
+.tbl-hand .hand-card .tc-name{font-size:14.5px}
+.tbl-hand .hand-card .tc-desc{font-size:10.5px;line-height:1.3}
+@media(min-width:900px){
+  .tbl-felt .candidate-grid{grid-template-columns:repeat(8,1fr)}
+  .tbl-felt .candidate-grid .tc-icon{font-size:34px}
+  .tbl-felt .candidate-grid .tc-name{font-size:15px}
+  .tbl-seat{flex-basis:140px}
+  .tbl-seat .ss-fore{font-size:19px}
+}
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game .tt-shell.tt-on.tbl-full{height:auto}
+  .tbl-table{padding-top:54px;gap:5px}
+  .tbl-seat{flex-basis:104px;min-width:80px;padding-top:14px}
+  .tbl-seat .ss-fore{font-size:15px;padding:1px 9px;top:-14px}
+  .tbl-bubble{font-size:14.5px;padding:5px 12px}
+  .tbl-bubble .sb-ans{font-size:17px}
+  .tbl-felt{padding:8px;border-radius:20px}
+  .tbl-felt .candidate-grid{gap:6px}
+  .tbl-felt .candidate-grid .tc-icon{font-size:25px}
+  .tbl-felt .candidate-grid .tc-name{font-size:12.5px}
+  .tbl-qcard{height:37px;font-size:13px;min-width:56px}
+  .tbl-me{min-width:76px;padding:4px 8px}
+  .tbl-controls .beast-btn{font-size:15.5px;min-height:52px}
+}
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game .tt-shell.tt-on.tbl-full{height:auto}
+  .tbl-table{padding:42px 10px
+    calc(6px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));gap:5px}
+  .tbl-seats{margin-top:11px;flex-wrap:nowrap}
+  .tbl-seat{flex:0 1 150px;min-width:0;padding:13px 6px 4px}
+  .tbl-seat .ss-fore{font-size:15.5px;top:-14px}
+  .tbl-seat .ss-head{min-height:23px}
+  .tbl-seat .ss-ava{width:22px;height:22px}
+  .tbl-mid{flex:1;min-height:0;display:flex;gap:8px}
+  .tbl-side{flex:0 0 196px;display:flex;flex-direction:column;gap:6px;
+    min-height:0}
+  .tbl-side .tbl-bubble{align-self:stretch;font-size:14px}
+  .tbl-side .tbl-log{flex-direction:column;align-items:stretch;
+    flex-wrap:nowrap;overflow:hidden;min-height:0}
+  .tbl-side .tbl-log span{text-align:center}
+  .tbl-felt .candidate-grid{grid-template-columns:repeat(8,1fr);gap:6px}
+  .tbl-felt .candidate-grid .tc-icon{font-size:23px}
+  .tbl-felt .candidate-grid .tc-name{font-size:12px}
+  .tbl-hand{min-height:0}
+  .tbl-grid-draft{grid-template-columns:repeat(9,1fr)}
+  .tbl-felt .casino-grid{grid-template-columns:repeat(6,1fr)}
+  .tbl-felt .table-card .tc-icon{font-size:22px}
+  .tbl-felt .table-card .tc-name{font-size:12px}
+  .tbl-grid-pick .table-card .tc-icon{font-size:34px}
+  .tbl-hand .hand-card{min-height:82px}
+  .tbl-hand .hand-card .tc-icon{font-size:23px}
+  .tbl-hand .hand-card .tc-desc{display:none}
+  .tcp-big{font-size:21px}
+  .tcp-role{font-size:13.5px;padding:6px 12px}
+  .tbl-dice .die-face{width:36px;height:36px;font-size:22px}
+  .tbl-qrow{flex-wrap:nowrap}
+  .tbl-qcard{height:38px;font-size:13px;min-width:0}
+  .tbl-controls .beast-btn{min-height:48px;font-size:15.5px}
+  .tbl-me{min-width:80px}
+}
+/* 彩宝/雾湖：牌桌毡面铺满画面，行动键贴底，状态贴边，
+   不再舞台一半 + 面板一半上下分开滚动 */
+body.in-game #game-area .tt-shell.tt-on.tbl-full>.gem-board,
+body.in-game #game-area .tt-shell.tt-on.tbl-full>.quest-board,
+.tt-shell.tt-on.tbl-full>.gem-board,
+.tt-shell.tt-on.tbl-full>.quest-board{
+  position:absolute;z-index:12;margin:0;overflow-y:auto;
+  overscroll-behavior:contain;touch-action:pan-y;
+  inset:46px 8px calc(92px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));width:auto;flex:none}
+.tt-shell.tt-on.tbl-full>.gem-actions,
+.tt-shell.tt-on.tbl-full>.quest-actions{
+  position:absolute;left:0;right:0;bottom:0;z-index:16;margin:0;
+  display:flex;gap:8px;flex-wrap:nowrap;
+  padding:8px 66px calc(8px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px))) 10px;
+  background:linear-gradient(180deg,transparent,rgba(20,16,48,.55))}
+.tt-shell.tt-on.tbl-full>.gem-actions .beast-btn,
+.tt-shell.tt-on.tbl-full>.quest-actions .beast-btn{
+  flex:1;min-width:0;width:auto;height:62px;font-size:17px;
+  flex-direction:column;gap:1px}
+.tt-shell.tt-on.tbl-full>.quest-actions .beast-btn small{
+  font-size:11.5px;font-weight:900;opacity:.88}
+/* 吹牛酒馆：舞台铺满，手牌与出牌/质疑键叠在桌边 */
+.tt-shell.tt-on.tbl-full>.bluff-hand{
+  position:absolute;left:50%;transform:translateX(-50%);z-index:14;
+  margin:0;max-width:96vw;
+  bottom:calc(86px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)))}
+.tt-shell.tt-on.tbl-full>.bluff-actions{
+  position:absolute;left:50%;transform:translateX(-50%);z-index:16;
+  margin:0;padding:0;background:none;border:none;box-shadow:none;
+  width:min(560px,calc(100% - 76px));display:flex;gap:10px;
+  bottom:calc(8px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)))}
+.tt-shell.tt-on.tbl-full>.bluff-actions .beast-btn{
+  flex:1;height:64px;font-size:20px;flex-direction:column;gap:1px}
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game #game-area .tt-shell.tt-on.tbl-full>.gem-board,
+  body.in-game #game-area .tt-shell.tt-on.tbl-full>.quest-board,
+  .tt-shell.tt-on.tbl-full>.gem-board,
+  .tt-shell.tt-on.tbl-full>.quest-board{
+    inset:42px 10px calc(86px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+  .tt-shell.tt-on.tbl-full>.bluff-hand{
+    bottom:calc(80px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+}
+/* 旧竖屏/横屏规则（body.in-game …）会顶掉桌游尺寸，这里夺回 */
+body.in-game #game-area .tbl-felt .table-card,
+body.in-game #game-area .tbl-felt .candidate-grid .table-card{
+  min-height:0;height:100%}
+body.in-game #game-area .tbl-felt .candidate-grid{
+  grid-template-columns:repeat(6,1fr)}
+body.in-game #game-area .tbl-controls .beast-btn,
+body.in-game #game-area .tbl-freerow .beast-btn{
+  width:auto;height:auto;min-height:50px}
+body.in-game #game-area .tbl-hand .hand-card{
+  width:auto;height:auto;min-height:104px}
+body.in-game #game-area .tbl-felt .casino-card{min-height:0}
+body.in-game #game-area .tbl-felt .race-lane{height:auto}
+body.in-game #game-area .tbl-dice .die-face{width:44px;height:44px}
+@media(min-width:900px){
+  body.in-game #game-area .tbl-felt .candidate-grid{
+    grid-template-columns:repeat(8,1fr)}
+}
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game #game-area .tbl-felt .candidate-grid{
+    grid-template-columns:repeat(8,1fr)}
+  body.in-game #game-area .tbl-grid-draft{
+    grid-template-columns:repeat(9,1fr)}
+  body.in-game #game-area .tbl-felt .casino-grid{
+    grid-template-columns:repeat(6,1fr)}
+  body.in-game #game-area .tbl-hand .hand-card{min-height:82px}
+  body.in-game #game-area .tbl-dice .die-face{width:36px;height:36px}
+  body.in-game #game-area .tbl-controls .beast-btn{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .tbl-bubble.asking{animation:none}
+  .tbl-seat.turn{transform:none}
+}
+
+/* ===== 横屏全屏首页/大厅：整页上下滑动，不再一屏挤压 =====
+   此前横屏操作页锁死整页、面板各自内滚：左列操作与生涯
+   互相叠压，地图卡比行距高互相盖住关卡名，复制房间码
+   浮在缩略图上。改为 wrap 整页滚动、面板自然高度，
+   地图卡按横屏缩小并拉高地图，关卡名完整露出。 */
+@media(orientation:landscape) and (max-height:900px)
+    and (pointer:coarse),
+  (orientation:landscape) and (max-height:900px)
+    and (hover:none){
+  body:not(.in-game) .wrap{
+    height:var(--app-h,100dvh);overflow-y:auto;overflow-x:hidden;
+    touch-action:pan-y;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    padding:calc(50px + var(--st,0px)) calc(10px + var(--sr,0px))
+      calc(18px + var(--sb,0px)) calc(10px + var(--sl,0px))}
+  body:not(.in-game) #screen-home,
+  body:not(.in-game) #screen-lobby,
+  body:not(.in-game) #screen-result{height:auto;min-height:0}
+  #screen-home .panel,#screen-lobby .panel,#screen-result .panel{
+    overflow:visible;min-height:0}
+  #screen-home{grid-template-rows:auto auto auto;align-items:start}
+  #screen-lobby{grid-template-rows:auto auto;align-items:start}
+  #screen-result .panel{height:auto}
+  /* 地图：卡片缩小、地图拉高，行距大于卡高不再叠压 */
+  .board-map,#screen-home .board-map{height:880px}
+  .board-map.compact{height:820px}
+  .map-node{width:23%;max-width:104px}
+  .map-node .tile{padding:4px;border-width:4px;border-radius:20px}
+  .map-node .nname{font-size:12.5px;padding:2px 8px;margin-top:6px}
+  .map-node .num{width:30px;height:30px;font-size:14px;
+    left:-7px;top:-7px}
+  .zoo-sign{font-size:12px;padding:3px 9px}
+  /* 创建房间：门票小签横屏藏掉，文字完整居中不重叠 */
+  #btn-create{padding-left:12px;padding-right:12px;
+    font-size:15.5px;white-space:nowrap}
+  #btn-create::after{display:none}
+  /* 复制房间码在房间码下方正常排布，不浮盖缩略图 */
+  #screen-lobby .code-box .btn{margin-top:6px}
+  .mode-all .thumbs{flex-wrap:wrap;row-gap:5px}
+  /* 开始/下一局吸底条在整页滚动里常驻，底部留白不盖内容 */
+  #screen-lobby .lobby-actions,#screen-result .lobby-actions{
+    position:sticky;z-index:30;
+    bottom:calc(8px + var(--sb,0px))}
+}
+
+/* 超级躲闪 same-screen stadium: stage fills the view, jump/duck
+   and status live inside the picture */
+body.in-game .panel:has(#dodge-stage) .game-head{display:none}
+body.in-game .panel:has(#dodge-stage) .standings{display:none}
+#dodge-hud{white-space:nowrap;font-size:13px;max-width:96%}
+#dodge-stage .beast-banner{top:54px;max-width:92%;white-space:normal;line-height:1.35}
+#dodge-stage{height:clamp(500px,calc(100dvh - 150px),820px)}
+#dodge-stage .dodge-actions{position:absolute;left:12px;right:12px;
+  bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:7;margin:0}
+#dodge-stage .dodge-actions .beast-btn{height:74px;opacity:.96;
+  box-shadow:0 6px 0 rgba(16,18,56,.45)}
+#dodge-stage .beast-status{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:98px;z-index:6;margin:0;max-width:94%;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;background:rgba(16,18,56,.78);
+  border:2px solid rgba(185,188,232,.45);border-radius:99px;
+  padding:6px 16px;font-size:14.5px;pointer-events:none}
+@media (orientation:landscape) and (max-height:900px){
+  #dodge-stage{height:auto}
+  #dodge-stage .dodge-actions{left:auto;right:14px;width:min(430px,52vw)}
+  #dodge-stage .beast-status{bottom:96px;left:14px;transform:none;max-width:44vw}
+}
+
 </style>
 
 </head>
@@ -4546,7 +4971,7 @@ var GAMES = [
   {id:"vegas", isNew:true, name:"霓虹骰场", img:"data:stripped", color:"#8b3dff", dur:372000, durText:"约 5 分钟", unit:"万",
    desc:"🎲 霓虹骰场 · 2-6 人拉斯维加斯类骰子桌游：6 个霓虹场馆编号 1-6，每馆压着两份奖金。轮到你掷出全部剩余骰子，选一个点数，把该点数的骰子全部押到对应场馆，其余留到下轮再掷。3 轮结算时每馆骰子最多的人拿头奖、第二名拿二奖——但同馆骰子数相同的人会互相抵消、一起出局！故意和领先者押成平局，把奖金拱手让给第三名，是这游戏的精髓。奖金总额最高获胜。"},
   {id:"stuck", isNew:true, name:"额头猜猜猜", img:"data:stripped", color:"#ff5d8f", dur:372000, durText:"约 5 分钟", unit:"分",
-   desc:"🤔 额头猜猜猜 · 2-6 人 Stuck on Me 类猜词桌游：每人额头贴一张神秘卡，自己看不见、别人全看得见！轮到你从问题牌里选一个是非题（是动物吗？能吃吗？会飞吗？是红色的吗？…），系统如实回答，你在 24 张候选卡板上把排除的卡扣下，觉得有把握就猜——猜对得分（越早猜对分越高），猜错本轮出局。每人最多问 4 个问题，打 3 轮总分最高获胜。看别人额头上的卡，再想想自己的！"},
+   desc:"🤔 额头猜猜猜 · 2-6 人 Stuck on Me 类猜词桌游，全桌一屏玩：对面座位额头上的卡全看得见，自己的看不见！轮到你选一张问题牌，或直接自己发言打字提问（是水果吗？甜的吗？黄色的吗？…）——真人同桌由大家回答是/不是，单人时 AI 如实回答。点桌上 24 张候选牌把排除的扣下（点对面座位也能扣他那张），有把握点自己的 ❓ 猜——猜对得分，猜错本轮出局。每人最多问 4 个问题，共 3 轮。"},
   {id:"kingdoms", isNew:true, name:"三国萌将杀", img:"data:stripped", color:"#c62828", dur:312000, durText:"约 4 分钟", unit:"分",
    desc:"⚔️ 三国萌将杀 · 2-6 人三国杀类身份卡牌：主公亮明身份，忠臣、反贼、内奸藏在暗处，每人还有一名带技能的萌将。回合摸 2 张牌，出斩攻击距离内的人（对方可出闪躲开），吃桃回血，用拆桥弃掉对手手牌、锦囊摸牌、烈酒让下一斩伤害翻倍，还能装备长枪和木甲。主公与忠臣要消灭反贼和内奸，反贼只要击杀主公，内奸必须先清场再单挑主公。手牌只有你自己看得见，身份靠出牌来猜！"},
   {id:"slap",     name:"甩巴掌对决", img:"data:stripped", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
@@ -7307,7 +7732,7 @@ var GAME_TIPS = {
   quest:"🌙 组队投票出发，暗影藏在骑士里，任务别被砸！",
   athlete:"🏅 选秀挑怪兽，掷骰沿赛道冲，踩星格得分！",
   vegas:"🎲 掷骰后选一个点数全押进场馆，同数会互相抵消！",
-  stuck:"🤔 问是非题排除候选卡，有把握就猜额头上的卡！",
+  stuck:"🤔 选问题牌或自己发言提问，点桌上的牌扣下排除项，有把握就猜！",
   kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血，看清身份再动手！",
   slap:"👋 看准出手方向反向躲，格挡能反击，假动作别上当！"
 };
@@ -23683,7 +24108,7 @@ function rulesSyncScene(ui, state, tNow, dt){
   Object.keys(ui.starViews).forEach(function(id){
     if(!seen[id]) ui.starViews[id].visible = false;
   });
-  partyDriftClouds(ui, dt);
+  if(ui.clouds) if(ui.clouds) partyDriftClouds(ui, dt);
   partyOverviewCam(ui, me, dt, 17, state.flip ? 10.5 : 16, 0.5);
   beastUpdateParticles(ui, dt);
   partyBannerTick(ui);
@@ -27150,20 +27575,20 @@ GAME_IMPL.elevator = function(seed){
 <script>
 "use strict";
 /* ================================================================
-   超级躲闪 (dodge) — 2-4 人同台，四条跑道障碍迎面冲来。
+   超级躲闪 (dodge) — 2-6 人同屏并排一条跑道，障碍墙迎面冲来。
    低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）
    蹲下躲。2 分钟速度与密度陡增，障碍花样逐阶段解锁：
-   20 秒左右摆动的摆锤（判定更严）、40 秒假动作障碍（临近
-   突然翻成反的）与双连、58 秒火箭加速障碍（看着远、冲得
-   快）、78 秒双段障碍（跳完立刻蹲/蹲完立刻跳，间隔极短），
-   98 秒后还有双段三连。每人 6 颗心，撞上扣心并摔倒，连躲
+   15 秒左右摆动的摆锤（判定更严）、32 秒假动作障碍（临近
+   突然翻成反的）与双连、48 秒火箭加速障碍（看着远、冲得
+   快）、64 秒双段障碍（跳完立刻蹲/蹲完立刻跳，间隔极短），
+   84 秒后还有双段三连。每人 6 颗心，撞上扣心并摔倒，连躲
    攒连击，特殊障碍与贴身完美躲闪额外加分。
    Host-authoritative: 房主模拟全场共享的障碍序列与每个人的
    跳/蹲，客人只发动作；AI 补位同场竞技。
    ================================================================ */
 var DODGE = {
-  TIME: 120, PX: -3.4, FLOOR_GAP: 2.55, STAND: 0.8,
-  GRAV: 30, JUMP_V: 10.4, HEARTS: 6, GATE_X: 6.7
+  TIME: 120, PX: -3.2, LANE_GAP: 1.62, STAND: 0.8,
+  GRAV: 30, JUMP_V: 10.4, HEARTS: 5, GATE_X: 6.4
 };
 var DODGE_PHASES = ["热身跑", "摆锤来袭", "假动作出没", "火箭加速", "双段连环", "终极冲刺"];
 var DODGE_PHASE_TIPS = ["", "左右摆动的锤子判定更严，跳/蹲要更到位！",
@@ -27173,11 +27598,13 @@ var DODGE_PHASE_TIPS = ["", "左右摆动的锤子判定更严，跳/蹲要更�
   "三连双段全开，活下去就是赢！"];
 var dodgeSim = null, dodgeView = null, dodgeUI = null;
 
-function dodgeFloorY(slot){ return slot * DODGE.FLOOR_GAP; }
+/* everyone runs side by side on ONE track: slot = lane in depth */
+function dodgeLaneZ(slot, n){ return (slot - (n - 1) / 2) * DODGE.LANE_GAP; }
+function dodgeTrackW(n){ return (n - 1) * DODGE.LANE_GAP + 2.1; }
 function dodgeSpeed(t){
   /* steep curve: gentle warm-up, brutal final stretch */
   var k = Math.min(1, Math.max(0, t) / DODGE.TIME);
-  return 5.2 + Math.pow(k, 1.35) * 5.6;
+  return 5.7 + Math.pow(k, 1.3) * 6.9;
 }
 function dodgePhase(t){
   return Math.min(5, Math.floor(Math.max(0, t) / 20));
@@ -27186,7 +27613,7 @@ function dodgePhase(t){
    First two are tutorials (low then high); spacing shrinks and
    patterns appear as the run goes on. */
 function dodgeBuildSchedule(rng){
-  var obs = [], t = 2.6, lastType = null, sameRun = 0;
+  var obs = [], t = 2.4, lastType = null, sameRun = 0;
   function flip(type){ return type === "low" ? "high" : "low"; }
   function push(at, type, kind){
     obs.push({idx: obs.length, at: Math.round(at * 100) / 100,
@@ -27194,26 +27621,26 @@ function dodgeBuildSchedule(rng){
               variant: Math.floor(rng() * 3),
               feintFrom: kind === "feint" ? flip(type) : null});
   }
-  push(t, "low"); t += 1.9; push(t, "high"); t += 1.8;
+  push(t, "low"); t += 1.7; push(t, "high"); t += 1.55;
   lastType = "high"; sameRun = 1;
   var kindCount = {};
   while(t < DODGE.TIME - 2.5){
     var k = t / DODGE.TIME;
     /* spacing shrinks on a steep curve too */
-    var interval = 1.95 - Math.pow(k, 1.25) * 0.95 + rng() * 0.24;
+    var interval = 1.78 - Math.pow(k, 1.2) * 0.98 + rng() * 0.22;
     var type = rng() < 0.52 ? "low" : "high";
     if(type === lastType && sameRun >= 2) type = flip(type);
     /* weighted pattern table; new kinds unlock per phase and
        their share keeps growing as plain obstacles fade out */
     var table = [
       ["normal", 36 - 14 * k],
-      ["sway",   t > 20 ? 10 + 8 * k : 0],
-      ["feint",  t > 40 ? 9 + 9 * k : 0],
-      ["double", t > 40 ? 12 : 0],
-      ["boost",  t > 58 ? 9 + 9 * k : 0],
-      ["switch", t > 64 ? 8 : 0],
-      ["duo",    t > 78 ? 13 + 6 * k : 0],
-      ["triple", t > 98 ? 9 : 0]
+      ["sway",   t > 15 ? 11 + 8 * k : 0],
+      ["feint",  t > 32 ? 10 + 9 * k : 0],
+      ["double", t > 32 ? 12 : 0],
+      ["boost",  t > 48 ? 10 + 9 * k : 0],
+      ["switch", t > 52 ? 9 : 0],
+      ["duo",    t > 64 ? 14 + 6 * k : 0],
+      ["triple", t > 84 ? 10 : 0]
     ];
     var total = 0;
     table.forEach(function(e){ total += e[1]; });
@@ -27223,10 +27650,10 @@ function dodgeBuildSchedule(rng){
       if(roll <= 0){ pick = table[i][0]; break; }
     }
     /* pity timer: an unlocked kind never stays missing for long */
-    if(t > 34 && !kindCount.sway) pick = "sway";
-    else if(t > 56 && !kindCount.feint) pick = "feint";
-    else if(t > 74 && !kindCount.boost) pick = "boost";
-    else if(t > 94 && !kindCount.duo) pick = "duo";
+    if(t > 28 && !kindCount.sway) pick = "sway";
+    else if(t > 46 && !kindCount.feint) pick = "feint";
+    else if(t > 62 && !kindCount.boost) pick = "boost";
+    else if(t > 80 && !kindCount.duo) pick = "duo";
     var countKey = pick === "double" || pick === "switch" ? "normal"
                  : pick === "triple" ? "duo" : pick;
     kindCount[countKey] = (kindCount[countKey] || 0) + 1;
@@ -27234,13 +27661,13 @@ function dodgeBuildSchedule(rng){
     if(pick === "triple"){
       /* 双段三连: jump-duck-jump (or reverse) at a tight gap */
       push(t, type, "duo");
-      push(t + 0.64, flip(type), "duo");
-      push(t + 1.28, type, "duo");
-      extra = 1.28 + 0.30;
+      push(t + 0.58, flip(type), "duo");
+      push(t + 1.16, type, "duo");
+      extra = 1.16 + 0.26;
       sameRun = 1; lastType = type;
     } else if(pick === "duo"){
       /* 双段: opposite pair, barely time to switch moves */
-      var gap = 0.68 - Math.min(0.06, (t - 78) / 500);
+      var gap = 0.63 - Math.min(0.05, Math.max(0, t - 64) / 500);
       push(t, type, "duo");
       push(t + gap, flip(type), "duo");
       extra = gap + 0.20;
@@ -27248,14 +27675,14 @@ function dodgeBuildSchedule(rng){
     } else if(pick === "double"){
       /* same type close behind — one jump / one duck covers both */
       push(t, type);
-      push(t + 0.44, type);
-      extra = 0.44;
+      push(t + 0.40, type);
+      extra = 0.40;
       sameRun = 2; lastType = type;
     } else if(pick === "switch"){
       /* land from the jump and duck at once (or reverse) */
       push(t, type);
-      push(t + 1.0, flip(type));
-      extra = 1.0;
+      push(t + 0.92, flip(type));
+      extra = 0.92;
       sameRun = 1; lastType = flip(type);
     } else {
       push(t, type, pick);
@@ -27290,10 +27717,11 @@ function dodgeInitSim(seed){
     schedule: dodgeBuildSchedule(rng),
     players: room.players.map(function(p, i){
       var pl = partyPlayerBase(p, i, rng);
-      pl.x = DODGE.PX; pl.z = 0; pl.yaw = Math.PI / 2;
-      pl.y = dodgeFloorY(i) + DODGE.STAND;
+      pl.x = DODGE.PX; pl.z = dodgeLaneZ(i, room.players.length);
+      pl.yaw = Math.PI / 2;
+      pl.y = DODGE.STAND;
       pl.vx = 6; pl.vz = 0;
-      pl.score = 0; pl.hearts = DODGE.HEARTS + (p.bot ? 0 : 2); pl.streak = 0; pl.revived = false;
+      pl.score = 0; pl.hearts = DODGE.HEARTS + 1; pl.streak = 0; pl.revived = false;
       pl.passed = 0; pl.perfects = 0; pl.hits = 0;
       pl.ducking = false; pl.duckAmt = 0; pl.duckStartT = -9;
       pl.jumpStartT = -9; pl.invulnT = 0;
@@ -27306,7 +27734,7 @@ function dodgeInitSim(seed){
   dodgeSim = sim;
   return sim;
 }
-function dodgeGroundY(pl){ return dodgeFloorY(pl.slot) + DODGE.STAND; }
+function dodgeGroundY(pl){ return DODGE.STAND; }
 function dodgeDoJump(sim, pl){
   if(pl.out || pl.stunT > 0.25) return;
   if(pl.grounded || pl.coyote > 0){
@@ -27336,8 +27764,8 @@ function dodgeBotThink(sim, pl){
   if(pl.botObs !== obs.idx){
     pl.botObs = obs.idx;
     var lv = (room && room.aiLevel) || "normal";
-    var missBase = lv === "easy" ? 0.23 : (lv === "hard" ? 0.05 : 0.14);
-    var miss = missBase + dodgePhase(sim.t) * 0.012 +
+    var missBase = lv === "easy" ? 0.20 : (lv === "hard" ? 0.045 : 0.10);
+    var miss = missBase + dodgePhase(sim.t) * 0.009 +
       (obs.kind === "feint" ? 0.030 : obs.kind === "boost" ? 0.020 :
        obs.kind === "duo" ? 0.014 : obs.kind === "sway" ? 0.012 : 0);
     if(Math.random() < miss){
@@ -27380,11 +27808,11 @@ function dodgeResolveObs(sim, pl, obs){
   var clear = false, perfect = false;
   if(obs.type === "low"){
     /* the swinging hammer is wide: jump higher to clear it */
-    clear = height > (obs.kind === "sway" ? 0.90 : 0.68);
+    clear = height > (obs.kind === "sway" ? 0.85 : 0.62);
     perfect = clear && height < (obs.kind === "sway" ? 1.30 : 1.16);
   } else {
     clear = pl.ducking && pl.grounded &&
-            pl.duckAmt > (obs.kind === "sway" ? 0.66 : 0.45);
+            pl.duckAmt > (obs.kind === "sway" ? 0.62 : 0.42);
     perfect = clear && (sim.t - pl.duckStartT) < 0.30;
   }
   if(clear){
@@ -27403,14 +27831,15 @@ function dodgeResolveObs(sim, pl, obs){
   } else {
     /* warm-up shield: humans stumble but lose no heart in the
        first 15s, so everyone gets to learn the rhythm */
-    if(pl.bot || sim.t >= 15) pl.hearts--;
+    if(pl.bot || sim.t >= 10) pl.hearts--;
     pl.hits++;
     pl.streak = 0;
-    pl.stunT = 0.95;
-    pl.invulnT = 1.35;
+    pl.stunT = 0.85;
+    pl.invulnT = 1.2;
+    pl.flashT = 0.4;
     pl.ducking = false;
     pl.vy = 0; pl.y = dodgeGroundY(pl); pl.grounded = true;
-    if(pl.hearts <= 0 && !pl.bot && !pl.revived && sim.t < 100){
+    if(pl.hearts <= 0 && !pl.bot && !pl.revived && sim.t < 70){
       /* one revive: a human who dies early still plays most of
          the run instead of watching the bots finish */
       pl.revived = true; pl.hearts = 2; pl.invulnT = 2.5;
@@ -27446,7 +27875,7 @@ function dodgeStep(sim, dt){
   var phase = dodgePhase(sim.t);
   if(phase !== sim.phase){
     sim.phase = phase;
-    partyEmit(sim, "phase", 0, 5, 0,
+    partyEmit(sim, "phase", 0, 3.4, 0,
               "⚡ 第 " + (phase + 1) + " 阶段：" + DODGE_PHASES[phase] +
               "！" + (DODGE_PHASE_TIPS[phase] || "障碍变快了！"),
               "#ffc312", "");
@@ -27533,7 +27962,7 @@ function dodgePlayerExtras(pl){
   return {score: pl.score, hearts: pl.hearts, streak: pl.streak,
           passed: pl.passed, perfects: pl.perfects,
           duckAmt: beastRound2(pl.duckAmt),
-          ducking: pl.ducking, out: pl.out};
+          ducking: pl.ducking, out: pl.out, invuln: beastRound2(Math.max(0, pl.invulnT))};
 }
 function dodgeSnapshot(sim){
   var events = sim.events.splice(0, sim.events.length);
@@ -27657,376 +28086,418 @@ function dodgeBox(w, h, d, color, x, y, z, opts){
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
-function dodgeArrow(type, fy, color, emissive){
+function dodgeArrow(type, W, color, emissive){
   var a = new THREE.Group();
-  var m = dodgeMat(color, {emissive: emissive, emissiveI: 0.75});
+  var m = dodgeMat(color, {emissive: emissive, emissiveI: 0.8});
   var shaft = new THREE.Mesh(beastRoundedBox(0.2, 0.42, 0.2), m);
   shaft.position.y = -0.08;
   var head = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.5, 20), m);
   head.position.y = 0.36;
   a.add(shaft); a.add(head);
-  a.position.set(0, fy + (type === "low" ? 1.72 : 1.12), 1.42);
+  a.position.set(0, type === "low" ? 1.78 : 1.06, W / 2 + 0.62);
   if(type !== "low") a.rotation.x = Math.PI;
   a.userData.arrowBaseY = a.position.y;
   return a;
 }
-function dodgeTrackTexture(css){
-  var cv = document.createElement("canvas"); cv.width = 512; cv.height = 96;
+function dodgeTrackTexture(n){
+  var cv = document.createElement("canvas"); cv.width = 512; cv.height = 512;
   var ctx = cv.getContext("2d");
-  var grad = ctx.createLinearGradient(0, 0, 0, 96);
-  grad.addColorStop(0, css); grad.addColorStop(0.5, css);
-  grad.addColorStop(1, "rgba(0,0,0,0.28)");
-  ctx.fillStyle = css; ctx.fillRect(0, 0, 512, 96);
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 96);
-  ctx.fillStyle = "rgba(255,255,255,0.9)";
-  ctx.fillRect(0, 4, 512, 6); ctx.fillRect(0, 86, 512, 6);
-  ctx.fillStyle = "rgba(36,48,77,0.55)";
-  ctx.fillRect(0, 12, 512, 3); ctx.fillRect(0, 81, 512, 3);
-  ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 9;
-  ctx.lineCap = "round"; ctx.lineJoin = "round";
-  for(var i = 0; i < 4; i++){
-    var x = 52 + i * 128;
-    ctx.beginPath();
-    ctx.moveTo(x, 26); ctx.lineTo(x + 34, 48); ctx.lineTo(x, 70);
-    ctx.stroke();
+  var grad = ctx.createLinearGradient(0, 0, 512, 0);
+  grad.addColorStop(0, "#d96a4a"); grad.addColorStop(0.5, "#cf5a3c");
+  grad.addColorStop(1, "#c25035");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
+  for(var n2 = 0; n2 < 1400; n2++){
+    ctx.fillStyle = "rgba(255,255,255," + (Math.random() * 0.10) + ")";
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
   }
-  for(var n2 = 0; n2 < 260; n2++){
-    ctx.fillStyle = "rgba(255,255,255," + (Math.random() * 0.14) + ")";
-    ctx.fillRect(Math.random() * 512, Math.random() * 96, 3, 3);
+  /* lane bands + white lane lines (canvas y = track depth) */
+  var laneH = 512 / n;
+  for(var i = 0; i < n; i++){
+    if(i % 2){ ctx.fillStyle = "rgba(0,0,0,0.07)";
+               ctx.fillRect(0, i * laneH, 512, laneH); }
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillRect(0, i * laneH - 3, 512, 6);
+  }
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.fillRect(0, 509, 512, 6);
+  /* direction chevrons */
+  ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 10;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for(var c = 0; c < 4; c++){
+    var x = 70 + c * 128;
+    ctx.beginPath();
+    ctx.moveTo(x, 196); ctx.lineTo(x + 42, 256); ctx.lineTo(x, 316);
+    ctx.stroke();
   }
   var tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = 2;
   return tex;
 }
-/* plain low/high obstacle body + its jump/duck arrow, one floor */
-function dodgeObsBody(type, variant, fy){
+/* one obstacle spanning every lane, so the whole field faces
+   the same wall at the same moment */
+function dodgeObsBody(type, variant, W){
   var g = new THREE.Group();
+  var edge = W / 2 - 0.28;
   if(type === "low"){
     if(variant === 0){
-      /* striped hurdle */
-      for(var s = 0; s < 4; s++)
-        g.add(dodgeBox(0.30, 0.34, 0.52, s % 2 ? 0xffffff : 0xff4757,
-                       0, fy + 0.92, -0.78 + s * 0.52));
-      g.add(dodgeBox(0.16, 0.92, 0.16, 0x39406e, 0, fy + 0.46, -0.85));
-      g.add(dodgeBox(0.16, 0.92, 0.16, 0x39406e, 0, fy + 0.46, 0.85));
+      /* striped hurdle across all lanes */
+      var stripes = Math.max(4, Math.round(W / 0.52));
+      for(var s = 0; s < stripes; s++)
+        g.add(dodgeBox(0.30, 0.34, W / stripes + 0.02,
+                       s % 2 ? 0xffffff : 0xff4757,
+                       0, 0.92, -W / 2 + (s + 0.5) * W / stripes));
+      [-edge, 0, edge].forEach(function(z){
+        g.add(dodgeBox(0.16, 0.92, 0.16, 0x39406e, 0, 0.46, z));
+      });
     } else if(variant === 1){
-      /* crate stack */
-      g.add(dodgeBox(0.98, 0.98, 1.55, 0xb07a45, 0, fy + 0.49, 0));
-      g.add(dodgeBox(1.04, 0.16, 1.61, 0x8a5a30, 0, fy + 0.92, 0));
-      g.add(dodgeBox(1.04, 0.16, 1.61, 0x8a5a30, 0, fy + 0.10, 0));
+      /* crate wall */
+      g.add(dodgeBox(0.98, 0.98, W, 0xb07a45, 0, 0.49, 0));
+      g.add(dodgeBox(1.04, 0.16, W + 0.06, 0x8a5a30, 0, 0.92, 0));
+      g.add(dodgeBox(1.04, 0.16, W + 0.06, 0x8a5a30, 0, 0.10, 0));
+      for(var v = -1; v <= 1; v++)
+        g.add(dodgeBox(1.02, 0.98, 0.12, 0x8a5a30, 0, 0.49, v * W / 3));
     } else {
       /* cones + barrier board */
-      [-0.72, 0.72].forEach(function(z){
+      var cones = Math.max(3, Math.round(W / 1.6));
+      for(var ci = 0; ci < cones; ci++){
         var cone = new THREE.Mesh(
           new THREE.ConeGeometry(0.34, 0.85, 14),
           dodgeMat(0xff7b2e));
-        cone.position.set(0, fy + 0.43, z);
+        cone.position.set(0, 0.43,
+          -edge + ci * (2 * edge) / Math.max(1, cones - 1));
         cone.castShadow = true;
         g.add(cone);
-      });
-      g.add(dodgeBox(0.18, 0.42, 2.0, 0xffc312, 0, fy + 0.78, 0));
+        var band = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.21, 0.26, 0.18, 14),
+          dodgeMat(0xffffff));
+        band.position.copy(cone.position); band.position.y = 0.42;
+        g.add(band);
+      }
+      g.add(dodgeBox(0.18, 0.42, W, 0xffc312, 0, 0.78, 0));
     }
-    g.add(dodgeArrow("low", fy, 0x2ed573, 0x0d7a3e));
+    g.add(dodgeArrow("low", W, 0x2ed573, 0x0d7a3e));
   } else {
     if(variant === 0){
       /* hanging beam */
-      g.add(dodgeBox(0.42, 0.58, 2.15, 0x7c5cff, 0, fy + 1.92, 0));
-      g.add(dodgeBox(0.46, 0.16, 2.19, 0xffc312, 0, fy + 1.66, 0));
-      [-0.85, 0.85].forEach(function(z){
+      g.add(dodgeBox(0.42, 0.58, W + 0.3, 0x7c5cff, 0, 1.92, 0));
+      g.add(dodgeBox(0.46, 0.16, W + 0.34, 0xffc312, 0, 1.66, 0));
+      [-edge, 0, edge].forEach(function(z){
         var rope = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.045, 0.045, 0.75, 6),
+          new THREE.CylinderGeometry(0.045, 0.045, 1.1, 6),
           dodgeMat(0x5a4632));
-        rope.position.set(0, fy + 2.55, z);
+        rope.position.set(0, 2.75, z);
         g.add(rope);
       });
     } else if(variant === 1){
       /* hanging sign board */
-      g.add(dodgeBox(0.24, 0.95, 1.75, 0xe84118, 0, fy + 1.82, 0));
-      g.add(dodgeBox(0.28, 0.20, 1.35, 0xffffff, 0, fy + 1.82, 0));
-      [-0.7, 0.7].forEach(function(z){
+      g.add(dodgeBox(0.24, 0.95, W, 0xe84118, 0, 1.82, 0));
+      g.add(dodgeBox(0.28, 0.20, W * 0.8, 0xffffff, 0, 1.82, 0));
+      [-edge, edge].forEach(function(z){
         var rope2 = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.045, 0.045, 0.55, 6),
+          new THREE.CylinderGeometry(0.045, 0.045, 1.0, 6),
           dodgeMat(0x5a4632));
-        rope2.position.set(0, fy + 2.52, z);
+        rope2.position.set(0, 2.8, z);
         g.add(rope2);
       });
     } else {
       /* swinging log */
       var log = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.36, 0.36, 2.1, 14),
+        new THREE.CylinderGeometry(0.36, 0.36, W + 0.3, 14),
         dodgeMat(0x8a5a30));
       log.rotation.x = Math.PI / 2;
-      log.position.set(0, fy + 1.88, 0);
+      log.position.set(0, 1.88, 0);
       log.castShadow = true;
       g.add(log);
-      [-0.8, 0.8].forEach(function(z){
+      [-edge, edge].forEach(function(z){
         var rope3 = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.045, 0.045, 0.7, 6),
+          new THREE.CylinderGeometry(0.045, 0.045, 1.05, 6),
           dodgeMat(0x5a4632));
-        rope3.position.set(0, fy + 2.55, z);
+        rope3.position.set(0, 2.78, z);
         g.add(rope3);
       });
     }
-    g.add(dodgeArrow("high", fy, 0xffc312, 0x9a6a00));
+    g.add(dodgeArrow("high", W, 0xffc312, 0x9a6a00));
   }
   return g;
 }
-function dodgeObstacleMesh(obs, nFloors){
+function dodgeObstacleMesh(obs, W){
   var group = new THREE.Group();
   group.userData = {sway: [], flames: [], feintFake: [], feintReal: []};
-  for(var slot = 0; slot < nFloors; slot++){
-    var fy = dodgeFloorY(slot);
-    var g = new THREE.Group();
-    if(obs.kind === "sway"){
-      /* 左右摆锤: pendulum hammer swinging side to side; it
-         centres exactly as it reaches the runners */
-      var pivotY = fy + 2.95;
-      g.add(dodgeBox(0.18, 0.18, 2.3, 0x39406e, 0, pivotY, 0));
-      [-1.08, 1.08].forEach(function(z){
-        g.add(dodgeBox(0.14, 2.95, 0.14, 0x39406e, 0, fy + 1.48, z));
-      });
-      var len = obs.type === "low" ? 2.32 : 1.02;
-      var pivot = new THREE.Group();
-      pivot.position.set(0, pivotY, 0);
-      pivot.add(dodgeBox(0.13, len, 0.13, 0x8d8db8, 0, -len / 2, 0));
-      var head = dodgeBox(0.58, 1.02, 1.9, 0xff4757, 0, -len, 0,
-                          {emissive: 0x7a0d1c, emissiveI: 0.45});
-      pivot.add(head);
-      [-0.55, 0, 0.55].forEach(function(z){
-        pivot.add(dodgeBox(0.62, 0.22, 0.30, 0xffffff, 0, -len, z));
-      });
-      g.add(pivot);
-      group.userData.sway.push(pivot);
-      g.add(dodgeArrow(obs.type, fy, 0x54c8ff, 0x0d4a7a));
-    } else if(obs.kind === "boost"){
-      /* 火箭加速: rocket sled / rocket beam with a flickering
-         flame; sync eases it so it rushes in late */
-      var ry = fy + (obs.type === "low" ? 0.58 : 1.90);
+  var g = new THREE.Group();
+  if(obs.kind === "sway"){
+    /* pendulum hammer spanning the track, dead centre on arrival */
+    var pivotY = 3.1;
+    g.add(dodgeBox(0.18, 0.18, W + 0.9, 0x39406e, 0, pivotY, 0));
+    [-(W / 2 + 0.35), W / 2 + 0.35].forEach(function(z){
+      g.add(dodgeBox(0.15, pivotY, 0.15, 0x39406e, 0, pivotY / 2, z));
+    });
+    var len = obs.type === "low" ? 2.45 : 1.15;
+    var pivot = new THREE.Group();
+    pivot.position.set(0, pivotY, 0);
+    pivot.add(dodgeBox(0.13, len, 0.13, 0x8d8db8, 0, -len / 2, 0));
+    var head = dodgeBox(0.58, 1.02, W * 0.94, 0xff4757, 0, -len, 0,
+                        {emissive: 0x7a0d1c, emissiveI: 0.45});
+    pivot.add(head);
+    var hstripes = Math.max(3, Math.round(W / 1.1));
+    for(var hs = 0; hs < hstripes; hs++)
+      pivot.add(dodgeBox(0.62, 0.22, 0.3, 0xffffff, 0, -len,
+                         -W / 2 + (hs + 0.5) * W / hstripes));
+    g.add(pivot);
+    group.userData.sway.push(pivot);
+    g.add(dodgeArrow(obs.type, W, 0x54c8ff, 0x0d4a7a));
+  } else if(obs.kind === "boost"){
+    /* rocket sled train: main rocket + side pods covering lanes */
+    var ry = obs.type === "low" ? 0.58 : 1.90;
+    var pods = W > 5 ? [-W / 3, 0, W / 3] : [0];
+    pods.forEach(function(z, pi){
       var body = new THREE.Mesh(
         new THREE.CylinderGeometry(0.42, 0.42, 1.55, 16),
         dodgeMat(0xe84118, {emissive: 0x6e1400, emissiveI: 0.5}));
       body.rotation.z = Math.PI / 2;
-      body.position.set(0.15, ry, 0);
+      body.position.set(0.15, ry, z);
       body.castShadow = true;
       g.add(body);
       var nose = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.75, 16),
         dodgeMat(0xffc312, {emissive: 0x9a6a00, emissiveI: 0.5}));
       nose.rotation.z = Math.PI / 2;
-      nose.position.set(-0.98, ry, 0);
+      nose.position.set(-0.98, ry, z);
       nose.castShadow = true;
       g.add(nose);
-      [-0.62, 0.62].forEach(function(z){
-        g.add(dodgeBox(0.55, 0.14, 0.5, 0x39406e, 0.72, ry, z));
-      });
-      g.add(dodgeBox(0.55, 0.5, 0.14, 0x39406e, 0.72, ry + 0.45, 0));
       var flame = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.05, 12),
         new THREE.MeshBasicMaterial({color: 0xff9f1a}));
       flame.rotation.z = -Math.PI / 2;
-      flame.position.set(1.45, ry, 0);
+      flame.position.set(1.45, ry, z);
       g.add(flame);
       group.userData.flames.push(flame);
       if(obs.type === "low"){
-        [-0.55, 0.55].forEach(function(z){
-          var wheel = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.24, 0.24, 0.16, 14),
-            dodgeMat(0x2b2154));
-          wheel.rotation.x = Math.PI / 2;
-          wheel.position.set(0.25, fy + 0.24, z);
-          g.add(wheel);
-        });
-      } else {
-        [-0.7, 0.7].forEach(function(z){
-          var rope = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.045, 0.045, 0.6, 6),
-            dodgeMat(0x5a4632));
-          rope.position.set(0.15, ry + 0.62, z);
-          g.add(rope);
-        });
+        var wheel = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 0.16, 14),
+          dodgeMat(0x2b2154));
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(0.25, 0.24, z);
+        g.add(wheel);
       }
-      g.add(dodgeArrow(obs.type, fy, 0xff6b1a, 0x8a2d00));
-    } else if(obs.kind === "feint"){
-      /* 假动作: wears the opposite obstacle until it gets close,
-         then flips to its real form (sync toggles the two) */
-      var fake = dodgeObsBody(obs.feintFrom || "low", obs.variant, fy);
-      var real = dodgeObsBody(obs.type, obs.variant, fy);
-      real.visible = false;
-      /* purple "?" beacon: this one is lying to you */
-      var beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.30),
-        dodgeMat(0xb14bf4, {emissive: 0x5e0d8a, emissiveI: 0.9}));
-      beacon.position.set(0, fy + 2.62, 1.42);
-      g.add(fake);
-      g.add(real);
-      g.add(beacon);
-      group.userData.feintFake.push(fake);
-      group.userData.feintReal.push(real);
-    } else {
-      g.add(dodgeObsBody(obs.type, obs.variant, fy));
-      if(obs.kind === "duo"){
-        /* 双段 frame: magenta gate marks a linked pair/triple */
-        [-1.18, 1.18].forEach(function(z){
-          g.add(dodgeBox(0.14, 2.55, 0.14, 0xe84393, 0, fy + 1.28, z,
-                         {emissive: 0x7a0d45, emissiveI: 0.7}));
-        });
-        g.add(dodgeBox(0.14, 0.16, 2.5, 0xe84393, 0, fy + 2.58, 0,
+    });
+    if(obs.type !== "low")
+      [-(W / 2 - 0.3), W / 2 - 0.3].forEach(function(z){
+        var rope = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.045, 0.85, 6),
+          dodgeMat(0x5a4632));
+        rope.position.set(0.15, ry + 0.8, z);
+        g.add(rope);
+      });
+    g.add(dodgeArrow(obs.type, W, 0xff6b1a, 0x8a2d00));
+  } else if(obs.kind === "feint"){
+    var fake = dodgeObsBody(obs.feintFrom || "low", obs.variant, W);
+    var real = dodgeObsBody(obs.type, obs.variant, W);
+    real.visible = false;
+    var beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.30),
+      dodgeMat(0xb14bf4, {emissive: 0x5e0d8a, emissiveI: 0.9}));
+    beacon.position.set(0, 2.75, W / 2 + 0.62);
+    g.add(fake); g.add(real); g.add(beacon);
+    group.userData.feintFake.push(fake);
+    group.userData.feintReal.push(real);
+  } else {
+    g.add(dodgeObsBody(obs.type, obs.variant, W));
+    if(obs.kind === "duo"){
+      [-(W / 2 + 0.3), W / 2 + 0.3].forEach(function(z){
+        g.add(dodgeBox(0.14, 2.7, 0.14, 0xe84393, 0, 1.35, z,
                        {emissive: 0x7a0d45, emissiveI: 0.7}));
-      }
+      });
+      g.add(dodgeBox(0.14, 0.16, W + 0.75, 0xe84393, 0, 2.72, 0,
+                     {emissive: 0x7a0d45, emissiveI: 0.7}));
     }
-    group.add(g);
-    var blob = beastBlobShadow(1.05);
-    blob.position.set(0, fy + 0.045, 0);
-    blob.scale.set(0.62, 1.25, 1);
-    group.add(blob);
   }
+  group.add(g);
+  var blob = beastBlobShadow(1.05);
+  blob.position.set(0, 0.045, 0);
+  blob.scale.set(0.62, W * 0.55, 1);
+  group.add(blob);
   beastAddOutline(group, 0.045);
   return group;
 }
-function dodgeCreateScene(stage, seed, nFloors){
+function dodgeCreateScene(stage, seed, n){
   var ui = partyScene(stage, {
     fov: 55, exposure: 1.27,
     sky: ["vec3(0.30,0.52,0.92)", "vec3(0.62,0.76,1.0)",
           "vec3(1.0,0.86,0.58)"],
-    fog: [0x9fc8ee, 30, 90],
+    fog: [0x9fc8ee, 34, 95],
     hemiSky: 0xeaf7ff, hemiGround: 0x6fbf6a, hemiI: 1.38,
     sunColor: 0xfff2d0, sunI: 2.3, shadowBox: 17
   });
-  ui.viewScale = 1.55; /* 竖屏角色放大一档 */
-  ui.nFloors = nFloors;
+  ui.viewScale = 1.14;
+  ui.nLanes = n;
+  var W = dodgeTrackW(n);
+  ui.trackW = W;
   ui.obsViews = {};
   ui.dashes = [];
-  ui.floorMats = [];
-  var topY = dodgeFloorY(nFloors - 1);
-  var midY = topY / 2 + 0.8;
-  ui.midY = midY;
-  /* distant hills + moon */
+  ui.laneMats = [];
   var rng = mulberry32(seed ^ 0xbeef);
+  /* distant hills + sun */
   for(var h = 0; h < 7; h++){
     var hill = new THREE.Mesh(
       new THREE.SphereGeometry(6 + rng() * 7, 18, 12),
       dodgeMat(h % 2 ? 0x57b368 : 0x6fc47e, {rough: 1}));
     hill.scale.y = 0.42;
-    hill.position.set(-26 + h * 9 + rng() * 3, -2.6, -20 - rng() * 8);
+    hill.position.set(-28 + h * 10 + rng() * 3, -3.2, -24 - rng() * 8);
     ui.scene.add(hill);
   }
-  var moon = new THREE.Mesh(new THREE.SphereGeometry(2.1, 24, 18),
+  var sunBall = new THREE.Mesh(new THREE.SphereGeometry(2.0, 24, 18),
     new THREE.MeshBasicMaterial({color: 0xfff3c4}));
-  moon.position.set(-13, topY + 7.5, -30);
-  ui.scene.add(moon);
-  [[-0.6, 0.5, 0.42], [0.7, -0.3, 0.55], [0.15, 0.95, 0.3]].forEach(function(cr){
-    var crater = new THREE.Mesh(new THREE.CircleGeometry(cr[2], 18),
-      new THREE.MeshBasicMaterial({color: 0xe8d9a8}));
-    crater.position.set(-13 + cr[0], topY + 7.5 + cr[1], -27.92);
-    ui.scene.add(crater);
-  });
+  sunBall.position.set(-15, 10.5, -32);
+  ui.scene.add(sunBall);
   var halo = new THREE.Sprite(new THREE.SpriteMaterial({
     map: (beastBlobShadow(1).material.map), color: 0xffe9a8,
     transparent: true, opacity: 0.5, depthWrite: false,
     blending: THREE.AdditiveBlending}));
   halo.scale.set(13, 13, 1);
-  halo.position.copy(moon.position);
+  halo.position.copy(sunBall.position);
   ui.scene.add(halo);
-  beastAddSparkles(ui.scene, 220, 42, 22, 0xffffff);
-  partyCloudSea(ui, seed, -5.2, 0x6a55a8);
-  /* ground far below */
-  var ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 40),
-    dodgeMat(0x2e2456, {rough: 1}));
+  beastAddSparkles(ui.scene, 160, 44, 20, 0xffffff);
+  /* grass field */
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 60),
+    dodgeMat(0x4da85e, {rough: 1}));
   ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -2.4;
+  ground.position.y = -0.56;
   ground.receiveShadow = true;
   ui.scene.add(ground);
-  /* one track per player */
-  for(var slot = 0; slot < nFloors; slot++){
-    var fy = dodgeFloorY(slot);
+  /* ONE wide track, every lane on the same ground */
+  var slab = new THREE.Mesh(beastRoundedBox(18.6, 0.55, W + 2.7, 0.18),
+                            dodgeMat(0x8a4a38, {rough: 0.8}));
+  slab.position.set(0.2, -0.28, 0);
+  slab.receiveShadow = true;
+  ui.scene.add(slab);
+  var trackTop = new THREE.Mesh(new THREE.PlaneGeometry(18.4, W + 0.5),
+    new THREE.MeshStandardMaterial({map: dodgeTrackTexture(n),
+      roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -1}));
+  trackTop.rotation.x = -Math.PI / 2;
+  trackTop.position.set(0.2, 0.012, 0);
+  trackTop.receiveShadow = true;
+  ui.scene.add(trackTop);
+  /* per-lane colour tint + start pad, so you can spot your lane */
+  for(var slot = 0; slot < n; slot++){
+    var lz = dodgeLaneZ(slot, n);
     var color = new THREE.Color(COLORS[slot]);
-    var trackMat = dodgeMat(color.getHex(), {rough: 0.5,
-      emissive: color.getHex(), emissiveI: 0.05});
-    ui.floorMats.push(trackMat);
-    var track = new THREE.Mesh(beastRoundedBox(16.5, 0.42, 2.6, 0.16),
-                               trackMat);
-    track.position.set(-0.6, fy - 0.21, 0);
-    track.receiveShadow = true;
-    ui.scene.add(track);
-    var trackTop = new THREE.Mesh(new THREE.PlaneGeometry(16.3, 2.42),
-      new THREE.MeshStandardMaterial({map: dodgeTrackTexture(COLORS[slot]),
-        roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1}));
-    trackTop.rotation.x = -Math.PI / 2;
-    trackTop.position.set(-0.6, fy + 0.015, 0);
-    trackTop.receiveShadow = true;
-    ui.scene.add(trackTop);
-    var edge = dodgeBox(16.5, 0.14, 0.16, 0xffffff, -0.6, fy - 0.05, 1.32);
-    ui.scene.add(edge);
-    var under = dodgeBox(16.5, 0.5, 2.2, 0x33255e, -0.6, fy - 0.66, 0);
-    ui.scene.add(under);
+    var tintMat = new THREE.MeshStandardMaterial({
+      color: color.getHex(), transparent: true, opacity: 0.30,
+      roughness: 0.6, emissive: color.getHex(), emissiveIntensity: 0.06,
+      polygonOffset: true, polygonOffsetFactor: -2});
+    ui.laneMats.push(tintMat);
+    var tint = new THREE.Mesh(
+      new THREE.PlaneGeometry(18.4, DODGE.LANE_GAP - 0.14), tintMat);
+    tint.rotation.x = -Math.PI / 2;
+    tint.position.set(0.2, 0.02, lz);
+    tint.receiveShadow = true;
+    ui.scene.add(tint);
+    var pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.72, 0.82, 0.09, 20),
+      dodgeMat(color.getHex(), {rough: 0.4,
+        emissive: color.getHex(), emissiveI: 0.25}));
+    pad.position.set(DODGE.PX, 0.045, lz);
+    pad.receiveShadow = true;
+    ui.scene.add(pad);
     /* scrolling dashes sell the running speed */
     for(var d = 0; d < 9; d++){
-      var dash = dodgeBox(0.85, 0.07, 0.22, 0xffffff,
-                          -8 + d * 1.95, fy + 0.035, 0.95);
+      var dash = dodgeBox(0.85, 0.06, 0.2, 0xffffff,
+                          -8.2 + d * 1.95, 0.035, lz + 0.55);
       dash.castShadow = false;
       ui.scene.add(dash);
       ui.dashes.push(dash);
     }
-    /* start pad under the runner */
-    var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.1, 20),
-      dodgeMat(0xffffff, {rough: 0.4}));
-    pad.position.set(DODGE.PX, fy + 0.05, 0);
-    pad.receiveShadow = true;
-    ui.scene.add(pad);
   }
-  /* obstacle gate on the right: everything pours out of here,
-     so nobody sees further ahead than anyone else */
-  var gate = new THREE.Group();
-  var wallH = topY + DODGE.FLOOR_GAP + 0.6;
-  [-1.55, 1.55].forEach(function(z){
-    gate.add(dodgeBox(0.7, wallH + 2.2, 0.7, 0x2b2154,
-                      DODGE.GATE_X, wallH / 2 - 0.6, z));
+  /* chequered strip the obstacles vanish past, on the left */
+  for(var ck = 0; ck < Math.ceil(W / 0.55); ck++)
+    ui.scene.add(dodgeBox(0.55, 0.05, 0.55,
+                          ck % 2 ? 0x24304d : 0xffffff,
+                          -6.4, 0.03, -W / 2 + 0.28 + ck * 0.55));
+  /* side barriers, front and back */
+  [-(W / 2 + 1.05), W / 2 + 1.05].forEach(function(z){
+    for(var b = 0; b < 15; b++)
+      ui.scene.add(dodgeBox(1.18, 0.42, 0.3,
+                            b % 2 ? 0xffffff : 0xff4757,
+                            -8.4 + b * 1.24, 0.21, z));
   });
-  gate.add(dodgeBox(0.7, 0.85, 3.9, 0x2b2154,
-                    DODGE.GATE_X, wallH + 0.55, 0));
-  gate.add(dodgeBox(0.78, 0.4, 3.95, 0xffc312,
-                    DODGE.GATE_X, wallH + 1.12, 0));
-  for(var s2 = 0; s2 < nFloors; s2++){
-    var fy2 = dodgeFloorY(s2);
-    /* lintel above each opening */
-    gate.add(dodgeBox(0.6, 0.5, 3.1, 0x3a2c72,
-                      DODGE.GATE_X, fy2 + DODGE.FLOOR_GAP - 0.25, 0));
-    gate.add(dodgeBox(0.66, 0.18, 3.16,
-                      s2 % 2 ? 0xff4757 : 0xffc312,
-                      DODGE.GATE_X, fy2 + DODGE.FLOOR_GAP - 0.55, 0));
+  /* crowd stands behind the track */
+  var standZ = -(W / 2 + 3.6);
+  for(var tier = 0; tier < 3; tier++){
+    var bench = dodgeBox(19, 0.55, 1.15,
+                         [0x3a5a9e, 0x4668b0, 0x5276c2][tier],
+                         0.2, 0.5 + tier * 0.85, standZ - tier * 1.05);
+    ui.scene.add(bench);
   }
-  /* glowing gate sign + string lights */
-  var signCv = document.createElement("canvas");
-  signCv.width = 512; signCv.height = 128;
-  var sctx = signCv.getContext("2d");
-  sctx.fillStyle = "#2b2154";
-  sctx.beginPath(); sctx.roundRect(6, 6, 500, 116, 34); sctx.fill();
-  sctx.lineWidth = 8; sctx.strokeStyle = "#ffc312"; sctx.stroke();
-  sctx.font = "900 62px 'Noto Sans SC',sans-serif";
-  sctx.textAlign = "center"; sctx.textBaseline = "middle";
-  sctx.fillStyle = "#fff3c4";
-  sctx.fillText("🏃 超级躲闪", 256, 68);
-  var signTex = new THREE.CanvasTexture(signCv);
-  signTex.colorSpace = THREE.SRGBColorSpace;
-  var sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15),
-    new THREE.MeshStandardMaterial({map: signTex, emissive: 0xffffff,
-      emissiveMap: signTex, emissiveIntensity: 0.85, roughness: 0.5}));
-  sign.position.set(DODGE.GATE_X - 1.7, wallH + 1.3, 1.95);
-  sign.rotation.y = -0.16;
-  gate.add(sign);
+  var crowdColors = [0xff4757, 0xffc312, 0x2ed573, 0x54c8ff,
+                     0xff6b9d, 0xffffff, 0x7c5cff, 0xff9f1a];
+  for(var ci2 = 0; ci2 < 150; ci2++){
+    var ct = Math.floor(rng() * 3);
+    var fan = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 8),
+      dodgeMat(crowdColors[Math.floor(rng() * crowdColors.length)],
+               {rough: 0.9}));
+    fan.position.set(-8.8 + rng() * 18, 1.05 + ct * 0.85,
+                     standZ - ct * 1.05 + (rng() - 0.5) * 0.5);
+    ui.scene.add(fan);
+  }
+  /* banner over the stands */
+  var banCv = document.createElement("canvas");
+  banCv.width = 1024; banCv.height = 112;
+  var bctx = banCv.getContext("2d");
+  bctx.fillStyle = "#24304d";
+  bctx.beginPath(); bctx.roundRect(4, 4, 1016, 104, 30); bctx.fill();
+  bctx.lineWidth = 7; bctx.strokeStyle = "#ffc312"; bctx.stroke();
+  bctx.font = "900 58px 'Noto Sans SC',sans-serif";
+  bctx.textAlign = "center"; bctx.textBaseline = "middle";
+  bctx.fillStyle = "#fff3c4";
+  bctx.fillText("🏃 超级躲闪 · 全员同屏一起跑！", 512, 60);
+  var banTex = new THREE.CanvasTexture(banCv);
+  banTex.colorSpace = THREE.SRGBColorSpace;
+  var banner = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.26),
+    new THREE.MeshStandardMaterial({map: banTex, emissive: 0xffffff,
+      emissiveMap: banTex, emissiveIntensity: 0.7, roughness: 0.5}));
+  banner.position.set(1.4, 4.35, standZ - 2.2);
+  ui.scene.add(banner);
+  /* floodlights + trees */
+  [-8.6, 8.8].forEach(function(x){
+    var pole = dodgeBox(0.18, 5.6, 0.18, 0x39406e, x, 2.8, standZ + 0.6);
+    ui.scene.add(pole);
+    var lamp = dodgeBox(1.15, 0.6, 0.16, 0xfff3c4, x, 5.75, standZ + 0.6,
+                        {emissive: 0xffdf8a, emissiveI: 1.1});
+    ui.scene.add(lamp);
+  });
+  for(var tr = 0; tr < 6; tr++){
+    var tx = [-12.5, -10.8, -9.2, 10.6, 12.2, 13.8][tr] + rng() * 0.6;
+    var trunk = dodgeBox(0.22, 0.8, 0.22, 0x8a5a30, tx, 0.4, W / 2 + 2.6);
+    ui.scene.add(trunk);
+    var crown = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 10),
+      dodgeMat(tr % 2 ? 0x2e9e57 : 0x3cb56a, {rough: 1}));
+    crown.position.set(tx, 1.35, W / 2 + 2.6);
+    crown.castShadow = true;
+    ui.scene.add(crown);
+  }
+  /* obstacle gate on the right, spanning every lane */
+  var gate = new THREE.Group();
+  [-(W / 2 + 0.85), W / 2 + 0.85].forEach(function(z){
+    gate.add(dodgeBox(0.7, 4.6, 0.7, 0x2b2154, DODGE.GATE_X, 2.3, z));
+    gate.add(dodgeBox(0.78, 0.5, 0.78, 0xffc312, DODGE.GATE_X, 4.75, z));
+  });
+  gate.add(dodgeBox(0.7, 0.8, W + 2.4, 0x2b2154, DODGE.GATE_X, 4.35, 0));
+  gate.add(dodgeBox(0.78, 0.34, W + 2.46, 0xffc312, DODGE.GATE_X, 4.9, 0));
+  gate.add(dodgeBox(0.6, 0.42, W + 1.8, 0x3a2c72, DODGE.GATE_X, 3.78, 0));
   ui.gateLightMats = [0xff4757, 0xffc312, 0x2ed573, 0x54c8ff].map(function(c){
     return new THREE.MeshStandardMaterial({color: c, emissive: c,
       emissiveIntensity: 1.4, roughness: 0.35});
   });
-  for(var li = 0; li < 13; li++){
+  var bulbs = Math.max(7, Math.round(W * 1.6));
+  for(var li = 0; li < bulbs; li++){
     var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10),
       ui.gateLightMats[li % 4]);
-    bulb.position.set(DODGE.GATE_X - 3.55 + li * 0.31,
-                      wallH + 0.68 - Math.sin(li / 12 * Math.PI) * 0.18, 2.0);
+    bulb.position.set(DODGE.GATE_X - 0.45, 3.5,
+                      -W / 2 + li * W / Math.max(1, bulbs - 1));
     gate.add(bulb);
   }
   beastAddOutline(gate, 0.03, 0.3);
   ui.scene.add(gate);
-  ui.camera.position.set(0.4, midY + 1.2, 17);
-  ui.camera.lookAt(0.4, midY, 0);
+  ui.camera.position.set(-7.6, 6.2, 13.8);
+  ui.camera.lookAt(0.9, 0.7, 0);
   return ui;
 }
 function dodgeSyncScene(ui, state, tNow, dt){
@@ -28047,13 +28518,13 @@ function dodgeSyncScene(ui, state, tNow, dt){
     seen[obs.i] = true;
     var view = ui.obsViews[obs.i];
     if(!view){
-      view = dodgeObstacleMesh(obs, ui.nFloors);
+      view = dodgeObstacleMesh(obs, ui.trackW);
       ui.obsViews[obs.i] = view;
       ui.scene.add(view);
     }
     var dx = (obs.at - state.t) * speed;
     if(obs.kind === "boost" && dx > 0)
-      dx = dx * (1 + 0.85 * Math.exp(-dx / 3.2)); /* looks far, rushes in */
+      dx = dx * (1 + 1.0 * Math.exp(-dx / 3.4)); /* looks far, rushes in */
     view.position.x = DODGE.PX + dx;
     view.visible = view.position.x < DODGE.GATE_X + 0.4;
     var ud = view.userData || {};
@@ -28067,17 +28538,17 @@ function dodgeSyncScene(ui, state, tNow, dt){
       ud.flames.forEach(function(fl){ fl.scale.set(1, fs, 1); });
     }
     if(ud.feintFake && ud.feintFake.length){
-      var flipped = dx < 7.2;
+      var flipped = dx < 6.3;
       ud.feintFake.forEach(function(fk){
         fk.visible = !flipped;
         /* nervous wobble just before the flip */
-        fk.position.y = (!flipped && dx < 9.2)
+        fk.position.y = (!flipped && dx < 8.6)
           ? Math.sin(tNow * 22) * 0.035 : 0;
       });
       ud.feintReal.forEach(function(rl){
         rl.visible = flipped;
         rl.position.y = flipped
-          ? 0.28 * Math.exp(-Math.max(0, 7.2 - dx) * 1.3) : 0;
+          ? 0.28 * Math.exp(-Math.max(0, 6.3 - dx) * 1.3) : 0;
       });
     }
   });
@@ -28098,10 +28569,13 @@ function dodgeSyncScene(ui, state, tNow, dt){
     var pose = {};
     Object.keys(pl).forEach(function(k){ pose[k] = pl[k]; });
     if(pl.out) pose.stunT = Math.max(pose.stunT || 0, 1);
-    var view = partyPosePlayer(ui, pose, tNow, dt, 1.62);
+    var view = partyPosePlayer(ui, pose, tNow, dt, 1.34 + (pl.slot % 3) * 0.36);
     if(pl.out){
       view.group.visible = true;
       view.label.visible = true;
+    } else if((pl.invuln || 0) > 0.15 && !pl.gone){
+      /* blink while getting up, so the grace window reads clearly */
+      view.group.visible = Math.floor(tNow * 10) % 2 === 0;
     }
     /* duck squash */
     var duckAmt = pl.duckAmt || 0;
@@ -28116,25 +28590,28 @@ function dodgeSyncScene(ui, state, tNow, dt){
              : "❤️×" + (pl.hearts || 0) + " · " + (pl.score || 0) + " 分" +
                ((pl.streak || 0) >= 5 ? " 🔥" + pl.streak : ""),
       pl.out ? "#b9bce8" : "#ffc312", pl.id === myId);
-    if(pl.id === myId && ui.floorMats[pl.slot])
-      ui.floorMats[pl.slot].emissiveIntensity =
-        0.22 + Math.sin(tNow * 4) * 0.08;
+    if(pl.id === myId && ui.laneMats[pl.slot])
+      ui.laneMats[pl.slot].opacity =
+        0.42 + Math.sin(tNow * 4) * 0.10;
   });
-  /* fixed side camera, framed for the number of tracks */
+  /* one shared 3/4 stadium camera: every runner, every lane,
+     and the incoming obstacle wall in a single frame */
   var aspect = ui.cssW / Math.max(1, ui.cssH);
-  var dist = aspect < 0.85 ? 18.6 : (aspect < 1.3 ? 15.5 : 13.5);
-  if(ui.nFloors <= 2) dist *= 0.78;
-  else if(ui.nFloors === 3) dist *= 0.9;
-  else if(ui.nFloors === 5) dist *= 1.16;
-  else if(ui.nFloors >= 6) dist *= 1.3;
+  var camPos, lookAt;
+  if(aspect < 0.8){ camPos = [-11.8, 7.0, 12.6]; lookAt = [0.8, 0.8, 0]; }
+  else if(aspect < 1.3){ camPos = [-7.4, 6.6, 14.2]; lookAt = [0.5, 0.7, 0]; }
+  else { camPos = [-6.6, 5.4, 12.4]; lookAt = [0.9, 0.7, 0]; }
+  var nScale = 0.9 + ui.nLanes * 0.045;
   var shakeX = 0, shakeY = 0;
   if(ui.shake > 0.002 && !ui.reducedMotion){
     shakeX = (Math.random() - 0.5) * ui.shake;
     shakeY = (Math.random() - 0.5) * ui.shake;
     ui.shake *= Math.max(0, 1 - dt * 7);
   } else ui.shake = 0;
-  ui.camera.position.set(0.7 + shakeX, ui.midY + 1.15 + shakeY, dist);
-  ui.camera.lookAt(0.7, ui.midY, 0);
+  ui.camera.position.set(camPos[0] * nScale + shakeX,
+                         camPos[1] * nScale + shakeY,
+                         camPos[2] * nScale);
+  ui.camera.lookAt(lookAt[0], lookAt[1], lookAt[2]);
   if(me) ui.myState = me;
   ui.renderer.render(ui.scene, ui.camera);
 }
@@ -28143,24 +28620,24 @@ GAME_IMPL.dodge = function(seed){
   area.innerHTML =
     '<div class="beast-stage" id="dodge-stage">'
     +   '<div class="race-hud" id="dodge-hud">❤️×6 · 0 分</div>'
-    +   '<div class="beast-banner" id="dodge-banner">🏃 障碍来啦：低的跳、高的蹲，后面还有摆锤、假动作和火箭！</div>'
+    +   '<div class="beast-banner" id="dodge-banner">🏃 全员同屏一起跑：低的跳、高的蹲，后面还有摆锤、假动作和火箭！</div>'
+    +   '<div class="beast-status" id="dodge-status">看箭头：绿箭头向上就跳，黄箭头向下就蹲！</div>'
+    +   '<div class="dodge-actions">'
+    +     '<button type="button" class="beast-btn dodge-duck" data-act="duck">⬇️ 蹲下<small>按住 · 手机前倾</small></button>'
+    +     '<button type="button" class="beast-btn dodge-jump" data-act="jump">⬆️ 跳！<small>摇一摇 · 上滑</small></button>'
+    +   '</div>'
     + '</div>'
-    + '<div class="dodge-actions">'
-    +   '<button type="button" class="beast-btn dodge-duck" data-act="duck">⬇️ 蹲下<small>按住 · 手机前倾</small></button>'
-    +   '<button type="button" class="beast-btn dodge-jump" data-act="jump">⬆️ 跳！<small>摇一摇 · 上滑</small></button>'
-    + '</div>'
-    + '<div class="beast-status" id="dodge-status">看箭头：绿箭头向上就跳，黄箭头向下就蹲！</div>'
-    + '<p class="hint" style="text-align:center">🏃 <b>2 分钟</b>障碍不停冲来，越后面越快越密。每人 <b>6 颗心</b>，撞上扣心摔倒，心碎出局。<br>'
+    + '<p class="hint" style="text-align:center">🏃 <b>2 分钟</b>障碍不停冲来，越后面越快越密。所有人<b>同屏并排</b>在一条跑道上，谁被撞、谁出局一眼看清。每人 <b>6 颗心</b>，撞上扣心摔倒，心碎出局。<br>'
     + '⬆️ <b>低障碍</b>（跨栏/木箱/路障）跳过去：点「跳」、上滑、摇一摇或空格；⬇️ <b>高障碍</b>（横梁/吊牌/圆木）蹲下躲：按住「蹲下」、下滑、手机前倾或 ↓ 键。空中按蹲可以急速落地。<br>'
     + '躲过 +10，<b>特殊障碍</b> +15，贴身<b>完美躲闪</b>再 +5，连躲每 10 个 +20；活到最后按剩余心数加分。<br>'
-    + '🌀 <b>摆锤</b>（20 秒起）左右摆动、判定更严，跳/蹲要更到位；🎭 <b>假动作</b>（40 秒起，紫色标记）临近会翻成反的，别被第一眼骗；🚀 <b>火箭</b>（58 秒起）看着远、冲得快，提前动手；⛓️ <b>双段</b>（78 秒起，粉色门框）跳完立刻蹲、蹲完立刻跳，98 秒后还有三连！速度越后面涨得越陡，最后一阶段全速冲刺！</p>';
+    + '🌀 <b>摆锤</b>（15 秒起）左右摆动、判定更严，跳/蹲要更到位；🎭 <b>假动作</b>（32 秒起，紫色标记）临近会翻成反的，别被第一眼骗；🚀 <b>火箭</b>（48 秒起）看着远、冲得快，提前动手；⛓️ <b>双段</b>（64 秒起，粉色门框）跳完立刻蹲、蹲完立刻跳，84 秒后还有三连！速度越后面涨得越陡，最后一阶段全速冲刺！</p>';
   var stage = $("dodge-stage");
   if(typeof THREE === "undefined"){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
-  var nFloors = Math.max(2, Math.min(6, room.players.length));
-  var ui = dodgeCreateScene(stage, seed, nFloors);
+  var nLanes = Math.max(2, Math.min(6, room.players.length));
+  var ui = dodgeCreateScene(stage, seed, nLanes);
   ui.stage = stage;
   ui.bannerEl = $("dodge-banner");
   ui.bannerUntil = Date.now() + 3600;
@@ -28199,6 +28676,7 @@ GAME_IMPL.dodge = function(seed){
   /* swipe up = jump, swipe down = duck pulse */
   var swipe = {y: null, done: false};
   stage.addEventListener("pointerdown", function(e){
+    if(e.target.closest && e.target.closest(".dodge-actions")) return;
     swipe.y = e.clientY; swipe.done = false;
   });
   stage.addEventListener("pointermove", function(e){
@@ -29086,10 +29564,13 @@ function bluffApplyEvent(ev){
         typeof STUCK_CARDS !== "undefined")
        return (la.correct ? "🎉 猜对了 " : "💥 猜了 ") +
          STUCK_CARDS[la.idx].icon + " " + STUCK_CARDS[la.idx].name;
+     if(state.phase === "freeWait" && state.freeQ &&
+        state.freeQ.pid === p.id)
+       return "「" + esc(state.freeQ.text) + "」等回答…";
      if(state.lastQA && state.lastQA.pid === p.id &&
-        typeof stuckQuestion === "function"){
-       var q = stuckQuestion(state.lastQA.qid);
-       if(q) return "「" + q.text + "」→ " +
+        typeof stuckQaText === "function"){
+       var qtext = stuckQaText(state.lastQA);
+       if(qtext) return "「" + esc(qtext) + "」→ " +
          (state.lastQA.answer ? "✅ 是" : "❌ 不是");
      }
      if(p.doneState === "correct") return "🎉 本轮猜对了";
@@ -29467,13 +29948,20 @@ function bluffApplyEvent(ev){
          la.correct ? "就是这张" : "猜的是这张",
          la.correct ? "truth" : "fake");
        sub = "▶ " + turnName + " 继续";
+     } else if(state.phase === "freeWait" && state.freeQ){
+       if(!state.over)
+         title = "🗣️ " + esc(tsName(state, state.freeQ.pid)) +
+           " 提问";
+       cards = tsBigCard("❓", "等回答", esc(state.freeQ.text), "");
+       sub = "大家回答是还是不是";
      } else if(state.lastQA){
-       var q = stuckQuestion(state.lastQA.qid);
+       var qtext2 = typeof stuckQaText === "function"
+         ? stuckQaText(state.lastQA) : "";
        if(!state.over)
          title = "🤔 " + esc(tsName(state, state.lastQA.pid)) +
            " 提问";
        cards = tsBigCard(state.lastQA.answer ? "✅" : "❌",
-         state.lastQA.answer ? "是！" : "不是", q ? q.text : "",
+         state.lastQA.answer ? "是！" : "不是", esc(qtext2),
          state.lastQA.answer ? "truth" : "fake");
        sub = "▶ " + turnName + " 扣卡或猜测";
      } else {
@@ -30246,7 +30734,7 @@ function bluffSyncScene(ui, state, tNow, dt){
 GAME_IMPL.bluff = function(seed){
   var area = $("game-area");
   area.innerHTML =
-     '<div class="tt-shell tt-on" id="bluff-shell" data-tt-skin="tavern">'
+     '<div class="tt-shell tt-on tbl-full" id="bluff-shell" data-tt-skin="tavern">'
      + '<div class="beast-stage" id="bluff-stage">'
      +   '<div class="tt-vignette"></div>'
      +   '<div class="ts-layer" id="bluff-seats"></div>'
@@ -31310,7 +31798,7 @@ function gemSyncScene(ui, state, tNow, dt){
 GAME_IMPL.gem = function(seed){
   var area = $("game-area");
   area.innerHTML =
-     '<div class="tt-shell tt-on" id="gem-shell" data-tt-skin="gem">'
+     '<div class="tt-shell tt-on tbl-full" id="gem-shell" data-tt-skin="gem">'
      + '<div class="beast-stage" id="gem-stage">'
      +   '<div class="tt-vignette"></div>'
      +   '<div class="ts-layer" id="gem-seats"></div>'
@@ -32474,7 +32962,7 @@ function questSyncScene(ui, state, tNow, dt){
 GAME_IMPL.quest = function(seed){
   var area = $("game-area");
   area.innerHTML =
-     '<div class="tt-shell tt-on" id="quest-shell" data-tt-skin="mist">'
+     '<div class="tt-shell tt-on tbl-full" id="quest-shell" data-tt-skin="mist">'
      + '<div class="beast-stage" id="quest-stage">'
      +   '<div class="tt-vignette"></div>'
      +   '<div class="ts-layer" id="quest-seats"></div>'
@@ -32849,13 +33337,13 @@ var TABLE_TIME = {athlete: 408, vegas: 360, stuck: 360, kingdoms: 300};
 var TABLE_DEFS = {
   athlete: {title: "🏅 怪兽运动会", role: "选秀挑选手 · 掷骰竞速拿奖牌",
     scoreLabel: "我的奖牌分", scoreUnit: "分",
-    hint: "🏅 <b>选秀</b>：蛇形轮流挑 3 名怪兽选手，每名都有自动触发的超能力。<b>每场比赛</b>先秘密派 1 名选手上场（用过的不能再上），全员派完一起亮相，然后轮流<b>掷骰子</b>沿 15 格赛道前进：⭐星格 +1 分、🍌香蕉皮滑倒停一回合、➡️箭头飞跃或倒退。前两名拿<b>金牌/银牌分</b>（第 3 场分值最高），3 场总分最高夺冠。落后时派追赶型选手翻盘！"},
+    hint: "🏅 全桌一屏玩：<b>选秀</b>时直接点桌上的选手牌挑 3 名怪兽选手（蛇形轮流，每名都有超能力，队伍挂在座位上）。<b>每场比赛</b>点自己桌边的选手牌秘密派 1 名上场，全员派完一起亮相，赛道就在桌上，轮流点桌边<b>掷骰子</b>前进：⭐星格 +1 分、🍌香蕉皮滑倒、➡️箭头飞跃或倒退。前两名拿金牌/银牌分，3 场总分最高夺冠！"},
   vegas: {title: "🎲 霓虹骰场", role: "掷骰押场馆 · 平局互相抵消",
     scoreLabel: "我的奖金", scoreUnit: "万",
     hint: "🎲 6 个场馆编号 <b>1-6</b>，每馆压着两份奖金。轮到你时系统掷出你全部剩余骰子，你选一个点数，把<b>该点数的骰子全部</b>押到对应场馆，其余骰子留到下轮再掷。所有人押完后结算：每馆骰子<b>最多</b>的人拿头奖、第二名拿二奖；但<b>骰子数相同的人互相抵消</b>、一起出局——故意和领先者押成平局，就能把奖金让给第三名！共 3 轮，奖金总额最高获胜。"},
   stuck: {title: "🤔 额头猜猜猜", role: "看不见自己的卡 · 问是非题猜出来",
     scoreLabel: "我的得分", scoreUnit: "分",
-    hint: "🤔 每人额头贴一张神秘卡：<b>自己看不见，别人全看得见</b>（先看看其他人额头上是什么）。轮到你选一个<b>是非题</b>提问，系统如实回答；然后在 24 张候选卡板上点选把排除的卡<b>扣下</b>，有把握就点「我要猜」选一张猜——猜对得分（问得越少、猜得越早分越高），<b>猜错本轮出局</b>。每人最多问 4 个问题，共 3 轮。"},
+    hint: "🤔 全桌一屏玩：对面座位额头上的卡<b>全看得见，自己的看不见</b>。轮到你选一张<b>问题牌</b>，或在桌边<b>自己发言打字提问</b>（是水果吗？甜的吗？）——真人同桌由大家点「是/不是」回答，单人时 AI 如实回答。点桌上 24 张候选牌把排除的<b>扣下</b>（点对面座位也能扣他那张），有把握点自己的 <b>❓</b> 再点一张牌猜——猜对得分，<b>猜错本轮出局</b>。每人最多问 4 个问题，共 3 轮。"},
   kingdoms: {title: "⚔️ 三国萌将杀", role: "隐藏身份 · 出斩出闪保主公",
     scoreLabel: "我的体力", scoreUnit: "❤️",
     hint: "⚔️ <b>主公</b>亮明身份，<b>忠臣/反贼/内奸</b>藏在暗处。回合自动摸 2 张牌：点选手牌再点目标出牌——<b>斩</b>攻击距离内的人（每回合 1 次，对方可用<b>闪</b>躲开）、<b>桃</b>回血、<b>拆桥</b>弃掉对手一张手牌、<b>锦囊</b>摸 2 张、<b>烈酒</b>让下一斩伤害 +1、<b>长枪/木甲</b>装备。回合结束手牌超过体力会自动弃掉。主公+忠臣消灭反贼和内奸获胜；反贼击杀主公获胜；内奸要先清掉其他人、最后单挑主公。"}
@@ -33392,30 +33880,32 @@ function vegasValue(pl){ return 100000 + pl.money * 100; }
 <script>
 "use strict";
 /* ---------------- 额头猜猜猜 (stuck) ---------------- */
+/* 属性供问题牌和自由发言提问共同使用：玩家自己打字问
+   「是水果吗 / 甜的吗 / 黄色的吗」时，AI 按这些属性如实回答 */
 var STUCK_CARDS = [
-  {icon:"🐼",name:"熊猫",cat:"animal",big:1,round:1},
-  {icon:"🐰",name:"兔子",cat:"animal"},
+  {icon:"🐼",name:"熊猫",cat:"animal",big:1,round:1,black:1,white:1},
+  {icon:"🐰",name:"兔子",cat:"animal",white:1},
   {icon:"🦊",name:"狐狸",cat:"animal",red:1},
-  {icon:"🐧",name:"企鹅",cat:"animal",water:1},
+  {icon:"🐧",name:"企鹅",cat:"animal",water:1,black:1,white:1,snow:1},
   {icon:"🐱",name:"小猫",cat:"animal"},
-  {icon:"🐶",name:"柴犬",cat:"animal"},
-  {icon:"🍎",name:"苹果",cat:"food",edible:1,red:1,round:1},
-  {icon:"🍌",name:"香蕉",cat:"food",edible:1},
-  {icon:"🍰",name:"蛋糕",cat:"food",edible:1,round:1},
-  {icon:"🍦",name:"冰淇淋",cat:"food",edible:1},
-  {icon:"🍕",name:"披萨",cat:"food",edible:1,round:1,big:1},
+  {icon:"🐶",name:"柴犬",cat:"animal",yellow:1},
+  {icon:"🍎",name:"苹果",cat:"food",edible:1,red:1,round:1,fruit:1,sweet:1},
+  {icon:"🍌",name:"香蕉",cat:"food",edible:1,fruit:1,sweet:1,yellow:1},
+  {icon:"🍰",name:"蛋糕",cat:"food",edible:1,round:1,sweet:1},
+  {icon:"🍦",name:"冰淇淋",cat:"food",edible:1,sweet:1,cold:1},
+  {icon:"🍕",name:"披萨",cat:"food",edible:1,round:1,big:1,hot:1},
   {icon:"🍣",name:"寿司",cat:"food",edible:1,round:1,water:1},
-  {icon:"🚀",name:"火箭",cat:"item",fly:1,big:1,red:1},
-  {icon:"☂️",name:"雨伞",cat:"item",fly:1},
-  {icon:"🎸",name:"吉他",cat:"item",big:1},
-  {icon:"⚽",name:"足球",cat:"item",round:1},
-  {icon:"👑",name:"皇冠",cat:"item"},
-  {icon:"🔑",name:"钥匙",cat:"item"},
-  {icon:"☀️",name:"太阳",cat:"nature",fly:1,round:1,big:1,red:1},
-  {icon:"🌙",name:"月亮",cat:"nature",fly:1,round:1,big:1},
-  {icon:"🌈",name:"彩虹",cat:"nature",fly:1,big:1,red:1},
-  {icon:"❄️",name:"雪花",cat:"nature",fly:1,round:1,water:1},
-  {icon:"🌋",name:"火山",cat:"nature",big:1,red:1},
+  {icon:"🚀",name:"火箭",cat:"item",fly:1,big:1,red:1,vehicle:1},
+  {icon:"☂️",name:"雨伞",cat:"item",fly:1,wear:1},
+  {icon:"🎸",name:"吉他",cat:"item",big:1,play:1,music:1},
+  {icon:"⚽",name:"足球",cat:"item",round:1,play:1,sport:1,black:1,white:1},
+  {icon:"👑",name:"皇冠",cat:"item",wear:1,yellow:1},
+  {icon:"🔑",name:"钥匙",cat:"item",yellow:1},
+  {icon:"☀️",name:"太阳",cat:"nature",fly:1,round:1,big:1,red:1,hot:1,yellow:1,day:1},
+  {icon:"🌙",name:"月亮",cat:"nature",fly:1,round:1,big:1,yellow:1,night:1},
+  {icon:"🌈",name:"彩虹",cat:"nature",fly:1,big:1,red:1,colorful:1},
+  {icon:"❄️",name:"雪花",cat:"nature",fly:1,round:1,water:1,cold:1,white:1,snow:1},
+  {icon:"🌋",name:"火山",cat:"nature",big:1,red:1,hot:1},
   {icon:"🐚",name:"贝壳",cat:"nature",water:1,round:1}
 ];
 var STUCK_QUESTIONS = [
@@ -33435,9 +33925,128 @@ function stuckQuestion(qid){
     if(STUCK_QUESTIONS[i].id === qid) return STUCK_QUESTIONS[i];
   return null;
 }
+/* 自由发言提问的语义理解（单人对 AI 时由 AI 如实回答；
+   有真人同桌时由真人点「是 / 不是」回答，不走这里）。
+   先认卡名/别名（「是熊猫吗」），再认属性词，支持否定问法。 */
+var STUCK_FREE_PATTERNS = [
+  {keys:["水果"], label:"水果", test:function(c){ return !!c.fruit; }},
+  {keys:["甜点","甜的","甜吗","甜不甜"], label:"甜的",
+   test:function(c){ return !!c.sweet; }},
+  {keys:["冰的","冰凉","冷的","凉的","冻"], label:"冰凉的",
+   test:function(c){ return !!c.cold; }},
+  {keys:["热的","烫","发热"], label:"热的",
+   test:function(c){ return !!c.hot; }},
+  {keys:["雪","冬天","冬日"], label:"和雪有关",
+   test:function(c){ return !!c.snow; }},
+  {keys:["夜晚","晚上","夜里","夜空"], label:"夜晚出现的",
+   test:function(c){ return !!c.night; }},
+  {keys:["白天","清晨","早上"], label:"白天出现的",
+   test:function(c){ return !!c.day; }},
+  {keys:["乐器","音乐","弹的","弹奏"], label:"乐器",
+   test:function(c){ return !!c.music; }},
+  {keys:["运动","踢的","球类"], label:"运动用品",
+   test:function(c){ return !!c.sport; }},
+  {keys:["玩具","玩的","好玩"], label:"能玩的",
+   test:function(c){ return !!c.play; }},
+  {keys:["穿的","戴的","穿戴","撑的","打的"], label:"穿戴/撑的",
+   test:function(c){ return !!c.wear; }},
+  {keys:["交通","车","船","飞机","飞行器"], label:"交通工具",
+   test:function(c){ return !!c.vehicle; }},
+  {keys:["五颜六色","彩色","七彩","很多颜色"], label:"彩色的",
+   test:function(c){ return !!c.colorful; }},
+  {keys:["红色","红的","带红"], label:"带红色",
+   test:function(c){ return !!c.red; }},
+  {keys:["黄色","黄的","金色","金黄"], label:"带黄色",
+   test:function(c){ return !!c.yellow; }},
+  {keys:["白色","白的"], label:"带白色",
+   test:function(c){ return !!c.white; }},
+  {keys:["黑色","黑的"], label:"带黑色",
+   test:function(c){ return !!c.black; }},
+  {keys:["动物","活的","活物","宠物","兽"], label:"动物",
+   test:function(c){ return c.cat === "animal"; }},
+  {keys:["能吃","吃的","吃吗","食物","好吃","填肚子"], label:"能吃的",
+   test:function(c){ return !!c.edible; }},
+  {keys:["能喝","喝的","饮料"], label:"能喝的",
+   test:function(){ return false; }},
+  {keys:["植物","花","树","草"], label:"植物",
+   test:function(){ return false; }},
+  {keys:["人类","是人","真人"], label:"人",
+   test:function(){ return false; }},
+  {keys:["天上","天空","会飞","飞的","飞吗","空中"], label:"在天上/会飞",
+   test:function(c){ return !!c.fly; }},
+  {keys:["水里","水中","海洋","大海","海里","河","湖","游泳","和水"],
+   label:"和水有关", test:function(c){ return !!c.water; }},
+  {keys:["用品","物品","东西","工具","人造"], label:"用品",
+   test:function(c){ return c.cat === "item"; }},
+  {keys:["自然","景物","风景","大自然"], label:"自然景物",
+   test:function(c){ return c.cat === "nature"; }},
+  {keys:["圆的","圆形","圆吗","球形"], label:"圆的",
+   test:function(c){ return !!c.round; }},
+  {keys:["很大","个头大","巨大","庞大","大吗","大不大"], label:"个头大",
+   test:function(c){ return !!c.big; }},
+  {keys:["很小","个头小","小巧","小吗","小不小"], label:"个头小",
+   test:function(c){ return !c.big; }}
+];
+var STUCK_ALIASES = [
+  ["冰淇淋","冰淇淋"],["雪糕","冰淇淋"],["熊猫","熊猫"],
+  ["兔子","兔子"],["狐狸","狐狸"],["企鹅","企鹅"],["小猫","小猫"],
+  ["柴犬","柴犬"],["苹果","苹果"],["香蕉","香蕉"],["蛋糕","蛋糕"],
+  ["披萨","披萨"],["比萨","披萨"],["寿司","寿司"],["火箭","火箭"],
+  ["雨伞","雨伞"],["吉他","吉他"],["足球","足球"],["皇冠","皇冠"],
+  ["王冠","皇冠"],["钥匙","钥匙"],["太阳","太阳"],["月亮","月亮"],
+  ["彩虹","彩虹"],["雪花","雪花"],["火山","火山"],["贝壳","贝壳"],
+  ["猫咪","小猫"],["狗狗","柴犬"],["小狗","柴犬"],
+  ["猫","小猫"],["狗","柴犬"],["兔","兔子"],["伞","雨伞"],["熊","熊猫"]
+];
+function stuckParseFree(raw){
+  var text = String(raw || "").replace(/\s+/g, "");
+  if(!text) return null;
+  var cleaned = text.replace(/是不是|会不会|能不能|有没有|是否/g, "");
+  var neg = /不是|不属于|并非|不会|不能|没有/.test(cleaned);
+  var found = null;
+  for(var i = 0; i < STUCK_ALIASES.length && !found; i++){
+    if(cleaned.indexOf(STUCK_ALIASES[i][0]) >= 0){
+      var name = STUCK_ALIASES[i][1];
+      found = {label: name, test: (function(n){
+        return function(c){ return c.name === n; };
+      })(name)};
+    }
+  }
+  if(!found){
+    for(var j = 0; j < STUCK_FREE_PATTERNS.length && !found; j++){
+      var pat = STUCK_FREE_PATTERNS[j];
+      for(var k = 0; k < pat.keys.length; k++){
+        if(cleaned.indexOf(pat.keys[k]) >= 0){ found = pat; break; }
+      }
+    }
+  }
+  if(!found) return null;
+  if(!neg) return found;
+  var base = found;
+  return {label: "不是" + base.label,
+          test: function(c){ return !base.test(c); }};
+}
+function stuckQaText(qa){
+  if(!qa) return "";
+  if(qa.text) return qa.text;
+  var q = stuckQuestion(qa.qid);
+  return q ? q.text : "";
+}
+function stuckPushQa(sim, entry){
+  if(!sim.qaLog) sim.qaLog = [];
+  sim.qaLog.push(entry);
+  if(sim.qaLog.length > 12) sim.qaLog.shift();
+}
+function stuckHumanAnswerers(sim, asker){
+  return sim.players.filter(function(pl){
+    return pl !== asker && !pl.bot && !pl.gone;
+  });
+}
 function stuckInit(seed){
   var sim = tableBaseSim("stuck", seed);
   sim.lastQA = null;
+  sim.freeQ = null;
+  sim.qaLog = [];
   sim.correctOrder = 0;
   tableSyncPositions(sim);
   stuckStartRound(sim, 1);
@@ -33449,6 +34058,8 @@ function stuckStartRound(sim, round){
   sim.round = round;
   sim.correctOrder = 0;
   sim.lastQA = null;
+  sim.freeQ = null;
+  sim.qaLog = [];
   sim.lastAction = null;
   var order = tableShuffle(sim.rng,
     STUCK_CARDS.map(function(_, i){ return i; }));
@@ -33490,8 +34101,10 @@ function stuckAsk(sim, pl, qid){
   pl.asked++;
   pl.askedQ.push(q.id);
   var answer = q.test(STUCK_CARDS[pl.secretIdx]);
-  sim.lastQA = {pid: pl.id, qid: q.id, answer: answer};
-  tableAct(sim, pl, {kind: "ask", qid: q.id, answer: answer});
+  sim.lastQA = {pid: pl.id, qid: q.id, text: q.text, answer: answer};
+  stuckPushQa(sim, {pid: pl.id, text: q.text, answer: answer});
+  tableAct(sim, pl, {kind: "ask", qid: q.id, text: q.text,
+                     answer: answer});
   sim.phase = "answer";
   sim.phaseT = 26;
   sim.botT = tableBotDelay(sim) + 0.5;
@@ -33506,10 +34119,85 @@ function stuckAsk(sim, pl, qid){
             (answer ? "✅ 是！" : "❌ 不是"), pl.color, pl);
   return true;
 }
+/* 自己发言提问：不局限于问题牌。真人同桌时由其他真人
+   点「是 / 不是」回答（先答者定，气泡显示是谁答的）；
+   只有 AI 同桌时 AI 按语义理解如实回答，听不懂不扣次数。 */
+function stuckFreeAsk(sim, pl, raw){
+  if(sim.phase !== "ask" || sim.over) return false;
+  if(tableTurn(sim) !== pl || pl.doneState) return false;
+  if(pl.asked >= 4) return false;
+  var text = String(raw || "")
+    .replace(/[\u0000-\u001f\u007f<>]/g, "")
+    .trim().slice(0, 40);
+  if(!text) return false;
+  sim.freeQ = {pid: pl.id, text: text};
+  sim.phase = "freeWait";
+  sim.phaseT = 30;
+  sim.botT = tableBotDelay(sim) + 0.6;
+  tableAct(sim, pl, {kind: "freeAsk", text: text});
+  var humans = stuckHumanAnswerers(sim, pl).length;
+  tableEmit(sim, "🗣️ " + pl.name + " 问：「" + text + "」" +
+            (humans ? "大家回答是还是不是！" : "AI 正在看你的额头…"),
+            pl.color, pl);
+  return true;
+}
+function stuckResolveFree(sim, asker, answer, byPl){
+  var text = sim.freeQ ? sim.freeQ.text : "";
+  asker.asked++;
+  asker.askedQ.push("free" + asker.asked);
+  sim.lastQA = {pid: asker.id, qid: "", text: text, answer: answer,
+                byId: byPl ? byPl.id : ""};
+  stuckPushQa(sim, {pid: asker.id, text: text, answer: answer,
+                    byId: byPl ? byPl.id : ""});
+  tableAct(sim, asker, {kind: "ask", qid: "", text: text,
+                        answer: answer});
+  sim.freeQ = null;
+  sim.phase = "answer";
+  sim.phaseT = 26;
+  sim.botT = tableBotDelay(sim) + 0.5;
+  tableEmit(sim, "🗣️ " + asker.name + " 问：「" + text + "」→ " +
+            (byPl ? byPl.name + " 回答 " : "") +
+            (answer ? "✅ 是！" : "❌ 不是"), asker.color, asker);
+}
+function stuckAnswerFree(sim, pl, choice){
+  if(sim.phase !== "freeWait" || sim.over || !sim.freeQ) return false;
+  if(pl.id === sim.freeQ.pid || pl.bot || pl.gone) return false;
+  var asker = partyPlayerById(sim, sim.freeQ.pid);
+  if(!asker) return false;
+  stuckResolveFree(sim, asker, choice === "yes", pl);
+  return true;
+}
+function stuckCancelFree(sim, pl, reason){
+  if(sim.phase !== "freeWait" || !sim.freeQ) return false;
+  if(pl && pl.id !== sim.freeQ.pid) return false;
+  var asker = partyPlayerById(sim, sim.freeQ.pid);
+  sim.freeQ = null;
+  sim.phase = "ask";
+  sim.phaseT = 24;
+  sim.botT = tableBotDelay(sim) + 0.4;
+  tableEmit(sim, reason || "↩️ 取消了这个问题，重新选问题牌或自己问",
+            asker ? asker.color : "#ff5d8f", asker);
+  return true;
+}
+function stuckFreeAutoAnswer(sim){
+  if(sim.phase !== "freeWait" || !sim.freeQ) return;
+  var asker = partyPlayerById(sim, sim.freeQ.pid);
+  if(!asker){ sim.freeQ = null; sim.phase = "ask"; return; }
+  var parsed = stuckParseFree(sim.freeQ.text);
+  if(!parsed){
+    stuckCancelFree(sim, asker,
+      "🤖 没听懂这个问题，换个问法试试（例：是水果吗？甜的吗？" +
+      "黄色的吗？）这次不扣次数");
+    return;
+  }
+  stuckResolveFree(sim, asker,
+    parsed.test(STUCK_CARDS[asker.secretIdx]), null);
+}
 function stuckToggle(sim, pl, idx){
   if(sim.over || pl.doneState) return false;
-  if(tableTurn(sim) !== pl) return false;
-  if(sim.phase !== "ask" && sim.phase !== "answer") return false;
+  /* 自己的候选板随时能扣：不等轮到自己，听别人问答时也能整理 */
+  if(sim.phase !== "ask" && sim.phase !== "answer" &&
+     sim.phase !== "freeWait") return false;
   idx = num(idx);
   if(idx < 0 || idx >= STUCK_CARDS.length) return false;
   var at = pl.eliminated.indexOf(idx);
@@ -34192,6 +34880,8 @@ function tableSnapshotFor(sim, pid){
     }) : [],
     payoutLog: sim.payoutLog ? sim.payoutLog.slice() : [],
     lastQA: sim.lastQA,
+    freeQ: sim.freeQ || null,
+    qaLog: sim.qaLog ? sim.qaLog.slice() : [],
     pending: sim.pending,
     deckCount: sim.deck ? sim.deck.length : 0,
     myPick: sim.picks && me ? (sim.picks[me.id] || null) : null,
@@ -34244,6 +34934,7 @@ function tableHostAct(id, act, payload){
     uid: num(payload.uid), face: num(payload.face),
     idx: num(payload.idx), cardIdx: num(payload.cardIdx),
     qid: String(payload.qid || "").slice(0, 24),
+    text: String(payload.text || "").slice(0, 60),
     targetId: String(payload.targetId || "").slice(0, 64),
     choice: String(payload.choice || "").slice(0, 16)
   });
@@ -34261,6 +34952,9 @@ function tableDoAct(sim, pl, a){
     if(a.act === "place") vegasPlace(sim, pl, a.face);
   } else if(sim.kind === "stuck"){
     if(a.act === "ask") stuckAsk(sim, pl, a.qid);
+    else if(a.act === "freeAsk") stuckFreeAsk(sim, pl, a.text);
+    else if(a.act === "answerFree") stuckAnswerFree(sim, pl, a.choice);
+    else if(a.act === "cancelFree") stuckCancelFree(sim, pl);
     else if(a.act === "toggle") stuckToggle(sim, pl, a.idx);
     else if(a.act === "guess") stuckGuess(sim, pl, a.idx);
     else if(a.act === "pass") stuckPass(sim, pl);
@@ -34363,7 +35057,18 @@ function tableStep(sim, dt){
       }
     }
   } else if(sim.kind === "stuck"){
-    if(sim.phase === "ask" || sim.phase === "answer"){
+    if(sim.phase === "freeWait"){
+      if(turnIsBot){
+        /* 提问者掉线被 AI 接管：取消自由提问，AI 按问题牌走 */
+        stuckCancelFree(sim, turn,
+          "🤖 提问者掉线，AI 接管座位继续猜");
+      } else if(!stuckHumanAnswerers(sim, turn).length){
+        if(sim.botT <= 0) stuckFreeAutoAnswer(sim);
+      } else if(sim.phaseT <= 0){
+        stuckCancelFree(sim, turn,
+          "⏰ 没人回答这个问题，不扣次数，换个问法或选问题牌");
+      }
+    } else if(sim.phase === "ask" || sim.phase === "answer"){
       if(turnIsBot && sim.botT <= 0) stuckBot(sim, turn);
       else if(!turnIsBot && sim.phaseT <= 0) stuckPass(sim, turn);
     } else if(sim.phase === "reveal" && sim.phaseT <= 0){
@@ -34849,20 +35554,37 @@ function tablePlayerChip(state, pl, selectable, selTargetId){
       inner + "</button>";
   return '<span class="' + cls + '">' + inner + "</span>";
 }
+/* 怪兽运动会全桌视角：座位贴顶（队伍小牌挂座位上），选秀池/
+   赛道铺满桌心直接点，掷骰与提示在桌边，不再有下方文字面板。 */
 function tableAthleteBoard(state, me, ui){
   var mine = state.turnId === myId && !state.over;
-  var html = "";
+  var turnPl = (state.players || []).filter(function(p){
+    return p.id === state.turnId;
+  })[0];
+  var html = '<div class="tbl-table">';
+  html += tableSeatsHTML(state, ui, function(pl){
+    var team = (pl.teamCards || []).map(function(c){
+      var a = ATHLETES[c.type];
+      return '<span class="ss-mini' + (c.used ? " used" : "") +
+        '" title="' + esc(a.name) + '">' + a.icon + "</span>";
+    }).join("");
+    for(var i = (pl.teamCards || []).length; i < 3; i++)
+      team += '<span class="ss-mini used">❓</span>';
+    return {done: false, html: tableSeatHead(pl) +
+      '<div class="ss-stats">🏅' + (pl.points || 0) + "分" +
+      (pl.gold ? " 🥇×" + pl.gold : "") +
+      (pl.silver ? " 🥈×" + pl.silver : "") +
+      ((state.phase === "race" || state.phase === "raceEnd")
+        ? " · 🏁" + (pl.pos || 0) + "/15" : "") + "</div>" +
+      '<div class="ss-visual">' + team + "</div>"};
+  }, null);
+  html += '<div class="tbl-mid"><div class="tbl-side">';
+  html += tableBubbleHTML(state, "🏅 怪兽运动会");
+  html += "</div>";
+  html += '<div class="tbl-felt">';
   if(state.phase === "draft"){
-    var turnPl = (state.players || []).filter(function(p){
-      return p.id === state.turnId;
-    })[0];
-    html += '<div class="table-note">' + (mine
-      ? "🏅 轮到你选秀！点一名怪兽选手加入你的队伍"
-      : "🏅 " + esc(turnPl ? turnPl.name : "") + " 正在选秀…") +
-      "（已选 " + (me && me.teamCards ? me.teamCards.length : 0) +
-      "/3）</div>";
-    html += '<div class="table-grid">' + (state.pool || []).map(
-      function(card){
+    html += '<div class="tbl-grid tbl-grid-draft">' +
+      (state.pool || []).map(function(card){
         var a = ATHLETES[card.type];
         return '<button type="button" class="table-card"' +
           ' data-tact="draft" data-uid="' + card.uid + '"' +
@@ -34871,23 +35593,20 @@ function tableAthleteBoard(state, me, ui){
           '</div><div class="tc-desc">' + a.desc + "</div></button>";
       }).join("") + "</div>";
   } else if(state.phase === "pick"){
-    html += '<div class="table-note">🏁 第 ' + state.round +
-      " 场比赛：秘密派 1 名选手上场（已派 " +
-      (state.picksDone || 0) + "/" + (state.players || []).length +
-      " 人）</div>";
     var myTeam = me && me.teamCards ? me.teamCards : [];
-    html += '<div class="table-grid">' + myTeam.map(function(card){
-      var a = ATHLETES[card.type];
-      var picked = state.myPick === card.uid;
-      return '<button type="button" class="table-card' +
-        (picked ? " sel" : "") + '" data-tact="pickAthlete"' +
-        ' data-uid="' + card.uid + '"' +
-        (card.used || state.myPick ? " disabled" : "") +
-        '><div class="tc-icon">' + a.icon +
-        '</div><div class="tc-name">' + a.name + "</div>" +
-        '<div class="tc-desc">' + (card.used ? "已出场过" :
-          picked ? "✅ 已派上场" : a.desc) + "</div></button>";
-    }).join("") + "</div>";
+    html += '<div class="tbl-grid tbl-grid-pick">' + myTeam.map(
+      function(card){
+        var a = ATHLETES[card.type];
+        var picked = state.myPick === card.uid;
+        return '<button type="button" class="table-card' +
+          (picked ? " sel" : "") + '" data-tact="pickAthlete"' +
+          ' data-uid="' + card.uid + '"' +
+          (card.used || state.myPick ? " disabled" : "") +
+          '><div class="tc-icon">' + a.icon +
+          '</div><div class="tc-name">' + a.name + "</div>" +
+          '<div class="tc-desc">' + (card.used ? "已出场过" :
+            picked ? "✅ 已派上场" : a.desc) + "</div></button>";
+      }).join("") + "</div>";
   } else {
     html += '<div class="race-lanes">' + (state.players || []).map(
       function(pl){
@@ -34901,30 +35620,72 @@ function tableAthleteBoard(state, me, ui){
         }).join("");
         var runner = pl.runnerType >= 0
           ? ATHLETES[pl.runnerType].icon : "🐾";
-        return '<div class="race-lane"><span class="rl-name">' +
-          esc(pl.name) + " 🏅" + (pl.points || 0) + "</span>" + tiles +
+        return '<div class="race-lane' +
+          (pl.id === myId ? " me" : "") +
+          '"><span class="rl-name">' + esc(pl.name) + " 🏅" +
+          (pl.points || 0) + "</span>" + tiles +
           '<span class="rl-runner" style="left:' +
           (Math.min(ATHLETE_TRACK, pl.pos || 0) / ATHLETE_TRACK * 92 +
            4) + '%">' + runner + "</span>" +
           '<span class="rl-finish">🏁</span></div>';
       }).join("") + "</div>";
-    if(state.phase === "race"){
-      html += '<div class="table-actions">' +
-        '<button type="button" class="beast-btn table-main"' +
-        ' data-tact="roll"' + (mine ? "" : " disabled") +
-        ">🎲 掷骰子<small>" + (mine ? "轮到你了！" : "等其他选手") +
-        "</small></button></div>";
-    }
   }
+  html += "</div></div>";
+  html += '<div class="tbl-hand"><div class="tbl-controls">';
+  var myTeamIcons = me && me.teamCards ? me.teamCards.map(
+    function(c){ return ATHLETES[c.type].icon; }).join("") : "";
+  html += '<div class="tbl-me"><span class="sm-fore">🏅 ' +
+    (me ? me.points || 0 : 0) + ' 分</span><small>我的队伍 ' +
+    (myTeamIcons || "待选") + " " +
+    (me && me.teamCards ? me.teamCards.length : 0) + "/3</small></div>";
+  if(state.phase === "draft"){
+    html += '<div class="tbl-hint">' + (mine
+      ? "👆 轮到你选秀！直接点桌上的选手牌加入队伍"
+      : "👀 " + esc(turnPl ? turnPl.name : "") + " 正在选秀…") +
+      "</div>";
+  } else if(state.phase === "pick"){
+    html += '<div class="tbl-hint">🏁 第 ' + state.round +
+      " 场比赛：点桌上自己的选手牌秘密派上场（已派 " +
+      (state.picksDone || 0) + "/" + (state.players || []).length +
+      " 人）</div>";
+  } else if(state.phase === "race"){
+    html += '<button type="button" class="beast-btn table-main"' +
+      ' data-tact="roll"' + (mine ? "" : " disabled") +
+      ">🎲 掷骰子<small>" + (mine ? "轮到你了！" :
+        "等 " + esc(turnPl ? turnPl.name : "") + " 掷骰") +
+      "</small></button>";
+  } else if(state.over){
+    html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
+  } else {
+    html += '<div class="tbl-hint">🏁 本场结束，准备下一场…</div>';
+  }
+  html += "</div></div></div>";
   return html;
 }
+/* 霓虹骰场全桌视角：6 个场馆铺满桌心，骰子与押注键在桌边。 */
 function tableVegasBoard(state, me, ui){
   var mine = state.turnId === myId && !state.over &&
              state.phase === "place";
   var byId = {};
   (state.players || []).forEach(function(p){ byId[p.id] = p; });
-  var html = '<div class="casino-grid">' + (state.casinos || []).map(
-    function(casino){
+  var turnPl = byId[state.turnId];
+  var html = '<div class="tbl-table">';
+  html += tableSeatsHTML(state, ui, function(pl){
+    return {done: false, html: tableSeatHead(pl) +
+      '<div class="ss-stats">💰' + (pl.money || 0) + "万 · 🎲×" +
+      (pl.diceLeft || 0) + "</div>"};
+  }, null);
+  html += '<div class="tbl-mid"><div class="tbl-side">';
+  html += tableBubbleHTML(state, "🎲 霓虹骰场");
+  if(state.phase === "payout" && state.payoutLog &&
+     state.payoutLog.length){
+    html += '<div class="tbl-log">' + state.payoutLog.slice(0, 4).map(
+      function(line){ return "<span>💰 " + esc(line) + "</span>"; }
+    ).join("") + "</div>";
+  }
+  html += "</div>";
+  html += '<div class="tbl-felt"><div class="casino-grid">' +
+    (state.casinos || []).map(function(casino){
       var stacks = Object.keys(casino.counts).map(function(pid){
         var p = byId[pid];
         if(!p || !casino.counts[pid]) return "";
@@ -34938,144 +35699,275 @@ function tableVegasBoard(state, me, ui){
         ' 万</div><div class="cc-stacks">' +
         (stacks || '<span style="opacity:.75;font-weight:800">' +
          "还没人押注</span>") + "</div></div>";
-    }).join("") + "</div>";
-  var turnPl = byId[state.turnId];
+    }).join("") + "</div></div></div>";
+  html += '<div class="tbl-hand">';
   var roll = turnPl && turnPl.roll ? turnPl.roll : [];
-  if(state.phase === "place" && turnPl){
-    html += '<div class="table-note">' + (mine
-      ? "🎲 你掷出了这些骰子，选一个点数全部押出去："
-      : "🎲 " + esc(turnPl.name) + " 掷出了：") + "</div>";
-    html += '<div class="dice-row">' + roll.map(function(d){
+  if(state.phase === "place" && turnPl && roll.length){
+    html += '<div class="tbl-dice">' + roll.map(function(d){
       return '<span class="die-face">' +
         ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][d] + "</span>";
     }).join("") + "</div>";
-    if(mine){
-      var faces = [];
-      roll.forEach(function(d){
-        if(faces.indexOf(d) < 0) faces.push(d);
-      });
-      faces.sort();
-      html += '<div class="table-actions">' + faces.map(function(face){
-        var count = roll.filter(function(d){
-          return d === face;
-        }).length;
-        return '<button type="button" class="beast-btn table-main"' +
-          ' data-tact="place" data-face="' + face + '">押 ' + face +
-          " 号馆<small>" + count + " 颗骰子</small></button>";
-      }).join("") + "</div>";
-    }
   }
-  if(state.phase === "payout" && state.payoutLog &&
-     state.payoutLog.length){
-    html += '<div class="table-note" style="text-align:left">' +
-      state.payoutLog.map(function(line){
-        return "💰 " + esc(line);
-      }).join("<br>") + "</div>";
+  html += '<div class="tbl-controls">';
+  html += '<div class="tbl-me"><span class="sm-fore">💰 ' +
+    (me ? me.money || 0 : 0) + ' 万</span><small>我的骰子 🎲×' +
+    (me ? me.diceLeft || 0 : 0) + "</small></div>";
+  if(mine){
+    var faces = [];
+    roll.forEach(function(d){ if(faces.indexOf(d) < 0) faces.push(d); });
+    faces.sort();
+    html += faces.map(function(face){
+      var count = roll.filter(function(d){ return d === face; }).length;
+      return '<button type="button" class="beast-btn table-main"' +
+        ' data-tact="place" data-face="' + face + '">押 ' + face +
+        " 号馆<small>" + count + " 颗骰子</small></button>";
+    }).join("");
+  } else if(state.over){
+    html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
+  } else if(state.phase === "payout"){
+    html += '<div class="tbl-hint">💰 结算中：同数互相抵消，' +
+      "奖金发放到桌上</div>";
+  } else {
+    html += '<div class="tbl-hint">👀 ' +
+      esc(turnPl ? turnPl.name : "") + " 掷骰押注中…</div>";
   }
+  html += "</div></div></div>";
   return html;
 }
 function tableStuckBoard(state, me, ui){
-  var mine = state.turnId === myId && !state.over &&
-             (state.phase === "ask" || state.phase === "answer");
-  var html = '<div class="table-note">🎴 大家额头上的卡：' +
-    (state.players || []).map(function(pl){
-      if(pl.id === myId)
-        return esc(pl.name) + "（我）额头：❓";
-      var card = pl.secretPublic >= 0
-        ? STUCK_CARDS[pl.secretPublic] : null;
-      return esc(pl.name) + "：" + (card ? card.icon + card.name : "❓");
-    }).join(" · ") + "</div>";
-  if(state.lastQA){
-    var q = stuckQuestion(state.lastQA.qid);
-    var asker = (state.players || []).filter(function(p){
-      return p.id === state.lastQA.pid;
-    })[0];
-    if(q && asker)
-      html += '<div class="table-note">🤔 ' + esc(asker.name) +
-        " 问「" + q.text + "」→ " +
-        (state.lastQA.answer ? "✅ 是！" : "❌ 不是") + "</div>";
-  }
-  if(mine && state.phase === "ask"){
-    html += '<div class="table-note">轮到你提问，选一个是非题' +
-      "（已问 " + (me ? me.asked : 0) + "/4），也可以直接猜！</div>";
-    html += '<div class="table-actions">' + STUCK_QUESTIONS.filter(
-      function(q){
-        return !me || (me.askedQ || []).indexOf(q.id) < 0;
-      }).map(function(q){
-        return '<button type="button" class="beast-btn table-alt"' +
-          ' data-tact="ask" data-qid="' + q.id + '">' + q.text +
-          "</button>";
-      }).join("") + "</div>";
-  } else if(mine && state.phase === "answer"){
-    html += '<div class="table-note">在下方卡板点选把排除的卡扣下，' +
-      "然后结束回合或直接猜！</div>";
-  }
+  var players = state.players || [];
+  var byId = {};
+  players.forEach(function(pl){ byId[pl.id] = pl; });
+  var turnPl = byId[state.turnId];
+  var myTurn = state.turnId === myId && !state.over;
+  var mine = myTurn &&
+    (state.phase === "ask" || state.phase === "answer");
+  var canToggle = !state.over && me && !me.doneState &&
+    (state.phase === "ask" || state.phase === "answer" ||
+     state.phase === "freeWait");
   var eliminated = state.myEliminated || [];
-  html += '<div class="candidate-grid">' + STUCK_CARDS.map(
-    function(card, idx){
-      var down = eliminated.indexOf(idx) >= 0;
-      return '<button type="button" class="table-card' +
-        (down ? " down" : "") + '" data-tact="candidate"' +
-        ' data-idx="' + idx + '"' + (mine ? "" : " disabled") +
-        '><div class="tc-icon">' + card.icon +
-        '</div><div class="tc-name">' + card.name + "</div></button>";
-    }).join("") + "</div>";
-  if(mine){
-    html += '<div class="table-actions">' +
-      '<button type="button" class="beast-btn ' +
-      (ui.guessMode ? "table-danger" : "table-purple") +
-      '" data-tact="guessMode">' +
-      (ui.guessMode ? "🎯 点一张卡猜它！" : "🎯 我要猜") +
-      "<small>" + (ui.guessMode ? "再点一次取消" :
-        "猜错本轮出局") + "</small></button>" +
-      '<button type="button" class="beast-btn table-main"' +
-      ' data-tact="pass">结束回合<small>把问题留给下一个人</small>' +
-      "</button></div>";
-  }
-  if(state.phase === "reveal" || state.over){
-    html += '<div class="table-note">🎴 揭晓：' +
-      (state.players || []).map(function(pl){
+  var html = '<div class="tbl-table">';
+
+  /* 对面座位（不含自己，自己在桌边手牌区） */
+  html += '<div class="tbl-seats">' + players.filter(function(pl){
+    return pl.id !== myId;
+  }).map(function(pl){
+    var card = pl.secretPublic >= 0 ? STUCK_CARDS[pl.secretPublic]
+                                     : null;
+    var down = card && eliminated.indexOf(pl.secretPublic) >= 0;
+    var inner = '<span class="ss-fore' + (down ? " down" : "") + '">' +
+      (card ? card.icon + " " + esc(card.name) : "❓") + "</span>" +
+      '<span class="ss-head"><span class="ss-ava">' +
+      animalFaceSVG(pl.color) + '</span><span class="ss-name">' +
+      esc(pl.name) + (pl.bot ? " 🤖" : "") + "</span></span>" +
+      '<div class="ss-stats">🤔' + (pl.points || 0) + "分 · 问" +
+      (pl.asked || 0) + "/4" +
+      (pl.doneState === "correct" ? " · ✅猜对" :
+       pl.doneState ? " · 💥出局" : "") + "</div>";
+    var cls = "tbl-seat" +
+      (state.turnId === pl.id && !state.over ? " turn" : "") +
+      (pl.doneState ? " done" : "");
+    if(card && canToggle)
+      return '<button type="button" class="' + cls +
+        '" data-tact="seatCard" data-idx="' + pl.secretPublic +
+        '" aria-label="把' + esc(card.name) + '在我的板上扣下">' +
+        inner + "</button>";
+    return '<div class="' + cls + '">' + inner + "</div>";
+  }).join("") + "</div>";
+
+  html += '<div class="tbl-mid"><div class="tbl-side">';
+  /* 问答气泡：正在等回答 / 上一个问答 / 当前提示 */
+  if(state.phase === "freeWait" && state.freeQ){
+    var asker = byId[state.freeQ.pid];
+    html += '<div class="tbl-bubble asking">🗣️ ' +
+      esc(asker ? asker.name : "") + " 问：「" +
+      esc(state.freeQ.text) + "」" +
+      (state.freeQ.pid === myId
+        ? '<br><span class="sb-ans">等大家回答…</span>'
+        : '<br><span class="sb-ans">看他的额头，回答是还是不是！</span>') +
+      "</div>";
+  } else if(state.lastQA && state.phase !== "reveal" && !state.over){
+    var qaAsker = byId[state.lastQA.pid];
+    var qaBy = state.lastQA.byId ? byId[state.lastQA.byId] : null;
+    html += '<div class="tbl-bubble ' +
+      (state.lastQA.answer ? "yes" : "no") + '">🗣️ ' +
+      esc(qaAsker ? qaAsker.name : "") + " 问「" +
+      esc(stuckQaText(state.lastQA)) + "」→ " +
+      (qaBy ? esc(qaBy.name) + " 答 " : "") +
+      '<span class="sb-ans">' +
+      (state.lastQA.answer ? "✅ 是！" : "❌ 不是") + "</span></div>";
+  } else if(state.phase === "reveal" || state.over){
+    html += '<div class="tbl-bubble">🎴 揭晓：' + players.map(
+      function(pl){
         var card = pl.secretPublic >= 0
           ? STUCK_CARDS[pl.secretPublic] : null;
         return esc(pl.name) + " 是 " +
           (card ? card.icon + card.name : "❓");
       }).join(" · ") + "</div>";
-  }
-  return html;
-}
-function tableKingdomsBoard(state, me, ui){
-  var html = "";
-  var role = state.myRole ? KINGDOM_ROLES[state.myRole] : null;
-  var hero = me ? KINGDOM_HEROES[me.heroIdx] : null;
-  if(role && hero){
-    html += '<div class="table-role">' + role.icon + " 你的身份：" +
-      role.name + " · " + hero.icon + " " + hero.name +
-      "<small>目标：" + role.desc + "｜技能：" + hero.desc +
-      "</small></div>";
-  }
-  var pending = state.pending;
-  var byId = {};
-  (state.players || []).forEach(function(p){ byId[p.id] = p; });
-  if(pending && byId[pending.sourceId] && byId[pending.targetId]){
-    html += '<div class="table-note">⚔️ ' +
-      esc(byId[pending.sourceId].name) + " 对 " +
-      esc(byId[pending.targetId].name) + " 出斩（伤害 " +
-      pending.damage + "）" +
-      (pending.targetId === myId ? "，你要出闪吗？" : "，等待回应…") +
+  } else {
+    html += '<div class="tbl-bubble">🤔 ' +
+      (myTurn ? "轮到你了！选问题牌，或自己发言提问"
+              : esc(turnPl ? turnPl.name : "") + " 提问中，看他的额头") +
       "</div>";
   }
+  /* 问答记录就在桌上 */
+  var log = (state.qaLog || []).slice(-3);
+  html += '<div class="tbl-log">' + log.map(function(entry){
+    var who = byId[entry.pid];
+    return "<span>" + esc(who ? who.name : "") + "「" +
+      esc(entry.text) + "」" + (entry.answer ? "✅" : "❌") + "</span>";
+  }).join("") + "</div>";
+  html += "</div>";
+
+  /* 桌上候选牌 */
+  html += '<div class="tbl-felt' + (ui.guessMode ? " guessing" : "") +
+    '"><div class="candidate-grid">' + STUCK_CARDS.map(
+    function(card, idx){
+      var down = eliminated.indexOf(idx) >= 0;
+      var enabled = ui.guessMode ? mine : canToggle;
+      return '<button type="button" class="table-card' +
+        (down ? " down" : "") + '" data-tact="candidate"' +
+        ' data-idx="' + idx + '"' + (enabled ? "" : " disabled") +
+        ' aria-label="' + esc(card.name) + '"><div class="tc-icon">' +
+        card.icon + '</div><div class="tc-name">' + card.name +
+        "</div></button>";
+    }).join("") + "</div></div></div>";
+
+  /* 桌边手牌区 */
+  html += '<div class="tbl-hand">';
+  if(mine && state.phase === "ask" && (me ? me.asked : 0) < 4){
+    html += '<div class="tbl-qrow">' + STUCK_QUESTIONS.filter(
+      function(q){
+        return !me || (me.askedQ || []).indexOf(q.id) < 0;
+      }).map(function(q){
+        return '<button type="button" class="tbl-qcard"' +
+          ' data-tact="ask" data-qid="' + q.id + '">' + q.text +
+          "</button>";
+      }).join("") + "</div>";
+  }
+  if(mine && state.phase === "ask" && (me ? me.asked : 0) < 4){
+    html += '<div class="tbl-freerow">' +
+      '<input id="stuck-free-input" type="text" maxlength="40"' +
+      ' placeholder="🗣️ 自己问：是水果吗？"' +
+      ' value="' + esc(ui.freeDraft || "") + '" autocomplete="off"' +
+      ' enterkeyhint="send" aria-label="自己发言提问">' +
+      '<button type="button" class="beast-btn table-alt"' +
+      ' data-tact="freeAsk">提问</button></div>';
+  }
+  html += '<div class="tbl-controls">';
+  var myCard = me && me.secretPublic >= 0
+    ? STUCK_CARDS[me.secretPublic] : null;
+  html += '<button type="button" class="tbl-me' +
+    (ui.guessMode ? " guessing" : "") + '" data-tact="guessMode"' +
+    (mine ? "" : " disabled") + '><span class="sm-fore">' +
+    (myCard ? myCard.icon + " " + esc(myCard.name) : "❓ 我的卡") +
+    "</span><small>" + (ui.guessMode ? "🎯 点桌牌猜它" :
+      (me ? me.points || 0 : 0) + "分·问" +
+      (me ? me.asked || 0 : 0) + "/4" +
+      (mine ? "·点我猜" : "")) + "</small></button>";
+  if(state.phase === "freeWait" && state.freeQ &&
+     state.freeQ.pid !== myId && !state.over){
+    html += '<button type="button" class="beast-btn table-alt"' +
+      ' data-tact="answerFree" data-choice="yes">✅ 是<small>' +
+      "如实回答</small></button>" +
+      '<button type="button" class="beast-btn table-danger"' +
+      ' data-tact="answerFree" data-choice="no">❌ 不是<small>' +
+      "如实回答</small></button>";
+  } else if(state.phase === "freeWait" && state.freeQ &&
+            state.freeQ.pid === myId){
+    html += '<button type="button" class="beast-btn table-purple"' +
+      ' data-tact="cancelFree">取消提问<small>不扣次数</small></button>';
+  } else if(mine && state.phase === "ask"){
+    html += '<button type="button" class="beast-btn table-main"' +
+      ' data-tact="pass">结束回合<small>' +
+      ((me ? me.asked : 0) < 4
+        ? "选问题牌或自己发言提问"
+        : "已问满 4 题，有把握就猜") +
+      "</small></button>";
+  } else if(mine && state.phase === "answer"){
+    html += '<button type="button" class="beast-btn table-main"' +
+      ' data-tact="pass">结束回合<small>' +
+      "点桌牌扣下排除项，有把握点 ❓ 猜</small></button>";
+  } else if(state.over){
+    html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
+  } else if(me && me.doneState){
+    html += '<div class="tbl-hint">' +
+      (me.doneState === "correct" ? "🎉 你本轮猜对了，看其他人继续"
+                                  : "💥 你本轮已出局，看其他人继续") +
+      "</div>";
+  } else {
+    html += '<div class="tbl-hint">👀 ' +
+      esc(turnPl ? turnPl.name : "") +
+      " 行动中 · 你可以先点桌上的牌整理自己的候选板</div>";
+  }
+  html += "</div></div></div>";
+  return html;
+}
+/* 三国萌将杀全桌视角：座位贴顶直接点选目标，手牌铺在桌边，
+   身份/目标挂在自己牌上，战况气泡在桌上，不再有下方文字面板。 */
+function tableKingdomsBoard(state, me, ui){
+  var byId = {};
+  (state.players || []).forEach(function(p){ byId[p.id] = p; });
+  var role = state.myRole ? KINGDOM_ROLES[state.myRole] : null;
+  var hero = me ? KINGDOM_HEROES[me.heroIdx] : null;
+  var pending = state.pending;
+  var html = '<div class="tbl-table">';
+  html += tableSeatsHTML(state, ui, function(pl){
+    var foeHero = KINGDOM_HEROES[pl.heroIdx];
+    var fore = pl.publicRole
+      ? '<span class="ss-fore">' + KINGDOM_ROLES[pl.publicRole].icon +
+        " " + KINGDOM_ROLES[pl.publicRole].name + "</span>" : "";
+    var hearts = pl.dead ? "☠️ 已阵亡"
+      : "❤️×" + Math.max(0, pl.hp || 0) + "/" + (pl.maxHp || 4);
+    return {done: !!pl.dead, html: fore + tableSeatHead(pl) +
+      '<div class="ss-stats">' + hearts + " · 🃏×" +
+      (pl.handCount || 0) + (pl.weapon ? " 🔱" : "") +
+      (pl.armor ? " 🪵" : "") + "</div>" +
+      '<div class="ss-visual"><span class="ss-mini" title="' +
+      esc(foeHero.name) + '">' + foeHero.icon + "</span>" +
+      '<span class="ss-mini-name">' + esc(foeHero.name) +
+      "</span></div>"};
+  }, function(pl){
+    if(state.over || pl.dead) return null;
+    return 'data-tact="target" data-target="' + esc(pl.id) +
+      '" aria-label="选择目标 ' + esc(pl.name) + '"';
+  });
+  html += '<div class="tbl-mid"><div class="tbl-side">';
+  html += tableBubbleHTML(state, "⚔️ 三国萌将杀");
+  html += "</div>";
+  /* 桌心：当前战况牌 */
+  html += '<div class="tbl-felt"><div class="tbl-center-plaque">';
+  if(pending && byId[pending.sourceId] && byId[pending.targetId]){
+    html += '<div class="tcp-big">⚔️ ' +
+      esc(byId[pending.sourceId].name) + " → " +
+      esc(byId[pending.targetId].name) + "</div>" +
+      '<div class="tcp-sub">出斩 · 伤害 ' + pending.damage +
+      (pending.targetId === myId ? "，你要出闪吗？" : "，等待回应…") +
+      "</div>";
+  } else if(state.over){
+    html += '<div class="tcp-big">🏁 本局结束</div>' +
+      '<div class="tcp-sub">看结算排名</div>';
+  } else {
+    var turnPl = byId[state.turnId];
+    html += '<div class="tcp-big">' +
+      (state.turnId === myId ? "▶ 轮到你出牌"
+        : "▶ " + esc(turnPl ? turnPl.name : "") + " 出牌中") +
+      '</div><div class="tcp-sub">牌堆剩 ' + (state.deckCount || 0) +
+      " 张 · 点上方座位选目标，点下方手牌选中再出牌</div>";
+  }
+  if(role && hero){
+    html += '<div class="tcp-role">' + role.icon + " 你是" + role.name +
+      " · " + hero.icon + " " + hero.name + "<small>目标：" + role.desc +
+      "｜技能：" + hero.desc + "</small></div>";
+  }
+  html += "</div></div></div>";
+  /* 桌边手牌 + 操作 */
   var myHand = state.myHand || [];
   var selected = null;
   myHand.forEach(function(card){
     if(card.uid === ui.selCardUid) selected = card;
   });
-  html += '<div class="table-note">🃏 我的手牌（牌堆剩 ' +
-    (state.deckCount || 0) + " 张）" +
-    (selected ? " · 已选「" + KINGDOM_CARDS[selected.type].name +
-      "」" + (ui.selTargetId && byId[ui.selTargetId]
-        ? " → 目标 " + esc(byId[ui.selTargetId].name)
-        : "，再点上方玩家选目标") : " · 点一张牌选中") +
-    "</div>";
+  html += '<div class="tbl-hand">';
   html += '<div class="hand-row">' + myHand.map(function(card){
     var def = KINGDOM_CARDS[card.type];
     return '<button type="button" class="hand-card' +
@@ -35085,13 +35977,21 @@ function tableKingdomsBoard(state, me, ui){
       '</div><div class="tc-name">' + def.name +
       '</div><div class="tc-desc">' + def.desc + "</div></button>";
   }).join("") + (myHand.length ? "" :
-    '<span style="font-weight:900">手牌空了</span>') + "</div>";
+    '<span class="tbl-hint">手牌空了</span>') + "</div>";
   var mine = state.turnId === myId && !state.over &&
              state.phase === "play";
   var responding = pending && pending.targetId === myId &&
                    state.phase === "response" && !state.over;
   var hasDodge = myHand.some(function(c){ return c.type === "dodge"; });
-  html += '<div class="table-actions">';
+  html += '<div class="tbl-controls">';
+  html += '<div class="tbl-me"><span class="sm-fore">' +
+    (role ? role.icon + " " + role.name : "⚔️ 萌将") +
+    '</span><small>❤️×' + (me ? Math.max(0, me.hp || 0) : 0) +
+    " · 🃏×" + myHand.length +
+    (selected ? " · 已选「" + KINGDOM_CARDS[selected.type].name + "」" +
+      (ui.selTargetId && byId[ui.selTargetId]
+        ? " → " + esc(byId[ui.selTargetId].name) : "") : "") +
+    "</small></div>";
   if(responding){
     html += '<button type="button" class="beast-btn table-alt"' +
       ' data-tact="respond" data-choice="dodge"' +
@@ -35104,15 +36004,17 @@ function tableKingdomsBoard(state, me, ui){
   } else {
     html += '<button type="button" class="beast-btn table-main"' +
       ' data-tact="playCard"' + (mine && selected ? "" : " disabled") +
-      ">出牌<small>" + (mine ? "选中手牌和目标后点这里" :
+      ">出牌<small>" + (mine ? "选好手牌和目标后点这里" :
         "等其他人行动") + "</small></button>" +
       '<button type="button" class="beast-btn table-purple"' +
       ' data-tact="endTurn"' + (mine ? "" : " disabled") +
       ">结束回合<small>手牌超体力自动弃</small></button>";
   }
-  html += "</div>";
+  html += "</div></div></div>";
   return html;
 }
+/* 全桌视角渲染：不再有封面/筹码/文字面板，座位、气泡、桌上
+   的牌和桌边操作全部由各游戏的 board 函数叠在舞台上。 */
 function tableRenderBoard(ui, state){
   if(!state || !state.players) return;
   var selKey = [state.phase, state.round, state.turnId].join("|");
@@ -35127,7 +36029,8 @@ function tableRenderBoard(ui, state){
   var key = JSON.stringify([
     state.phase, state.round, state.turnId, state.over,
     state.lastLog, state.pool, state.picksDone, state.myPick,
-    state.casinos, state.payoutLog, state.lastQA, state.pending,
+    state.casinos, state.payoutLog, state.lastQA, state.freeQ,
+    state.qaLog, state.pending,
     state.deckCount, state.myEliminated, state.myHand, state.myRole,
     (state.players || []).map(function(p){
       return [p.points, p.money, p.pos, p.finished, p.diceLeft,
@@ -35140,34 +36043,51 @@ function tableRenderBoard(ui, state){
   if(key === ui.boardKey) return;
   ui.boardKey = key;
   var me = partyMyPlayer(state);
-  var g = gameById(ui.kind);
-  var phaseText = {
-    draft: "选秀中", pick: "秘密派选手", race: "比赛中",
-    raceEnd: "本场结束", place: "押骰中", payout: "结算中",
-    ask: "提问中", answer: "扣卡 / 猜测", reveal: "揭晓中",
-    play: "出牌中", response: "回应斩击", over: "已结束",
-    start: "准备中"
-  }[state.phase] || "";
-  var roundText = ui.kind === "kingdoms" ? "身份局"
-    : "第 " + (state.round || 1) + " / 3 " +
-      (ui.kind === "athlete" ? "场" : "轮");
-  var html = '<div class="table-cover"><img src="' + g.img +
-    '" alt="' + esc(g.name) + '原创插图"><div>' +
-    '<div class="tc-title">' + TABLE_DEFS[ui.kind].title + " · " +
-    roundText + " · " + phaseText + '</div>' +
-    '<div class="tc-sub">' + esc(state.lastLog || TABLE_DEFS[ui.kind].role) +
-    "</div></div></div>";
-  html += '<div class="table-players tp-' + ui.kind + '">' +
-    (state.players || []).map(
-    function(pl){
-      return tablePlayerChip(state, pl, ui.kind === "kingdoms" &&
-        pl.id !== myId && !pl.dead, ui.selTargetId);
-    }).join("") + "</div>";
-  if(ui.kind === "athlete") html += tableAthleteBoard(state, me, ui);
-  else if(ui.kind === "vegas") html += tableVegasBoard(state, me, ui);
-  else if(ui.kind === "stuck") html += tableStuckBoard(state, me, ui);
-  else html += tableKingdomsBoard(state, me, ui);
+  var html = "";
+  if(ui.kind === "athlete") html = tableAthleteBoard(state, me, ui);
+  else if(ui.kind === "vegas") html = tableVegasBoard(state, me, ui);
+  else if(ui.kind === "stuck") html = tableStuckBoard(state, me, ui);
+  else html = tableKingdomsBoard(state, me, ui);
+  /* 自由发言输入框跨重渲染保住草稿与焦点，不打断打字 */
+  var oldInput = ui.boardEl.querySelector("#stuck-free-input");
+  var hadFocus = oldInput && document.activeElement === oldInput;
+  if(oldInput) ui.freeDraft = oldInput.value;
   ui.boardEl.innerHTML = html;
+  if(hadFocus){
+    var newInput = ui.boardEl.querySelector("#stuck-free-input");
+    if(newInput){
+      newInput.focus();
+      var len = newInput.value.length;
+      try{ newInput.setSelectionRange(len, len); }catch(e){}
+    }
+  }
+}
+/* 全桌座位条：对面玩家贴顶，额头/队伍/骰子/体力等公开信息
+   直接挂在座位上；kingdoms 点座位选目标，stuck 点座位扣牌。 */
+function tableSeatsHTML(state, ui, seatInner, seatAct){
+  return '<div class="tbl-seats">' + (state.players || []).filter(
+    function(pl){ return pl.id !== myId; }
+  ).map(function(pl){
+    var inner = seatInner(pl);
+    var cls = "tbl-seat" +
+      (state.turnId === pl.id && !state.over ? " turn" : "") +
+      (ui.selTargetId === pl.id ? " sel" : "") +
+      (inner.done ? " done" : "");
+    var act = seatAct ? seatAct(pl) : null;
+    if(act)
+      return '<button type="button" class="' + cls + '" ' + act +
+        ">" + inner.html + "</button>";
+    return '<div class="' + cls + '">' + inner.html + "</div>";
+  }).join("") + "</div>";
+}
+function tableSeatHead(pl){
+  return '<span class="ss-head"><span class="ss-ava">' +
+    animalFaceSVG(pl.color) + '</span><span class="ss-name">' +
+    esc(pl.name) + (pl.bot ? " 🤖" : "") + "</span></span>";
+}
+function tableBubbleHTML(state, fallback){
+  return '<div class="tbl-bubble">' +
+    esc(state.lastLog || fallback || "") + "</div>";
 }
 function makeTableGame(kind){
   return function(seed){
@@ -35176,7 +36096,7 @@ function makeTableGame(kind){
      var ttSkin = {athlete: "stadium", vegas: "neon", stuck: "playful",
                    kingdoms: "bamboo"}[kind];
     area.innerHTML =
-       '<div class="tt-shell tt-on" id="table-shell" data-tt-skin="' + ttSkin + '">' +
+       '<div class="tt-shell tt-on tbl-full" id="table-shell" data-tt-skin="' + ttSkin + '">' +
       '<div class="beast-stage table-stage" id="table-stage">' +
        '  <div class="tt-vignette"></div>' +
        '  <div class="ts-layer" id="table-seats"></div>' +
@@ -35207,6 +36127,7 @@ function makeTableGame(kind){
     ui.boardKey = "";
     ui.selKey = "";
     ui.guessMode = false;
+    ui.freeDraft = "";
     ui.selCardUid = null;
     ui.selTargetId = null;
     ui.lastState = null;
@@ -35247,6 +36168,21 @@ function makeTableGame(kind){
       else if(act === "place")
         tableSend("place", {face: Number(el.dataset.face)});
       else if(act === "ask") tableSend("ask", {qid: el.dataset.qid});
+      else if(act === "seatCard"){
+        tableSend("toggle", {idx: Number(el.dataset.idx)});
+        ui.boardKey = "";
+      } else if(act === "freeAsk"){
+        var input = ui.boardEl.querySelector("#stuck-free-input");
+        var text = input ? input.value.trim() : "";
+        if(text){
+          ui.freeDraft = "";
+          tableSend("freeAsk", {text: text});
+        } else if(input) input.focus();
+      } else if(act === "answerFree"){
+        tableSend("answerFree", {choice: el.dataset.choice});
+      } else if(act === "cancelFree"){
+        tableSend("cancelFree", {});
+      }
       else if(act === "candidate"){
         if(ui.guessMode){
           ui.guessMode = false;
@@ -35290,6 +36226,22 @@ function makeTableGame(kind){
         tableSend("endTurn", {});
       }
     });
+    ui.boardEl.addEventListener("input", function(e){
+      if(e.target && e.target.id === "stuck-free-input")
+        ui.freeDraft = e.target.value;
+    });
+    ui.boardEl.addEventListener("keydown", function(e){
+      if(e.target && e.target.id === "stuck-free-input" &&
+         e.key === "Enter"){
+        e.preventDefault();
+        var text = e.target.value.trim();
+        if(text){
+          ui.freeDraft = "";
+          beastSfx("click");
+          tableSend("freeAsk", {text: text});
+        }
+      }
+    });
     function sendInput(){
       if(!isHost && hostConn && hostConn.open)
         hostConn.send({type: "input", mx: 0, mz: 0});
@@ -35307,29 +36259,29 @@ function makeTableGame(kind){
       var turnPl = (state.players || []).filter(function(p){
         return p.id === state.turnId;
       })[0];
-      var text = state.lastLog || def.role;
-      if(state.over) text = "🏁 " + (state.lastLog || "本局结束");
+      /* 贴边小条只报回合与倒计时，日志在桌上气泡里看 */
+      var text = def.role;
+      if(state.over) text = "🏁 本局结束";
       else if(kind === "athlete" && state.phase === "pick")
-        text = "🏁 秘密派选手中（" + secs + " 秒）· 已派 " +
-               (state.picksDone || 0) + "/" +
-               (state.players || []).length + " 人";
+        text = "🏁 已派 " + (state.picksDone || 0) + "/" +
+               (state.players || []).length + " 人 · ⏰" + secs + "秒";
+      else if(kind === "stuck" && state.phase === "freeWait" &&
+              state.freeQ)
+        text = (state.freeQ.pid === myId ? "🗣️ 等大家回答"
+                                         : "🗣️ 请回答是/不是") +
+               " · ⏰" + secs + "秒";
       else if(turnPl)
-        text = (state.turnId === myId ? "▶ 轮到你了！" :
-                "▶ " + turnPl.name + " 行动中") +
-               "（" + secs + " 秒）· " + (state.lastLog || "");
+        text = (state.turnId === myId ? "▶ 轮到你了！"
+                : "▶ " + turnPl.name + " 行动中") +
+               " · ⏰" + secs + "秒";
       statusEl.textContent = text;
       if(ui.hudEl){
         ui.hudEl.textContent = def.title +
           (kind === "kingdoms" ? "" :
            " · 第 " + (state.round || 1) + "/3 " +
            (kind === "athlete" ? "场" : "轮"));
-        /* vegas turn clock lives on the stage HUD, always visible */
-        if(kind === "vegas" && state.phase === "place" && !state.over){
-          ui.hudEl.textContent += " · ⏰ " + secs + " 秒" +
-            (state.turnId === myId ? "（轮到你押骰）" : "");
-          ui.hudEl.classList.toggle("urgent",
-            secs <= 5 && state.turnId === myId);
-        } else ui.hudEl.classList.remove("urgent");
+        ui.hudEl.classList.toggle("urgent",
+          !state.over && secs <= 5 && state.turnId === myId);
       }
     }
     partyRunGame(ui, {
@@ -35343,6 +36295,7 @@ function makeTableGame(kind){
                 lastLog: "开局中…", lastAction: null,
                 lastActorId: "", pool: [], picksDone: 0,
                 casinos: [], payoutLog: [], lastQA: null,
+                freeQ: null, qaLog: [],
                 pending: null, deckCount: 0, myPick: null,
                 myEliminated: [], myHand: [], myRole: "",
                 players: []};
