@@ -5832,6 +5832,103 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
   body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
     padding-top:72px}
 }
+
+/* ===== 画面指引：三格连环画讲玩法，文字只留短句 =====
+   开局倒计时 + 选关信息卡 + 局内「❓玩法」共用同一套 .vg；
+   长规则收进「详细规则」折叠，想看再点开。 */
+.vg{width:min(560px,94vw);margin:0 auto;text-align:center}
+.vg-goal{display:inline-block;font-weight:900;font-size:14.5px;color:#24304d;
+  background:linear-gradient(180deg,#ffe979,#ffc84c);border:3px solid var(--line);
+  border-radius:99px;padding:4px 16px;box-shadow:0 4px 0 rgba(36,48,77,.35);
+  margin-bottom:9px;max-width:100%}
+.vg-steps{display:flex;align-items:stretch;justify-content:center;gap:5px}
+.vg-step{flex:1 1 0;min-width:0;position:relative;background:rgba(255,255,255,.97);
+  border:3px solid var(--line);border-radius:18px;padding:12px 5px 9px;
+  box-shadow:0 6px 0 rgba(36,48,77,.35)}
+.vg-step:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;
+  border-radius:15px 15px 0 0;background:var(--gc,#ffc312)}
+.vg-num{position:absolute;top:-11px;left:-7px;width:25px;height:25px;z-index:2;
+  border-radius:50%;background:var(--gc,#ffc312);color:#fff;font-weight:900;
+  font-size:14px;line-height:21px;border:3px solid var(--line);
+  text-shadow:0 1px 0 rgba(36,48,77,.5)}
+.vg-scene{font-size:31px;line-height:1.25;letter-spacing:1px;min-height:40px;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px;
+  animation:vgBob 1.15s ease-in-out infinite}
+.vg-step:nth-child(3) .vg-scene{animation-delay:.18s}
+.vg-step:nth-child(5) .vg-scene{animation-delay:.36s}
+@keyframes vgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.vg-badge{font-style:normal;font-size:13px;font-weight:900;color:#fff;
+  background:#ff4757;border:2px solid var(--line);border-radius:99px;
+  padding:1px 7px;margin-left:2px;vertical-align:middle;letter-spacing:0}
+.vg-badge.good{background:#2ed573}
+.vg-cap{font-size:13.5px;font-weight:900;color:#24304d;line-height:1.35;margin-top:4px}
+.vg-arrow{align-self:center;flex:none;font-size:19px;font-weight:900;color:#fff;
+  text-shadow:0 2px 0 rgba(36,48,77,.55);animation:vgNudge 1.15s ease-in-out infinite}
+@keyframes vgNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){
+  .vg-scene,.vg-arrow{animation:none}}
+/* 选关信息卡里的紧凑版 */
+.map-info .vg{flex:1 1 100%;order:4;width:100%;margin-top:4px}
+.map-info .vg-goal{font-size:13px;padding:3px 13px;margin-bottom:12px}
+.map-info .vg-scene{font-size:23px;min-height:30px}
+.map-info .vg-cap{font-size:12.5px}
+.map-info .vg-step{padding:10px 4px 7px;border-radius:15px;box-shadow:0 4px 0 rgba(36,48,77,.25)}
+.map-info .vg-arrow{color:#5a6a8a;text-shadow:none;font-size:16px}
+/* 倒计时：指引占主位，长规则折叠成一个小按钮 */
+.countdown{overflow-y:auto}
+.countdown .vg-guide{order:4;width:min(560px,94vw)}
+.countdown .cnum{order:5}
+.countdown .cdesc{order:6;max-width:min(560px,94vw)}
+.countdown .cskip{order:7}
+#cd-more{font:inherit;font-weight:900;font-size:13.5px;color:#24304d;cursor:pointer;
+  background:rgba(255,255,255,.92);border:3px solid var(--line);border-radius:99px;
+  padding:5px 16px;box-shadow:0 4px 0 rgba(36,48,77,.35)}
+#cd-more:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(36,48,77,.35)}
+.countdown .cdesc:has(#cd-desc.hidden){background:none;border:none;
+  box-shadow:none;padding:0}
+#cd-desc{margin-top:8px;text-align:left;font-size:13.5px;line-height:1.65;
+  max-height:24dvh;overflow-y:auto;overscroll-behavior:contain}
+@media(orientation:landscape) and (max-height:900px){
+  .countdown .vg-guide{grid-column:2;grid-row:1/span 2;align-self:center;
+    width:100%;max-width:540px}
+  .countdown .cdesc{grid-column:2;grid-row:3;align-self:center;width:100%;
+    max-width:540px;max-height:none;overflow:visible}
+  #cd-desc{max-height:calc(var(--app-h,100dvh) - 330px);min-height:0}
+  .countdown .vg-scene{font-size:27px;min-height:35px}
+  .countdown .vg-cap{font-size:12.5px}
+  .countdown .vg-goal{font-size:13.5px;margin-bottom:11px}
+}
+@media(orientation:portrait) and (max-width:760px){
+  .countdown .vg-scene{font-size:26px;min-height:34px}
+  .countdown .vg-cap{font-size:12.5px}
+  .countdown .vg-goal{font-size:13.5px}
+}
+/* 局内「❓玩法」：横屏贴在退出钮右边，随时重看画面指引 */
+#btn-guide{position:fixed;z-index:75;display:none;
+  top:calc(8px + env(safe-area-inset-top,0px));
+  left:calc(92px + env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,#ffe979,#ffc312);color:#24304d;
+  font-weight:900;font-size:13px;border:3px solid var(--line);border-radius:99px;
+  padding:6px 11px;min-height:38px;
+  box-shadow:0 6px 0 var(--line),0 14px 24px rgba(36,48,77,.28)}
+#btn-guide:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+@media(orientation:landscape){
+  body.in-game #btn-guide{display:block}
+  body.in-game:has(#countdown:not(.hidden)) #btn-guide,
+  body:has(#guide-sheet:not(.hidden)) #btn-guide{display:none}
+}
+#guide-sheet{position:fixed;inset:0;z-index:91;background:rgba(38,90,140,.55);
+  display:flex;align-items:center;justify-content:center;padding:16px}
+#guide-sheet.hidden{display:none}
+.guide-card{width:min(600px,96vw);max-height:calc(var(--app-h,100dvh) - 32px);
+  overflow-y:auto;overscroll-behavior:contain;background:var(--card);
+  border:4px solid var(--line);border-radius:26px;
+  box-shadow:0 8px 0 rgba(36,48,77,.35);padding:16px 16px 14px;text-align:center}
+.guide-card h3{margin:0 0 10px;font-size:21px;font-weight:900}
+.guide-card .vg{width:100%}
+#guide-desc{margin:12px 2px 0;text-align:left;font-size:13.5px;line-height:1.65;
+  color:#3d4c6b;max-height:22dvh;overflow-y:auto;overscroll-behavior:contain}
+.guide-card .btn{margin-top:12px}
 </style>
 
 </head>
@@ -5843,7 +5940,7 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
     <div class="hero">
       <h1>动物派对<span class="hl">大冒险！</span></h1>
       <p>🐼 熊猫 · 🐰 兔子 · 🦊 狐狸 · 🐧 企鹅 · 🐱 小猫 · 🐶 柴犬 — 2–6 人同台竞技</p>
-      <figure class="hero-keyart"><img src="data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__" width="1280" height="720" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
+      <figure class="hero-keyart"><img src="data:BASE64_STRIPPED_FOR_AUDIT" width="1280" height="720" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
       <div class="hero-animals" id="hero-animals"></div>
     </div>
 
@@ -5862,12 +5959,12 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
         <button id="btn-join" class="btn btn-pink">加入房间</button>
       </div>
       <p class="err" id="home-err"></p>
-      <p class="hint">房主创建房间后，把这个页面的链接和 6 位房间码（字母+数字）一起发给朋友；朋友打开链接、输入房间码即可加入。⚠️ 房间就在房主的页面里运行，房主页面要一直开着，关掉房间就解散了。房间里可以聊天，房主选择玩法后开始；人不够时房主可以在大厅加 AI 补位，同台打擂台、谁是真人、跑竞速、最后的电梯、抢地盘、骗子马戏、狗仔大乱斗、盲盒规则制造机、湖上钓鱼、超级躲闪、吹牛酒馆、彩宝工坊、雾湖圆桌、怪兽运动会、霓虹骰场、额头猜猜猜、三国萌将杀、甩巴掌对决。手机上记得点「启用手机体感」。</p>
+      <p class="hint">🔗 把页面链接 + 6 位房间码发给朋友就能加入。⚠️ 房主页面要一直开着，关掉房间就解散；人不够在大厅加 AI 补位。</p>
     </div>
 
     <div class="panel">
       <h2>🗺️ 冒险地图 · 选任务</h2>
-      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，回到大冒险（默认标准 8 关，进大厅可选短程 5 关 / 全程 18 关）。手机进游戏前竖屏选任务、进游戏自动横屏、退出回大厅自动竖屏（iPhone 按提示把手机横过来/竖起来）；电脑横屏铺满。iPhone 在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
+      <p class="hint" style="margin:0 0 4px">👆 点地图选一关看画面指引，再点一次取消回大冒险。📱 进游戏自动横屏，退出自动竖屏。</p>
       <div id="home-games"></div>
     </div>
 
@@ -5961,12 +6058,22 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
   <div class="game-art" id="cd-img" role="img" aria-label="">🌳</div>
   <div class="cname" id="cd-name"></div>
   <div class="ctip" id="cd-tip"></div>
-  <div class="cdesc" id="cd-desc"></div>
+  <div class="vg-guide" id="cd-guide"></div>
+  <div class="cdesc"><button type="button" id="cd-more" aria-expanded="false">📖 详细规则 ▾</button><div id="cd-desc" class="hidden"></div></div>
   <div class="cnum" id="cd-num">3</div>
-  <div class="cskip hidden" id="cd-skip">点一下屏幕直接开始</div>
+  <div class="cskip hidden" id="cd-skip">👀 看懂了？点一下直接开始</div>
 </div>
 
 <button id="btn-exit" type="button" class="hidden">✕ 退出</button>
+<button id="btn-guide" type="button" aria-label="看画面指引">❓ 玩法</button>
+<div id="guide-sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <div class="guide-card">
+    <h3 id="guide-title">怎么玩</h3>
+    <div id="guide-body"></div>
+    <div id="guide-desc"></div>
+    <button id="btn-guide-close" class="btn btn-yellow btn-block">👍 懂了，继续玩</button>
+  </div>
+</div>
 <div id="exit-sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
   <div class="exit-card">
     <h3 id="exit-title">退出游戏？</h3>
@@ -6005,41 +6112,41 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
 <script>
 "use strict";
 var GAMES = [
-  {id:"beast",    name:"兽人擂台", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
+  {id:"beast",    name:"兽人擂台", img:"data:BASE64_STRIPPED_FOR_AUDIT",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
    desc:"🏰 5 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕对方：每条命第一次只晕 2.2 秒，之后每次被打晕多晕 0.9 秒、最多 6 秒（狂按挣扎最多提前四成），举起人会变重变慢，转圈蓄力再甩出去飞得更远！2 分半后擂台开始缩小，3 分钟后命数领先者戴👑王冠、被打飞得更远；出局者变观众捣乱者，每 20 秒能往场内扔香蕉皮。时间到按命数→击倒数→血量排名！"},
-  {id:"hide",     name:"谁是真人", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#7c5cff", dur:95000, play:90000, durText:"约 90 秒", unit:"分",
+  {id:"hide",     name:"谁是真人", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#7c5cff", dur:95000, play:90000, durText:"约 90 秒", unit:"分",
    desc:"🕵️ 谁是真人 · 一局 90 秒：二十多只熊猫长得一模一样，真人藏在路人中间！每 20 秒刷一颗星星任务点，踩到 +12 分，路人也会慢吞吞绕路去抢；靠近真人时心跳和红圈越跳越强（不标方向），贴身试探出拳——打中真人 +20 分并扣 1 颗心（2 心出局，击倒再 +10），打错路人只短晕一下，但头顶 ❗ 暴露 2 秒。每 30 秒全场事件：冻结、跳舞或朝箭头跑，路人反应慢还会做错；你静止或匀速走太久会冒汗闪烁，必须变速转弯装路人。最后 30 秒红圈缩场把所有人挤到一起，时间到按剩余爱心（30/颗）+命中+星星总分判胜！"},
-  {id:"race",     name:"糖果障碍竞速", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
+  {id:"race",     name:"糖果障碍竞速", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
    desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——落后 25 单位以上的最后一名必拿强力道具，落后太远还会自动补给加速/翅膀（故意垫底刷不到闪电换位）。换位门只和前一名差距不大时才换位，差距太大改为向前传送。第一个冲线后其他人还有 25 秒，完赛者可每 10 秒往赛道扔香蕉皮捣乱。"},
-    {id:"elevator", isNew:true, name:"最后的电梯", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#5b6ee1", dur:120000, durText:"约 90 秒", unit:"分",
+    {id:"elevator", isNew:true, name:"最后的电梯", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#5b6ee1", dur:120000, durText:"约 90 秒", unit:"分",
    desc:"🛗 最后的电梯 · 12 站约 90 秒：电梯从 50 楼降到 1 楼，全场 15 只小动物等你救！每站门自动打开，你只有一个「关门」按钮：小动物上车 +10/只（金色乘客 +25、老爷爷 +15，最后一位上车后 0.4 秒内关上是完美关门 +3）；走到一半变脸的是伪装怪（混在队伍里的也有），关在门外 +5，放进来 -15 且下一站故障跳过；发抖的不一定是怪，看脸！被追的小家伙一上车立刻关门；空走廊侧门可能有人，但天花板也可能掉伏击者（-10）。连续成功攒连击 ×2/×3，救满 8 只后超载关门变慢，还能用「捣乱」给对手丢烟雾。越往下变脸越晚、时限越短，还会门卡住、灯闪烁。同分比放怪次数、完美关门次数。"},
-  {id:"turf",     name:"抢地盘", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#2ed573", dur:65000, play:60000, durText:"约 60 秒", unit:"格",
+  {id:"turf",     name:"抢地盘", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#2ed573", dur:65000, play:60000, durText:"约 60 秒", unit:"格",
    desc:"🚩 踩地板抢地盘 · 一局 60 秒：16×16 格大地板，踩过的格子就变成你的颜色，踩进别人的地盘也能抢过来！有人站在格子上时那格暂时抢不走（站超过 1.2 秒封堵失效），推人把对手推开；跳跃落地溅射染 3×3 一片，翻滚冲刺刷三格宽。最后 15 秒格数最少者狂热染色（刷得更宽），平局加时 10 秒先领先 5 格获胜！"},
-  {id:"liar",     name:"骗子马戏", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
+  {id:"liar",     name:"骗子马戏", img:"data:BASE64_STRIPPED_FOR_AUDIT",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
    desc:"🎭 骗子马戏：演技淘汰赛 · 3 轮共约 3 分半：马戏舞台下是水池，每轮一名破坏者接到秘密任务——把人推进水里、倒着走、站着发呆、跟在人身后、贴边走钢丝…其他人收集星星并观察微操，贴近按指认：抓对 +30 提前结束本轮（破坏者保留任务进度分），抓错 -10、对方 +5 且 AI 不再怀疑他。每轮只能指认一次；人数不足 4 人时 AI 演员补满舞台。演技和眼力缺一不可！"},
-  {id:"paparazzi", name:"狗仔大乱斗", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#d90429", dur:160000, play:150000, durText:"约 2 分半", unit:"粉丝",
+  {id:"paparazzi", name:"狗仔大乱斗", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#d90429", dur:160000, play:150000, durText:"约 2 分半", unit:"粉丝",
    desc:"📸 别看镜头！狗仔大乱斗 · 一局 2 分半：4 人同场（真人优先，AI 只补位到 4 人）每人一台闪光灯相机，C 位聚光灯随机刷新，站进去涨粉丝（3.5 粉丝/秒，摆 Pose 2.6 倍）；长按快门蓄力扩大拍摄扇形，松开闪光拍中正脸的人定身 2.5 秒并抢走约三分之一粉丝（上限 40，一次最多拍中最近 2 人），背对镜头拍不到！最后 10 秒抢粉减半。结算生成全员黑历史丑照四宫格海报，还能下载。"},
-  {id:"rules",    name:"盲盒规则制造机", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#f368e0", dur:185000, play:180000, durText:"约 3 分钟", unit:"颗",
+  {id:"rules",    name:"盲盒规则制造机", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#f368e0", dur:185000, play:180000, durText:"约 3 分钟", unit:"颗",
    desc:"🎲 盲盒规则制造机 · 一局 3 分钟：4 人同场抢星星、推人下岛的乱斗（真人优先，AI 只补位到 4 人，投票全由真人主导），每约 38 秒弹出 3 张离谱的世界法则卡——地板变冰面、头变大近 3 倍、重力反转倒立打、跳跃变瞬移、摇杆反转、岛屿缩小…跑去踩场上的投票按钮决定下一阶段规则（投票期间不能推人）！落后时就投最离谱的那张掀翻领先者，星星最多获胜！"},
-  {id:"fish",     name:"湖上钓鱼", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__",   color:"#2e9bff", dur:185000, play:180000, durText:"约 3 分钟", unit:"分",
+  {id:"fish",     name:"湖上钓鱼", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#2e9bff", dur:185000, play:180000, durText:"约 3 分钟", unit:"分",
    desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：每人固定在自己的小船上不用划船，推摇杆或倾斜手机选抛竿方向，按住抛竿蓄力、松开决定落点，落进彩色涟漪圈就抢到钓点！鱼上钩后弹出读条：鱼在读条里左右挣扎冲刺，按住左右键或倾斜手机移动绿色读条罩住鱼，保持在读条内进度就上涨、跑出去就下跌，进度满钓上来、掉光脱钩。难度越高读条越小、鱼挣扎越快。钓成功钓点消失。钓点被占可以改抛别的，也可以落进它的圈排队等——他失败后排队的人接上。绿简单12分、蓝普通20分、紫困难32分、金传说50分，分数最高获胜！排队后不能再抛竿（6 秒过期、按排队顺序接管，想改主意点放弃）；最后 15 秒只刷新绿/蓝钓点，进行中的对抗按进度折算一半分。"},
-  {id:"dodge", isNew:true, name:"超级躲闪", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#2ed573", dur:128000, play:120000, durText:"约 2 分钟", unit:"分",
+  {id:"dodge", isNew:true, name:"超级躲闪", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#2ed573", dur:128000, play:120000, durText:"约 2 分钟", unit:"分",
    desc:"🏃 超级躲闪 · 一局 2 分钟：2-6 人同台每人一条跑道，障碍从大门里不停冲来！低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）蹲下躲，看箭头颜色别搞反。难度陡增、花样逐阶段解锁：20 秒左右摆动的摆锤判定更严，40 秒假动作障碍临近突然翻面，58 秒火箭障碍看着远冲得快，78 秒双段障碍跳完立刻蹲，98 秒后还有三连双段，最后一阶段全速冲刺。真人 8 颗心（热身 15 秒护盾不扣心、倒下还能复活一次），AI 6 颗心，撞上扣心摔倒，心碎出局；躲过 +10、特殊障碍 +15、完美躲闪再 +5、连躲每 10 个 +20，活到最后按剩余心数加分。体感摇一摇跳、手机前倾蹲，也能触控/滑动/键盘玩！"},
-  {id:"bluff", isNew:true, name:"吹牛酒馆", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#b5651d", dur:462000, play:450000, durText:"约 7 分钟", unit:"杯",
+  {id:"bluff", isNew:true, name:"吹牛酒馆", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#b5651d", dur:462000, play:450000, durText:"约 7 分钟", unit:"杯",
    desc:"🍻 吹牛酒馆 · 2-6 人同台吹牛出牌：每轮定一个声称点数（A/K/Q，★万能牌），轮流扣出 1-3 张牌声称全是这个点数，下家可以跟牌，也可以质疑翻牌——全是真的质疑者输，掺了假牌出牌者输。输家面前 6 杯酒里有 1 杯毒酒，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家必须质疑。活到最后获胜，7 分半到时按剩余杯数排名。镜头聚焦桌面，出牌放大、质疑翻牌特写，看清出了什么。规则一分钟学会，演技和胆量缺一不可！"},
-  {id:"gem", isNew:true, name:"彩宝工坊", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#0ea5a4", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
+  {id:"gem", isNew:true, name:"彩宝工坊", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#0ea5a4", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
    desc:"💎 彩宝工坊 · 2-6 人同台经营宝石工坊（人数越多目标分越低）：轮到你时三选一——拿 3 颗不同颜色的宝石（或拿 2 颗同色）、用宝石买一张工坊卡、或预留一张卡并拿 1 颗金币（金币万能）。买下的卡永久给你 1 颗对应颜色的折扣，越买越便宜，还能攒声望分；凑齐卡面颜色还能请来贵客 +3 分。手里宝石最多 10 颗。先攒满目标声望（2-3 人 12 分 / 4 人 11 分 / 5 人 10 分 / 6 人 9 分）的人触发最后一轮，打完这一轮分高者胜；9 分钟到时按声望排名。规则一分钟学会，越玩越上头！"},
-  {id:"quest", isNew:true, name:"雾湖圆桌", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#3b5bdb", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
+  {id:"quest", isNew:true, name:"雾湖圆桌", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#3b5bdb", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
    desc:"🌙 雾湖圆桌 · 2-6 人同台身份推理（人数不足 4 人时 AI 骑士补满圆桌）：骑士里藏着暗影（6 席有 2 名，其余 1 名），星语者知道谁是暗影却不能明说。每轮队长挑一队人去执行任务，全员投票同意才出发；出发的人秘密投成功/失败，出现 1 张失败任务就砸了（6 席时第 4 个任务要 2 张失败才砸）。任务成功 3 次骑士赢——但暗影刺客还有最后一次机会：猜中星语者就能翻盘！任务失败 3 次、或连续 5 次组队被否决，暗影赢。看发言、看投票、看谁在装好人！"},
-  {id:"athlete", isNew:true, name:"怪兽运动会", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#ff7a1a", dur:612000, play:600000, durText:"约 10 分钟", unit:"分",
+  {id:"athlete", isNew:true, name:"怪兽运动会", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff7a1a", dur:612000, play:600000, durText:"约 10 分钟", unit:"分",
    desc:"🏅 怪兽运动会 · 2-6 人胡闹运动会类桌游：先蛇形选秀，每人挑 3 名带超能力的怪兽选手（弹簧、火箭、香蕉、磁力、盾牌…），再打 3 场比赛。每场秘密派 1 名选手上场，轮流掷骰沿 15 格赛道狂奔，踩星格得分、踩香蕉皮滑倒、踩箭头飞跃或倒退，选手能力还会自动触发连锁胡闹。前两名拿金银牌分，3 场总分最高夺冠！规则一分钟学会，落后也能靠能力翻盘。"},
-  {id:"vegas", isNew:true, name:"霓虹骰场", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#8b3dff", dur:552000, play:540000, durText:"约 9 分钟", unit:"万",
+  {id:"vegas", isNew:true, name:"霓虹骰场", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#8b3dff", dur:552000, play:540000, durText:"约 9 分钟", unit:"万",
    desc:"🎲 霓虹骰场 · 2-6 人拉斯维加斯类骰子桌游：6 个霓虹场馆编号 1-6，每馆压着两份奖金。轮到你掷出全部剩余骰子，选一个点数，把该点数的骰子全部押到对应场馆，其余留到下轮再掷。3 轮结算时每馆骰子最多的人拿头奖、第二名拿二奖——但同馆骰子数相同的人会互相抵消、一起出局！故意和领先者押成平局，把奖金拱手让给第三名，是这游戏的精髓。奖金总额最高获胜。"},
-  {id:"stuck", isNew:true, name:"额头猜猜猜", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#ff5d8f", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
+  {id:"stuck", isNew:true, name:"额头猜猜猜", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff5d8f", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
    desc:"🤔 额头猜猜猜 · 2-6 人 Stuck on Me 类猜词桌游，全桌一屏玩：对面座位额头上的卡全看得见，自己的看不见！轮到你选一张问题牌，或直接自己发言打字提问（是水果吗？甜的吗？黄色的吗？…）——真人同桌由大家回答是/不是，单人时 AI 如实回答。点桌上 24 张候选牌把排除的扣下（点对面座位也能扣他那张），有把握点自己的 ❓ 猜——猜对得分，猜错本轮出局。每人最多问 4 个问题，共 3 轮。提问 55 秒、扣牌思考 45 秒，局内有💡新手提示。"},
-  {id:"kingdoms", isNew:true, name:"三国萌将杀", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#c62828", dur:492000, play:480000, durText:"约 8 分钟", unit:"分",
+  {id:"kingdoms", isNew:true, name:"三国萌将杀", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#c62828", dur:492000, play:480000, durText:"约 8 分钟", unit:"分",
    desc:"⚔️ 三国萌将杀 · 2-6 人三国杀类身份卡牌：主公亮明身份，忠臣、反贼、内奸藏在暗处，每人还有一名带技能的萌将。回合摸 2 张牌，出斩攻击距离内的人（对方可出闪躲开），吃桃回血，用拆桥弃掉对手手牌、锦囊摸牌、烈酒让下一斩伤害翻倍，还能装备长枪和木甲。主公与忠臣要消灭反贼和内奸，反贼只要击杀主公，内奸必须先清场再单挑主公。手牌只有你自己看得见，身份靠出牌来猜！"},
-  {id:"slap",     name:"甩巴掌对决", img:"data:image/webp;base64,__BASE64_STRIPPED_FOR_AUDIT__", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
+  {id:"slap",     name:"甩巴掌对决", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
    desc:"👋 脸部特写快打：全程约 60 秒轮流攻守（2 人每场 25 秒交换攻防、3 人 16 秒、4 人 12 秒，人人当一次攻击方和防守方）！巴掌间隔 2.5 秒起、越打越快到 1.5 秒，出手速度也跟着加快；每第 3 巴掌是⚡加速巴掌，打中或完美躲开 +3 分。假动作冷却短，骗出躲闪后能立刻接真巴掌；连中或连躲 3 次起额外 +1 连击分。防守往反方向躲：完美 +2、擦边 +1，还能格挡反击 +1 并让攻击方手麻。越到最后越刺激！"}
 ];
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
@@ -6056,6 +6163,65 @@ function setGameArt(el, g){
   el.innerHTML = '<img src="'+g.img+'" alt="'+esc(g.name)+'原创封面" decoding="async">';
   el.setAttribute("style", "--gc:"+g.color);
   el.setAttribute("aria-label", g.name);
+}
+
+/* ===== 画面指引数据：每关 目标 + 三格连环画 =====
+   scene 是大图腾（表情拼场景），cap 只留一句短话；
+   完整规则仍在 GAMES.desc，收进「详细规则」折叠。 */
+var GAME_GUIDE = {
+  beast:{goal:"把对手甩出擂台，活到最后", steps:[
+    ["🐼👊💫","重拳打晕对手"],["🙌🌀🚀","举起转圈甩出去"],["❤️❤️❤️","3 条命，擂台会缩小"]]},
+  hide:{goal:"找出藏在熊猫里的真人", steps:[
+    ["🐼🐼🐼","全长一样，你脚下有金圈"],["⭐🏃<i class='vg-badge good'>+12</i>","抢星星任务点"],
+    ["💓👊❗","心跳越强真人越近，贴身出拳"]]},
+  race:{goal:"第一个冲过终点线", steps:[
+    ["🏃💨","一直往前跑"],["🔨🦘","跳过机关和大锤"],["🎁🚀","落后拿强力道具翻盘"]]},
+  elevator:{goal:"救小动物，拦住伪装怪", steps:[
+    ["🛗🚪🐰","门开，等动物上车"],["🐰😈👀","看脸！变脸的是怪"],
+    ["🔘🚪<i class='vg-badge good'>+5</i>","关门把怪关在门外"]]},
+  turf:{goal:"60 秒占最多格子", steps:[
+    ["🐾🟩","踩过变你的颜色"],["🦘💥","跳跃落地染一片"],["👊🚩","推开对手抢地盘"]]},
+  liar:{goal:"抓出做秘密任务的破坏者", steps:[
+    ["⭐🏃","收集星星"],["👀🎭","观察谁动作怪怪的"],["👉🎭<i class='vg-badge good'>+30</i>","贴近指认抓他"]]},
+  paparazzi:{goal:"粉丝涨得最多", steps:[
+    ["🔦🐼","站进聚光灯涨粉"],["📸💥","长按蓄力拍正脸抢粉"],["🙈🚫","背对镜头拍不到"]]},
+  rules:{goal:"星星抢得最多", steps:[
+    ["⭐🏃👊","抢星星，推人下岛"],["🗳️🦶","踩按钮投票新规则"],["🧊🙃","离谱规则掀翻领先者"]]},
+  fish:{goal:"钓大鱼，分数最高", steps:[
+    ["🎣🌀","蓄力抛进涟漪圈"],["🟩🐟","绿条罩住挣扎的鱼"],["🟡🐠<i class='vg-badge good'>50分</i>","金鱼最值钱"]]},
+  dodge:{goal:"躲过障碍，活到最后", steps:[
+    ["🚧⬆️","低障碍：跳过去"],["🚧⬇️","高障碍：蹲下躲"],["❤️🏃","撞上扣心，连躲加分"]]},
+  bluff:{goal:"活到最后，别喝毒酒", steps:[
+    ["🃏🗣️","扣牌声称点数，可吹牛"],["🤨👉","怀疑就质疑翻牌"],["🥛☠️","输家挑一杯，1 杯有毒"]]},
+  gem:{goal:"先攒满声望分", steps:[
+    ["💎💎💎","拿 3 颗不同色宝石"],["🃏🏷️","买卡得永久折扣"],["👑⭐<i class='vg-badge good'>+3</i>","凑齐颜色请贵客"]]},
+  quest:{goal:"任务成功 3 次，暗影想搞砸", steps:[
+    ["🌙😈","骑士里藏着暗影"],["🗳️👥","投票组队出发"],["✅❌","1 张失败，任务就砸"]]},
+  athlete:{goal:"3 场比赛总分最高", steps:[
+    ["🦖🦄🐙","选秀挑 3 只怪兽"],["🎲🏃","掷骰沿赛道冲"],["⭐🍌","踩星得分，踩蕉滑倒"]]},
+  vegas:{goal:"奖金总额最高", steps:[
+    ["🎲🎲🎲","掷出全部骰子"],["🎯🏟️","选一个点数全押进场馆"],["⚖️💥","同数互相抵消出局"]]},
+  stuck:{goal:"猜出自己额头上的卡", steps:[
+    ["👀🃏","看得见别人的，看不见自己"],["❓💬","提问：是水果吗？"],["🃏👆","点桌牌扣掉排除项"]]},
+  kingdoms:{goal:"击杀敌方主公，或清场单挑", steps:[
+    ["⚔️🛡️","出斩攻击，出闪躲开"],["🍑❤️","吃桃回血"],["👑🎭","身份藏着，靠出牌猜"]]},
+  slap:{goal:"打中 / 躲开巴掌得分", steps:[
+    ["👋👀","看巴掌从哪边来"],["🏃💨","往反方向躲"],["🛡️👊","格挡反击，假动作别上当"]]}
+};
+function guideHTML(g){
+  var gd = GAME_GUIDE[g.id];
+  if(!gd) return "";
+  var steps = gd.steps.map(function(st, i){
+    return (i ? '<span class="vg-arrow" aria-hidden="true">➜</span>' : "")
+      + '<div class="vg-step"><span class="vg-num">' + (i + 1) + '</span>'
+      + '<div class="vg-scene" aria-hidden="true">' + st[0] + '</div>'
+      + '<div class="vg-cap">' + st[1] + '</div></div>';
+  }).join("");
+  return '<div class="vg" style="--gc:' + g.color + '" role="img" aria-label="'
+    + esc(g.name) + '玩法：' + esc(gd.goal) + '。'
+    + esc(gd.steps.map(function(st){ return st[1]; }).join("；")) + '">'
+    + '<div class="vg-goal">🎯 ' + esc(gd.goal) + '</div>'
+    + '<div class="vg-steps">' + steps + '</div></div>';
 }
 function gameById(id){ for(var i=0;i<GAMES.length;i++) if(GAMES[i].id===id) return GAMES[i]; return GAMES[0]; }
 var COLORS = ["#ff4757","#12c2b8","#ffc312","#ff6b9d","#7c5cff","#2ed573"];
@@ -6905,12 +7071,12 @@ function boardHTML(selectedMode, disabled, compact, matchLen){
   if(selectedMode === "all"){
     var lenMeta = matchLen === "short" ? "短程 5 关" : (matchLen === "full" ? "全程 "+GAMES.length+" 关" : "标准 8 关");
     info = '<div class="map-info"><span class="mi-name">🏁 全部轮流大冒险</span>'
-      + '<span class="mi-desc">随机抽关打冒险：短程 5 关 / 标准 8 关 / 全程 '+GAMES.length+' 关（大厅可选，默认标准），对抗、社交、混乱各类型都有，最好玩的排在地图前面。擂台是 5 分钟大决战；最后一关决胜局分数翻倍，落后 8 分以上的人有⭐追赶星加分。总分最高的就是派对之王！</span>'
+      + '<span class="mi-desc">🎲 随机抽关一路打，最后一关分数翻倍，总分最高是派对之王 👑</span>'
       + '<span class="mi-meta">'+lenMeta+'</span></div>';
   } else {
     var g2 = gameById(selectedMode);
     info = '<div class="map-info"><span class="mi-name" style="color:'+g2.color+'">★ '+esc(g2.name)+'</span>'
-      + '<span class="mi-desc">'+esc(g2.desc)+'</span>'
+      + guideHTML(g2)
       + '<span class="mi-meta">'+(g2.durText || (g2.dur>=120000 ? "约 "+Math.round(g2.dur/60000)+" 分钟" : "约 "+Math.round(g2.dur/1000)+" 秒"))+'</span></div>';
   }
   return zooDress('<div class="board-map'+(compact?" compact":"")+'">'
@@ -7211,7 +7377,7 @@ function peerOpts(relayOnly){
 function ensurePeerLib(cb){
   if(typeof Peer !== "undefined"){ cb(true); return; }
   var srcs = [
-    "data:application/javascript;base64,__BASE64_STRIPPED_FOR_AUDIT__",
+    "data:BASE64_STRIPPED_FOR_AUDIT",
     "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"
   ];
@@ -7235,7 +7401,7 @@ function ensureThreeLib(cb){
   if(threeWaiters){ threeWaiters.push(cb); return; }
   threeWaiters = [cb];
   var s = document.createElement("script");
-  s.src = "data:application/javascript;base64,__BASE64_STRIPPED_FOR_AUDIT__";
+  s.src = "data:BASE64_STRIPPED_FOR_AUDIT";
   s.onload = s.onerror = function(){
     var ok = typeof THREE !== "undefined";
     var ws = threeWaiters; threeWaiters = null;
@@ -8316,6 +8482,11 @@ document.addEventListener("keydown", function(e){
   if(chatOpen){ chatOpen = false; $("chat-drawer").classList.add("hidden"); return; }
   var t = e.target;
   if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+  if(!$("guide-sheet").classList.contains("hidden")){
+    if(typeof closeGuideSheet === "function") closeGuideSheet();
+    else $("guide-sheet").classList.add("hidden");
+    return;
+  }
   if($("exit-sheet").classList.contains("hidden")) openExitSheet(); else closeExitSheet();
 });
 function leaveRoom(silent){
@@ -8335,6 +8506,7 @@ function leaveRoom(silent){
   room = null; isHost = false; solo = false; currentGame = null;
   stopRoundLocal();
   $("btn-exit").classList.add("hidden");
+  $("guide-sheet").classList.add("hidden");
   closeExitSheet();
   $("chat-fab").classList.add("hidden");
   $("chat-drawer").classList.add("hidden"); chatOpen = false;
@@ -9051,16 +9223,47 @@ var GAME_TIPS = {
   rules:"🎲 抢星星推人下岛，踩投票按钮决定离谱新规则！",
   fish:"🎣 蓄力抛竿抢钓点，绿读条罩住挣扎的鱼别松手！",
   dodge:"🏃 低障碍跳、高障碍蹲，看箭头颜色别搞反！",
-  bluff:"🍻 扣牌声称点数，可以吹牛；怀疑就质疑翻牌！每回合 40 秒慢慢想，局内有💡新手提示",
-  gem:"💎 拿宝石、买卡攒折扣、预留拿金币！每回合 60 秒慢慢想，局内有💡新手提示",
-  quest:"🌙 组队投票出发，暗影藏在骑士里！组队 60 秒慢慢想，身份卡上有💡新手提示",
-  athlete:"🏅 选秀挑怪兽，掷骰沿赛道冲！选秀 30 秒慢慢看能力，局内有💡新手提示",
-  vegas:"🎲 掷骰后选一个点数全押进场馆，同数会互相抵消！每回合 40 秒慢慢算，局内有💡新手提示",
-  stuck:"🤔 选问题牌或自己发言提问，点桌牌扣下排除项！提问 55 秒慢慢想，局内有💡新手提示",
-  kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血！每回合 60 秒慢慢想，局内有💡新手提示",
+  bluff:"🍻 扣牌声称点数，可以吹牛；怀疑就质疑翻牌！",
+  gem:"💎 拿宝石、买卡攒折扣、预留拿金币！",
+  quest:"🌙 组队投票出发，暗影藏在骑士里！",
+  athlete:"🏅 选秀挑怪兽，掷骰沿赛道冲！",
+  vegas:"🎲 掷骰后选一个点数全押进场馆，同数会互相抵消！",
+  stuck:"🤔 选问题牌或自己发言提问，点桌牌扣下排除项！",
+  kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血！",
   slap:"👋 看准出手方向反向躲，格挡能反击，假动作别上当！"
 };
 var lastRankChip = "";
+var seenGuides = {}, cdHold = false;
+$("cd-more").addEventListener("click", function(e){
+  e.stopPropagation();   /* 点详细规则不触发单人点屏开始 */
+  var open = $("cd-desc").classList.toggle("hidden") === false;
+  this.textContent = open ? "📖 收起详细规则 ▴" : "📖 详细规则 ▾";
+  this.setAttribute("aria-expanded", open ? "true" : "false");
+  cdHold = open && solo;   /* 单人看详细规则时冻住倒计时 */
+  if(open && solo) $("cd-skip").textContent = "⏸ 已暂停，收起详细规则继续";
+  else if(solo) $("cd-skip").textContent = "👀 看懂了？点一下直接开始";
+});
+function openGuideSheet(){
+  if(!currentGame) return;
+  $("guide-title").textContent = gameIcon(currentGame) + " " + currentGame.name + " · 怎么玩";
+  $("guide-body").innerHTML = guideHTML(currentGame);
+  $("guide-desc").textContent = currentGame.desc;
+  $("guide-sheet").classList.remove("hidden");
+  pauseChipText = "⏸ 已暂停（在看玩法指引）";
+  if(room && room.phase === "playing") requestPause(true);
+}
+function closeGuideSheet(){
+  if($("guide-sheet").classList.contains("hidden")) return;
+  $("guide-sheet").classList.add("hidden");
+  pauseChipText = null;
+  if(room && room.phase === "playing" &&
+     $("exit-sheet").classList.contains("hidden")) requestPause(false);
+}
+$("btn-guide").addEventListener("click", openGuideSheet);
+$("btn-guide-close").addEventListener("click", closeGuideSheet);
+$("guide-sheet").addEventListener("click", function(e){
+  if(e.target === this) closeGuideSheet();
+});
 function scoreNumeric(g, v){
   if(!g) return v;
   if(g.id === "fish" || g.id === "paparazzi" || g.id === "rules")
@@ -9095,11 +9298,10 @@ function beginRound(gameId, seed){
   var catchPlayer = room.catchStarId ? playerById(room.catchStarId) : null;
   $("game-name").textContent = g.name + (room.queue.length>1 ? "（第 "+(room.qIndex+1)+"/"+room.queue.length+" 局）" : "")
     + (finalRound ? " 🔥决胜局·分数翻倍！" : "");
-  $("game-desc").textContent =
-    (finalRound ? "🔥 决胜局！本局名次分翻倍！ " : "")
+  var roundNote = (finalRound ? "🔥 决胜局！本局名次分翻倍！ " : "")
     + (catchPlayer ? "⭐ " + catchPlayer.name +
-        " 追赶中：本局名次分额外 +2（夺冠 +3）！ " : "")
-    + g.desc;
+        " 追赶中：本局名次分额外 +2（夺冠 +3）！ " : "");
+  $("game-desc").textContent = roundNote + (GAME_TIPS[g.id] || "");
   $("score-label").textContent = "我的成绩";
   $("score-unit").textContent =
     ["slap","fish","liar","elevator","dodge","gem","rules","paparazzi"]
@@ -9116,23 +9318,32 @@ function beginRound(gameId, seed){
   setGameArt($("cd-img"), g);
   $("cd-name").textContent = g.name;
   $("cd-tip").textContent = GAME_TIPS[g.id] || "";
-  $("cd-desc").textContent = $("game-desc").textContent +
+  $("cd-guide").innerHTML = guideHTML(g);
+  $("cd-desc").textContent = roundNote + g.desc +
     (motionOn ? "" : "（没开体感也能触摸玩）");
+  cdHold = false;
+  $("cd-desc").classList.add("hidden");
+  $("cd-more").textContent = "📖 详细规则 ▾";
+  $("cd-more").setAttribute("aria-expanded", "false");
   cd.classList.remove("hidden");
-  $("cd-skip").classList.toggle("hidden", !solo);
+  $("cd-skip").classList.remove("hidden");
+  $("cd-skip").textContent = solo
+    ? "👀 看懂了？点一下直接开始" : "👀 先看图，马上开始";
   var n = 3;
   $("cd-num").style.fontSize = "";
   $("cd-num").textContent = n;
   careerRecorded = false;
   if(typeof beastSfx === "function") beastSfx("count");
   clearInterval(countdownIv);
+  var firstGuide = !seenGuides[g.id];
+  seenGuides[g.id] = 1;
   countdownIv = setInterval(function(){
-    if(gamePaused) return;
+    if(gamePaused || cdHold) return;
     n--;
     if(n > 0){ $("cd-num").textContent = n; buzz(20); if(typeof beastSfx === "function") beastSfx("count"); }
     else if(n === 0){ $("cd-num").textContent = "GO!"; buzz(80); if(typeof beastSfx === "function") beastSfx("go"); }
     else finishCd();
-  }, 850);
+  }, firstGuide ? 1450 : 850);
   function finishCd(){
       if(!countdownIv && !countdownFinishFn) return;
       clearInterval(countdownIv); countdownIv = null; countdownFinishFn = null;

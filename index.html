@@ -5832,6 +5832,103 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
   body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
     padding-top:72px}
 }
+
+/* ===== 画面指引：三格连环画讲玩法，文字只留短句 =====
+   开局倒计时 + 选关信息卡 + 局内「❓玩法」共用同一套 .vg；
+   长规则收进「详细规则」折叠，想看再点开。 */
+.vg{width:min(560px,94vw);margin:0 auto;text-align:center}
+.vg-goal{display:inline-block;font-weight:900;font-size:14.5px;color:#24304d;
+  background:linear-gradient(180deg,#ffe979,#ffc84c);border:3px solid var(--line);
+  border-radius:99px;padding:4px 16px;box-shadow:0 4px 0 rgba(36,48,77,.35);
+  margin-bottom:9px;max-width:100%}
+.vg-steps{display:flex;align-items:stretch;justify-content:center;gap:5px}
+.vg-step{flex:1 1 0;min-width:0;position:relative;background:rgba(255,255,255,.97);
+  border:3px solid var(--line);border-radius:18px;padding:12px 5px 9px;
+  box-shadow:0 6px 0 rgba(36,48,77,.35)}
+.vg-step:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;
+  border-radius:15px 15px 0 0;background:var(--gc,#ffc312)}
+.vg-num{position:absolute;top:-11px;left:-7px;width:25px;height:25px;z-index:2;
+  border-radius:50%;background:var(--gc,#ffc312);color:#fff;font-weight:900;
+  font-size:14px;line-height:21px;border:3px solid var(--line);
+  text-shadow:0 1px 0 rgba(36,48,77,.5)}
+.vg-scene{font-size:31px;line-height:1.25;letter-spacing:1px;min-height:40px;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px;
+  animation:vgBob 1.15s ease-in-out infinite}
+.vg-step:nth-child(3) .vg-scene{animation-delay:.18s}
+.vg-step:nth-child(5) .vg-scene{animation-delay:.36s}
+@keyframes vgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.vg-badge{font-style:normal;font-size:13px;font-weight:900;color:#fff;
+  background:#ff4757;border:2px solid var(--line);border-radius:99px;
+  padding:1px 7px;margin-left:2px;vertical-align:middle;letter-spacing:0}
+.vg-badge.good{background:#2ed573}
+.vg-cap{font-size:13.5px;font-weight:900;color:#24304d;line-height:1.35;margin-top:4px}
+.vg-arrow{align-self:center;flex:none;font-size:19px;font-weight:900;color:#fff;
+  text-shadow:0 2px 0 rgba(36,48,77,.55);animation:vgNudge 1.15s ease-in-out infinite}
+@keyframes vgNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){
+  .vg-scene,.vg-arrow{animation:none}}
+/* 选关信息卡里的紧凑版 */
+.map-info .vg{flex:1 1 100%;order:4;width:100%;margin-top:4px}
+.map-info .vg-goal{font-size:13px;padding:3px 13px;margin-bottom:12px}
+.map-info .vg-scene{font-size:23px;min-height:30px}
+.map-info .vg-cap{font-size:12.5px}
+.map-info .vg-step{padding:10px 4px 7px;border-radius:15px;box-shadow:0 4px 0 rgba(36,48,77,.25)}
+.map-info .vg-arrow{color:#5a6a8a;text-shadow:none;font-size:16px}
+/* 倒计时：指引占主位，长规则折叠成一个小按钮 */
+.countdown{overflow-y:auto}
+.countdown .vg-guide{order:4;width:min(560px,94vw)}
+.countdown .cnum{order:5}
+.countdown .cdesc{order:6;max-width:min(560px,94vw)}
+.countdown .cskip{order:7}
+#cd-more{font:inherit;font-weight:900;font-size:13.5px;color:#24304d;cursor:pointer;
+  background:rgba(255,255,255,.92);border:3px solid var(--line);border-radius:99px;
+  padding:5px 16px;box-shadow:0 4px 0 rgba(36,48,77,.35)}
+#cd-more:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(36,48,77,.35)}
+.countdown .cdesc:has(#cd-desc.hidden){background:none;border:none;
+  box-shadow:none;padding:0}
+#cd-desc{margin-top:8px;text-align:left;font-size:13.5px;line-height:1.65;
+  max-height:24dvh;overflow-y:auto;overscroll-behavior:contain}
+@media(orientation:landscape) and (max-height:900px){
+  .countdown .vg-guide{grid-column:2;grid-row:1/span 2;align-self:center;
+    width:100%;max-width:540px}
+  .countdown .cdesc{grid-column:2;grid-row:3;align-self:center;width:100%;
+    max-width:540px;max-height:none;overflow:visible}
+  #cd-desc{max-height:calc(var(--app-h,100dvh) - 330px);min-height:0}
+  .countdown .vg-scene{font-size:27px;min-height:35px}
+  .countdown .vg-cap{font-size:12.5px}
+  .countdown .vg-goal{font-size:13.5px;margin-bottom:11px}
+}
+@media(orientation:portrait) and (max-width:760px){
+  .countdown .vg-scene{font-size:26px;min-height:34px}
+  .countdown .vg-cap{font-size:12.5px}
+  .countdown .vg-goal{font-size:13.5px}
+}
+/* 局内「❓玩法」：横屏贴在退出钮右边，随时重看画面指引 */
+#btn-guide{position:fixed;z-index:75;display:none;
+  top:calc(8px + env(safe-area-inset-top,0px));
+  left:calc(92px + env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,#ffe979,#ffc312);color:#24304d;
+  font-weight:900;font-size:13px;border:3px solid var(--line);border-radius:99px;
+  padding:6px 11px;min-height:38px;
+  box-shadow:0 6px 0 var(--line),0 14px 24px rgba(36,48,77,.28)}
+#btn-guide:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+@media(orientation:landscape){
+  body.in-game #btn-guide{display:block}
+  body.in-game:has(#countdown:not(.hidden)) #btn-guide,
+  body:has(#guide-sheet:not(.hidden)) #btn-guide{display:none}
+}
+#guide-sheet{position:fixed;inset:0;z-index:91;background:rgba(38,90,140,.55);
+  display:flex;align-items:center;justify-content:center;padding:16px}
+#guide-sheet.hidden{display:none}
+.guide-card{width:min(600px,96vw);max-height:calc(var(--app-h,100dvh) - 32px);
+  overflow-y:auto;overscroll-behavior:contain;background:var(--card);
+  border:4px solid var(--line);border-radius:26px;
+  box-shadow:0 8px 0 rgba(36,48,77,.35);padding:16px 16px 14px;text-align:center}
+.guide-card h3{margin:0 0 10px;font-size:21px;font-weight:900}
+.guide-card .vg{width:100%}
+#guide-desc{margin:12px 2px 0;text-align:left;font-size:13.5px;line-height:1.65;
+  color:#3d4c6b;max-height:22dvh;overflow-y:auto;overscroll-behavior:contain}
+.guide-card .btn{margin-top:12px}
 </style>
 
 </head>
@@ -5862,12 +5959,12 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
         <button id="btn-join" class="btn btn-pink">加入房间</button>
       </div>
       <p class="err" id="home-err"></p>
-      <p class="hint">房主创建房间后，把这个页面的链接和 6 位房间码（字母+数字）一起发给朋友；朋友打开链接、输入房间码即可加入。⚠️ 房间就在房主的页面里运行，房主页面要一直开着，关掉房间就解散了。房间里可以聊天，房主选择玩法后开始；人不够时房主可以在大厅加 AI 补位，同台打擂台、谁是真人、跑竞速、最后的电梯、抢地盘、骗子马戏、狗仔大乱斗、盲盒规则制造机、湖上钓鱼、超级躲闪、吹牛酒馆、彩宝工坊、雾湖圆桌、怪兽运动会、霓虹骰场、额头猜猜猜、三国萌将杀、甩巴掌对决。手机上记得点「启用手机体感」。</p>
+      <p class="hint">🔗 把页面链接 + 6 位房间码发给朋友就能加入。⚠️ 房主页面要一直开着，关掉房间就解散；人不够在大厅加 AI 补位。</p>
     </div>
 
     <div class="panel">
       <h2>🗺️ 冒险地图 · 选任务</h2>
-      <p class="hint" style="margin:0 0 4px">点地图上的关卡选单项任务；再点一次取消，回到大冒险（默认标准 8 关，进大厅可选短程 5 关 / 全程 18 关）。手机进游戏前竖屏选任务、进游戏自动横屏、退出回大厅自动竖屏（iPhone 按提示把手机横过来/竖起来）；电脑横屏铺满。iPhone 在 Safari 分享里「添加到主屏幕」后打开可去掉地址栏。</p>
+      <p class="hint" style="margin:0 0 4px">👆 点地图选一关看画面指引，再点一次取消回大冒险。📱 进游戏自动横屏，退出自动竖屏。</p>
       <div id="home-games"></div>
     </div>
 
@@ -5961,12 +6058,22 @@ body:has(#chat-drawer:not(.hidden)) #chat-fab{
   <div class="game-art" id="cd-img" role="img" aria-label="">🌳</div>
   <div class="cname" id="cd-name"></div>
   <div class="ctip" id="cd-tip"></div>
-  <div class="cdesc" id="cd-desc"></div>
+  <div class="vg-guide" id="cd-guide"></div>
+  <div class="cdesc"><button type="button" id="cd-more" aria-expanded="false">📖 详细规则 ▾</button><div id="cd-desc" class="hidden"></div></div>
   <div class="cnum" id="cd-num">3</div>
-  <div class="cskip hidden" id="cd-skip">点一下屏幕直接开始</div>
+  <div class="cskip hidden" id="cd-skip">👀 看懂了？点一下直接开始</div>
 </div>
 
 <button id="btn-exit" type="button" class="hidden">✕ 退出</button>
+<button id="btn-guide" type="button" aria-label="看画面指引">❓ 玩法</button>
+<div id="guide-sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <div class="guide-card">
+    <h3 id="guide-title">怎么玩</h3>
+    <div id="guide-body"></div>
+    <div id="guide-desc"></div>
+    <button id="btn-guide-close" class="btn btn-yellow btn-block">👍 懂了，继续玩</button>
+  </div>
+</div>
 <div id="exit-sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
   <div class="exit-card">
     <h3 id="exit-title">退出游戏？</h3>
@@ -6056,6 +6163,65 @@ function setGameArt(el, g){
   el.innerHTML = '<img src="'+g.img+'" alt="'+esc(g.name)+'原创封面" decoding="async">';
   el.setAttribute("style", "--gc:"+g.color);
   el.setAttribute("aria-label", g.name);
+}
+
+/* ===== 画面指引数据：每关 目标 + 三格连环画 =====
+   scene 是大图腾（表情拼场景），cap 只留一句短话；
+   完整规则仍在 GAMES.desc，收进「详细规则」折叠。 */
+var GAME_GUIDE = {
+  beast:{goal:"把对手甩出擂台，活到最后", steps:[
+    ["🐼👊💫","重拳打晕对手"],["🙌🌀🚀","举起转圈甩出去"],["❤️❤️❤️","3 条命，擂台会缩小"]]},
+  hide:{goal:"找出藏在熊猫里的真人", steps:[
+    ["🐼🐼🐼","全长一样，你脚下有金圈"],["⭐🏃<i class='vg-badge good'>+12</i>","抢星星任务点"],
+    ["💓👊❗","心跳越强真人越近，贴身出拳"]]},
+  race:{goal:"第一个冲过终点线", steps:[
+    ["🏃💨","一直往前跑"],["🔨🦘","跳过机关和大锤"],["🎁🚀","落后拿强力道具翻盘"]]},
+  elevator:{goal:"救小动物，拦住伪装怪", steps:[
+    ["🛗🚪🐰","门开，等动物上车"],["🐰😈👀","看脸！变脸的是怪"],
+    ["🔘🚪<i class='vg-badge good'>+5</i>","关门把怪关在门外"]]},
+  turf:{goal:"60 秒占最多格子", steps:[
+    ["🐾🟩","踩过变你的颜色"],["🦘💥","跳跃落地染一片"],["👊🚩","推开对手抢地盘"]]},
+  liar:{goal:"抓出做秘密任务的破坏者", steps:[
+    ["⭐🏃","收集星星"],["👀🎭","观察谁动作怪怪的"],["👉🎭<i class='vg-badge good'>+30</i>","贴近指认抓他"]]},
+  paparazzi:{goal:"粉丝涨得最多", steps:[
+    ["🔦🐼","站进聚光灯涨粉"],["📸💥","长按蓄力拍正脸抢粉"],["🙈🚫","背对镜头拍不到"]]},
+  rules:{goal:"星星抢得最多", steps:[
+    ["⭐🏃👊","抢星星，推人下岛"],["🗳️🦶","踩按钮投票新规则"],["🧊🙃","离谱规则掀翻领先者"]]},
+  fish:{goal:"钓大鱼，分数最高", steps:[
+    ["🎣🌀","蓄力抛进涟漪圈"],["🟩🐟","绿条罩住挣扎的鱼"],["🟡🐠<i class='vg-badge good'>50分</i>","金鱼最值钱"]]},
+  dodge:{goal:"躲过障碍，活到最后", steps:[
+    ["🚧⬆️","低障碍：跳过去"],["🚧⬇️","高障碍：蹲下躲"],["❤️🏃","撞上扣心，连躲加分"]]},
+  bluff:{goal:"活到最后，别喝毒酒", steps:[
+    ["🃏🗣️","扣牌声称点数，可吹牛"],["🤨👉","怀疑就质疑翻牌"],["🥛☠️","输家挑一杯，1 杯有毒"]]},
+  gem:{goal:"先攒满声望分", steps:[
+    ["💎💎💎","拿 3 颗不同色宝石"],["🃏🏷️","买卡得永久折扣"],["👑⭐<i class='vg-badge good'>+3</i>","凑齐颜色请贵客"]]},
+  quest:{goal:"任务成功 3 次，暗影想搞砸", steps:[
+    ["🌙😈","骑士里藏着暗影"],["🗳️👥","投票组队出发"],["✅❌","1 张失败，任务就砸"]]},
+  athlete:{goal:"3 场比赛总分最高", steps:[
+    ["🦖🦄🐙","选秀挑 3 只怪兽"],["🎲🏃","掷骰沿赛道冲"],["⭐🍌","踩星得分，踩蕉滑倒"]]},
+  vegas:{goal:"奖金总额最高", steps:[
+    ["🎲🎲🎲","掷出全部骰子"],["🎯🏟️","选一个点数全押进场馆"],["⚖️💥","同数互相抵消出局"]]},
+  stuck:{goal:"猜出自己额头上的卡", steps:[
+    ["👀🃏","看得见别人的，看不见自己"],["❓💬","提问：是水果吗？"],["🃏👆","点桌牌扣掉排除项"]]},
+  kingdoms:{goal:"击杀敌方主公，或清场单挑", steps:[
+    ["⚔️🛡️","出斩攻击，出闪躲开"],["🍑❤️","吃桃回血"],["👑🎭","身份藏着，靠出牌猜"]]},
+  slap:{goal:"打中 / 躲开巴掌得分", steps:[
+    ["👋👀","看巴掌从哪边来"],["🏃💨","往反方向躲"],["🛡️👊","格挡反击，假动作别上当"]]}
+};
+function guideHTML(g){
+  var gd = GAME_GUIDE[g.id];
+  if(!gd) return "";
+  var steps = gd.steps.map(function(st, i){
+    return (i ? '<span class="vg-arrow" aria-hidden="true">➜</span>' : "")
+      + '<div class="vg-step"><span class="vg-num">' + (i + 1) + '</span>'
+      + '<div class="vg-scene" aria-hidden="true">' + st[0] + '</div>'
+      + '<div class="vg-cap">' + st[1] + '</div></div>';
+  }).join("");
+  return '<div class="vg" style="--gc:' + g.color + '" role="img" aria-label="'
+    + esc(g.name) + '玩法：' + esc(gd.goal) + '。'
+    + esc(gd.steps.map(function(st){ return st[1]; }).join("；")) + '">'
+    + '<div class="vg-goal">🎯 ' + esc(gd.goal) + '</div>'
+    + '<div class="vg-steps">' + steps + '</div></div>';
 }
 function gameById(id){ for(var i=0;i<GAMES.length;i++) if(GAMES[i].id===id) return GAMES[i]; return GAMES[0]; }
 var COLORS = ["#ff4757","#12c2b8","#ffc312","#ff6b9d","#7c5cff","#2ed573"];
@@ -6905,12 +7071,12 @@ function boardHTML(selectedMode, disabled, compact, matchLen){
   if(selectedMode === "all"){
     var lenMeta = matchLen === "short" ? "短程 5 关" : (matchLen === "full" ? "全程 "+GAMES.length+" 关" : "标准 8 关");
     info = '<div class="map-info"><span class="mi-name">🏁 全部轮流大冒险</span>'
-      + '<span class="mi-desc">随机抽关打冒险：短程 5 关 / 标准 8 关 / 全程 '+GAMES.length+' 关（大厅可选，默认标准），对抗、社交、混乱各类型都有，最好玩的排在地图前面。擂台是 5 分钟大决战；最后一关决胜局分数翻倍，落后 8 分以上的人有⭐追赶星加分。总分最高的就是派对之王！</span>'
+      + '<span class="mi-desc">🎲 随机抽关一路打，最后一关分数翻倍，总分最高是派对之王 👑</span>'
       + '<span class="mi-meta">'+lenMeta+'</span></div>';
   } else {
     var g2 = gameById(selectedMode);
     info = '<div class="map-info"><span class="mi-name" style="color:'+g2.color+'">★ '+esc(g2.name)+'</span>'
-      + '<span class="mi-desc">'+esc(g2.desc)+'</span>'
+      + guideHTML(g2)
       + '<span class="mi-meta">'+(g2.durText || (g2.dur>=120000 ? "约 "+Math.round(g2.dur/60000)+" 分钟" : "约 "+Math.round(g2.dur/1000)+" 秒"))+'</span></div>';
   }
   return zooDress('<div class="board-map'+(compact?" compact":"")+'">'
@@ -8316,6 +8482,11 @@ document.addEventListener("keydown", function(e){
   if(chatOpen){ chatOpen = false; $("chat-drawer").classList.add("hidden"); return; }
   var t = e.target;
   if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+  if(!$("guide-sheet").classList.contains("hidden")){
+    if(typeof closeGuideSheet === "function") closeGuideSheet();
+    else $("guide-sheet").classList.add("hidden");
+    return;
+  }
   if($("exit-sheet").classList.contains("hidden")) openExitSheet(); else closeExitSheet();
 });
 function leaveRoom(silent){
@@ -8335,6 +8506,7 @@ function leaveRoom(silent){
   room = null; isHost = false; solo = false; currentGame = null;
   stopRoundLocal();
   $("btn-exit").classList.add("hidden");
+  $("guide-sheet").classList.add("hidden");
   closeExitSheet();
   $("chat-fab").classList.add("hidden");
   $("chat-drawer").classList.add("hidden"); chatOpen = false;
@@ -9051,16 +9223,47 @@ var GAME_TIPS = {
   rules:"🎲 抢星星推人下岛，踩投票按钮决定离谱新规则！",
   fish:"🎣 蓄力抛竿抢钓点，绿读条罩住挣扎的鱼别松手！",
   dodge:"🏃 低障碍跳、高障碍蹲，看箭头颜色别搞反！",
-  bluff:"🍻 扣牌声称点数，可以吹牛；怀疑就质疑翻牌！每回合 40 秒慢慢想，局内有💡新手提示",
-  gem:"💎 拿宝石、买卡攒折扣、预留拿金币！每回合 60 秒慢慢想，局内有💡新手提示",
-  quest:"🌙 组队投票出发，暗影藏在骑士里！组队 60 秒慢慢想，身份卡上有💡新手提示",
-  athlete:"🏅 选秀挑怪兽，掷骰沿赛道冲！选秀 30 秒慢慢看能力，局内有💡新手提示",
-  vegas:"🎲 掷骰后选一个点数全押进场馆，同数会互相抵消！每回合 40 秒慢慢算，局内有💡新手提示",
-  stuck:"🤔 选问题牌或自己发言提问，点桌牌扣下排除项！提问 55 秒慢慢想，局内有💡新手提示",
-  kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血！每回合 60 秒慢慢想，局内有💡新手提示",
+  bluff:"🍻 扣牌声称点数，可以吹牛；怀疑就质疑翻牌！",
+  gem:"💎 拿宝石、买卡攒折扣、预留拿金币！",
+  quest:"🌙 组队投票出发，暗影藏在骑士里！",
+  athlete:"🏅 选秀挑怪兽，掷骰沿赛道冲！",
+  vegas:"🎲 掷骰后选一个点数全押进场馆，同数会互相抵消！",
+  stuck:"🤔 选问题牌或自己发言提问，点桌牌扣下排除项！",
+  kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血！",
   slap:"👋 看准出手方向反向躲，格挡能反击，假动作别上当！"
 };
 var lastRankChip = "";
+var seenGuides = {}, cdHold = false;
+$("cd-more").addEventListener("click", function(e){
+  e.stopPropagation();   /* 点详细规则不触发单人点屏开始 */
+  var open = $("cd-desc").classList.toggle("hidden") === false;
+  this.textContent = open ? "📖 收起详细规则 ▴" : "📖 详细规则 ▾";
+  this.setAttribute("aria-expanded", open ? "true" : "false");
+  cdHold = open && solo;   /* 单人看详细规则时冻住倒计时 */
+  if(open && solo) $("cd-skip").textContent = "⏸ 已暂停，收起详细规则继续";
+  else if(solo) $("cd-skip").textContent = "👀 看懂了？点一下直接开始";
+});
+function openGuideSheet(){
+  if(!currentGame) return;
+  $("guide-title").textContent = gameIcon(currentGame) + " " + currentGame.name + " · 怎么玩";
+  $("guide-body").innerHTML = guideHTML(currentGame);
+  $("guide-desc").textContent = currentGame.desc;
+  $("guide-sheet").classList.remove("hidden");
+  pauseChipText = "⏸ 已暂停（在看玩法指引）";
+  if(room && room.phase === "playing") requestPause(true);
+}
+function closeGuideSheet(){
+  if($("guide-sheet").classList.contains("hidden")) return;
+  $("guide-sheet").classList.add("hidden");
+  pauseChipText = null;
+  if(room && room.phase === "playing" &&
+     $("exit-sheet").classList.contains("hidden")) requestPause(false);
+}
+$("btn-guide").addEventListener("click", openGuideSheet);
+$("btn-guide-close").addEventListener("click", closeGuideSheet);
+$("guide-sheet").addEventListener("click", function(e){
+  if(e.target === this) closeGuideSheet();
+});
 function scoreNumeric(g, v){
   if(!g) return v;
   if(g.id === "fish" || g.id === "paparazzi" || g.id === "rules")
@@ -9095,11 +9298,10 @@ function beginRound(gameId, seed){
   var catchPlayer = room.catchStarId ? playerById(room.catchStarId) : null;
   $("game-name").textContent = g.name + (room.queue.length>1 ? "（第 "+(room.qIndex+1)+"/"+room.queue.length+" 局）" : "")
     + (finalRound ? " 🔥决胜局·分数翻倍！" : "");
-  $("game-desc").textContent =
-    (finalRound ? "🔥 决胜局！本局名次分翻倍！ " : "")
+  var roundNote = (finalRound ? "🔥 决胜局！本局名次分翻倍！ " : "")
     + (catchPlayer ? "⭐ " + catchPlayer.name +
-        " 追赶中：本局名次分额外 +2（夺冠 +3）！ " : "")
-    + g.desc;
+        " 追赶中：本局名次分额外 +2（夺冠 +3）！ " : "");
+  $("game-desc").textContent = roundNote + (GAME_TIPS[g.id] || "");
   $("score-label").textContent = "我的成绩";
   $("score-unit").textContent =
     ["slap","fish","liar","elevator","dodge","gem","rules","paparazzi"]
@@ -9116,23 +9318,32 @@ function beginRound(gameId, seed){
   setGameArt($("cd-img"), g);
   $("cd-name").textContent = g.name;
   $("cd-tip").textContent = GAME_TIPS[g.id] || "";
-  $("cd-desc").textContent = $("game-desc").textContent +
+  $("cd-guide").innerHTML = guideHTML(g);
+  $("cd-desc").textContent = roundNote + g.desc +
     (motionOn ? "" : "（没开体感也能触摸玩）");
+  cdHold = false;
+  $("cd-desc").classList.add("hidden");
+  $("cd-more").textContent = "📖 详细规则 ▾";
+  $("cd-more").setAttribute("aria-expanded", "false");
   cd.classList.remove("hidden");
-  $("cd-skip").classList.toggle("hidden", !solo);
+  $("cd-skip").classList.remove("hidden");
+  $("cd-skip").textContent = solo
+    ? "👀 看懂了？点一下直接开始" : "👀 先看图，马上开始";
   var n = 3;
   $("cd-num").style.fontSize = "";
   $("cd-num").textContent = n;
   careerRecorded = false;
   if(typeof beastSfx === "function") beastSfx("count");
   clearInterval(countdownIv);
+  var firstGuide = !seenGuides[g.id];
+  seenGuides[g.id] = 1;
   countdownIv = setInterval(function(){
-    if(gamePaused) return;
+    if(gamePaused || cdHold) return;
     n--;
     if(n > 0){ $("cd-num").textContent = n; buzz(20); if(typeof beastSfx === "function") beastSfx("count"); }
     else if(n === 0){ $("cd-num").textContent = "GO!"; buzz(80); if(typeof beastSfx === "function") beastSfx("go"); }
     else finishCd();
-  }, 850);
+  }, firstGuide ? 1450 : 850);
   function finishCd(){
       if(!countdownIv && !countdownFinishFn) return;
       clearInterval(countdownIv); countdownIv = null; countdownFinishFn = null;
