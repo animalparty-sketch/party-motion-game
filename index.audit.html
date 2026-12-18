@@ -128,7 +128,7 @@ input{font-family:inherit}
 .stand-row .sname{width:98px;font-size:13px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stand-track{flex:1;height:16px;background:var(--bg2);border-radius:99px;overflow:hidden}
 .stand-fill{height:100%;border-radius:99px;transition:width .25s}
-.stand-val{font-family:"Baloo 2",sans-serif;width:56px;text-align:right;flex:none}
+.stand-val{font-family:"Baloo 2",sans-serif;min-width:56px;text-align:right;flex:none;white-space:nowrap}
 #game-area{margin-top:16px}
 .big-tap{
   width:100%;border-radius:24px;padding:26px 16px;font-size:24px;font-weight:900;color:#fff;
@@ -3161,6 +3161,10 @@ body::after{
   body.in-game .stand-row .avatar{width:19px;height:19px;border-radius:6px}
   body.in-game .stand-row .sname{max-width:44px;font-size:11.5px}
   body.in-game .stand-val{min-width:38px!important;font-size:11.5px}
+  /* 成绩永不截断：数值不换行、宽度随内容，名字先让位省略
+     （实测狗仔「❤️ 20 粉丝」被裁成「20···」） */
+  body.in-game .stand-val{width:auto;white-space:nowrap;flex:none}
+  body.in-game .stand-row .sname{flex:0 1 auto;min-width:0}
   body.in-game .score-line .big{font-size:22px}
   #timer-text{font-size:13.5px}
   /* 桌游板内部滚动不带动整页、不被舞台 touch-action 吞掉 */
@@ -4778,7 +4782,9 @@ body.in-game .panel:has(#dodge-stage) .standings{display:none}
 #rotate-chip{
   position:fixed;left:50%;transform:translateX(-50%);
   top:calc(60px + env(safe-area-inset-top,0px));
-  z-index:84;pointer-events:none;white-space:nowrap;max-width:94vw;
+  z-index:84;pointer-events:none;white-space:nowrap;
+  /* 右侧给聊天钮/工具栏留位，提示条不再压住聊天圆钮（竖屏实测） */
+  max-width:min(94vw,calc(100vw - 132px));overflow:hidden;text-overflow:ellipsis;
   background:#24304d;color:#fff;font-weight:900;font-size:15px;
   border:3px solid #fff;border-radius:999px;padding:9px 18px;
   box-shadow:0 6px 0 rgba(36,48,77,.4);
@@ -5145,6 +5151,161 @@ body.in-game .tbl-controls .tbl-me small{
 }
 
 
+/* ===== 续航轮：宽屏/高屏宝石一屏 + 竖屏兜底一屏 =====
+   实测桌面 1440×900：宝石一屏网格只在横屏矮屏生效，
+   高屏退回旧面板——12 张卡拉成宽扁条、对手座位条被藏、
+   底部空一大片、道具栏被 3D 场景压住半截。宽屏沿用
+   同一桌面网格放大：左三行卡、右宝石堆+我的宝石，
+   座位条贴顶，道具栏完整露出。竖屏（iPhone 锁不了
+   方向、没横过来时）压缩到一屏，状态与道具名不截断。 */
+@media(orientation:landscape) and (min-height:701px){
+  body.in-game:has(#gem-shell) .score-line{display:none}
+  body.in-game #gem-shell .race-hud,
+  body.in-game #gem-shell .beast-banner,
+  body.in-game #gem-shell .party-role{display:none}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    inset:0;overflow:hidden;touch-action:none;
+    padding:56px 20px 96px;
+    display:grid;gap:10px 22px;
+    grid-template-columns:minmax(560px,57%) minmax(0,1fr);
+    grid-template-rows:36px auto minmax(0,1fr) auto;
+    grid-template-areas:"players players" "nobles nobles"
+      "market bank" "market mine";
+    background:radial-gradient(ellipse at 30% 34%,
+        rgba(125,255,212,.20),transparent 62%),
+      radial-gradient(ellipse at 82% 70%,
+        rgba(255,209,102,.16),transparent 58%),
+      linear-gradient(180deg,rgba(18,52,54,.94),rgba(10,34,44,.96));
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.14)}
+  body.in-game #gem-shell .gem-players{
+    grid-area:players;display:flex;flex-wrap:nowrap;gap:8px;
+    justify-content:flex-start;align-items:center;margin:0;
+    overflow:hidden}
+  body.in-game #gem-shell .gem-pchip{
+    flex:0 1 auto;min-width:0;font-size:15px;
+    padding:4px 14px 4px 5px;white-space:nowrap;overflow:hidden}
+  body.in-game #gem-shell .gem-pchip .avatar{width:26px;height:26px}
+  body.in-game #gem-shell .gem-market{
+    grid-area:market;display:flex;flex-direction:column;gap:10px;
+    min-height:0}
+  body.in-game #gem-shell .gem-tier{
+    flex:1;min-height:0;margin:0;gap:10px}
+  body.in-game #gem-shell .gem-tier-label{width:44px;font-size:15px}
+  body.in-game #gem-shell .gem-tier-label small{font-size:12px}
+  body.in-game #gem-shell .gem-cards{gap:10px;min-height:0}
+  body.in-game #gem-shell .gem-card{
+    min-height:0;height:100%;padding:8px 4px;border-radius:18px;
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:center;overflow:hidden}
+  body.in-game #gem-shell .gem-card .gc-gem{
+    font-size:46px;line-height:1.05}
+  body.in-game #gem-shell .gem-card .gc-pres{
+    font-size:17px;top:6px;left:9px}
+  body.in-game #gem-shell .gem-card .gc-cost{
+    min-height:26px;margin-top:6px;gap:5px}
+  body.in-game #gem-shell .gem-pip{font-size:14px;padding:1px 8px}
+  body.in-game #gem-shell .gem-nobles{
+    grid-area:nobles;display:flex;flex-wrap:nowrap;gap:8px;margin:0;
+    justify-content:flex-start;align-items:center;overflow:hidden}
+  body.in-game #gem-shell .gem-noble{
+    flex:none;font-size:14px;padding:4px 12px;white-space:nowrap}
+  body.in-game #gem-shell .gem-bank{
+    grid-area:bank;display:grid;grid-template-columns:repeat(3,88px);
+    gap:14px;justify-content:center;align-content:center;margin:0}
+  body.in-game #gem-shell .gem-token{
+    width:88px;height:88px;font-size:30px;
+    box-shadow:0 6px 0 rgba(0,0,0,.45),
+      0 12px 18px rgba(0,0,0,.4),inset 0 -10px 14px rgba(0,0,0,.28)}
+  body.in-game #gem-shell .gem-token small{font-size:13px}
+  body.in-game #gem-shell .gem-token.sel{
+    outline:4px solid var(--yellow);transform:translateY(-4px) scale(1.06)}
+  body.in-game #gem-shell .gem-mine{
+    grid-area:mine;margin:0;padding:10px 14px;border-radius:18px}
+  body.in-game #gem-shell .gem-mine-row{
+    gap:8px;justify-content:flex-start;flex-wrap:wrap}
+  body.in-game #gem-shell .gem-mine-title{font-size:16px}
+  body.in-game #gem-shell .gem-have{font-size:15px;padding:2px 10px}
+  body.in-game #gem-shell .gem-novice{font-size:14px;margin-top:8px}
+  body.in-game #gem-shell .gem-reserved{
+    margin-top:8px;gap:8px;justify-content:flex-start;flex-wrap:nowrap}
+  body.in-game #gem-shell .gem-reserved .gem-card{
+    width:92px;height:64px;flex:none}
+  body.in-game #gem-shell .gem-reserved .gem-card .gc-gem{font-size:24px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
+    left:0;right:0;bottom:0;height:84px;flex-wrap:nowrap;
+    padding:10px 76px calc(10px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px))) 268px;gap:12px;
+    background:linear-gradient(180deg,transparent,rgba(8,28,36,.72))}
+  body.in-game #gem-shell>.gem-actions .beast-btn{
+    flex:1 1 0;min-width:0;height:60px;font-size:20px;
+    border-radius:20px}
+  body.in-game #gem-shell>.gem-actions .beast-btn small{font-size:13px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
+    top:auto;right:auto;left:14px;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));
+    width:240px;max-width:240px;font-size:14px;padding:9px 12px;
+    white-space:normal;line-height:1.3;text-align:center;z-index:17}
+}
+@media(orientation:portrait) and (max-width:760px){
+  /* 竖屏兜底：整桌压进一屏，不用滑着找宝石堆和新手提示 */
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    inset:40px 6px calc(84px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));
+    overflow:hidden;touch-action:none;padding:34px 8px 6px;
+    display:grid;gap:4px;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto auto}
+  body.in-game #gem-shell .gem-players,
+  body.in-game #gem-shell .gem-nobles,
+  body.in-game #gem-shell .gem-market,
+  body.in-game #gem-shell .gem-bank,
+  body.in-game #gem-shell .gem-mine{min-width:0;max-width:100%}
+  body.in-game #gem-shell .gem-market{
+    display:flex;flex-direction:column;gap:5px;min-height:0}
+  body.in-game #gem-shell .gem-tier{
+    flex:1;min-height:0;margin-bottom:0}
+  body.in-game #gem-shell .gem-cards{min-height:0;height:100%}
+  body.in-game #gem-shell .gem-card{
+    min-height:0;height:100%;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:center}
+  body.in-game #gem-shell .gem-players{
+    display:flex;flex-wrap:nowrap;gap:3px;margin-bottom:0}
+  body.in-game #gem-shell .gem-pchip{
+    flex:1 1 0;min-width:0;font-size:10px;
+    padding:1px 5px 1px 2px;white-space:nowrap;overflow:hidden}
+  body.in-game #gem-shell .gem-pchip .avatar{width:16px;height:16px}
+  body.in-game #gem-shell .gem-nobles{
+    grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:0}
+  body.in-game #gem-shell .gem-noble{
+    font-size:9.5px;padding:2px 1px;line-height:1.25}
+  body.in-game #gem-shell .gem-noble .gem-pip{
+    font-size:9px;padding:0 3px}
+  body.in-game #gem-shell .gem-tier{gap:4px;margin-bottom:0}
+  body.in-game #gem-shell .gem-tier-label{width:26px;font-size:11px}
+  body.in-game #gem-shell .gem-tier-label small{font-size:9.5px}
+  body.in-game #gem-shell .gem-card{padding:2px 1px 3px}
+  body.in-game #gem-shell .gem-card .gc-gem{font-size:17px}
+  body.in-game #gem-shell .gem-card .gc-cost{
+    min-height:14px;gap:2px;margin-top:1px}
+  body.in-game #gem-shell .gem-card .gem-pip{
+    font-size:9.5px;padding:0 3px}
+  body.in-game #gem-shell .gem-bank{gap:5px;margin:0}
+  body.in-game #gem-shell .gem-token{width:40px;height:40px;font-size:14px}
+  body.in-game #gem-shell .gem-mine{padding:4px 7px;margin-top:0}
+  body.in-game #gem-shell .gem-mine-row{gap:3px;flex-wrap:nowrap}
+  body.in-game #gem-shell .gem-mine-title{font-size:11.5px}
+  body.in-game #gem-shell .gem-have{font-size:11px;padding:0 5px}
+  body.in-game #gem-shell .gem-novice{font-size:11px;margin-top:3px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
+    width:auto;max-width:62vw;font-size:12px;
+    white-space:normal;line-height:1.3;text-overflow:clip}
+  body.in-game #gem-shell>.gem-actions .prop-btn{gap:3px;padding:4px 1px}
+  body.in-game #gem-shell>.gem-actions .prop-ico{font-size:19px}
+  body.in-game #gem-shell>.gem-actions .prop-name{font-size:12.5px}
+}
+
 /* ===== 道具化操作：按钮退场，操作融进桌面道具 =====
    篮子/钱袋/预留架/质疑铃/牌堆/投票石/任务牌/小船/骰子/
    场馆/答题牌/话筒/战鼓都是桌上的实物：能用时发光轻跳，
@@ -5165,11 +5326,20 @@ body.in-game #game-area .prop-btn{flex-direction:row}
 .prop-btn:active:not(:disabled){transform:translateY(4px) scale(.98)}
 .prop-btn:disabled{opacity:.5;filter:grayscale(.55)}
 .prop-btn:disabled .prop-ico{filter:grayscale(.4)}
-.prop-ready{animation:propBob 1s ease-in-out infinite alternate;
+/* 能用的道具发光脉冲 + 图标轻跳，按钮本体不动：
+   本体 transform 动画会覆盖牌堆 translate(-50%,-50%)
+   和篮子 rotate 定位，还让点选目标一直飘 */
+.prop-ready{animation:propGlow 1s ease-in-out infinite alternate;
   box-shadow:0 6px 0 var(--line),0 0 0 4px rgba(255,211,42,.85),
     0 0 22px rgba(255,211,42,.75)!important}
-@keyframes propBob{from{transform:translateY(0) rotate(-.6deg)}
-  to{transform:translateY(-4px) rotate(.6deg)}}
+.prop-ready .prop-ico{animation:propIcoBob .55s ease-in-out
+  infinite alternate}
+@keyframes propGlow{from{filter:brightness(1)}
+  to{filter:brightness(1.14)}}
+@keyframes propIcoBob{from{transform:translateY(0) rotate(-3deg)}
+  to{transform:translateY(-4px) rotate(3deg)}}
+@keyframes propBob{from{filter:brightness(1)}
+  to{filter:brightness(1.14)}}
 .prop-basket{background:repeating-linear-gradient(45deg,
     rgba(255,255,255,.16) 0 8px,transparent 8px 16px),
   linear-gradient(180deg,#e8a33d,#b5651d);color:#fff7ea}
@@ -5281,7 +5451,7 @@ button.casino-card{font-family:inherit;cursor:pointer;width:100%}
   .bluff-pile .bp-cap{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){
-  .prop-ready,.bluff-pile.can-challenge,
+  .prop-ready,.prop-ready .prop-ico,.bluff-pile.can-challenge,
   .casino-card.venue-ready{animation:none}
 }
 
@@ -5371,10 +5541,301 @@ button.casino-card{font-family:inherit;cursor:pointer;width:100%}
     white-space:normal;text-align:left}
 }
 
+/* 续航轮实测修复：竖屏座位条只留名字+声望（卡/宝石数在
+   我的宝石行与横屏可见），不再截断成半截字；禁用道具
+   保持可读（原来 .42 透明+灰度，篮子/钱袋几乎看不见）；
+   竖屏道具架给右下聊天钮让位；库存数加深色底衬。 */
+.gem-pchip .pchip-name{overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;min-width:0}
+.gem-pchip .pchip-stats{flex:none;white-space:nowrap}
+.gem-actions .beast-btn:disabled,.quest-actions .beast-btn:disabled{
+  opacity:.74;filter:grayscale(.28)}
+.prop-btn:disabled{opacity:.74;filter:grayscale(.28)}
+.gem-token small{background:rgba(10,20,40,.55);color:#fff;
+  border-radius:99px;padding:0 6px;line-height:1.5}
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #gem-shell .gem-pchip .pchip-stats .pchip-extra{
+    display:none}
+  body.in-game #gem-shell .gem-pchip{gap:2px;padding:1px 4px 1px 2px}
+  body.in-game #gem-shell .gem-pchip .avatar{width:14px;height:14px}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-actions{
+    padding-right:66px}
+}
+
+/* 新手提示：局内动态提示词，贴在手牌上方/宝石区/身份卡上，
+   只在需要做决定时出现，不占操作区、不挡按钮 */
+.bluff-novice{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(166px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)));z-index:12;
+  max-width:min(680px,94vw);pointer-events:none;text-align:center;
+  background:rgba(20,26,54,.88);color:#fff7ea;
+  border:2.5px solid rgba(255,217,61,.85);border-radius:16px;
+  padding:6px 14px;font-size:13px;font-weight:800;line-height:1.35;
+  box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.bluff-novice.hidden{display:none}
+@media(orientation:landscape) and (max-height:700px){
+  .bluff-novice{font-size:12.5px;padding:5px 12px;
+    bottom:calc(160px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}}
+.gem-novice{margin-top:5px;font-size:12px;font-weight:800;
+  line-height:1.35;color:#5a4300;background:#fff3c4;
+  border:2px solid #e8b93d;border-radius:11px;padding:4px 9px;
+  text-align:left}
+.quest-role-card small.quest-novice{margin-top:5px;
+  background:rgba(255,217,61,.20);
+  border:2px solid rgba(255,217,61,.65);border-radius:11px;
+  padding:4px 9px}
+
+/* 行动反馈：每次出牌/出手/拿取/投票/掷骰，行动卡飞到桌心
+   放大展示谁干了什么、结果如何，分数变化飘字；AI 同样有。
+   纯展示不拦截点击，最多叠 2 张不遮满屏 */
+#act-fx-layer{position:fixed;inset:0;z-index:70;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding-top:calc(66px + env(safe-area-inset-top,0px))}
+.act-fx{display:flex;align-items:center;gap:10px;
+  max-width:min(580px,92vw);background:rgba(20,26,54,.93);
+  color:#fff7ea;border:3px solid #ffc312;border-radius:20px;
+  padding:9px 16px 9px 12px;
+  box-shadow:0 8px 0 rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.4);
+  animation:actFxCard 2.2s cubic-bezier(.2,.9,.3,1) forwards}
+.act-fx.mine{border-color:#ffd93d;
+  box-shadow:0 8px 0 rgba(0,0,0,.35),0 0 0 3px rgba(255,217,61,.55),
+    0 18px 34px rgba(0,0,0,.4)}
+.act-fx .fx-icon{font-size:36px;line-height:1;flex:none;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.act-fx .fx-text{font-size:16px;font-weight:900;line-height:1.35}
+.act-fx .fx-delta{flex:none;font-size:19px;font-weight:900;
+  color:#5a4300;background:#ffd93d;border:2.5px solid #fff;
+  border-radius:99px;padding:2px 11px;
+  animation:actFxDelta 1.7s ease-out forwards}
+.act-fx.fx-dice .fx-icon{animation:actFxSpin .65s ease-out}
+.act-fx.fx-drop{animation-name:actFxDrop}
+@keyframes actFxCard{
+  0%{opacity:0;transform:translateY(150px) scale(.45) rotate(-7deg)}
+  16%{opacity:1;transform:translateY(0) scale(1.09) rotate(1.5deg)}
+  27%{transform:translateY(0) scale(1) rotate(0deg)}
+  82%{opacity:1;transform:translateY(-5px) scale(1)}
+  100%{opacity:0;transform:translateY(-36px) scale(.96)}}
+@keyframes actFxDrop{
+  0%{opacity:0;transform:translateY(-96px) scale(.7) rotate(4deg)}
+  18%{opacity:1;transform:translateY(0) scale(1.07) rotate(-1deg)}
+  29%{transform:translateY(0) scale(1)}
+  82%{opacity:1;transform:translateY(-5px) scale(1)}
+  100%{opacity:0;transform:translateY(-36px) scale(.96)}}
+@keyframes actFxSpin{
+  0%{transform:rotate(0deg) scale(.5)}
+  70%{transform:rotate(640deg) scale(1.25)}
+  100%{transform:rotate(720deg) scale(1)}}
+@keyframes actFxDelta{
+  0%{opacity:0;transform:translateY(14px) scale(.6)}
+  30%{opacity:1;transform:translateY(0) scale(1.15)}
+  55%{transform:translateY(-4px) scale(1)}
+  100%{opacity:1;transform:translateY(-12px) scale(1)}}
+@media(orientation:landscape) and (max-height:700px){
+  #act-fx-layer{padding-top:calc(54px +
+    env(safe-area-inset-top,0px))}
+  .act-fx{max-width:min(620px,76vw);padding:7px 14px 7px 10px}
+  .act-fx .fx-icon{font-size:29px}
+  .act-fx .fx-text{font-size:14.5px}
+  .act-fx .fx-delta{font-size:16px}}
+@media(prefers-reduced-motion:reduce){
+  .act-fx,.act-fx.fx-drop{animation-name:actFxFade}
+  .act-fx.fx-dice .fx-icon,.act-fx .fx-delta{animation:none}
+  @keyframes actFxFade{0%{opacity:0}12%{opacity:1}
+    85%{opacity:1}100%{opacity:0}}}
+/* 骰子滚动 / 押注筹码落桌 / 手牌发入的入场动画 */
+.tbl-dice .die-face{animation:dieRollIn .55s ease-out}
+@keyframes dieRollIn{
+  0%{transform:translateY(-16px) rotate(-160deg) scale(.6)}
+  70%{transform:translateY(2px) rotate(14deg) scale(1.12)}
+  100%{transform:translateY(0) rotate(0deg) scale(1)}}
+.dice-stack{animation:actFxDelta .45s ease-out}
+@media(prefers-reduced-motion:reduce){
+  .tbl-dice .die-face,.dice-stack{animation:none}}
+/* 竖屏全桌：计时条与桌内 HUD 重复，收掉把高度还给桌面，
+   顶部不再一大片空白、底部道具不贴边裁切 */
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game:has(.tbl-full) .timer-bar{display:none}
+  body.in-game:has(.tbl-full) #screen-game .panel{padding-top:6px}
+  body.in-game:has(.tbl-full) .score-line .big{font-size:20px}
+  body.in-game:has(.tbl-full) #game-area{margin-top:2px}
+}
+
+/* ===== 续航本轮：探针实测修复 =====
+   暂停条与转屏条同位叠压；竖屏彩宝座位名被截成「玩…」、
+   宝石堆「库存 N」溢出圆圈；额头问题 chips 横滚无提示、
+   道具小字截断。 */
+body.in-game #pause-chip{top:calc(114px + env(safe-area-inset-top,0px))}
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game #pause-chip{top:calc(96px + env(safe-area-inset-top,0px))}}
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #gem-shell .gem-pchip{
+    font-size:10px;gap:1px;padding:1px 3px 1px 1px}
+  body.in-game #gem-shell .gem-pchip .avatar{width:14px;height:14px}
+  body.in-game #gem-shell .gem-pchip .pchip-name{
+    flex:1 1 auto;min-width:0;font-size:9.5px;letter-spacing:-.5px}
+  body.in-game #gem-shell .gem-pchip .pchip-stats{font-size:9.5px}
+  body.in-game #gem-shell .gem-token{padding:0}
+  body.in-game #gem-shell .gem-token small{
+    font-size:9px;letter-spacing:0;white-space:nowrap}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qrow{
+    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);
+    mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qcard{
+    font-size:12.5px;padding:2px 9px}
+  body.in-game #table-shell .tbl-controls .prop-btn small,
+  body.in-game #table-shell .tbl-me small{font-size:10.5px}
+}
+@media(orientation:landscape) and (max-height:700px){
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qrow{
+    -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);
+    mask-image:linear-gradient(90deg,#000 92%,transparent)}
+}
+
+/* 续航第五轮实测修复：宝石堆已选 ×N 徽章探出圆圈被裁
+   （探针报 overflow 6px）；竖屏座位条名字仍被截成
+   「玩家5…」，竖屏藏小头像给名字让位（回合绿底+
+   自己黄框仍可辨）。 */
+.gem-token .gt-pick{top:-7px;right:0;padding:0 5px;font-size:11px}
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #gem-shell .gem-pchip .avatar{display:none}
+  body.in-game #gem-shell .gem-pchip{padding:1px 4px}
+  body.in-game #gem-shell .gem-pchip .pchip-name{font-size:10px}
+}
+
+/* 续航第六轮实测修复（探针逐屏测：首页/大厅/彩宝/额头）：
+   1) 倒计时遮罩半透明，游戏标题和底部排名条透出来重叠，
+      排名条名字/分数还被截断——倒计时期间藏起排名条、
+      聊天钮和转屏条，遮罩加深；
+   2) 额头问题 chips 右缘渐隐太弱，看不出还能横滚；
+   3) 禁用道具（篮子/钱袋/预留架）小字发灰读不清；
+   4) 彩宝贵客卡 10px 太小；
+   5) 行动反馈卡贴顶会压住转屏提示条，竖屏下移避让；
+   6) 非桌游排名条名字上限太窄，「玩家564（我）」被截。 */
+body.in-game:has(#countdown:not(.hidden)) .standings,
+body.in-game:has(#countdown:not(.hidden)) #chat-fab,
+body.in-game:has(#countdown:not(.hidden)) #rotate-chip,
+body.in-game:has(#countdown:not(.hidden)) .game-head{
+  display:none!important}
+.countdown{background:radial-gradient(ellipse at 50% 38%,
+  rgba(56,130,200,.82),rgba(18,34,80,.94))}
+@media(pointer:coarse){
+  .countdown{background:radial-gradient(ellipse at 50% 38%,
+    rgba(56,130,200,.88),rgba(18,34,80,.96))}}
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #table-shell[data-tt-skin="playful"] .tbl-qrow{
+    -webkit-mask-image:linear-gradient(90deg,#000 78%,
+      rgba(0,0,0,.25) 94%,transparent);
+    mask-image:linear-gradient(90deg,#000 78%,
+      rgba(0,0,0,.25) 94%,transparent)}
+  body.in-game #gem-shell .gem-noble{font-size:11px;padding:3px 6px}
+  #act-fx-layer{padding-top:calc(112px +
+    env(safe-area-inset-top,0px))}
+  body.in-game .stand-row .sname{max-width:66px;font-size:11px}
+}
+.prop-btn:disabled{opacity:.86;filter:grayscale(.22)}
+.prop-btn:disabled small{opacity:1}
+
+/* 续航第七轮实测修复：
+   1) 额头座位牌压住玩家名（桌面实测名字只露一半）——
+      带额头牌的座位顶部留白，牌贴在留白里；
+   2) 桌边「我的卡」被 flex 压窄，小字截成「0分·问0/4…」；
+   3) 退出菜单打开时暂停条还压在状态横幅上，菜单里已
+      说明暂停，暂停条让位。 */
+.ts-seat:has(.ts-forehead){padding-top:16px}
+body.in-game .tbl-controls .tbl-me{flex:none}
+body.in-game .tbl-controls .tbl-me small{
+  max-width:none;overflow:visible;text-overflow:clip}
+body.in-game:has(#exit-sheet:not(.hidden)) #pause-chip{
+  display:none!important}
+
+/* 续航第八轮实测修复（探针逐屏测：首页地图/大厅/吹牛竖屏）：
+   1) 首页地图选了单项任务后，开始按钮在屏幕外上方，选完
+      没有就近入口，要滚回顶部——加吸底开始条，选关即出现，
+      写清选了什么，单人练习/创建房间一步开局；
+   2) 选中星星徽章 38px 探出卡外，压住相邻关卡编号
+      （实测 11 号星星盖住 10 号）——缩小并收回卡内；
+   3) 大厅聊天钮仍贴底压住吸底操作条右端——最终层抬高。 */
+#home-startbar{
+  position:fixed;z-index:45;display:flex;align-items:center;gap:8px;
+  left:calc(10px + env(safe-area-inset-left,0px));
+  right:calc(10px + env(safe-area-inset-right,0px));
+  bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:8px;border:3px solid var(--line);border-radius:20px;
+  background:rgba(255,253,242,.98);
+  box-shadow:0 6px 0 rgba(36,48,77,.3)}
+#home-startbar .hs-name{flex:1;min-width:0;font-weight:900;font-size:15px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+#home-startbar .btn{min-height:50px;padding:10px 14px;font-size:16px;flex:none}
+body.home-picked #screen-home{padding-bottom:calc(96px +
+  max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.map-node .star-badge{font-size:26px;right:-7px;top:-11px}
+.map-node .num{z-index:2}
+.map-node.selected{z-index:4}
+@media(orientation:portrait) and (max-width:760px){
+  body:not(.in-game) #chat-fab{
+    bottom:calc(112px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+  body.home-picked:not(.in-game) #chat-fab{
+    bottom:calc(104px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+}
+
+/* ===== 续航本轮实测修复（探针逐屏：首页选关→大厅→局内→退出菜单）=====
+   1) 首页选单项任务后吸底开始条是 fixed 且只随选关开关，进大厅/
+      局内/结算仍悬在底部（局内还能点「创建房间/单人练习」）——
+      只在首页画面显示，showScreen 同步 data-screen；
+   2) 上一层把竖屏聊天钮抬到 bottom:112px，覆盖了「聊天并入
+      底栏同一行」，实测压住 AI 难度「困难」钮——回到与底栏
+      同行（底栏已给它让出右侧 74px）；
+   3) 上一层排名名字 max-width:66px 覆盖两列布局的 flex 让位，
+      「玩家564（我）」仍截断（探针 overflow 8px）——名字拿
+      剩余宽度，成绩不被挤出；
+   4) 倒计时遮罩下比分行/计时条透出来与规则叠字——倒计时
+      期间一并藏起（标题/排名/聊天/转屏条已藏）；
+   5) 退出菜单打开时聊天钮/转屏条/断网条还浮在遮罩上，
+      聊天抽屉打开时聊天钮还露在抽屉边——菜单/抽屉打开
+      时让位，画面只剩当前要处理的那层。 */
+body:not([data-screen="home"]) #home-startbar{display:none!important}
+@media(orientation:portrait) and (max-width:760px){
+  body:not(.in-game) #chat-fab,
+  body.home-picked:not(.in-game) #chat-fab{
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+  body.in-game .stand-row .sname{
+    flex:1 1 auto;min-width:0;max-width:none;
+    font-size:10.5px;letter-spacing:-.5px}
+  body.in-game .stand-val{font-size:10.5px;letter-spacing:-.5px}
+  body.in-game .stand-row{gap:3px}
+}
+body.in-game:has(#countdown:not(.hidden)) .score-line,
+body.in-game:has(#countdown:not(.hidden)) .timer-bar{
+  display:none!important}
+body:has(#exit-sheet:not(.hidden)) #chat-fab,
+body:has(#exit-sheet:not(.hidden)) #rotate-chip,
+body:has(#exit-sheet:not(.hidden)) #net-chip,
+body:has(#chat-drawer:not(.hidden)) #chat-fab{
+  display:none!important}
+
+/* ===== 续航第十一轮实测修复（探针竖屏逐屏测） =====
+   1) 彩宝竖屏：左上声望 HUD（max-width:52%）与右上状态
+      气泡（max-width:62vw）同行必然重叠，状态文字压住
+      HUD 半截。状态行改到第二行整行居中，棋盘内边距
+      同步下移，座位条不被压。
+   2) 首页选了底部关卡（16/17/18）后吸底开始条正好盖住
+      它们，再点一次取消要点不到——见 renderHomeGames
+      选关后把被盖住的关卡滚到条上方。 */
+@media(orientation:portrait) and (max-width:760px){
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.beast-status{
+    top:44px;left:8px;right:8px;width:auto;max-width:none;
+    text-align:center}
+  body.in-game #game-area .tt-shell.tt-on.tbl-full#gem-shell>.gem-board{
+    padding-top:72px}
+}
 </style>
 
 </head>
-<body>
+<body data-screen="home">
 <div class="wrap">
 
   <!-- HOME -->
@@ -5382,7 +5843,7 @@ button.casino-card{font-family:inherit;cursor:pointer;width:100%}
     <div class="hero">
       <h1>动物派对<span class="hl">大冒险！</span></h1>
       <p>🐼 熊猫 · 🐰 兔子 · 🦊 狐狸 · 🐧 企鹅 · 🐱 小猫 · 🐶 柴犬 — 2–6 人同台竞技</p>
-      <figure class="hero-keyart"><img src="data:stripped" width="1280" height="720" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
+      <figure class="hero-keyart"><img src="data:BASE64_STRIPPED_FOR_AUDIT" width="1280" height="720" alt="六只小动物戴着彩色帽子，奔向糖果山丘上的城堡" fetchpriority="high" decoding="async"></figure>
       <div class="hero-animals" id="hero-animals"></div>
     </div>
 
@@ -5413,6 +5874,11 @@ button.casino-card{font-family:inherit;cursor:pointer;width:100%}
     <div class="panel" id="career-panel">
       <h2>🏆 我的生涯</h2>
       <div id="career-box"></div>
+    </div>
+    <div id="home-startbar" class="hidden" role="region" aria-label="已选任务">
+      <span class="hs-name" id="hs-name"></span>
+      <button type="button" id="hs-create" class="btn btn-yellow">创建房间</button>
+      <button type="button" id="hs-solo" class="btn btn-teal">单人练习</button>
     </div>
   </section>
 
@@ -5539,41 +6005,41 @@ button.casino-card{font-family:inherit;cursor:pointer;width:100%}
 <script>
 "use strict";
 var GAMES = [
-  {id:"beast",    name:"兽人擂台", img:"data:stripped",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
+  {id:"beast",    name:"兽人擂台", img:"data:BASE64_STRIPPED_FOR_AUDIT",    color:"#ff4757", dur:300000, durText:"约 5 分钟", unit:"分",
    desc:"🏰 5 分钟大擂台 · 每人 3 条命：高低台大地图，翻滚躲避，重拳有冷却但伤害高；打晕对方：每条命第一次只晕 2.2 秒，之后每次被打晕多晕 0.9 秒、最多 6 秒（狂按挣扎最多提前四成），举起人会变重变慢，转圈蓄力再甩出去飞得更远！2 分半后擂台开始缩小，3 分钟后命数领先者戴👑王冠、被打飞得更远；出局者变观众捣乱者，每 20 秒能往场内扔香蕉皮。时间到按命数→击倒数→血量排名！"},
-  {id:"hide",     name:"谁是真人", img:"data:stripped",   color:"#7c5cff", dur:95000, durText:"约 90 秒", unit:"分",
+  {id:"hide",     name:"谁是真人", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#7c5cff", dur:95000, play:90000, durText:"约 90 秒", unit:"分",
    desc:"🕵️ 谁是真人 · 一局 90 秒：二十多只熊猫长得一模一样，真人藏在路人中间！每 20 秒刷一颗星星任务点，踩到 +12 分，路人也会慢吞吞绕路去抢；靠近真人时心跳和红圈越跳越强（不标方向），贴身试探出拳——打中真人 +20 分并扣 1 颗心（2 心出局，击倒再 +10），打错路人只短晕一下，但头顶 ❗ 暴露 2 秒。每 30 秒全场事件：冻结、跳舞或朝箭头跑，路人反应慢还会做错；你静止或匀速走太久会冒汗闪烁，必须变速转弯装路人。最后 30 秒红圈缩场把所有人挤到一起，时间到按剩余爱心（30/颗）+命中+星星总分判胜！"},
-  {id:"race",     name:"糖果障碍竞速", img:"data:stripped",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
+  {id:"race",     name:"糖果障碍竞速", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#ff5da2", dur:180000, durText:"约 3 分钟", unit:"进度",
    desc:"🏁 蛋仔/糖豆人式大竞速 · 一局 3 分钟封顶：镜头只跟随你自己，闯扫荡棒、大锤、钟摆、激光门、崩塌砖、滚球、移动浮岛、冰面、独木桥、推拉门，还有高空捷径和加速带！11 种道具：香蕉皮/胶水/炸弹/冰冻/追踪壳/护盾/加速/无敌星/翅膀/闪电/换位门——落后 25 单位以上的最后一名必拿强力道具，落后太远还会自动补给加速/翅膀（故意垫底刷不到闪电换位）。换位门只和前一名差距不大时才换位，差距太大改为向前传送。第一个冲线后其他人还有 25 秒，完赛者可每 10 秒往赛道扔香蕉皮捣乱。"},
-    {id:"elevator", isNew:true, name:"最后的电梯", img:"data:stripped", color:"#5b6ee1", dur:120000, durText:"约 90 秒", unit:"分",
+    {id:"elevator", isNew:true, name:"最后的电梯", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#5b6ee1", dur:120000, durText:"约 90 秒", unit:"分",
    desc:"🛗 最后的电梯 · 12 站约 90 秒：电梯从 50 楼降到 1 楼，全场 15 只小动物等你救！每站门自动打开，你只有一个「关门」按钮：小动物上车 +10/只（金色乘客 +25、老爷爷 +15，最后一位上车后 0.4 秒内关上是完美关门 +3）；走到一半变脸的是伪装怪（混在队伍里的也有），关在门外 +5，放进来 -15 且下一站故障跳过；发抖的不一定是怪，看脸！被追的小家伙一上车立刻关门；空走廊侧门可能有人，但天花板也可能掉伏击者（-10）。连续成功攒连击 ×2/×3，救满 8 只后超载关门变慢，还能用「捣乱」给对手丢烟雾。越往下变脸越晚、时限越短，还会门卡住、灯闪烁。同分比放怪次数、完美关门次数。"},
-  {id:"turf",     name:"抢地盘", img:"data:stripped",   color:"#2ed573", dur:65000, durText:"约 60 秒", unit:"格",
+  {id:"turf",     name:"抢地盘", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#2ed573", dur:65000, play:60000, durText:"约 60 秒", unit:"格",
    desc:"🚩 踩地板抢地盘 · 一局 60 秒：16×16 格大地板，踩过的格子就变成你的颜色，踩进别人的地盘也能抢过来！有人站在格子上时那格暂时抢不走（站超过 1.2 秒封堵失效），推人把对手推开；跳跃落地溅射染 3×3 一片，翻滚冲刺刷三格宽。最后 15 秒格数最少者狂热染色（刷得更宽），平局加时 10 秒先领先 5 格获胜！"},
-  {id:"liar",     name:"骗子马戏", img:"data:stripped",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
+  {id:"liar",     name:"骗子马戏", img:"data:BASE64_STRIPPED_FOR_AUDIT",    color:"#e84118", dur:205000, durText:"约 3 分半", unit:"分",
    desc:"🎭 骗子马戏：演技淘汰赛 · 3 轮共约 3 分半：马戏舞台下是水池，每轮一名破坏者接到秘密任务——把人推进水里、倒着走、站着发呆、跟在人身后、贴边走钢丝…其他人收集星星并观察微操，贴近按指认：抓对 +30 提前结束本轮（破坏者保留任务进度分），抓错 -10、对方 +5 且 AI 不再怀疑他。每轮只能指认一次；人数不足 4 人时 AI 演员补满舞台。演技和眼力缺一不可！"},
-  {id:"paparazzi", name:"狗仔大乱斗", img:"data:stripped", color:"#d90429", dur:160000, durText:"约 2 分半", unit:"粉丝",
+  {id:"paparazzi", name:"狗仔大乱斗", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#d90429", dur:160000, play:150000, durText:"约 2 分半", unit:"粉丝",
    desc:"📸 别看镜头！狗仔大乱斗 · 一局 2 分半：4 人同场（真人优先，AI 只补位到 4 人）每人一台闪光灯相机，C 位聚光灯随机刷新，站进去涨粉丝（3.5 粉丝/秒，摆 Pose 2.6 倍）；长按快门蓄力扩大拍摄扇形，松开闪光拍中正脸的人定身 2.5 秒并抢走约三分之一粉丝（上限 40，一次最多拍中最近 2 人），背对镜头拍不到！最后 10 秒抢粉减半。结算生成全员黑历史丑照四宫格海报，还能下载。"},
-  {id:"rules",    name:"盲盒规则制造机", img:"data:stripped",   color:"#f368e0", dur:185000, durText:"约 3 分钟", unit:"颗",
+  {id:"rules",    name:"盲盒规则制造机", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#f368e0", dur:185000, play:180000, durText:"约 3 分钟", unit:"颗",
    desc:"🎲 盲盒规则制造机 · 一局 3 分钟：4 人同场抢星星、推人下岛的乱斗（真人优先，AI 只补位到 4 人，投票全由真人主导），每约 38 秒弹出 3 张离谱的世界法则卡——地板变冰面、头变大近 3 倍、重力反转倒立打、跳跃变瞬移、摇杆反转、岛屿缩小…跑去踩场上的投票按钮决定下一阶段规则（投票期间不能推人）！落后时就投最离谱的那张掀翻领先者，星星最多获胜！"},
-  {id:"fish",     name:"湖上钓鱼", img:"data:stripped",   color:"#2e9bff", dur:185000, durText:"约 3 分钟", unit:"分",
+  {id:"fish",     name:"湖上钓鱼", img:"data:BASE64_STRIPPED_FOR_AUDIT",   color:"#2e9bff", dur:185000, play:180000, durText:"约 3 分钟", unit:"分",
    desc:"🎣 湖上钓鱼大赛 · 一局 3 分钟：每人固定在自己的小船上不用划船，推摇杆或倾斜手机选抛竿方向，按住抛竿蓄力、松开决定落点，落进彩色涟漪圈就抢到钓点！鱼上钩后弹出读条：鱼在读条里左右挣扎冲刺，按住左右键或倾斜手机移动绿色读条罩住鱼，保持在读条内进度就上涨、跑出去就下跌，进度满钓上来、掉光脱钩。难度越高读条越小、鱼挣扎越快。钓成功钓点消失。钓点被占可以改抛别的，也可以落进它的圈排队等——他失败后排队的人接上。绿简单12分、蓝普通20分、紫困难32分、金传说50分，分数最高获胜！排队后不能再抛竿（6 秒过期、按排队顺序接管，想改主意点放弃）；最后 15 秒只刷新绿/蓝钓点，进行中的对抗按进度折算一半分。"},
-  {id:"dodge", isNew:true, name:"超级躲闪", img:"data:stripped", color:"#2ed573", dur:128000, durText:"约 2 分钟", unit:"分",
+  {id:"dodge", isNew:true, name:"超级躲闪", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#2ed573", dur:128000, play:120000, durText:"约 2 分钟", unit:"分",
    desc:"🏃 超级躲闪 · 一局 2 分钟：2-6 人同台每人一条跑道，障碍从大门里不停冲来！低障碍（跨栏/木箱/路障）跳过去，高障碍（横梁/吊牌/圆木）蹲下躲，看箭头颜色别搞反。难度陡增、花样逐阶段解锁：20 秒左右摆动的摆锤判定更严，40 秒假动作障碍临近突然翻面，58 秒火箭障碍看着远冲得快，78 秒双段障碍跳完立刻蹲，98 秒后还有三连双段，最后一阶段全速冲刺。真人 8 颗心（热身 15 秒护盾不扣心、倒下还能复活一次），AI 6 颗心，撞上扣心摔倒，心碎出局；躲过 +10、特殊障碍 +15、完美躲闪再 +5、连躲每 10 个 +20，活到最后按剩余心数加分。体感摇一摇跳、手机前倾蹲，也能触控/滑动/键盘玩！"},
-  {id:"bluff", isNew:true, name:"吹牛酒馆", img:"data:stripped", color:"#b5651d", dur:312000, durText:"约 5 分钟", unit:"杯",
-   desc:"🍻 吹牛酒馆 · 2-6 人同台吹牛出牌：每轮定一个声称点数（A/K/Q，★万能牌），轮流扣出 1-3 张牌声称全是这个点数，下家可以跟牌，也可以质疑翻牌——全是真的质疑者输，掺了假牌出牌者输。输家面前 6 杯酒里有 1 杯毒酒，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家必须质疑。活到最后获胜，5 分钟到时按剩余杯数排名。镜头聚焦桌面，出牌放大、质疑翻牌特写，看清出了什么。规则一分钟学会，演技和胆量缺一不可！"},
-  {id:"gem", isNew:true, name:"彩宝工坊", img:"data:stripped", color:"#0ea5a4", dur:372000, durText:"约 5 分钟", unit:"分",
-   desc:"💎 彩宝工坊 · 2-6 人同台经营宝石工坊（人数越多目标分越低）：轮到你时三选一——拿 3 颗不同颜色的宝石（或拿 2 颗同色）、用宝石买一张工坊卡、或预留一张卡并拿 1 颗金币（金币万能）。买下的卡永久给你 1 颗对应颜色的折扣，越买越便宜，还能攒声望分；凑齐卡面颜色还能请来贵客 +3 分。手里宝石最多 10 颗。先攒满目标声望（2-3 人 12 分 / 4 人 11 分 / 5 人 10 分 / 6 人 9 分）的人触发最后一轮，打完这一轮分高者胜；6 分钟到时按声望排名。规则一分钟学会，越玩越上头！"},
-  {id:"quest", isNew:true, name:"雾湖圆桌", img:"data:stripped", color:"#3b5bdb", dur:372000, durText:"约 5 分钟", unit:"分",
+  {id:"bluff", isNew:true, name:"吹牛酒馆", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#b5651d", dur:462000, play:450000, durText:"约 7 分钟", unit:"杯",
+   desc:"🍻 吹牛酒馆 · 2-6 人同台吹牛出牌：每轮定一个声称点数（A/K/Q，★万能牌），轮流扣出 1-3 张牌声称全是这个点数，下家可以跟牌，也可以质疑翻牌——全是真的质疑者输，掺了假牌出牌者输。输家面前 6 杯酒里有 1 杯毒酒，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家必须质疑。活到最后获胜，7 分半到时按剩余杯数排名。镜头聚焦桌面，出牌放大、质疑翻牌特写，看清出了什么。规则一分钟学会，演技和胆量缺一不可！"},
+  {id:"gem", isNew:true, name:"彩宝工坊", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#0ea5a4", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
+   desc:"💎 彩宝工坊 · 2-6 人同台经营宝石工坊（人数越多目标分越低）：轮到你时三选一——拿 3 颗不同颜色的宝石（或拿 2 颗同色）、用宝石买一张工坊卡、或预留一张卡并拿 1 颗金币（金币万能）。买下的卡永久给你 1 颗对应颜色的折扣，越买越便宜，还能攒声望分；凑齐卡面颜色还能请来贵客 +3 分。手里宝石最多 10 颗。先攒满目标声望（2-3 人 12 分 / 4 人 11 分 / 5 人 10 分 / 6 人 9 分）的人触发最后一轮，打完这一轮分高者胜；9 分钟到时按声望排名。规则一分钟学会，越玩越上头！"},
+  {id:"quest", isNew:true, name:"雾湖圆桌", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#3b5bdb", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
    desc:"🌙 雾湖圆桌 · 2-6 人同台身份推理（人数不足 4 人时 AI 骑士补满圆桌）：骑士里藏着暗影（6 席有 2 名，其余 1 名），星语者知道谁是暗影却不能明说。每轮队长挑一队人去执行任务，全员投票同意才出发；出发的人秘密投成功/失败，出现 1 张失败任务就砸了（6 席时第 4 个任务要 2 张失败才砸）。任务成功 3 次骑士赢——但暗影刺客还有最后一次机会：猜中星语者就能翻盘！任务失败 3 次、或连续 5 次组队被否决，暗影赢。看发言、看投票、看谁在装好人！"},
-  {id:"athlete", isNew:true, name:"怪兽运动会", img:"data:stripped", color:"#ff7a1a", dur:420000, durText:"约 6 分钟", unit:"分",
+  {id:"athlete", isNew:true, name:"怪兽运动会", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff7a1a", dur:612000, play:600000, durText:"约 10 分钟", unit:"分",
    desc:"🏅 怪兽运动会 · 2-6 人胡闹运动会类桌游：先蛇形选秀，每人挑 3 名带超能力的怪兽选手（弹簧、火箭、香蕉、磁力、盾牌…），再打 3 场比赛。每场秘密派 1 名选手上场，轮流掷骰沿 15 格赛道狂奔，踩星格得分、踩香蕉皮滑倒、踩箭头飞跃或倒退，选手能力还会自动触发连锁胡闹。前两名拿金银牌分，3 场总分最高夺冠！规则一分钟学会，落后也能靠能力翻盘。"},
-  {id:"vegas", isNew:true, name:"霓虹骰场", img:"data:stripped", color:"#8b3dff", dur:372000, durText:"约 5 分钟", unit:"万",
+  {id:"vegas", isNew:true, name:"霓虹骰场", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#8b3dff", dur:552000, play:540000, durText:"约 9 分钟", unit:"万",
    desc:"🎲 霓虹骰场 · 2-6 人拉斯维加斯类骰子桌游：6 个霓虹场馆编号 1-6，每馆压着两份奖金。轮到你掷出全部剩余骰子，选一个点数，把该点数的骰子全部押到对应场馆，其余留到下轮再掷。3 轮结算时每馆骰子最多的人拿头奖、第二名拿二奖——但同馆骰子数相同的人会互相抵消、一起出局！故意和领先者押成平局，把奖金拱手让给第三名，是这游戏的精髓。奖金总额最高获胜。"},
-  {id:"stuck", isNew:true, name:"额头猜猜猜", img:"data:stripped", color:"#ff5d8f", dur:372000, durText:"约 5 分钟", unit:"分",
-   desc:"🤔 额头猜猜猜 · 2-6 人 Stuck on Me 类猜词桌游，全桌一屏玩：对面座位额头上的卡全看得见，自己的看不见！轮到你选一张问题牌，或直接自己发言打字提问（是水果吗？甜的吗？黄色的吗？…）——真人同桌由大家回答是/不是，单人时 AI 如实回答。点桌上 24 张候选牌把排除的扣下（点对面座位也能扣他那张），有把握点自己的 ❓ 猜——猜对得分，猜错本轮出局。每人最多问 4 个问题，共 3 轮。"},
-  {id:"kingdoms", isNew:true, name:"三国萌将杀", img:"data:stripped", color:"#c62828", dur:312000, durText:"约 4 分钟", unit:"分",
+  {id:"stuck", isNew:true, name:"额头猜猜猜", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff5d8f", dur:552000, play:540000, durText:"约 9 分钟", unit:"分",
+   desc:"🤔 额头猜猜猜 · 2-6 人 Stuck on Me 类猜词桌游，全桌一屏玩：对面座位额头上的卡全看得见，自己的看不见！轮到你选一张问题牌，或直接自己发言打字提问（是水果吗？甜的吗？黄色的吗？…）——真人同桌由大家回答是/不是，单人时 AI 如实回答。点桌上 24 张候选牌把排除的扣下（点对面座位也能扣他那张），有把握点自己的 ❓ 猜——猜对得分，猜错本轮出局。每人最多问 4 个问题，共 3 轮。提问 55 秒、扣牌思考 45 秒，局内有💡新手提示。"},
+  {id:"kingdoms", isNew:true, name:"三国萌将杀", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#c62828", dur:492000, play:480000, durText:"约 8 分钟", unit:"分",
    desc:"⚔️ 三国萌将杀 · 2-6 人三国杀类身份卡牌：主公亮明身份，忠臣、反贼、内奸藏在暗处，每人还有一名带技能的萌将。回合摸 2 张牌，出斩攻击距离内的人（对方可出闪躲开），吃桃回血，用拆桥弃掉对手手牌、锦囊摸牌、烈酒让下一斩伤害翻倍，还能装备长枪和木甲。主公与忠臣要消灭反贼和内奸，反贼只要击杀主公，内奸必须先清场再单挑主公。手牌只有你自己看得见，身份靠出牌来猜！"},
-  {id:"slap",     name:"甩巴掌对决", img:"data:stripped", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
+  {id:"slap",     name:"甩巴掌对决", img:"data:BASE64_STRIPPED_FOR_AUDIT", color:"#ff8c42", dur:70000, durText:"约 60 秒", unit:"分",
    desc:"👋 脸部特写快打：全程约 60 秒轮流攻守（2 人每场 25 秒交换攻防、3 人 16 秒、4 人 12 秒，人人当一次攻击方和防守方）！巴掌间隔 2.5 秒起、越打越快到 1.5 秒，出手速度也跟着加快；每第 3 巴掌是⚡加速巴掌，打中或完美躲开 +3 分。假动作冷却短，骗出躲闪后能立刻接真巴掌；连中或连躲 3 次起额外 +1 连击分。防守往反方向躲：完美 +2、擦边 +1，还能格挡反击 +1 并让攻击方手麻。越到最后越刺激！"}
 ];
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
@@ -5744,6 +6210,22 @@ var unread = 0, chatOpen = false;
    countdown and the bot clock check gamePaused, so opening the exit
    sheet freezes the whole round instead of letting AI run away. */
 var gamePaused = false, pauseStartedAt = 0, pauseSpans = [], pauseHolders = {};
+/* 续航第十一轮实测：内嵌 webview / 低电量时 rAF 停转、连
+   setInterval 看门狗都被系统节流到近乎冻结——画面能点、
+   选牌能选，但模拟不步进：点了宝石篮选择被清掉、宝石
+   却没到账，回合计时和 AI 全冻住，玩家以为卡死了。
+   玩家点按本身就能唤醒主线程：每次点按后若超过 250ms
+   没跑过帧，就手动踢一帧（模拟单帧最多追赶 1 秒，
+   思考时间不会被冻结吃掉），出牌当场生效。 */
+var activeFrameKick = null;
+function kickFrozenFrame(force){
+  if(!activeFrameKick) return;
+  if(!room || room.phase !== "playing") return;
+  try{ activeFrameKick(!!force); }catch(e){}
+}
+/* 只挂 click（冒泡、在按钮处理之后）：pointerdown 踢帧会
+   重渲染桌面，把正要点的按钮换掉、吞掉这次点击。 */
+document.addEventListener("click", function(){ kickFrozenFrame(false); });
 var pauseUsed = {}, pauseLastTrigger = {}, pauseCapIv = null;
 var pauseForced = {};   /* holders exempt from the cap (solo background pause) */
 var pauseChipText = null;
@@ -5785,6 +6267,7 @@ function showScreen(name){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
   document.body.classList.toggle("in-game", name === "game");
+  document.body.dataset.screen = name;
   if(typeof qualityWatchdogSync === "function") qualityWatchdogSync();
   if(typeof wakeLockSync === "function") wakeLockSync(name);
   if(typeof updateNetChip === "function") updateNetChip();
@@ -6051,11 +6534,17 @@ document.addEventListener("pointerdown", function(e){
     beastSfx("click");
 }, true);
 document.addEventListener("keydown", unlockAudio, true);
-$("btn-sound").textContent = sfxMuted ? "🔇" : "🔊";
+function syncSoundBtn(){
+  var b = $("btn-sound");
+  b.textContent = sfxMuted ? "🔇" : "🔊";
+  b.setAttribute("aria-pressed", sfxMuted ? "true" : "false");
+  b.setAttribute("aria-label", sfxMuted ? "音效已关，点按开启" : "音效已开，点按关闭");
+}
+syncSoundBtn();
 $("btn-sound").addEventListener("click", function(){
   sfxMuted = !sfxMuted;
   prefs.muted = sfxMuted; savePrefs();
-  $("btn-sound").textContent = sfxMuted ? "🔇" : "🔊";
+  syncSoundBtn();
   toast(sfxMuted ? "音效和震动已关" : "音效已开");
   if(!sfxMuted && typeof beastSfx === "function") beastSfx("go");
 });
@@ -6447,19 +6936,44 @@ function boardHTML(selectedMode, disabled, compact, matchLen){
     + '<span class="map-region" style="left:50%;bottom:2%;transform:translateX(-50%)">✨ 收集星星 · 解锁派对王冠 ✨</span>'
     + nodes + '</div>') + info;
 }
+function syncHomeStartbar(){
+  var bar = $("home-startbar");
+  if(!bar) return;
+  var picked = preselectMode !== "all";
+  bar.classList.toggle("hidden", !picked || currentScreen !== "home");
+  document.body.classList.toggle("home-picked", picked);
+  if(picked) $("hs-name").textContent = "★ " + gameById(preselectMode).name;
+}
 function renderHomeGames(){
   $("home-games").innerHTML = boardHTML(preselectMode, false, false);
+  syncHomeStartbar();
   Array.prototype.forEach.call($("home-games").querySelectorAll(".map-node"),function(el){
     el.addEventListener("click",function(){
       preselectMode = (preselectMode===el.dataset.game) ? "all" : el.dataset.game;
       prefs.mode = preselectMode; savePrefs();
       if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[preselectMode]) preloadThreeIdle();
       renderHomeGames();
+      /* 吸底开始条会盖住地图底部关卡：选中的关卡若被条
+         压住，滚到条上方，别让玩家点不到它取消/改选。 */
+      if(preselectMode !== "all"){
+        var bar = $("home-startbar");
+        var node = $("home-games").querySelector(
+          '.map-node[data-game="' + preselectMode + '"]');
+        if(bar && node && !bar.classList.contains("hidden")){
+          var nr = node.getBoundingClientRect();
+          var br = bar.getBoundingClientRect();
+          if(nr.bottom > br.top - 6)
+            window.scrollBy({top: nr.bottom - br.top + 18,
+                             behavior: "smooth"});
+        }
+      }
       toast(preselectMode==="all" ? "已选：大冒险（默认标准 8 关）" : "已选单项：" + gameById(preselectMode).name);
     });
   });
 }
 renderHomeGames();
+$("hs-solo").addEventListener("click", function(){ $("btn-solo").click(); });
+$("hs-create").addEventListener("click", function(){ $("btn-create").click(); });
 (function renderHeroAnimals(){
   var el = $("hero-animals");
   if(!el) return;
@@ -6554,7 +7068,7 @@ function renderLobby(){
         + '<div class="ptag">'+animalNameForColor(p.color)+' · '+(p.host?"房主":(p.bot?("AI 玩家 · "+aiLevelLabel()):"玩家"))+'</div>'
         + '<div class="pscore">'+fmtPts(p.score)+' 分</div></div>';
     } else {
-      html += '<div class="slot"><div class="avatar" style="background:var(--bg2);color:var(--muted)">?</div><div>等朋友加入…</div></div>';
+      html += '<div class="slot"><div class="avatar" style="background:var(--bg2);color:var(--muted)">?</div><div>' + (solo ? "空位 · 可加 AI" : "等朋友加入…") + '</div></div>';
     }
   }
   $("player-slots").innerHTML = html;
@@ -6697,7 +7211,7 @@ function peerOpts(relayOnly){
 function ensurePeerLib(cb){
   if(typeof Peer !== "undefined"){ cb(true); return; }
   var srcs = [
-    "data:stripped",
+    "data:BASE64_STRIPPED_FOR_AUDIT",
     "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"
   ];
@@ -6721,7 +7235,7 @@ function ensureThreeLib(cb){
   if(threeWaiters){ threeWaiters.push(cb); return; }
   threeWaiters = [cb];
   var s = document.createElement("script");
-  s.src = "data:stripped";
+  s.src = "data:BASE64_STRIPPED_FOR_AUDIT";
   s.onload = s.onerror = function(){
     var ok = typeof THREE !== "undefined";
     var ws = threeWaiters; threeWaiters = null;
@@ -7790,6 +8304,7 @@ function openExitSheet(){
     + $("exit-note").textContent;
   $("exit-sheet").classList.remove("hidden");
   requestPause(true);
+  try{ cancelBtn.focus({preventScroll:true}); }catch(e){}
 }
 $("btn-exit").addEventListener("click", openExitSheet);
 $("btn-exit-cancel").addEventListener("click", closeExitSheet);
@@ -7798,6 +8313,7 @@ $("btn-exit-leave").addEventListener("click", function(){ closeExitSheet(); leav
 $("exit-sheet").addEventListener("click", function(e){ if(e.target === $("exit-sheet")) closeExitSheet(); });
 document.addEventListener("keydown", function(e){
   if(e.key !== "Escape" || !room) return;
+  if(chatOpen){ chatOpen = false; $("chat-drawer").classList.add("hidden"); return; }
   var t = e.target;
   if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
   if($("exit-sheet").classList.contains("hidden")) openExitSheet(); else closeExitSheet();
@@ -7878,6 +8394,20 @@ function onAppVisible(){
     if(typeof buzz === "function") buzz(40);
   }, 700);
 }
+/* 内嵌 webview 有时把 visibilityState 误报为 hidden 且不再
+   变回 visible，后台暂停就永远恢复不了（画面能点、计时
+   和 AI 全冻住）。玩家真的在点按就说明人回来了：点按即
+   恢复，不等 visibility 事件。 */
+document.addEventListener("pointerdown", function(){
+  if(!bgAutoPaused) return;
+  if(!room || room.phase !== "playing") return;
+  if(!$("exit-sheet").classList.contains("hidden")) return;
+  bgAutoPaused = false;
+  clearTimeout(bgResumeTimer);
+  pauseChipText = null;
+  requestPause(false, solo);
+  toast("👋 欢迎回来，继续！");
+}, true);
 document.addEventListener("visibilitychange", function(){
   if(document.visibilityState === "hidden") onAppHidden();
   else onAppVisible();
@@ -8087,6 +8617,85 @@ function propPop(el){
                   {transform: "scale(1.14) rotate(-2deg)"},
                   {transform: "scale(1)"}],
                  {duration: 300, easing: "ease-out"});
+  }catch(e){}
+}
+/* 行动反馈卡：桌游每次行动（自己/AI/真人）都飞一张卡到桌心，
+   写清谁干了什么、结果如何；分数/血量变化飘字，道具跟着弹，
+   震动尊重静音。事件文本来自房主判定，隐藏信息不进文本。 */
+var actFxLayer = null;
+function actFeedback(ev){
+  try{
+    if(!ev || !ev.text) return;
+    if(!actFxLayer || !actFxLayer.parentNode){
+      actFxLayer = document.createElement("div");
+      actFxLayer.id = "act-fx-layer";
+      actFxLayer.setAttribute("aria-live", "polite");
+      document.body.appendChild(actFxLayer);
+    }
+    while(actFxLayer.children.length >= 2)
+      actFxLayer.removeChild(actFxLayer.firstChild);
+    var mine = !!ev.pid && ev.pid === myId;
+    var text = String(ev.text);
+    if(mine && room && room.players){
+      var meP = room.players.filter(function(p){
+        return p.id === myId;
+      })[0];
+      if(meP && meP.name && text.indexOf(meP.name) >= 0)
+        text = text.replace(meP.name, "你");
+    }
+    var icon = "✦";
+    var m = text.match(
+      /^([\uD83C-\uD83E][\uDC00-\uDFFF]|[\u2600-\u27BF\u2B00-\u2BFF])\uFE0F?\s*/);
+    if(m){ icon = m[1]; text = text.slice(m[0].length); }
+    var delta = "";
+    var dm = text.match(/\+(\d+)\s*(分|万)?/);
+    var hm = text.match(/受伤\s*(\d+)/);
+    if(hm) delta = "-" + hm[1] + "❤️";
+    else if(dm && (ev.kind !== "banner" || dm[2]))
+      delta = "+" + dm[1] + (dm[2] || "");
+    var variant = "";
+    if(ev.kind === "roll" || ev.kind === "place" ||
+       icon === "🎲") variant = " fx-dice";
+    else if(["vote", "voteCast", "missionCast", "propose",
+             "drink"].indexOf(ev.kind) >= 0) variant = " fx-drop";
+    var card = document.createElement("div");
+    card.className = "act-fx" + variant + (mine ? " mine" : "");
+    if(ev.color && /^#[0-9a-fA-F]{3,8}$/.test(ev.color))
+      card.style.borderColor = ev.color;
+    var iconEl = document.createElement("span");
+    iconEl.className = "fx-icon"; iconEl.textContent = icon;
+    var textEl = document.createElement("span");
+    textEl.className = "fx-text"; textEl.textContent = text;
+    card.appendChild(iconEl); card.appendChild(textEl);
+    if(delta){
+      var dEl = document.createElement("span");
+      dEl.className = "fx-delta"; dEl.textContent = delta;
+      card.appendChild(dEl);
+    }
+    var dur = ev.kind === "win" ? 3400 : mine ? 2600 : 2300;
+    card.style.animationDuration = dur + "ms";
+    actFxLayer.appendChild(card);
+    setTimeout(function(){
+      if(card.parentNode) card.parentNode.removeChild(card);
+    }, dur + 60);
+    /* 对应道具跟着弹一下：敲鼓/摇铃/篮子/钱袋/小船/骰子 */
+    var gid = currentGame ? currentGame.id : "";
+    var sel = null;
+    if(gid === "bluff")
+      sel = ev.kind === "challenge" ? "#bluff-btn-challenge"
+          : ev.kind === "play" ? "#bluff-pile" : null;
+    else if(gid === "gem")
+      sel = ev.kind === "take" ? "#gem-btn-take"
+          : ev.kind === "buy" ? "#gem-btn-buy"
+          : ev.kind === "reserve" ? "#gem-btn-reserve" : null;
+    else if(gid === "quest")
+      sel = ev.kind === "propose" ? "#quest-btn-propose"
+          : ev.kind === "assassin" ? "#quest-btn-guess" : null;
+    else if(["athlete", "vegas", "stuck", "kingdoms"]
+              .indexOf(gid) >= 0)
+      sel = ".tbl-felt";
+    if(sel) propPop(document.querySelector(sel));
+    if(mine) buzz(ev.kind === "win" ? 140 : 40);
   }catch(e){}
 }
 
@@ -8442,13 +9051,13 @@ var GAME_TIPS = {
   rules:"🎲 抢星星推人下岛，踩投票按钮决定离谱新规则！",
   fish:"🎣 蓄力抛竿抢钓点，绿读条罩住挣扎的鱼别松手！",
   dodge:"🏃 低障碍跳、高障碍蹲，看箭头颜色别搞反！",
-  bluff:"🍻 扣牌声称点数，可以吹牛；怀疑下家就质疑翻牌！",
-  gem:"💎 拿宝石、买卡攒折扣、预留拿金币，先到目标分！",
-  quest:"🌙 组队投票出发，暗影藏在骑士里，任务别被砸！",
-  athlete:"🏅 选秀挑怪兽，掷骰沿赛道冲，踩星格得分！",
-  vegas:"🎲 掷骰后选一个点数全押进场馆，同数会互相抵消！",
-  stuck:"🤔 选问题牌或自己发言提问，点桌上的牌扣下排除项，有把握就猜！",
-  kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血，看清身份再动手！",
+  bluff:"🍻 扣牌声称点数，可以吹牛；怀疑就质疑翻牌！每回合 40 秒慢慢想，局内有💡新手提示",
+  gem:"💎 拿宝石、买卡攒折扣、预留拿金币！每回合 60 秒慢慢想，局内有💡新手提示",
+  quest:"🌙 组队投票出发，暗影藏在骑士里！组队 60 秒慢慢想，身份卡上有💡新手提示",
+  athlete:"🏅 选秀挑怪兽，掷骰沿赛道冲！选秀 30 秒慢慢看能力，局内有💡新手提示",
+  vegas:"🎲 掷骰后选一个点数全押进场馆，同数会互相抵消！每回合 40 秒慢慢算，局内有💡新手提示",
+  stuck:"🤔 选问题牌或自己发言提问，点桌牌扣下排除项！提问 55 秒慢慢想，局内有💡新手提示",
+  kingdoms:"⚔️ 出斩攻击、闪来躲、桃回血！每回合 60 秒慢慢想，局内有💡新手提示",
   slap:"👋 看准出手方向反向躲，格挡能反击，假动作别上当！"
 };
 var lastRankChip = "";
@@ -8667,18 +9276,18 @@ function renderStandings(){
           : currentGame && currentGame.id === "race"
           ? (v >= 400000 ? "🏁 " + beastFmtTime(Math.round((500000 - v) / 10))
                          : Math.min(100, Math.floor(v / ((typeof raceBuildCourse === "function") ? raceBuildCourse().length : 836) * 100)) + "%")
-          : currentGame && currentGame.id === "turf" ? v + " 格"
-          : currentGame && currentGame.id === "fish" ? Math.floor(v / 100) + " 分"
+          : currentGame && currentGame.id === "turf" ? v + "格"
+          : currentGame && currentGame.id === "fish" ? Math.floor(v / 100) + "分"
           : currentGame && currentGame.id === "hide" && typeof hideDecode === "function"
-          ? (hideDecode(v).score + "分 ❤️" + hideDecode(v).hearts +
-             " ⭐" + hideDecode(v).stars)
-          : currentGame && currentGame.id === "rules" ? "⭐ " + Math.floor(v / 100) + " 颗"
-          : currentGame && currentGame.id === "liar" ? "🎭 " + (v - 1000) + " 分"
-          : currentGame && currentGame.id === "paparazzi" ? "❤️ " + Math.floor(v / 100) + " 粉丝"
-          : currentGame && currentGame.id === "elevator" && typeof elevDecode === "function" ? "🛗 " + elevDecode(v).rescued + " 只 · " + elevDecode(v).score + " 分"
-          : currentGame && currentGame.id === "dodge" && typeof dodgeDecode === "function" ? "🏃 " + dodgeDecode(v).score + " 分 · ❤️×" + dodgeDecode(v).hearts
+          ? (hideDecode(v).score + "分❤️" + hideDecode(v).hearts +
+             "⭐" + hideDecode(v).stars)
+          : currentGame && currentGame.id === "rules" ? "⭐" + Math.floor(v / 100) + "颗"
+          : currentGame && currentGame.id === "liar" ? "🎭" + (v - 1000) + "分"
+          : currentGame && currentGame.id === "paparazzi" ? "❤️" + Math.floor(v / 100) + "粉"
+          : currentGame && currentGame.id === "elevator" && typeof elevDecode === "function" ? "🛗" + elevDecode(v).rescued + "只·" + elevDecode(v).score + "分"
+          : currentGame && currentGame.id === "dodge" && typeof dodgeDecode === "function" ? "🏃" + dodgeDecode(v).score + "分❤️" + dodgeDecode(v).hearts
           : currentGame && currentGame.id === "bluff" && typeof bluffDecode === "function" ? (bluffDecode(v).alive ? "🥤×" + bluffDecode(v).cups : "💀 出局")
-          : currentGame && currentGame.id === "gem" && typeof gemDecode === "function" ? "💎 " + gemDecode(v).prestige + " 分"
+          : currentGame && currentGame.id === "gem" && typeof gemDecode === "function" ? "💎" + gemDecode(v).prestige + "分"
           : currentGame && currentGame.id === "quest" && typeof questDecode === "function" ? questDecode(v).label
           : currentGame && ["athlete","vegas","stuck","kingdoms"].indexOf(currentGame.id) >= 0 && typeof tableStandLabel === "function" ? tableStandLabel(currentGame.id, v)
           : v));
@@ -8703,14 +9312,18 @@ function runGame(g, seed){
   timerIv = setInterval(function(){
     if(gamePaused) return;
     if(isHost && botTickFn) botTickFn(false);
-    var left = 1 - (Date.now()-roundT0)/g.dur;
+    /* 表头计时按模拟实际时长 play 走，和舞台内 ⏰ 药丸一致；
+       dur 多出的缓冲只作 finishLocal 兜底，不再让两个倒计时
+       差出 5–12 秒（实测狗仔表头 2:40、舞台 2:30）。 */
+    var playMs = g.play || g.dur;
+    var left = 1 - (Date.now()-roundT0)/playMs;
     $("timer-fill").style.transform = "scaleX(" + Math.max(0, Math.min(1, left)) + ")";
-    $("timer-fill").classList.toggle("low", left > 0 && left * g.dur < 10000);
-    var tt = $("timer-text"), secs = Math.max(0, Math.ceil(left * g.dur / 1000));
+    $("timer-fill").classList.toggle("low", left > 0 && left * playMs < 10000);
+    var tt = $("timer-text"), secs = Math.max(0, Math.ceil(left * playMs / 1000));
     tt.textContent = secs >= 60 ? Math.floor(secs / 60) + ":" +
       ("0" + (secs % 60)).slice(-2) : secs + " 秒";
     tt.classList.toggle("low", secs <= 10 && secs > 0);
-    if(left <= 0) finishLocal();
+    if(Date.now() - roundT0 >= g.dur) finishLocal();
   }, 100);
   liveIv = setInterval(function(){
     if(gamePaused) return;
@@ -9228,6 +9841,7 @@ function miniStage(area, opts){
   ui.cleanup = function(){
     ui.dead = true;
     if(ui.raf) cancelAnimationFrame(ui.raf);
+    if(ui.watchdog){ clearInterval(ui.watchdog); ui.watchdog = null; }
     ui.timers.forEach(clearTimeout);
     window.removeEventListener("resize", fit);
     if(ui.onKeyDown) window.removeEventListener("keydown", ui.onKeyDown);
@@ -12607,22 +13221,47 @@ GAME_IMPL.beast = function(seed){
     }
   }
 
-  var last = Date.now(), acc = 0, snapTimer = 0, statusTimer = 0, heartbeat = 0;
+  var last = Date.now(), acc = 0, snapTimer = 0, statusTimer = 0, heartbeat = 0, lastFrameAt = Date.now();
   function frame(){
     if(ui.dead) return;
-    ui.raf = requestAnimationFrame(frame);
+    lastFrameAt = Date.now();
+    ui.frameSeq = (ui.frameSeq || 0) + 1;
+    /* rAF 只排一帧：看门狗反复驱动时不堆积回调链，
+       rAF 恢复后不会多链并行重复渲染 */
+    if(!ui.rafPending){
+      ui.rafPending = true;
+      ui.raf = requestAnimationFrame(function(){
+        ui.rafPending = false; frame();
+      });
+    }
     try{
       var now = Date.now();
-      var dt = Math.min(0.12, (now - last) / 1000);
+      /* 续航第七轮：rAF 停滞（webview 误报后台/低电量节流）
+         时看门狗用 interval 驱动本帧；模拟按真实间隔追赶
+         （上限 1 秒、1/60 子步），画面 dt 仍钳 0.12 防跳变。
+         以前这 6 个循环没有看门狗，rAF 一停游戏全冻，
+         且 dt 钳 0.12 让低帧率时模拟比墙钟慢、和回合
+         计时脱节。 */
+      var gap = (now - last) / 1000;
+      var dt = Math.min(0.12, gap);
+      var simDt = Math.min(1, gap);
       last = now;
-      if(gamePaused) return;
+      if(gamePaused){ ui.kickCatchUp = false; return; }
+      /* 点按踢帧时模拟追赶 1 秒：冻结期间看门狗帧一直在
+         刷新 last，gap 看起来很小，不追赶 AI 回合要连点
+         很多下才动。正常暂停恢复不走这里（kickCatchUp
+         只在点按踢帧时置位），思考时间不被暂停吃掉。 */
+      if(ui.kickCatchUp){ simDt = 1; ui.kickCatchUp = false;
+        statusTimer = 0; /* 踢帧后立刻刷桌面/状态，别等计时器 */ }
+      ui.lastStepAt = now;
+      if(simDt > 0.002) ui.lastAdvanceSeq = ui.frameSeq;
       refreshInput();
       var state = null;
       if(isHost && beastSim){
         var sim = beastSim;
-        acc += dt;
+        acc += simDt;
         var steps = 0;
-        while(acc >= 1 / 60 && steps < 14){
+        while(acc >= 1 / 60 && steps < 62){
           beastStep(sim, 1 / 60);
           acc -= 1 / 60; steps++;
         }
@@ -12666,11 +13305,30 @@ GAME_IMPL.beast = function(seed){
     }
   }
   ui.raf = requestAnimationFrame(frame);
+  ui.watchdog = setInterval(function(){
+    if(ui.dead){ clearInterval(ui.watchdog); ui.watchdog = null; return; }
+    if(Date.now() - lastFrameAt > 200) frame();
+  }, 120);
+  ui.kickFrame = function(force){
+    /* 后台暂停时看门狗帧照常跑、lastFrameAt 一直新鲜，
+       按它判断永远踢不动；按上次真正步进模拟的时间判断。
+       时钟被系统冻结时帧在跑、模拟却不推进，再按帧数差
+       判断。回合制出牌 force 踢：出牌当场生效、AI 回合
+       衔接也快一拍，不等下一帧。 */
+    if(!ui.dead && (force ||
+        Date.now() - (ui.lastStepAt || 0) > 250 ||
+        (ui.frameSeq || 0) - (ui.lastAdvanceSeq || 0) > 30)){
+      ui.kickCatchUp = true;
+      frame();
+    }
+  };
+  activeFrameKick = ui.kickFrame;
   sendInput();
 
   gameCleanup = function(){
     ui.dead = true;
     if(ui.raf) cancelAnimationFrame(ui.raf);
+    if(ui.watchdog){ clearInterval(ui.watchdog); ui.watchdog = null; }
     window.removeEventListener("resize", fit);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
@@ -13533,20 +14191,45 @@ GAME_IMPL.slap = function(seed){
     }
   }
 
-  var last = Date.now(), acc = 0, snapTimer = 0, statusTimer = 0;
+  var last = Date.now(), acc = 0, snapTimer = 0, statusTimer = 0, lastFrameAt = Date.now();
   function frame(){
     if(ui.dead) return;
-    ui.raf = requestAnimationFrame(frame);
+    lastFrameAt = Date.now();
+    ui.frameSeq = (ui.frameSeq || 0) + 1;
+    /* rAF 只排一帧：看门狗反复驱动时不堆积回调链，
+       rAF 恢复后不会多链并行重复渲染 */
+    if(!ui.rafPending){
+      ui.rafPending = true;
+      ui.raf = requestAnimationFrame(function(){
+        ui.rafPending = false; frame();
+      });
+    }
     try{
       var now = Date.now();
-      var dt = Math.min(0.12, (now - last) / 1000);
+      /* 续航第七轮：rAF 停滞（webview 误报后台/低电量节流）
+         时看门狗用 interval 驱动本帧；模拟按真实间隔追赶
+         （上限 1 秒、1/60 子步），画面 dt 仍钳 0.12 防跳变。
+         以前这 6 个循环没有看门狗，rAF 一停游戏全冻，
+         且 dt 钳 0.12 让低帧率时模拟比墙钟慢、和回合
+         计时脱节。 */
+      var gap = (now - last) / 1000;
+      var dt = Math.min(0.12, gap);
+      var simDt = Math.min(1, gap);
       last = now;
-      if(gamePaused) return;
+      if(gamePaused){ ui.kickCatchUp = false; return; }
+      /* 点按踢帧时模拟追赶 1 秒：冻结期间看门狗帧一直在
+         刷新 last，gap 看起来很小，不追赶 AI 回合要连点
+         很多下才动。正常暂停恢复不走这里（kickCatchUp
+         只在点按踢帧时置位），思考时间不被暂停吃掉。 */
+      if(ui.kickCatchUp){ simDt = 1; ui.kickCatchUp = false;
+        statusTimer = 0; /* 踢帧后立刻刷桌面/状态，别等计时器 */ }
+      ui.lastStepAt = now;
+      if(simDt > 0.002) ui.lastAdvanceSeq = ui.frameSeq;
       var state = null;
       if(isHost && slapSim){
-        acc += dt;
+        acc += simDt;
         var steps = 0;
-        while(acc >= 1 / 60 && steps < 14){
+        while(acc >= 1 / 60 && steps < 62){
           slapStep(slapSim, 1 / 60);
           acc -= 1 / 60; steps++;
         }
@@ -13581,10 +14264,29 @@ GAME_IMPL.slap = function(seed){
     }
   }
   ui.raf = requestAnimationFrame(frame);
+  ui.watchdog = setInterval(function(){
+    if(ui.dead){ clearInterval(ui.watchdog); ui.watchdog = null; return; }
+    if(Date.now() - lastFrameAt > 200) frame();
+  }, 120);
+  ui.kickFrame = function(force){
+    /* 后台暂停时看门狗帧照常跑、lastFrameAt 一直新鲜，
+       按它判断永远踢不动；按上次真正步进模拟的时间判断。
+       时钟被系统冻结时帧在跑、模拟却不推进，再按帧数差
+       判断。回合制出牌 force 踢：出牌当场生效、AI 回合
+       衔接也快一拍，不等下一帧。 */
+    if(!ui.dead && (force ||
+        Date.now() - (ui.lastStepAt || 0) > 250 ||
+        (ui.frameSeq || 0) - (ui.lastAdvanceSeq || 0) > 30)){
+      ui.kickCatchUp = true;
+      frame();
+    }
+  };
+  activeFrameKick = ui.kickFrame;
 
   gameCleanup = function(){
     ui.dead = true;
     if(ui.raf) cancelAnimationFrame(ui.raf);
+    if(ui.watchdog){ clearInterval(ui.watchdog); ui.watchdog = null; }
     window.removeEventListener("resize", fit);
     window.removeEventListener("keydown", onKeyDown);
     shakeHandler = null;
@@ -16484,22 +17186,47 @@ GAME_IMPL.race = function(seed){
     }
   }
 
-  var last = Date.now(), acc = 0, snapTimer = 0, statusTimer = 0, heartbeat = 0;
+  var last = Date.now(), acc = 0, snapTimer = 0, statusTimer = 0, heartbeat = 0, lastFrameAt = Date.now();
   function frame(){
     if(ui.dead) return;
-    ui.raf = requestAnimationFrame(frame);
+    lastFrameAt = Date.now();
+    ui.frameSeq = (ui.frameSeq || 0) + 1;
+    /* rAF 只排一帧：看门狗反复驱动时不堆积回调链，
+       rAF 恢复后不会多链并行重复渲染 */
+    if(!ui.rafPending){
+      ui.rafPending = true;
+      ui.raf = requestAnimationFrame(function(){
+        ui.rafPending = false; frame();
+      });
+    }
     try{
       var now = Date.now();
-      var dt = Math.min(0.12, (now - last) / 1000);
+      /* 续航第七轮：rAF 停滞（webview 误报后台/低电量节流）
+         时看门狗用 interval 驱动本帧；模拟按真实间隔追赶
+         （上限 1 秒、1/60 子步），画面 dt 仍钳 0.12 防跳变。
+         以前这 6 个循环没有看门狗，rAF 一停游戏全冻，
+         且 dt 钳 0.12 让低帧率时模拟比墙钟慢、和回合
+         计时脱节。 */
+      var gap = (now - last) / 1000;
+      var dt = Math.min(0.12, gap);
+      var simDt = Math.min(1, gap);
       last = now;
-      if(gamePaused) return;
+      if(gamePaused){ ui.kickCatchUp = false; return; }
+      /* 点按踢帧时模拟追赶 1 秒：冻结期间看门狗帧一直在
+         刷新 last，gap 看起来很小，不追赶 AI 回合要连点
+         很多下才动。正常暂停恢复不走这里（kickCatchUp
+         只在点按踢帧时置位），思考时间不被暂停吃掉。 */
+      if(ui.kickCatchUp){ simDt = 1; ui.kickCatchUp = false;
+        statusTimer = 0; /* 踢帧后立刻刷桌面/状态，别等计时器 */ }
+      ui.lastStepAt = now;
+      if(simDt > 0.002) ui.lastAdvanceSeq = ui.frameSeq;
       refreshInput();
       var state = null;
       if(isHost && raceSim){
         var sim = raceSim;
-        acc += dt;
+        acc += simDt;
         var steps = 0;
-        while(acc >= 1 / 60 && steps < 14){
+        while(acc >= 1 / 60 && steps < 62){
           raceStep(sim, 1 / 60);
           acc -= 1 / 60; steps++;
         }
@@ -16552,11 +17279,30 @@ GAME_IMPL.race = function(seed){
     }
   }
   ui.raf = requestAnimationFrame(frame);
+  ui.watchdog = setInterval(function(){
+    if(ui.dead){ clearInterval(ui.watchdog); ui.watchdog = null; return; }
+    if(Date.now() - lastFrameAt > 200) frame();
+  }, 120);
+  ui.kickFrame = function(force){
+    /* 后台暂停时看门狗帧照常跑、lastFrameAt 一直新鲜，
+       按它判断永远踢不动；按上次真正步进模拟的时间判断。
+       时钟被系统冻结时帧在跑、模拟却不推进，再按帧数差
+       判断。回合制出牌 force 踢：出牌当场生效、AI 回合
+       衔接也快一拍，不等下一帧。 */
+    if(!ui.dead && (force ||
+        Date.now() - (ui.lastStepAt || 0) > 250 ||
+        (ui.frameSeq || 0) - (ui.lastAdvanceSeq || 0) > 30)){
+      ui.kickCatchUp = true;
+      frame();
+    }
+  };
+  activeFrameKick = ui.kickFrame;
   sendInput();
 
   gameCleanup = function(){
     ui.dead = true;
     if(ui.raf) cancelAnimationFrame(ui.raf);
+    if(ui.watchdog){ clearInterval(ui.watchdog); ui.watchdog = null; }
     window.removeEventListener("resize", fit);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
@@ -17895,22 +18641,47 @@ GAME_IMPL.turf = function(seed){
   }
 
   var last = Date.now(), acc = 0, snapTimer = 0,
-      statusTimer = 0, heartbeat = 0;
+      statusTimer = 0, heartbeat = 0, lastFrameAt = Date.now();
   function frame(){
     if(ui.dead) return;
-    ui.raf = requestAnimationFrame(frame);
+    lastFrameAt = Date.now();
+    ui.frameSeq = (ui.frameSeq || 0) + 1;
+    /* rAF 只排一帧：看门狗反复驱动时不堆积回调链，
+       rAF 恢复后不会多链并行重复渲染 */
+    if(!ui.rafPending){
+      ui.rafPending = true;
+      ui.raf = requestAnimationFrame(function(){
+        ui.rafPending = false; frame();
+      });
+    }
     try{
       var now = Date.now();
-      var dt = Math.min(0.12, (now - last) / 1000);
+      /* 续航第七轮：rAF 停滞（webview 误报后台/低电量节流）
+         时看门狗用 interval 驱动本帧；模拟按真实间隔追赶
+         （上限 1 秒、1/60 子步），画面 dt 仍钳 0.12 防跳变。
+         以前这 6 个循环没有看门狗，rAF 一停游戏全冻，
+         且 dt 钳 0.12 让低帧率时模拟比墙钟慢、和回合
+         计时脱节。 */
+      var gap = (now - last) / 1000;
+      var dt = Math.min(0.12, gap);
+      var simDt = Math.min(1, gap);
       last = now;
-      if(gamePaused) return;
+      if(gamePaused){ ui.kickCatchUp = false; return; }
+      /* 点按踢帧时模拟追赶 1 秒：冻结期间看门狗帧一直在
+         刷新 last，gap 看起来很小，不追赶 AI 回合要连点
+         很多下才动。正常暂停恢复不走这里（kickCatchUp
+         只在点按踢帧时置位），思考时间不被暂停吃掉。 */
+      if(ui.kickCatchUp){ simDt = 1; ui.kickCatchUp = false;
+        statusTimer = 0; /* 踢帧后立刻刷桌面/状态，别等计时器 */ }
+      ui.lastStepAt = now;
+      if(simDt > 0.002) ui.lastAdvanceSeq = ui.frameSeq;
       refreshInput();
       var state = null;
       if(isHost && turfSim){
         var sim = turfSim;
-        acc += dt;
+        acc += simDt;
         var steps = 0;
-        while(acc >= 1 / 60 && steps < 14){
+        while(acc >= 1 / 60 && steps < 62){
           turfStep(sim, 1 / 60);
           acc -= 1 / 60; steps++;
         }
@@ -17952,11 +18723,30 @@ GAME_IMPL.turf = function(seed){
     }
   }
   ui.raf = requestAnimationFrame(frame);
+  ui.watchdog = setInterval(function(){
+    if(ui.dead){ clearInterval(ui.watchdog); ui.watchdog = null; return; }
+    if(Date.now() - lastFrameAt > 200) frame();
+  }, 120);
+  ui.kickFrame = function(force){
+    /* 后台暂停时看门狗帧照常跑、lastFrameAt 一直新鲜，
+       按它判断永远踢不动；按上次真正步进模拟的时间判断。
+       时钟被系统冻结时帧在跑、模拟却不推进，再按帧数差
+       判断。回合制出牌 force 踢：出牌当场生效、AI 回合
+       衔接也快一拍，不等下一帧。 */
+    if(!ui.dead && (force ||
+        Date.now() - (ui.lastStepAt || 0) > 250 ||
+        (ui.frameSeq || 0) - (ui.lastAdvanceSeq || 0) > 30)){
+      ui.kickCatchUp = true;
+      frame();
+    }
+  };
+  activeFrameKick = ui.kickFrame;
   sendInput();
 
   gameCleanup = function(){
     ui.dead = true;
     if(ui.raf) cancelAnimationFrame(ui.raf);
+    if(ui.watchdog){ clearInterval(ui.watchdog); ui.watchdog = null; }
     window.removeEventListener("resize", fit);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
@@ -20354,15 +21144,40 @@ GAME_IMPL.fish = function(seed){
   }
 
   var last = Date.now(), acc = 0, snapTimer = 0,
-      statusTimer = 0, heartbeat = 0;
+      statusTimer = 0, heartbeat = 0, lastFrameAt = Date.now();
   function frame(){
     if(ui.dead) return;
-    ui.raf = requestAnimationFrame(frame);
+    lastFrameAt = Date.now();
+    ui.frameSeq = (ui.frameSeq || 0) + 1;
+    /* rAF 只排一帧：看门狗反复驱动时不堆积回调链，
+       rAF 恢复后不会多链并行重复渲染 */
+    if(!ui.rafPending){
+      ui.rafPending = true;
+      ui.raf = requestAnimationFrame(function(){
+        ui.rafPending = false; frame();
+      });
+    }
     try{
       var now = Date.now();
-      var dt = Math.min(0.12, (now - last) / 1000);
+      /* 续航第七轮：rAF 停滞（webview 误报后台/低电量节流）
+         时看门狗用 interval 驱动本帧；模拟按真实间隔追赶
+         （上限 1 秒、1/60 子步），画面 dt 仍钳 0.12 防跳变。
+         以前这 6 个循环没有看门狗，rAF 一停游戏全冻，
+         且 dt 钳 0.12 让低帧率时模拟比墙钟慢、和回合
+         计时脱节。 */
+      var gap = (now - last) / 1000;
+      var dt = Math.min(0.12, gap);
+      var simDt = Math.min(1, gap);
       last = now;
-      if(gamePaused) return;
+      if(gamePaused){ ui.kickCatchUp = false; return; }
+      /* 点按踢帧时模拟追赶 1 秒：冻结期间看门狗帧一直在
+         刷新 last，gap 看起来很小，不追赶 AI 回合要连点
+         很多下才动。正常暂停恢复不走这里（kickCatchUp
+         只在点按踢帧时置位），思考时间不被暂停吃掉。 */
+      if(ui.kickCatchUp){ simDt = 1; ui.kickCatchUp = false;
+        statusTimer = 0; /* 踢帧后立刻刷桌面/状态，别等计时器 */ }
+      ui.lastStepAt = now;
+      if(simDt > 0.002) ui.lastAdvanceSeq = ui.frameSeq;
       refreshInput();
       updateAim(dt);
       updateCharge(dt);
@@ -20373,9 +21188,9 @@ GAME_IMPL.fish = function(seed){
       var state = null;
       if(isHost && fishSim){
         var sim = fishSim;
-        acc += dt;
+        acc += simDt;
         var steps = 0;
-        while(acc >= 1 / 60 && steps < 14){
+        while(acc >= 1 / 60 && steps < 62){
           fishStep(sim, 1 / 60);
           acc -= 1 / 60; steps++;
         }
@@ -20420,11 +21235,30 @@ GAME_IMPL.fish = function(seed){
     }
   }
   ui.raf = requestAnimationFrame(frame);
+  ui.watchdog = setInterval(function(){
+    if(ui.dead){ clearInterval(ui.watchdog); ui.watchdog = null; return; }
+    if(Date.now() - lastFrameAt > 200) frame();
+  }, 120);
+  ui.kickFrame = function(force){
+    /* 后台暂停时看门狗帧照常跑、lastFrameAt 一直新鲜，
+       按它判断永远踢不动；按上次真正步进模拟的时间判断。
+       时钟被系统冻结时帧在跑、模拟却不推进，再按帧数差
+       判断。回合制出牌 force 踢：出牌当场生效、AI 回合
+       衔接也快一拍，不等下一帧。 */
+    if(!ui.dead && (force ||
+        Date.now() - (ui.lastStepAt || 0) > 250 ||
+        (ui.frameSeq || 0) - (ui.lastAdvanceSeq || 0) > 30)){
+      ui.kickCatchUp = true;
+      frame();
+    }
+  };
+  activeFrameKick = ui.kickFrame;
   sendInput();
 
   gameCleanup = function(){
     ui.dead = true;
     if(ui.raf) cancelAnimationFrame(ui.raf);
+    if(ui.watchdog){ clearInterval(ui.watchdog); ui.watchdog = null; }
     window.removeEventListener("resize", fit);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
@@ -20994,7 +21828,92 @@ function hideCheckWin(sim){
   }
 }
 function hideValue(pl){
-  /* score primary; low digits pack label data:stripped"punch") hideDoPunch(sim, ch, true);
+  /* score primary; low digits pack label data:
+     hearts(1) hits(1) stars(1) kos(1) alive(1) */
+  var hearts = pl.alive ? Math.max(0, pl.hearts) : 0;
+  return hideScore(pl) * 100000 + hearts * 10000 +
+    Math.min(9, pl.hits || 0) * 1000 +
+    Math.min(9, pl.stars || 0) * 100 +
+    Math.min(9, pl.kos || 0) * 10 + (pl.alive ? 1 : 0);
+}
+
+/* ---------------- steering helpers ---------------- */
+/* desired velocity toward a point, with obstacle + crowd avoidance */
+function hideSteer(sim, ch, tx, tz, speed){
+  var dx = tx - ch.x, dz = tz - ch.z;
+  var dist = Math.sqrt(dx * dx + dz * dz);
+  if(dist < 0.05) return {x:0, z:0, dist:dist};
+  var vx = dx / dist, vz = dz / dist;
+  HIDE_OBSTACLES.forEach(function(ob){
+    var c = hideClosestOnObstacle(ob, ch.x, ch.z);
+    if(c.d < 1.35){
+      var ax = ch.x - c.x, az = ch.z - c.z;
+      var ad = Math.sqrt(ax * ax + az * az) || 0.001;
+      var w = (1.35 - Math.max(0, c.d)) * 1.15;
+      vx += ax / ad * w; vz += az / ad * w;
+    }
+  });
+  sim.chars.forEach(function(o){
+    if(o === ch || o.gone || o.ghost) return;
+    var ox = ch.x - o.x, oz = ch.z - o.z;
+    var d2 = ox * ox + oz * oz;
+    if(d2 > 0.0001 && d2 < 1.44){
+      var d = Math.sqrt(d2), w = (1.2 - d) * 0.85;
+      vx += ox / d * w; vz += oz / d * w;
+    }
+  });
+  /* shrinking circle pulls steering inward */
+  var shrinkR = hideShrinkR(sim);
+  if(shrinkR){
+    var cd = Math.sqrt(ch.x * ch.x + ch.z * ch.z);
+    if(cd > shrinkR - 2.4 && cd > 0.01){
+      var inw = beastClamp((cd - (shrinkR - 2.4)) * 0.55, 0, 1.6);
+      vx += -ch.x / cd * inw; vz += -ch.z / cd * inw;
+    }
+  }
+  /* keep off the walls unless leaving */
+  if(!ch.ai.leaving){
+    if(ch.x < -HIDE.HX + 2.2) vx += 0.7;
+    if(ch.x > HIDE.HX - 2.2) vx -= 0.7;
+    if(ch.z < -HIDE.HZ + 2.2) vz += 0.7;
+    if(ch.z > HIDE.HZ - 2.2) vz -= 0.7;
+  }
+  var len = Math.sqrt(vx * vx + vz * vz) || 1;
+  var sp = speed * Math.min(1, dist / 1.1 + 0.25);
+  return {x: vx / len * sp, z: vz / len * sp, dist: dist};
+}
+function hidePickPoi(sim, ch){
+  var poi = HIDE_POIS[Math.floor(sim.rng() * HIDE_POIS.length)];
+  var pt = hideClampToShrink(sim,
+    {x: poi[0] + (sim.rng() - 0.5) * 1.5,
+     z: poi[1] + (sim.rng() - 0.5) * 1.5}, 0.9);
+  ch.ai.tx = pt.x; ch.ai.tz = pt.z;
+  ch.ai.faceYaw = poi[2] + (sim.rng() - 0.5) * 0.7;
+}
+function hideTrailPoint(ch, atTime){
+  var tr = ch.trail;
+  if(!tr.length) return null;
+  var best = tr[0];
+  for(var i = 0; i < tr.length; i++){
+    if(tr[i].t <= atTime) best = tr[i]; else break;
+  }
+  return best;
+}
+
+/* ---------------- crowd NPC brain ----------------
+   A little state machine with a personality, blended toward the
+   learned human profile: go to a place, hang around looking at
+   things, emote, pair up, shadow a player, copy what it saw,
+   scatter when startled, dance at party time, leave at the end. */
+function hideNpcThink(sim, ch, dt){
+  var ai = ch.ai, prof = sim.profile, rng = sim.rng;
+  /* scheduled copycat actions */
+  for(var i = ai.copyQueue.length - 1; i >= 0; i--){
+    if(sim.t >= ai.copyQueue[i].at){
+      var kind = ai.copyQueue[i].kind;
+      ai.copyQueue.splice(i, 1);
+      if(ch.stunT <= 0 && !ai.leaving){
+        if(kind === "punch") hideDoPunch(sim, ch, true);
         else if(kind === "hop") hideDoEmote(sim, ch, 1);
         else if(kind === "sprint") ai.sprintT = Math.max(ai.sprintT, 1.1);
         else if(kind === "stop"){
@@ -23105,22 +24024,47 @@ GAME_IMPL.hide = function(seed){
   }
 
   var last = Date.now(), acc = 0, snapTimer = 0,
-      statusTimer = 0, heartbeat = 0;
+      statusTimer = 0, heartbeat = 0, lastFrameAt = Date.now();
   function frame(){
     if(ui.dead) return;
-    ui.raf = requestAnimationFrame(frame);
+    lastFrameAt = Date.now();
+    ui.frameSeq = (ui.frameSeq || 0) + 1;
+    /* rAF 只排一帧：看门狗反复驱动时不堆积回调链，
+       rAF 恢复后不会多链并行重复渲染 */
+    if(!ui.rafPending){
+      ui.rafPending = true;
+      ui.raf = requestAnimationFrame(function(){
+        ui.rafPending = false; frame();
+      });
+    }
     try{
       var now = Date.now();
-      var dt = Math.min(0.12, (now - last) / 1000);
+      /* 续航第七轮：rAF 停滞（webview 误报后台/低电量节流）
+         时看门狗用 interval 驱动本帧；模拟按真实间隔追赶
+         （上限 1 秒、1/60 子步），画面 dt 仍钳 0.12 防跳变。
+         以前这 6 个循环没有看门狗，rAF 一停游戏全冻，
+         且 dt 钳 0.12 让低帧率时模拟比墙钟慢、和回合
+         计时脱节。 */
+      var gap = (now - last) / 1000;
+      var dt = Math.min(0.12, gap);
+      var simDt = Math.min(1, gap);
       last = now;
-      if(gamePaused) return;
+      if(gamePaused){ ui.kickCatchUp = false; return; }
+      /* 点按踢帧时模拟追赶 1 秒：冻结期间看门狗帧一直在
+         刷新 last，gap 看起来很小，不追赶 AI 回合要连点
+         很多下才动。正常暂停恢复不走这里（kickCatchUp
+         只在点按踢帧时置位），思考时间不被暂停吃掉。 */
+      if(ui.kickCatchUp){ simDt = 1; ui.kickCatchUp = false;
+        statusTimer = 0; /* 踢帧后立刻刷桌面/状态，别等计时器 */ }
+      ui.lastStepAt = now;
+      if(simDt > 0.002) ui.lastAdvanceSeq = ui.frameSeq;
       refreshInput();
       var state = null;
       if(isHost && hideSim){
         var sim = hideSim;
-        acc += dt;
+        acc += simDt;
         var steps = 0;
-        while(acc >= 1 / 60 && steps < 14){
+        while(acc >= 1 / 60 && steps < 62){
           hideStep(sim, 1 / 60);
           acc -= 1 / 60; steps++;
         }
@@ -23176,11 +24120,30 @@ GAME_IMPL.hide = function(seed){
     }
   }
   ui.raf = requestAnimationFrame(frame);
+  ui.watchdog = setInterval(function(){
+    if(ui.dead){ clearInterval(ui.watchdog); ui.watchdog = null; return; }
+    if(Date.now() - lastFrameAt > 200) frame();
+  }, 120);
+  ui.kickFrame = function(force){
+    /* 后台暂停时看门狗帧照常跑、lastFrameAt 一直新鲜，
+       按它判断永远踢不动；按上次真正步进模拟的时间判断。
+       时钟被系统冻结时帧在跑、模拟却不推进，再按帧数差
+       判断。回合制出牌 force 踢：出牌当场生效、AI 回合
+       衔接也快一拍，不等下一帧。 */
+    if(!ui.dead && (force ||
+        Date.now() - (ui.lastStepAt || 0) > 250 ||
+        (ui.frameSeq || 0) - (ui.lastAdvanceSeq || 0) > 30)){
+      ui.kickCatchUp = true;
+      frame();
+    }
+  };
+  activeFrameKick = ui.kickFrame;
   sendInput();
 
   gameCleanup = function(){
     ui.dead = true;
     if(ui.raf) cancelAnimationFrame(ui.raf);
+    if(ui.watchdog){ clearInterval(ui.watchdog); ui.watchdog = null; }
     window.removeEventListener("resize", fit);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
@@ -23476,7 +24439,24 @@ function partyCamInput(ui){
   var rx = -Math.cos(ui.camYaw), rz = Math.sin(ui.camYaw);
   return {mx: fx * (-v.y) + rx * v.x, mz: fz * (-v.y) + rz * v.x};
 }
+var partyLastActKey = "", partyLastActAt = 0;
 function partySendAct(hostActFn, act, extra){
+  /* 暂停时出牌只会排进房主队列、恢复后过期执行（或被回合
+     校验吞掉），玩家还以为点了没反应。直接拦下并说明。 */
+  if(gamePaused){ toast("⏸ 已暂停，恢复后再出牌"); return false; }
+  /* 桌游出牌防连点：同一动作 500ms 内重复发送只算一次。
+     实测点完篮子/预留架画面要等下一帧才刷新，手快连点
+     第二下会弹「拿法不对」或重复排队进房主队列。 */
+  if(["take","buy","reserve","play","challenge","drink",
+      "propose","vote","mission","guess","draft","pick",
+      "roll","place","ask","freeAsk","answerFree","pass",
+      "respond","endTurn"].indexOf(act) >= 0){
+    var key = act + "|" + JSON.stringify(extra || {});
+    var nowMs = Date.now();
+    if(key === partyLastActKey && nowMs - partyLastActAt < 500)
+      return false;
+    partyLastActKey = key; partyLastActAt = nowMs;
+  }
   beastSfx("land"); /* unlock audio on first tap */
   if(isHost) hostActFn(myId, act, extra || {});
   else if(hostConn && hostConn.open){
@@ -23484,6 +24464,14 @@ function partySendAct(hostActFn, act, extra){
     if(extra) Object.keys(extra).forEach(function(k){ msg[k] = extra[k]; });
     hostConn.send(msg);
   }
+  /* 回合制出牌后立刻踢一帧步进模拟：帧被系统节流/时钟
+     冻结时出牌也当场生效，不会选好了点下去没反应。 */
+  if(["take","buy","reserve","play","challenge","drink",
+      "propose","vote","mission","guess","draft","pick",
+      "roll","place","ask","freeAsk","answerFree","pass",
+      "respond","endTurn"].indexOf(act) >= 0)
+    kickFrozenFrame(true);
+  return true;
 }
 /* generic guest snapshot buffer + interpolation (players by id) */
 function partyPushSnap(view, snap){
@@ -23544,22 +24532,45 @@ function partyMyPlayer(state){
          broadcastSnap(sim), liveOf(sim), refreshInput(), sendInput()} */
 function partyRunGame(ui, cfg){
   var last = Date.now(), acc = 0, snapTimer = 0,
-      statusTimer = 0, heartbeat = 0;
-  function frame(){
-    if(ui.dead) return;
+      statusTimer = 0, heartbeat = 0, lastFrameAt = Date.now();
+  function schedule(){
+    if(ui.rafPending) return;
+    ui.rafPending = true;
     ui.raf = requestAnimationFrame(frame);
+  }
+  function frame(){
+    ui.rafPending = false;
+    if(ui.dead) return;
+    lastFrameAt = Date.now();
+    ui.frameSeq = (ui.frameSeq || 0) + 1;
+    schedule();
     try{
       var now = Date.now();
-      var dt = Math.min(0.12, (now - last) / 1000);
+      /* 续航第七轮：模拟按真实间隔追赶（上限 1 秒），
+         画面 dt 钳 0.12。rAF 停滞时看门狗 interval
+         本身也被节流到约 1 秒一帧，以前每帧只推进
+         0.12 秒模拟——回合计时和 AI 近乎冻结，点了
+         出牌要等很久才生效。 */
+      var gap = (now - last) / 1000;
+      var dt = Math.min(0.12, gap);
+      var simDt = Math.min(1, gap);
       last = now;
-      if(gamePaused) return;
+      if(gamePaused){ ui.kickCatchUp = false; return; }
+      /* 点按踢帧时模拟追赶 1 秒：冻结期间看门狗帧一直在
+         刷新 last，gap 看起来很小，不追赶 AI 回合要连点
+         很多下才动。正常暂停恢复不走这里（kickCatchUp
+         只在点按踢帧时置位），思考时间不被暂停吃掉。 */
+      if(ui.kickCatchUp){ simDt = 1; ui.kickCatchUp = false;
+        statusTimer = 0; /* 踢帧后立刻刷桌面/状态，别等计时器 */ }
+      ui.lastStepAt = now;
+      if(simDt > 0.002) ui.lastAdvanceSeq = ui.frameSeq;
       cfg.refreshInput();
       var state = null;
       var sim = cfg.getSim();
       if(isHost && sim){
-        acc += dt;
+        acc += simDt;
         var steps = 0;
-        while(acc >= 1 / 60 && steps < 14){
+        while(acc >= 1 / 60 && steps < 62){
           cfg.step(sim, 1 / 60);
           acc -= 1 / 60; steps++;
         }
@@ -23584,6 +24595,7 @@ function partyRunGame(ui, cfg){
       }
       if(!state) state = cfg.emptyState();
       cfg.sync(ui, state, now / 1000, dt);
+      if(gap > 0.25) statusTimer = 0; /* 冻结后踢帧：立刻刷状态/桌面 */
       statusTimer -= dt;
       if(statusTimer <= 0){
         statusTimer = 0.2;
@@ -23595,13 +24607,38 @@ function partyRunGame(ui, cfg){
       if(window.console) console.error(err);
     }
   }
-  ui.raf = requestAnimationFrame(frame);
+  schedule();
+  /* rAF 停滞兜底：页面嵌在 iframe、低电量模式或浏览器节流时
+     rAF 可能长时间不回调，回合计时和 AI 就全冻住（点了出牌
+     也没反应）。超过 200ms 没帧就用 interval 驱动同一帧逻辑，
+     rAF 恢复后自动让位（rafPending 防双链）。后台暂停仍由
+     gamePaused 管，不会被兜底绕过。 */
+  ui.watchdog = setInterval(function(){
+    if(ui.dead){ clearInterval(ui.watchdog); return; }
+    if(Date.now() - lastFrameAt > 200) frame();
+  }, 120);
+  ui.kickFrame = function(force){
+    /* 后台暂停时看门狗帧照常跑、lastFrameAt 一直新鲜，
+       按它判断永远踢不动；按上次真正步进模拟的时间判断。
+       时钟被系统冻结时帧在跑、模拟却不推进，再按帧数差
+       判断。回合制出牌 force 踢：出牌当场生效、AI 回合
+       衔接也快一拍，不等下一帧。 */
+    if(!ui.dead && (force ||
+        Date.now() - (ui.lastStepAt || 0) > 250 ||
+        (ui.frameSeq || 0) - (ui.lastAdvanceSeq || 0) > 30)){
+      ui.kickCatchUp = true;
+      frame();
+    }
+  };
+  activeFrameKick = ui.kickFrame;
   cfg.sendInput();
 }
 function partyCleanup(ui, fit, unbind, extra){
   return function(){
     ui.dead = true;
+    if(activeFrameKick === ui.kickFrame) activeFrameKick = null;
     if(ui.raf) cancelAnimationFrame(ui.raf);
+    if(ui.watchdog){ clearInterval(ui.watchdog); ui.watchdog = null; }
     if(fit) window.removeEventListener("resize", fit);
     if(unbind) unbind();
     shakeHandler = null;
@@ -29509,13 +30546,13 @@ GAME_IMPL.dodge = function(seed){
    声称全是这个点数；下家可以跟牌，也可以质疑。质疑翻牌：
    全是真的质疑者输，掺了假牌出牌者输。输家面前有 6 杯酒，
    其中 1 杯有毒，挑一杯喝——喝到毒淘汰，没喝到杯子变少、
-   下次更危险。活到最后获胜，5 分钟到时按剩余杯数排名。
+   下次更危险。活到最后获胜，7 分半到时按剩余杯数排名。
    Host-authoritative: 房主发牌与判定，手牌只出现在发给
    本人的快照里，公共快照只有手牌张数。
    ================================================================ */
 var BLUFF = {
-  TIME: 300, HAND: 5, CUPS: 6, TURN_T: 22,
-  DEAL_T: 1.6, REVEAL_T: 3.4, DRINK_T: 12, SUSPENSE_T: 1.8,
+  TIME: 450, HAND: 5, CUPS: 6, TURN_T: 40,
+  DEAL_T: 1.6, REVEAL_T: 3.4, DRINK_T: 25, SUSPENSE_T: 1.8,
   RANKS: ["A", "K", "Q"]
 };
 var bluffSim = null, bluffView = null, bluffUI = null;
@@ -29964,9 +31001,11 @@ function bluffApplyEvent(ev){
   if(!bluffUI) return;
   var ui = bluffUI;
   var mine = ev.pid === myId;
-  if(ev.text) partyBanner(ui, ev, ev.kind === "win" ? 4000 : 3200);
+  if(ev.text && ev.kind === "win") partyBanner(ui, ev, 4000);
+  actFeedback(ev);
   if(ev.kind === "play"){
-    beastSfx("click");
+    beastSfx("pop");
+    if(mine) buzz(40);
     partyBurst(ui, ev.x, ev.y, ev.z, 8, ev.color || "#ffc312",
                2.2, 2.4, 0.5, 12);
   } else if(ev.kind === "challenge"){
@@ -31462,6 +32501,7 @@ GAME_IMPL.bluff = function(seed){
     +   '<div class="bluff-closeup hidden" id="bluff-closeup"></div>'
     + '</div>'
     + '<div class="bluff-hand" id="bluff-hand"></div>'
+    + '<div class="bluff-novice hidden" id="bluff-novice"></div>'
     + '<div class="bluff-actions prop-shelf" aria-label="桌边道具">'
     +   '<button type="button" class="beast-btn prop-btn prop-bell" id="bluff-btn-challenge" aria-label="质疑铃，拍它质疑上家"><span class="prop-ico">🔔</span><span class="prop-txt"><span class="prop-name">拍铃质疑</span><small>他掺假了</small></span></button>'
     +   '<button type="button" class="beast-btn prop-btn prop-tray" id="bluff-btn-play" aria-label="出牌托盘，点它把选好的牌扣上桌"><span class="prop-ico">🃏</span><span class="prop-txt"><span class="prop-name">扣牌上桌</span><small>先点选手牌</small></span></button>'
@@ -31469,7 +32509,7 @@ GAME_IMPL.bluff = function(seed){
     + '<div class="beast-status" id="bluff-status">发牌中…</div>'
      + '</div>'
     + '<p class="hint" style="text-align:center">🍻 每轮定一个<b>声称点数</b>，轮流扣出 <b>1-3 张</b>牌声称全是这个点数（<b>★万能牌</b>算真）。下家可以跟牌，也可以直接<b>点桌心牌堆翻牌质疑</b>（或拍 🔔 质疑铃）：全是真的质疑者输，掺了假牌出牌者输。<br>'
-    + '输家面前 <b>6 杯酒里有 1 杯毒酒</b>，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家<b>必须质疑</b>。活到最后获胜；5 分钟到时按剩余杯数排名。每回合 22 秒，超时自动出牌。镜头聚焦桌面：出牌会放大扣在桌上，质疑时翻牌特写，看清每一张是真是假！</p>';
+    + '输家面前 <b>6 杯酒里有 1 杯毒酒</b>，挑一杯喝：喝到毒淘汰，没喝到杯子变少、下次更危险。有人把手牌出完，下家<b>必须质疑</b>。活到最后获胜；7 分半到时按剩余杯数排名。每回合 40 秒慢慢想，局内有💡新手提示，超时自动出牌。镜头聚焦桌面：出牌会放大扣在桌上，质疑时翻牌特写，看清每一张是真是假！</p>';
   var stage = $("bluff-stage");
   if(typeof THREE === "undefined"){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
@@ -31521,9 +32561,15 @@ GAME_IMPL.bluff = function(seed){
       toast("先点选 1-3 张手牌再出牌");
       return;
     }
+    propPop($("bluff-btn-play"));
+    propFly($("bluff-btn-play"),
+            $("bluff-pile") || $("bluff-hand"), "🃏");
+    beastSfx("pop");
     partySendAct(bluffHostAct, "play", {cards: cards});
     ui.selected = {};
+    ui.handKey = "";
     buzz(30);
+    if(ui.lastState) updateStatus(ui.lastState);
   });
   $("bluff-pile").addEventListener("click", function(){
     if(ui.dead || !myTurn(ui.lastState)) return;
@@ -31531,12 +32577,18 @@ GAME_IMPL.bluff = function(seed){
     propPop($("bluff-pile"));
     partySendAct(bluffHostAct, "challenge");
     buzz(50);
+    if(ui.lastState) updateStatus(ui.lastState);
   });
   $("bluff-btn-challenge").addEventListener("click", function(){
     if(ui.dead || !myTurn(ui.lastState)) return;
     if(!ui.lastState.lastPlay){ toast("还没人出牌，不能质疑"); return; }
+    propPop($("bluff-btn-challenge"));
+    propFly($("bluff-btn-challenge"),
+            $("bluff-pile") || $("bluff-hand"), "🔔");
+    beastSfx("needle");
     partySendAct(bluffHostAct, "challenge");
     buzz(50);
+    if(ui.lastState) updateStatus(ui.lastState);
   });
   function onKey(e){
     if(ui.dead || !ui.lastState) return;
@@ -31617,6 +32669,8 @@ GAME_IMPL.bluff = function(seed){
       function(btn){
         btn.addEventListener("click", function(){
           if(ui.dead) return;
+          if(gamePaused){ toast("⏸ 已暂停，恢复后再出牌"); return; }
+          btn.disabled = true;
           partySendAct(bluffHostAct, "drink",
                        {cup: Number(btn.dataset.cup)});
           buzz(60);
@@ -31740,6 +32794,33 @@ GAME_IMPL.bluff = function(seed){
     var lastPlayer = state.lastPlay ? state.players.filter(function(p){
       return p.id === state.lastPlay.pid;
     })[0] : null;
+    var noviceEl = $("bluff-novice");
+    if(noviceEl){
+      var truthN = (state.myHand || []).filter(function(c){
+        return c === state.target || c === "★";
+      }).length;
+      var novice = "";
+      if(me.alive && state.phase === "deal")
+        novice = "💡新手提示：先数真牌——标「真」的和★扣出去" +
+          "不怕被质疑，你有 " + truthN + " 张真牌";
+      else if(mine && state.forced)
+        novice = "💡新手提示：必须质疑！拍🔔铃或点桌心牌堆" +
+          "翻牌——全真你喝酒，掺假他喝酒";
+      else if(mine && lastPlayer)
+        novice = "💡新手提示：你有真牌 " + truthN +
+          " 张，扣真牌最稳、掺假要演得像真的；上家扣了 " +
+          state.lastPlay.count +
+          " 张，扣得越多越可能掺假，不信就拍🔔质疑";
+      else if(mine)
+        novice = "💡新手提示：点选 1-3 张手牌放上托盘，" +
+          "再点托盘扣上桌；你有真牌 " + truthN +
+          " 张，掺假也行但被质疑要喝酒";
+      else if(me.alive && state.phase === "play")
+        novice = "💡新手提示：等别人时先想好——你有真牌 " +
+          truthN + " 张，下回合扣几张、要不要质疑上家";
+      noviceEl.textContent = novice;
+      noviceEl.classList.toggle("hidden", !novice);
+    }
     if(state.over){
       statusEl.textContent = state.winnerId === myId
         ? "🏆 你是酒馆吹牛王！"
@@ -31826,7 +32907,7 @@ GAME_IMPL.bluff = function(seed){
    发给本人的快照里。
    ================================================================ */
 var GEM = {
-  TIME: 360, TARGET: 12, TURN_T: 35, HAND_MAX: 10, RESERVE_MAX: 3,
+  TIME: 540, TARGET: 12, TURN_T: 60, HAND_MAX: 10, RESERVE_MAX: 3,
   COLORS: [
     {name: "红宝石", icon: "◆", css: "#ff4757", hex: 0xff4757},
     {name: "蓝宝石", icon: "◆", css: "#2e9bff", hex: 0x2e9bff},
@@ -32317,9 +33398,11 @@ function gemHostDisconnect(id){
 function gemApplyEvent(ev){
   if(!gemUI) return;
   var ui = gemUI;
-  if(ev.text) partyBanner(ui, ev, ev.kind === "win" ? 4200 : 3000);
+  if(ev.text && ev.kind === "win") partyBanner(ui, ev, 4200);
+  actFeedback(ev);
   if(ev.kind === "take"){
     beastSfx("pop");
+    if(ev.pid === myId) buzz(40);
     partyBurst(ui, ev.x, ev.y, ev.z, 10, ev.color || "#0ea5a4",
                2.4, 2.8, 0.55, 13);
   } else if(ev.kind === "buy"){
@@ -32329,6 +33412,7 @@ function gemApplyEvent(ev){
     if(ev.pid === myId) buzz(60);
   } else if(ev.kind === "reserve"){
     beastSfx("click");
+    if(ev.pid === myId) buzz(40);
   } else if(ev.kind === "noble" || ev.kind === "final"){
     beastSfx("cheer");
     partyBurst(ui, ev.x, ev.y, ev.z, 36, "#ffd32a", 4.4, 5, 1.1, 18);
@@ -32561,7 +33645,7 @@ GAME_IMPL.gem = function(seed){
     + '<div class="beast-status" id="gem-status">开张中…</div>'
      + '</div>'
     + '<p class="hint" style="text-align:center">💎 轮到你时<b>三选一</b>：① 点桌面上的宝石堆把宝石装进<b>🧺篮子</b>（<b>3 颗不同色</b>，或 <b>2 颗同色</b>且库存 ≥4），篮子发光时点篮子拿走；② 点选一张卡，再点<b>👛钱袋</b>买下（或再点一次卡直接买）——卡永久给你 <b>1 颗同色折扣</b>，越买越便宜，还带声望分；③ 点选一张卡再点<b>🗄️预留架</b>扣下，并送 <b>1 颗万能金币</b>（最多预留 3 张）。<br>'
-    + '凑齐贵客要求的卡面颜色，贵客自动上门 <b>+3 分</b>。手里宝石最多 <b>10 颗</b>，超了自动退回。先攒满<b>目标声望</b>（2-3 人 12 分 / 4 人 11 分 / 5 人 10 分 / 6 人 9 分）触发最后一轮，打完这一轮分高者胜（同分比谁买的卡少）。每回合 35 秒，超时 AI 帮你行动。</p>';
+    + '凑齐贵客要求的卡面颜色，贵客自动上门 <b>+3 分</b>。手里宝石最多 <b>10 颗</b>，超了自动退回。先攒满<b>目标声望</b>（2-3 人 12 分 / 4 人 11 分 / 5 人 10 分 / 6 人 9 分）触发最后一轮，打完这一轮分高者胜（同分比谁买的卡少）。每回合 60 秒慢慢想，局内有💡新手提示告诉你下一步，超时 AI 帮你行动。</p>';
   var stage = $("gem-stage");
   if(typeof THREE === "undefined"){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
@@ -32610,10 +33694,19 @@ GAME_IMPL.gem = function(seed){
       {tokens: me.tokens, bonus: me.bonus}, card);
     var sel = ui.selCard && ui.selCard.src === src &&
       ui.selCard.tier === tier && ui.selCard.idx === idx;
+    var costTxt = card.cost.map(function(c, i){
+      return c ? GEM.COLORS[i].name + c + "颗" : "";
+    }).filter(Boolean).join("、");
     return '<button type="button" class="gem-card' +
       (afford && mine ? " afford" : "") + (sel ? " sel" : "") +
       '" data-src="' + src + '" data-tier="' + tier +
-      '" data-idx="' + idx + '">' +
+      '" data-idx="' + idx + '" aria-pressed="' + (sel ? "true" : "false") +
+      '" aria-label="' + (src === "reserve" ? "预留卡" :
+        ["一级","二级","三级"][tier] + "卡") + "，" +
+      GEM.COLORS[card.bonus].name + "折扣" +
+      (card.prestige ? "，★" + card.prestige + "分" : "") +
+      "，要" + costTxt +
+      (afford ? "，买得起" : "，还买不起") + '">' +
       '<span class="gc-pres">' +
       (card.prestige ? "★" + card.prestige : "") + '</span>' +
       '<div class="gc-gem" style="color:' +
@@ -32643,9 +33736,11 @@ GAME_IMPL.gem = function(seed){
       return '<span class="gem-pchip' +
         (state.turnId === p.id && !state.over ? " turn" : "") +
         (p.id === myId ? " me" : "") + '">' + avatarHTML(p.color) +
-        esc(p.name) + ' ★' + p.prestige + ' 🃏' + p.cards +
+        '<span class="pchip-name">' + esc(p.name) + '</span>' +
+        '<span class="pchip-stats"> ★' + p.prestige +
+        '<span class="pchip-extra"> 🃏' + p.cards +
         ' 💎' + p.tokens.reduce(function(a, b){ return a + b; }, 0) +
-        '</span>';
+        '</span></span></span>';
     }).join("");
     var noblesHTML = state.nobles.length
       ? '<div class="gem-nobles">' + state.nobles.map(function(nb){
@@ -32674,6 +33769,10 @@ GAME_IMPL.gem = function(seed){
         return '<button type="button" class="gem-token' +
           (picked ? " sel" : "") + '" data-color="' + i +
           '" style="background-color:' + c.css + '"' +
+          ' aria-pressed="' + (picked ? "true" : "false") + '"' +
+          ' aria-label="' + c.name + "堆，库存" + state.bank[i] +
+          "颗" + (picked ? "，已装进篮子" + picked + "颗" : "") +
+          "，点它装进篮子" + '"' +
           (mine && state.bank[i] > 0 ? "" : " disabled") + '>' +
           c.icon + '<small>库存 ' + state.bank[i] + '</small>' +
           (picked ? '<span class="gt-pick">×' + picked + '</span>' : "") +
@@ -32682,6 +33781,58 @@ GAME_IMPL.gem = function(seed){
       '<span class="gem-token" style="background-color:' + GEM.GOLD.css +
       '" title="金币只能靠预留获得">' + GEM.GOLD.icon +
       '<small>金币 ' + state.bank[5] + '</small></span></div>';
+    var gemNovice = "";
+    if(me && !state.over){
+      var affordN = 0;
+      state.market.forEach(function(row){
+        row.forEach(function(card){
+          if(gemCanAfford({tokens: me.tokens, bonus: me.bonus},
+                          card)) affordN++;
+        });
+      });
+      (state.myReserved || []).forEach(function(card){
+        if(gemCanAfford({tokens: me.tokens, bonus: me.bonus},
+                        card)) affordN++;
+      });
+      var selC = selectedCard(state);
+      var tokenN = me.tokens.reduce(function(a, b){
+        return a + b;
+      }, 0);
+      if(mine && selC && gemCanAfford(
+           {tokens: me.tokens, bonus: me.bonus}, selC))
+        gemNovice = "💡新手提示：这张买得起！点👛钱袋" +
+          "（或再点一次卡）买下，得 ★" + selC.prestige +
+          " 分 + 1 颗" + GEM.COLORS[selC.bonus].name + "折扣";
+      else if(mine && selC){
+        var miss = [];
+        selC.cost.forEach(function(c, i){
+          var short = Math.max(0, c - me.bonus[i] - me.tokens[i]);
+          if(short) miss.push(GEM.COLORS[i].name + "×" + short);
+        });
+        gemNovice = "💡新手提示：这张还差 " +
+          (miss.join("、") || "一点") +
+          (me.tokens[5] ? "（金币能补 " + me.tokens[5] +
+                          " 颗）" : "") +
+          "；拿缺的颜色，或点预留架扣下它并拿 1 颗金币";
+      } else if(mine && ui.selTokens.length)
+        gemNovice = takeValid(state)
+          ? "💡新手提示：篮子装好了，点下面的宝石篮把宝石拿走"
+          : "💡新手提示：拿法二选一——3 颗不同色，" +
+            "或 2 颗同色（那堆库存要 ≥4）";
+      else if(mine && tokenN >= 8)
+        gemNovice = "💡新手提示：手里宝石快满 10 颗了，" +
+          "优先买发光的卡或预留，别再拿宝石";
+      else if(mine && affordN)
+        gemNovice = "💡新手提示：有 " + affordN +
+          " 张卡买得起（发光的），买卡得折扣和声望；" +
+          "也可以先拿宝石攒一张大卡";
+      else if(mine)
+        gemNovice = "💡新手提示：还买不起卡就拿宝石——" +
+          "照着想买的卡缺的颜色，点 3 堆不同颜色装进篮子";
+      else
+        gemNovice = "💡新手提示：等别人时先挑好目标卡，" +
+          "数它缺哪几种颜色，下回合直接拿";
+    }
     var mineHTML = "";
     if(me){
       mineHTML = '<div class="gem-mine"><div class="gem-mine-row">' +
@@ -32702,6 +33853,8 @@ GAME_IMPL.gem = function(seed){
               return cardHTML(card, "reserve", card.tier, idx, me, mine);
             }).join("") + '</div>'
           : "") +
+        (gemNovice ? '<div class="gem-novice">' + gemNovice +
+                     '</div>' : "") +
         '</div>';
     }
     $("gem-board").innerHTML =
@@ -32754,12 +33907,27 @@ GAME_IMPL.gem = function(seed){
           var count = ui.selTokens.filter(function(x){
             return x === c;
           }).length;
+          var bankN = ui.lastState && ui.lastState.bank
+            ? ui.lastState.bank[c] : 0;
+          /* 拿法只有两种：3 颗不同色 / 2 颗同色（库存≥4）。
+             选的过程中就拦住拼不成的组合（2+1、库存不足的
+             同色对），别让篮子亮起来点了却被房主拒掉。 */
           if(count >= 2 ||
-             (count === 1 && ui.selTokens.length > 1) ||
-             ui.selTokens.length >= 3){
+             (count === 1 && ui.selTokens.length > 1)){
             ui.selTokens = ui.selTokens.filter(function(x){
               return x !== c;
             });
+          } else if(ui.selTokens.length >= 3){
+            toast("篮子满了：点已选的宝石堆取消一颗");
+            return;
+          } else if(count === 1 && bankN < 4){
+            toast("这堆库存 " + bankN +
+                  " 颗，拿 2 颗同色要库存 ≥4，换 3 颗不同色吧");
+            return;
+          } else if(count === 0 && ui.selTokens.length === 2 &&
+                    ui.selTokens[0] === ui.selTokens[1]){
+            toast("已选 2 颗同色，点宝石篮拿走，或点那堆取消");
+            return;
           } else {
             ui.selTokens.push(c);
             propFly(btn, $("gem-btn-take"), GEM.COLORS[c].icon);
@@ -32785,9 +33953,13 @@ GAME_IMPL.gem = function(seed){
     picks.forEach(function(c){ kinds[c] = (kinds[c] || 0) + 1; });
     if(Object.keys(kinds).length === 1)
       return picks.length === 2 && state.bank[picks[0]] >= 4;
+    /* 多色必须是颗颗不同色，2+1 这种拼法房主会拒，
+       篮子不能亮、新手提示也不能说装好了 */
+    if(Object.keys(kinds).length !== picks.length) return false;
     var available = 0;
     for(var i = 0; i < 5; i++) if(state.bank[i] > 0) available++;
-    return picks.length === Math.min(3, available);
+    return picks.length === Math.min(3, available) &&
+      picks.every(function(c){ return state.bank[c] > 0; });
   }
   $("gem-btn-take").addEventListener("click", function(){
     if(ui.dead || !myTurn(ui.lastState)) return;
@@ -32795,10 +33967,14 @@ GAME_IMPL.gem = function(seed){
       toast("拿 3 颗不同色，或 2 颗同色（库存≥4）");
       return;
     }
-    partySendAct(gemHostAct, "take", {picks: ui.selTokens.slice()});
+    propPop($("gem-btn-take"));
+    propFly($("gem-btn-take"), $("gem-board"), "🧺");
+    if(!partySendAct(gemHostAct, "take",
+                     {picks: ui.selTokens.slice()})) return;
     ui.selTokens = [];
     ui.boardKey = "";
     buzz(30);
+    if(ui.lastState) updateStatus(ui.lastState);
   });
   $("gem-btn-buy").addEventListener("click", function(){
     if(ui.dead || !myTurn(ui.lastState) || !ui.selCard) return;
@@ -32809,10 +33985,13 @@ GAME_IMPL.gem = function(seed){
       toast("宝石不够，先拿宝石或预留这张卡");
       return;
     }
-    partySendAct(gemHostAct, "buy", ui.selCard);
+    propPop($("gem-btn-buy"));
+    propFly($("gem-btn-buy"), $("gem-board"), "👛");
+    if(!partySendAct(gemHostAct, "buy", ui.selCard)) return;
     ui.selCard = null;
     ui.boardKey = "";
     buzz(40);
+    if(ui.lastState) updateStatus(ui.lastState);
   });
   $("gem-btn-reserve").addEventListener("click", function(){
     if(ui.dead || !myTurn(ui.lastState) || !ui.selCard) return;
@@ -32820,11 +33999,15 @@ GAME_IMPL.gem = function(seed){
       toast("只能预留桌面上的卡");
       return;
     }
-    partySendAct(gemHostAct, "reserve",
-                 {tier: ui.selCard.tier, idx: ui.selCard.idx});
+    propPop($("gem-btn-reserve"));
+    propFly($("gem-btn-reserve"), $("gem-board"), "🗄️");
+    if(!partySendAct(gemHostAct, "reserve",
+                     {tier: ui.selCard.tier,
+                      idx: ui.selCard.idx})) return;
     ui.selCard = null;
     ui.boardKey = "";
     buzz(40);
+    if(ui.lastState) updateStatus(ui.lastState);
   });
   function updateStatus(state){
     ui.lastState = state;
@@ -32886,11 +34069,15 @@ GAME_IMPL.gem = function(seed){
         ? "🏆 你是彩宝工坊大亨！"
         : "结算啦，工坊大亨诞生了！";
     } else if(mine){
+      /* 目标分只在被桌面盖住的舞台 HUD 里，横屏桌游看不见；
+         状态行带上 ★进度/目标，新玩家知道要攒到多少。 */
       statusEl.textContent = "轮到你：装宝石篮、掏钱袋买卡或上预留架（三选一，"
-        + Math.ceil(state.turnT) + " 秒）";
+        + Math.ceil(state.turnT) + " 秒）· ★" + me.prestige + "/" +
+        (state.target || GEM.TARGET);
     } else {
       statusEl.textContent = "等 " +
-        (turnPlayer ? turnPlayer.name : "") + " 行动…";
+        (turnPlayer ? turnPlayer.name : "") + " 行动… · ★" +
+        me.prestige + "/" + (state.target || GEM.TARGET);
     }
   }
   partyRunGame(ui, {
@@ -32944,9 +34131,9 @@ GAME_IMPL.gem = function(seed){
    任务牌只公布失败张数。
    ================================================================ */
 var QUEST = {
-  TIME: 360, REVEAL_T: 6, PROPOSE_T: 35, VOTE_T: 25,
-  VOTE_REVEAL_T: 3.5, MISSION_T: 25, RESULT_T: 4.5,
-  ASSASSIN_T: 30,
+  TIME: 540, REVEAL_T: 12, PROPOSE_T: 60, VOTE_T: 45,
+  VOTE_REVEAL_T: 3.5, MISSION_T: 45, RESULT_T: 4.5,
+  ASSASSIN_T: 60,
   TEAM: {4: [2, 2, 2, 3, 3], 5: [2, 3, 2, 3, 3],
          6: [2, 3, 4, 3, 4]},
   ROLES: {
@@ -33083,6 +34270,12 @@ function questVote(sim, pl, approve){
   sim.votes[pl.id] = !!approve;
   if(Object.keys(sim.votes).length >= sim.players.length)
     questResolveVote(sim);
+  else
+    partyEmit(sim, "voteCast", pl.x, pl.y + 1.4, pl.z,
+              "🗳️ " + pl.name + " 已投票（" +
+              Object.keys(sim.votes).length + "/" +
+              sim.players.length + "），票面保密",
+              pl.color, pl.id);
   return true;
 }
 function questResolveVote(sim){
@@ -33127,6 +34320,11 @@ function questMissionCard(sim, pl, success){
   sim.mission[pl.id] = questIsEvil(pl) ? !!success : true;
   if(Object.keys(sim.mission).length >= sim.team.length)
     questResolveMission(sim);
+  else
+    partyEmit(sim, "missionCast", pl.x, pl.y + 1.4, pl.z,
+              "🌫️ " + pl.name + " 已秘密投牌（" +
+              Object.keys(sim.mission).length + "/" +
+              sim.team.length + "）", pl.color, pl.id);
   return true;
 }
 function questResolveMission(sim){
@@ -33504,10 +34702,14 @@ function questHostDisconnect(id){
 function questApplyEvent(ev){
   if(!questUI) return;
   var ui = questUI;
-  if(ev.text)
-    partyBanner(ui, ev, ev.kind === "win" ? 4600 : 3400);
+  if(ev.text && ev.kind === "win") partyBanner(ui, ev, 4600);
+  actFeedback(ev);
   if(ev.kind === "propose"){
     beastSfx("pop");
+  } else if(ev.kind === "voteCast" ||
+            ev.kind === "missionCast"){
+    beastSfx("click");
+    if(ev.pid === myId) buzz(35);
   } else if(ev.kind === "vote"){
     beastSfx("click");
     buzz(40);
@@ -33755,7 +34957,7 @@ GAME_IMPL.quest = function(seed){
     + '<div class="beast-status" id="quest-status">圆桌集结中…</div>'
      + '</div>'
     + '<p class="hint" style="text-align:center">🌙 <b>骑士</b>里藏着<b>暗影</b>（6 席有 2 名，其余 1 名），<b>星语者</b>知道谁是暗影但不能明说。每轮<b>队长</b>挑一队人执行任务，<b>全员投票</b>同意才出发；出发的人秘密投成功/失败，出现 <b>1 张失败</b>任务就砸了（6 席时第 4 个任务要 2 张才砸；骑士只能投成功）。<br>'
-    + '任务<b>成功 3 次</b>骑士赢——但<b>暗影刺客</b>最后能猜一次星语者，猜中翻盘！任务<b>失败 3 次</b>、或连续 <b>5 次</b>组队被否决，暗影赢。人数不足 4 人时 AI 骑士补满圆桌。可以用房间聊天发言带节奏！</p>';
+    + '任务<b>成功 3 次</b>骑士赢——但<b>暗影刺客</b>最后能猜一次星语者，猜中翻盘！任务<b>失败 3 次</b>、或连续 <b>5 次</b>组队被否决，暗影赢。人数不足 4 人时 AI 骑士补满圆桌。可以用房间聊天发言带节奏！组队 60 秒、投票和任务 45 秒慢慢想，身份卡上有💡新手提示。</p>';
   var stage = $("quest-stage");
   if(typeof THREE === "undefined"){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
@@ -33833,9 +35035,80 @@ GAME_IMPL.quest = function(seed){
             ? "任务成功 3 次后你还能猜星语者翻盘。" : "");
     else
       note = "找出暗影，让干净的队伍出发。星语者混在你们中间。";
+    var teamHasMe = state.team.indexOf(myId) >= 0;
+    var teamHasKnown = state.team.some(function(id){
+      return state.knowledge.indexOf(id) >= 0;
+    });
+    var novice = "";
+    if(state.over) novice = "";
+    else if(state.phase === "reveal")
+      novice = "💡新手提示：先记住身份——骑士和星语者要让" +
+        "任务成功 3 次，暗影要砸掉 3 次";
+    else if(state.phase === "propose" &&
+            state.leaderId === myId)
+      novice = state.myRole === "seer"
+        ? "💡新手提示：你是队长，避开标🌑的暗影，" +
+          "点座位挑信得过的人上船，再点🛶推船出发"
+        : evil
+        ? "💡新手提示：你是队长，把自己或同伴塞进队伍" +
+          "才有机会砸任务，但别太明显"
+        : "💡新手提示：你是队长，点座位挑 " +
+          state.teamSizes[state.questIdx] +
+          " 人，优先选上次任务成功的人，再点🛶推船出发";
+    else if(state.phase === "propose")
+      novice = "💡新手提示：队长组队后全员投票，" +
+        "队伍里有你不信任的人就投反对石";
+    else if(state.phase === "vote" && state.myVote === null)
+      novice = state.myRole === "seer"
+        ? (teamHasKnown
+           ? "💡新手提示：这队里有标🌑的暗影，" +
+             "投⚫反对石拦下他们"
+           : "💡新手提示：这队没有暗影，" +
+             "投⚪同意石让他们出发")
+        : evil
+        ? ((teamHasMe || teamHasKnown)
+           ? "💡新手提示：队伍里有暗影，" +
+             "投⚪同意石才有机会砸任务"
+           : "💡新手提示：这队没有暗影，" +
+             "投⚫反对石换一队")
+        : "💡新手提示：信这队投⚪同意石，不信投⚫反对石" +
+          (state.rejects >= 3
+           ? "——已连续否决 " + state.rejects +
+             " 次，满 5 次暗影直接赢，别乱否决"
+           : "（连续否决 5 次暗影直接赢）");
+    else if(state.phase === "mission" && teamHasMe &&
+            state.myMission === null)
+      novice = evil
+        ? "💡新手提示：没人知道你投什么，扣💥破坏牌" +
+          "任务就砸了，但队友会开始怀疑你"
+        : "💡新手提示：骑士只能投成功，点✅成功牌；" +
+          "任务若砸了，说明出发的人里有暗影";
+    else if(state.phase === "mission")
+      novice = "💡新手提示：等任务结果，出现💥就说明" +
+        "出发的人里有暗影，记住这队名单";
+    else if(state.phase === "assassin" &&
+            state.myRole === "assassin")
+      novice = "💡新手提示：回想谁总能避开暗影组队、" +
+        "谁发言在带方向，那个人可能就是星语者，" +
+        "点座位选他再点🗡️匕首";
+    else if(state.phase === "assassin")
+      novice = "💡新手提示：刺客在找星语者，猜中暗影" +
+        "翻盘，猜错骑士获胜";
+    else if(state.phase === "voteReveal")
+      novice = "💡新手提示：看清谁投了同意、谁投了反对，" +
+        "暗影常会护着有同伴的队伍";
+    else if(state.phase === "result")
+      novice = state.failCount
+        ? "💡新手提示：任务砸了，出发的人里至少有 1 名" +
+          "暗影，下次组队避开可疑的人"
+        : "💡新手提示：任务成功，这队大概率干净，" +
+          "下次可以继续用这队的人";
     return '<div class="quest-role-card' + (evil ? " evil" : "") +
       '">你的身份：' + role.icon + " " + role.name +
-      '<small>' + esc(note) + '</small></div>';
+      '<small>' + esc(note) + '</small>' +
+      (novice ? '<small class="quest-novice">' + esc(novice) +
+                '</small>' : "") +
+      '</div>';
   }
   function renderBoard(state){
     var key = JSON.stringify([
@@ -33962,7 +35235,16 @@ GAME_IMPL.quest = function(seed){
     function bind(id, fn){
       var b = $(id);
       if(b) b.addEventListener("click", function(){
-        if(!ui.dead) fn();
+        if(ui.dead || b.disabled) return;
+        if(gamePaused){ toast("⏸ 已暂停，恢复后再出牌"); return; }
+        b.disabled = true; /* 出手即锁定，等新局面重渲染 */
+        propPop(b);
+        var flyIcon = {"quest-btn-propose": "🛶",
+          "quest-btn-yes": "⚪", "quest-btn-no": "⚫",
+          "quest-btn-success": "✅", "quest-btn-fail": "💥",
+          "quest-btn-guess": "🗡️"}[id] || "✦";
+        propFly(b, $("quest-board") || b, flyIcon);
+        fn();
       });
     }
     bind("quest-btn-propose", function(){
@@ -34115,20 +35397,20 @@ GAME_IMPL.quest = function(seed){
    掉线玩家由 AI 接管。规则刻意做简单：一分钟能学会。
    ================================================================ */
 var TABLE_KINDS = ["athlete", "vegas", "stuck", "kingdoms"];
-var TABLE_TIME = {athlete: 408, vegas: 360, stuck: 360, kingdoms: 300};
+var TABLE_TIME = {athlete: 600, vegas: 540, stuck: 540, kingdoms: 480};
 var TABLE_DEFS = {
   athlete: {title: "🏅 怪兽运动会", role: "选秀挑选手 · 掷骰竞速拿奖牌",
     scoreLabel: "我的奖牌分", scoreUnit: "分",
-    hint: "🏅 全桌一屏玩：<b>选秀</b>时直接点桌上的选手牌挑 3 名怪兽选手（蛇形轮流，每名都有超能力，队伍挂在座位上）。<b>每场比赛</b>点自己桌边的选手牌秘密派 1 名上场，全员派完一起亮相，赛道就在桌上，轮流点桌边的<b>🎲大骰子</b>前进：⭐星格 +1 分、🍌香蕉皮滑倒、➡️箭头飞跃或倒退。前两名拿金牌/银牌分，3 场总分最高夺冠！"},
+    hint: "🏅 全桌一屏玩：<b>选秀</b>时直接点桌上的选手牌挑 3 名怪兽选手（蛇形轮流，每名都有超能力，队伍挂在座位上）。<b>每场比赛</b>点自己桌边的选手牌秘密派 1 名上场，全员派完一起亮相，赛道就在桌上，轮流点桌边的<b>🎲大骰子</b>前进：⭐星格 +1 分、🍌香蕉皮滑倒、➡️箭头飞跃或倒退。前两名拿金牌/银牌分，3 场总分最高夺冠！选秀每人 30 秒、派选手 35 秒慢慢看能力，局内有💡新手提示。"},
   vegas: {title: "🎲 霓虹骰场", role: "掷骰押场馆 · 平局互相抵消",
     scoreLabel: "我的奖金", scoreUnit: "万",
-    hint: "🎲 6 个场馆编号 <b>1-6</b>，每馆压着两份奖金。轮到你时骰盘里掷出全部剩余骰子，<b>直接点桌上发光的场馆</b>，把<b>该点数的骰子全部</b>押过去，其余骰子留到下轮再掷。所有人押完后结算：每馆骰子<b>最多</b>的人拿头奖、第二名拿二奖；但<b>骰子数相同的人互相抵消</b>、一起出局——故意和领先者押成平局，就能把奖金让给第三名！共 3 轮，奖金总额最高获胜。"},
+    hint: "🎲 6 个场馆编号 <b>1-6</b>，每馆压着两份奖金。轮到你时骰盘里掷出全部剩余骰子，<b>直接点桌上发光的场馆</b>，把<b>该点数的骰子全部</b>押过去，其余骰子留到下轮再掷。所有人押完后结算：每馆骰子<b>最多</b>的人拿头奖、第二名拿二奖；但<b>骰子数相同的人互相抵消</b>、一起出局——故意和领先者押成平局，就能把奖金让给第三名！共 3 轮，奖金总额最高获胜。每回合 40 秒慢慢算平局抵消，局内有💡新手提示。"},
   stuck: {title: "🤔 额头猜猜猜", role: "看不见自己的卡 · 问是非题猜出来",
     scoreLabel: "我的得分", scoreUnit: "分",
-    hint: "🤔 全桌一屏玩：对面座位额头上的卡<b>全看得见，自己的看不见</b>。轮到你选一张<b>问题牌</b>，或在桌边<b>自己发言打字提问</b>（是水果吗？甜的吗？）——真人同桌由大家举<b>✅/❌答题牌</b>回答，单人时 AI 如实回答。点桌上 24 张候选牌把排除的<b>扣下</b>（点对面座位也能扣他那张），有把握点自己的 <b>❓</b> 再点一张牌猜——猜对得分，<b>猜错本轮出局</b>。每人最多问 4 个问题，共 3 轮。"},
+    hint: "🤔 全桌一屏玩：对面座位额头上的卡<b>全看得见，自己的看不见</b>。轮到你选一张<b>问题牌</b>，或在桌边<b>自己发言打字提问</b>（是水果吗？甜的吗？）——真人同桌由大家举<b>✅/❌答题牌</b>回答，单人时 AI 如实回答。点桌上 24 张候选牌把排除的<b>扣下</b>（点对面座位也能扣他那张），有把握点自己的 <b>❓</b> 再点一张牌猜——猜对得分，<b>猜错本轮出局</b>。每人最多问 4 个问题，共 3 轮。提问 55 秒、扣牌思考 45 秒，局内有💡新手提示。"},
   kingdoms: {title: "⚔️ 三国萌将杀", role: "隐藏身份 · 出斩出闪保主公",
     scoreLabel: "我的体力", scoreUnit: "❤️",
-    hint: "⚔️ <b>主公</b>亮明身份，<b>忠臣/反贼/内奸</b>藏在暗处。回合自动摸 2 张牌：点选手牌再点座位选目标，敲<b>🥁战鼓</b>出牌（或再点一次手牌直接出）——<b>斩</b>攻击距离内的人（每回合 1 次，对方可用<b>闪</b>躲开）、<b>桃</b>回血、<b>拆桥</b>弃掉对手一张手牌、<b>锦囊</b>摸 2 张、<b>烈酒</b>让下一斩伤害 +1、<b>长枪/木甲</b>装备。回合结束手牌超过体力会自动弃掉。主公+忠臣消灭反贼和内奸获胜；反贼击杀主公获胜；内奸要先清掉其他人、最后单挑主公。"}
+    hint: "⚔️ <b>主公</b>亮明身份，<b>忠臣/反贼/内奸</b>藏在暗处。回合自动摸 2 张牌：点选手牌再点座位选目标，敲<b>🥁战鼓</b>出牌（或再点一次手牌直接出）——<b>斩</b>攻击距离内的人（每回合 1 次，对方可用<b>闪</b>躲开）、<b>桃</b>回血、<b>拆桥</b>弃掉对手一张手牌、<b>锦囊</b>摸 2 张、<b>烈酒</b>让下一斩伤害 +1、<b>长枪/木甲</b>装备。回合结束手牌超过体力会自动弃掉。主公+忠臣消灭反贼和内奸获胜；反贼击杀主公获胜；内奸要先清掉其他人、最后单挑主公。每回合 60 秒、出闪回应 25 秒慢慢想，局内有💡新手提示。"}
 };
 var tableSim = null, tableView = null, tableUI = null;
 
@@ -34264,7 +35546,7 @@ function athleteInit(seed){
   }
   sim.draftPos = 0;
   sim.phase = "draft";
-  sim.phaseT = 14;
+  sim.phaseT = 30;
   sim.turnIdx = sim.draftSeq[0];
   sim.picks = {};
   sim.finishedOrder = [];
@@ -34294,7 +35576,7 @@ function athleteDraftPick(sim, pl, uid){
     athleteStartPick(sim, 1);
   } else {
     sim.turnIdx = sim.draftSeq[sim.draftPos];
-    sim.phaseT = 14;
+    sim.phaseT = 30;
     sim.botT = tableBotDelay(sim);
   }
   return true;
@@ -34302,7 +35584,7 @@ function athleteDraftPick(sim, pl, uid){
 function athleteStartPick(sim, race){
   sim.round = race;
   sim.phase = "pick";
-  sim.phaseT = 16;
+  sim.phaseT = 35;
   sim.lastAction = null;
   sim.picks = {};
   sim.finishedOrder = [];
@@ -34325,6 +35607,11 @@ function athletePick(sim, pl, uid){
   sim.picks[pl.id] = uid;
   if(Object.keys(sim.picks).length >= sim.players.length)
     athleteStartRace(sim);
+  else
+    tableEmit(sim, "🏁 " + pl.name + " 已派选手上场（" +
+              Object.keys(sim.picks).length + "/" +
+              sim.players.length + "），派谁保密",
+              pl.color, pl);
   return true;
 }
 function athleteStartRace(sim){
@@ -34335,7 +35622,7 @@ function athleteStartRace(sim){
     });
   });
   sim.phase = "race";
-  sim.phaseT = 14;
+  sim.phaseT = 25;
   sim.turnIdx = (sim.round - 1) % sim.players.length;
   sim.botT = tableBotDelay(sim);
   tableSyncPositions(sim);
@@ -34478,7 +35765,7 @@ function athleteAfterTurn(sim){
     }
   }while((tableTurn(sim).finished || guard <= 1) &&
          guard < sim.players.length * 2);
-  sim.phaseT = 14;
+  sim.phaseT = 25;
   sim.botT = tableBotDelay(sim);
 }
 function athleteBot(sim, pl){
@@ -34547,7 +35834,7 @@ function vegasRollForTurn(sim){
   pl.roll = [];
   for(var i = 0; i < pl.diceLeft; i++)
     pl.roll.push(1 + Math.floor(sim.rng() * 6));
-  sim.phaseT = 20;
+  sim.phaseT = 40;
   sim.botT = tableBotDelay(sim);
 }
 function vegasPlace(sim, pl, face){
@@ -34871,7 +36158,7 @@ function stuckStartTurn(sim){
     guard++;
   }
   sim.phase = "ask";
-  sim.phaseT = 32;
+  sim.phaseT = 55;
   sim.botT = tableBotDelay(sim) + 0.4;
 }
 function stuckAsk(sim, pl, qid){
@@ -34888,7 +36175,7 @@ function stuckAsk(sim, pl, qid){
   tableAct(sim, pl, {kind: "ask", qid: q.id, text: q.text,
                      answer: answer});
   sim.phase = "answer";
-  sim.phaseT = 26;
+  sim.phaseT = 45;
   sim.botT = tableBotDelay(sim) + 0.5;
   if(pl.bot || pl.gone){
     STUCK_CARDS.forEach(function(card, idx){
@@ -34914,7 +36201,7 @@ function stuckFreeAsk(sim, pl, raw){
   if(!text) return false;
   sim.freeQ = {pid: pl.id, text: text};
   sim.phase = "freeWait";
-  sim.phaseT = 30;
+  sim.phaseT = 50;
   sim.botT = tableBotDelay(sim) + 0.6;
   tableAct(sim, pl, {kind: "freeAsk", text: text});
   var humans = stuckHumanAnswerers(sim, pl).length;
@@ -34935,7 +36222,7 @@ function stuckResolveFree(sim, asker, answer, byPl){
                         answer: answer});
   sim.freeQ = null;
   sim.phase = "answer";
-  sim.phaseT = 26;
+  sim.phaseT = 45;
   sim.botT = tableBotDelay(sim) + 0.5;
   tableEmit(sim, "🗣️ " + asker.name + " 问：「" + text + "」→ " +
             (byPl ? byPl.name + " 回答 " : "") +
@@ -34955,7 +36242,7 @@ function stuckCancelFree(sim, pl, reason){
   var asker = partyPlayerById(sim, sim.freeQ.pid);
   sim.freeQ = null;
   sim.phase = "ask";
-  sim.phaseT = 24;
+  sim.phaseT = 45;
   sim.botT = tableBotDelay(sim) + 0.4;
   tableEmit(sim, reason || "↩️ 取消了这个问题，重新选问题牌或自己问",
             asker ? asker.color : "#ff5d8f", asker);
@@ -35023,7 +36310,9 @@ function stuckPass(sim, pl){
     pl.doneState = "out";
     tableEmit(sim, "⏰ " + pl.name + " 问满 4 个问题还没猜出，本轮结束",
               pl.color, pl);
-  }
+  } else
+    tableEmit(sim, "🔔 " + pl.name + " 拍铃结束回合",
+              pl.color, pl);
   stuckAfterTurn(sim);
   return true;
 }
@@ -35180,8 +36469,8 @@ function kingdomsStartTurn(sim, idx){
   var drawN = kingdomsHero(pl).skill === "draw" ? 3 : 2;
   if(sim.turnCount > 1) kingdomsDraw(sim, pl, drawN);
   sim.phase = "play";
-  sim.phaseT = 32;
-  sim.botT = tableBotDelay(sim) * 0.55;
+  sim.phaseT = 60;
+  sim.botT = tableBotDelay(sim) * 0.85;
   tableEmit(sim, "⚔️ 轮到 " + pl.name + "（" +
             kingdomsHero(pl).icon + kingdomsHero(pl).name + "）行动",
             pl.color, pl);
@@ -35285,8 +36574,8 @@ function kingdomsPlay(sim, pl, cardIdx, targetId){
     tableAct(sim, pl, {kind: "play", cardType: "slash",
       targetId: target.id, damage: damage});
     sim.phase = "response";
-    sim.phaseT = 12;
-    sim.botT = tableBotDelay(sim) * 0.55;
+    sim.phaseT = 25;
+    sim.botT = tableBotDelay(sim) * 0.85;
     tableEmit(sim, "⚔️ " + pl.name + " 对 " + target.name +
               " 出斩" + (damage > 1 ? "（烈酒加持，伤害 2）" : "") +
               "！" + target.name + " 要出闪吗？", "#c62828", pl);
@@ -35294,8 +36583,8 @@ function kingdomsPlay(sim, pl, cardIdx, targetId){
   } else {
     return false;
   }
-  sim.phaseT = Math.max(sim.phaseT, 18);
-  sim.botT = tableBotDelay(sim) * 0.55;
+  sim.phaseT = Math.max(sim.phaseT, 35);
+  sim.botT = tableBotDelay(sim) * 0.85;
   return true;
 }
 function kingdomsRespond(sim, pl, choice){
@@ -35320,8 +36609,8 @@ function kingdomsRespond(sim, pl, choice){
   }
   if(sim.over) return true;
   sim.phase = "play";
-  sim.phaseT = Math.max(sim.phaseT, 16);
-  sim.botT = tableBotDelay(sim) * 0.55;
+  sim.phaseT = Math.max(sim.phaseT, 30);
+  sim.botT = tableBotDelay(sim) * 0.85;
   return true;
 }
 function kingdomsDamage(sim, source, target, damage){
@@ -35417,7 +36706,9 @@ function kingdomsEndTurn(sim, pl){
   if(tableTurn(sim) !== pl) return false;
   var discardPriority = ["slash", "draw", "dismantle", "wine",
                          "weapon", "armor", "dodge", "peach"];
+  var discarded = 0;
   while(pl.hand.length > Math.max(1, pl.hp)){
+    discarded++;
     var worst = 0, worstRank = 99;
     pl.hand.forEach(function(card, i){
       var rank = discardPriority.indexOf(card.type);
@@ -35425,6 +36716,9 @@ function kingdomsEndTurn(sim, pl){
     });
     kingdomsTakeCard(sim, pl, worst);
   }
+  tableEmit(sim, "🔔 " + pl.name + " 鸣金收兵，结束回合" +
+            (discarded ? "（手牌超体力，弃掉 " + discarded +
+                         " 张）" : ""), pl.color, pl);
   var guard = 0;
   do{
     sim.turnIdx = (sim.turnIdx + 1) % sim.players.length;
@@ -35884,7 +37178,8 @@ function tableStep(sim, dt){
 function tableApplyEvent(ev){
   if(!tableUI) return;
   var ui = tableUI;
-  if(ev.text) partyBanner(ui, ev, ev.kind === "win" ? 4200 : 3000);
+  if(ev.text && ev.kind === "win") partyBanner(ui, ev, 4200);
+  actFeedback(ev);
   if(ev.kind === "win"){
     beastSfx("win");
     partyBurst(ui, ev.x, ev.y, ev.z, 60, "#ffd32a", 5.6, 5.6, 1.4, 20);
@@ -36422,14 +37717,19 @@ function tableAthleteBoard(state, me, ui){
     (me && me.teamCards ? me.teamCards.length : 0) + "/3</small></div>";
   if(state.phase === "draft"){
     html += '<div class="tbl-hint">' + (mine
-      ? "👆 轮到你选秀！直接点桌上的选手牌加入队伍"
-      : "👀 " + esc(turnPl ? turnPl.name : "") + " 正在选秀…") +
+      ? "👆 轮到你选秀！💡新手提示：看能力说明慢慢挑" +
+        "（30 秒），点牌加入队伍"
+      : "👀 " + esc(turnPl ? turnPl.name : "") +
+        " 正在选秀…💡先看好你想要的选手能力") +
       "</div>";
   } else if(state.phase === "pick"){
     html += '<div class="tbl-hint">🏁 第 ' + state.round +
-      " 场比赛：点桌上自己的选手牌秘密派上场（已派 " +
-      (state.picksDone || 0) + "/" + (state.players || []).length +
-      " 人）</div>";
+      " 场比赛：" + (state.myPick
+        ? "✅ 已派上场，等其他人…💡每名只能上场一次"
+        : "点选手牌秘密派上场（35 秒）" +
+          "💡强力选手可留到第 3 场高分场") +
+      "（已派 " + (state.picksDone || 0) + "/" +
+      (state.players || []).length + " 人）</div>";
   } else if(state.phase === "race"){
     html += '<button type="button" class="beast-btn prop-btn prop-die' +
       (mine ? " prop-ready" : "") + '"' +
@@ -36437,7 +37737,12 @@ function tableAthleteBoard(state, me, ui){
       ' aria-label="大骰子，点它掷骰前进"><span class="prop-ico">🎲</span><span class="prop-txt"><span class="prop-name">掷大骰子</span><small>' +
       (mine ? "点骰子前进！" :
         "等 " + esc(turnPl ? turnPl.name : "") + " 掷骰") +
-      "</small></span></button>";
+      "</small></span></button>" +
+      '<div class="tbl-hint">' + (mine
+        ? "💡新手提示：点🎲大骰子前进，⭐星格 +1 分、" +
+          "🍌香蕉皮滑倒、➡️箭头飞跃"
+        : "👀 看他的选手能力怎么触发，轮到你再点大骰子") +
+      "</div>";
   } else if(state.over){
     html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
   } else {
@@ -36513,14 +37818,46 @@ function tableVegasBoard(state, me, ui){
   html += '<div class="tbl-me"><span class="sm-fore">💰 ' +
     (me ? me.money || 0 : 0) + ' 万</span><small>我的骰子 🎲×' +
     (me ? me.diceLeft || 0 : 0) + "</small></div>";
+  var vegasNovice = "";
   if(mine){
-    html += '<div class="tbl-hint">👆 直接点桌上发光的场馆，' +
-      "把同点数的骰子全部押过去</div>";
+    var bestFace = 0, bestPrize = -1, tieFace = 0;
+    (state.casinos || []).forEach(function(casino){
+      var myC = myRoll.filter(function(d){
+        return d === casino.num;
+      }).length;
+      if(!myC) return;
+      var otherMax = 0, tie = false;
+      Object.keys(casino.counts).forEach(function(pid){
+        if(pid === myId) return;
+        if(casino.counts[pid] > otherMax)
+          otherMax = casino.counts[pid];
+        if(casino.counts[pid] === myC) tie = true;
+      });
+      if(tie && !tieFace) tieFace = casino.num;
+      if(myC > otherMax && casino.prizes[0] > bestPrize){
+        bestPrize = casino.prizes[0]; bestFace = casino.num;
+      }
+    });
+    vegasNovice = bestFace
+      ? "💡新手提示：押 " + bestFace +
+        " 号场馆你能领先拿头奖 " + bestPrize +
+        " 万；记住同数会互相抵消"
+      : tieFace
+      ? "💡新手提示：押 " + tieFace +
+        " 号会和别人同数互相抵消——可以故意抵消领先者，" +
+        "也可以换个点数"
+      : "💡新手提示：没有能直接领先的场馆，" +
+        "可以故意押成平局把领先者抵消掉";
+  }
+  if(mine){
+    html += '<div class="tbl-hint">👆 点发光的场馆把' +
+      "同点数骰子全押过去（40 秒慢慢算）。" +
+      vegasNovice + "</div>";
   } else if(state.over){
     html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
   } else if(state.phase === "payout"){
     html += '<div class="tbl-hint">💰 结算中：同数互相抵消，' +
-      "奖金发放到桌上</div>";
+      "💡抵消后剩下骰子最多的人拿头奖，第二名拿二奖</div>";
   } else {
     html += '<div class="tbl-hint">👀 ' +
       esc(turnPl ? turnPl.name : "") + " 掷骰押注中…</div>";
@@ -36578,7 +37915,8 @@ function tableStuckBoard(state, me, ui){
       esc(state.freeQ.text) + "」" +
       (state.freeQ.pid === myId
         ? '<br><span class="sb-ans">等大家回答…</span>'
-        : '<br><span class="sb-ans">看他的额头，回答是还是不是！</span>') +
+        : '<br><span class="sb-ans">看他的额头如实回答，' +
+          '举✅/❌牌！</span>') +
       "</div>";
   } else if(state.lastQA && state.phase !== "reveal" && !state.over){
     var qaAsker = byId[state.lastQA.pid];
@@ -36589,7 +37927,10 @@ function tableStuckBoard(state, me, ui){
       esc(stuckQaText(state.lastQA)) + "」→ " +
       (qaBy ? esc(qaBy.name) + " 答 " : "") +
       '<span class="sb-ans">' +
-      (state.lastQA.answer ? "✅ 是！" : "❌ 不是") + "</span></div>";
+      (state.lastQA.answer ? "✅ 是！" : "❌ 不是") + "</span>" +
+      (myTurn && state.phase === "answer"
+        ? "<br>💡点桌牌扣下排除项，剩少了再猜" : "") +
+      "</div>";
   } else if(state.phase === "reveal" || state.over){
     html += '<div class="tbl-bubble">🎴 揭晓：' + players.map(
       function(pl){
@@ -36599,9 +37940,20 @@ function tableStuckBoard(state, me, ui){
           (card ? card.icon + card.name : "❓");
       }).join(" · ") + "</div>";
   } else {
+    var candLeft = 24 - eliminated.length;
     html += '<div class="tbl-bubble">🤔 ' +
-      (myTurn ? "轮到你了！选问题牌，或自己发言提问"
-              : esc(turnPl ? turnPl.name : "") + " 提问中，看他的额头") +
+      (myTurn
+        ? (me && me.asked === 0
+           ? "轮到你了！💡新手提示：先问大类" +
+             "（是动物/食物/用品吗）排除一半，再慢慢缩小；" +
+             "也可以自己打字问（55 秒慢慢想）"
+           : "轮到你了！还剩 " + candLeft + " 张候选" +
+             (candLeft <= 4
+              ? "，💡有把握点❓我的卡再点牌猜，猜错本轮出局"
+              : "，💡问一个能排除很多牌的问题") +
+             "（已问 " + (me ? me.asked : 0) + "/4）")
+        : esc(turnPl ? turnPl.name : "") +
+          " 提问中，看他的额头，也能先扣自己的候选牌") +
       "</div>";
   }
   /* 问答记录就在桌上 */
@@ -36673,13 +38025,13 @@ function tableStuckBoard(state, me, ui){
     html += '<button type="button" class="beast-btn prop-btn prop-bell2"' +
       ' data-tact="pass" aria-label="结束铃，拍它结束回合"><span class="prop-ico">🔔</span><span class="prop-txt"><span class="prop-name">拍铃结束</span><small>' +
       ((me ? me.asked : 0) < 4
-        ? "选问题牌或拿话筒提问"
-        : "已问满 4 题，有把握就猜") +
+        ? "问完拍铃结束"
+        : "问满4题，有把握就猜") +
       "</small></span></button>";
   } else if(mine && state.phase === "answer"){
     html += '<button type="button" class="beast-btn prop-btn prop-bell2"' +
       ' data-tact="pass" aria-label="结束铃，拍它结束回合"><span class="prop-ico">🔔</span><span class="prop-txt"><span class="prop-name">拍铃结束</span><small>' +
-      "点桌牌扣下排除项，有把握点 ❓ 猜</small></span></button>";
+      "扣桌牌排除，有把握点❓猜</small></span></button>";
   } else if(state.over){
     html += '<div class="tbl-hint">🏁 本局结束，看结算排名</div>';
   } else if(me && me.doneState){
@@ -36703,6 +38055,33 @@ function tableKingdomsBoard(state, me, ui){
   var role = state.myRole ? KINGDOM_ROLES[state.myRole] : null;
   var hero = me ? KINGDOM_HEROES[me.heroIdx] : null;
   var pending = state.pending;
+  var kingdomNovice = "";
+  var myTypes = (state.myHand || []).map(function(c){
+    return c.type;
+  });
+  if(state.turnId === myId && state.phase === "play" &&
+     !state.over){
+    if(me && me.hp <= 1 && myTypes.indexOf("peach") >= 0)
+      kingdomNovice = "💡新手提示：只剩 1 血，先吃🍑桃回血再打";
+    else if(myTypes.indexOf("wine") >= 0 &&
+            myTypes.indexOf("slash") >= 0)
+      kingdomNovice = "💡新手提示：先喝🍶烈酒再出⚔️斩" +
+        "伤害 +1；点手牌→点座位→敲🥁战鼓";
+    else if(myTypes.indexOf("draw") >= 0)
+      kingdomNovice = "💡新手提示：先用📜锦囊摸 2 张牌，" +
+        "选择更多再决定打谁";
+    else if(myTypes.indexOf("slash") >= 0)
+      kingdomNovice = "💡新手提示：点⚔️斩→点距离内的座位" +
+        "→敲🥁战鼓，对方可能出闪躲开（60 秒慢慢想）";
+    else if(me && me.hp < me.maxHp &&
+            myTypes.indexOf("peach") >= 0)
+      kingdomNovice = "💡新手提示：血不满，吃🍑桃回血";
+    else
+      kingdomNovice = "💡新手提示：没好牌就鸣金收兵结束" +
+        "回合，手牌超过体力会自动弃掉";
+  } else if(!state.over)
+    kingdomNovice = "💡新手提示：看谁在打谁猜身份——" +
+      "打主公的多半是反贼，保主公的是忠臣";
   var html = '<div class="tbl-table">';
   html += tableSeatsHTML(state, ui, function(pl){
     var foeHero = KINGDOM_HEROES[pl.heroIdx];
@@ -36734,7 +38113,14 @@ function tableKingdomsBoard(state, me, ui){
       esc(byId[pending.sourceId].name) + " → " +
       esc(byId[pending.targetId].name) + "</div>" +
       '<div class="tcp-sub">出斩 · 伤害 ' + pending.damage +
-      (pending.targetId === myId ? "，你要出闪吗？" : "，等待回应…") +
+      (pending.targetId === myId
+        ? ((state.myHand || []).some(function(c){
+             return c.type === "dodge";
+           })
+           ? "，💡举🛡️盾出闪能完全躲开，血多也可硬吃留闪" +
+             "（25 秒慢慢想）"
+           : "，💡你没有闪，只能硬吃这一斩")
+        : "，等待回应…") +
       "</div>";
   } else if(state.over){
     html += '<div class="tcp-big">🏁 本局结束</div>' +
@@ -36745,7 +38131,7 @@ function tableKingdomsBoard(state, me, ui){
       (state.turnId === myId ? "▶ 轮到你出牌"
         : "▶ " + esc(turnPl ? turnPl.name : "") + " 出牌中") +
       '</div><div class="tcp-sub">牌堆剩 ' + (state.deckCount || 0) +
-      " 张 · 点上方座位选目标，点下方手牌选中再出牌</div>";
+      " 张 · " + kingdomNovice + "</div>";
   }
   if(role && hero){
     html += '<div class="tcp-role">' + role.icon + " 你是" + role.name +
@@ -36957,7 +38343,31 @@ function makeTableGame(kind){
                                  : null;
       if(!el || el.disabled) return;
       var act = el.dataset.tact;
+      /* 出手即锁定该道具，避免画面刷新前连点重复排队；
+         暂停时不锁，否则恢复后按钮还是死的 */
+      if(gamePaused && ["draft","pickAthlete","roll","place",
+          "ask","answerFree","cancelFree","pass","playCard",
+          "respond","endTurn","freeAsk"].indexOf(act) >= 0){
+        toast("⏸ 已暂停，恢复后再出牌"); return;
+      }
+      if(["draft","pickAthlete","roll","place","ask",
+          "answerFree","cancelFree","pass","playCard",
+          "respond","endTurn"].indexOf(act) >= 0 ||
+         (act === "candidate" && ui.guessMode) ||
+         act === "freeAsk")
+        el.disabled = true;
       beastSfx("click");
+      propPop(el); buzz(25);
+      var flyLabel = {draft: "🏅", pickAthlete: "🏁",
+        roll: "🎲", place: "🎲", ask: "🤔", freeAsk: "🎤",
+        pass: "🔔", playCard: "🥁", endTurn: "🔔",
+        respond: "🛡️"}[act];
+      if(act === "answerFree")
+        flyLabel = el.dataset.choice === "yes" ? "✅" : "❌";
+      if(act === "candidate" && ui.guessMode) flyLabel = "🎯";
+      if(flyLabel)
+        propFly(el, ui.boardEl.querySelector(".tbl-felt") || el,
+                flyLabel);
       if(act === "draft") tableSend("draft", {uid: Number(el.dataset.uid)});
       else if(act === "pickAthlete")
         tableSend("pick", {uid: Number(el.dataset.uid)});
