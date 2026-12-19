@@ -9400,6 +9400,49 @@ body.share-host .ts-layer button{pointer-events:none!important}
 .ctl-cap{align-self:center;background:none;border:2px dashed rgba(255,255,255,.45);
   color:#fff;border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:800;
   touch-action:manipulation}
+/* --- controller landscape fix: fill viewport in both orientations --- */
+body[data-screen="ctl"] #screen-ctl{position:fixed;inset:0;z-index:20;
+  height:var(--app-h,100dvh);
+  padding:calc(56px + env(safe-area-inset-top,0px))
+          calc(12px + env(safe-area-inset-right,0px))
+          calc(14px + env(safe-area-inset-bottom,0px))
+          calc(12px + env(safe-area-inset-left,0px))}
+body[data-screen="ctl"] #btn-sound,body[data-screen="ctl"] #btn-orient,
+body[data-screen="ctl"] #btn-guide{display:none!important}
+body[data-screen="ctl"] #btn-exit,body[data-screen="ctl"] #btn-fullscreen{
+  top:calc(8px + env(safe-area-inset-top,0px));padding:7px 13px;font-size:14px;min-height:38px}
+body[data-screen="ctl"] #btn-exit{left:calc(10px + env(safe-area-inset-left,0px))}
+body[data-screen="ctl"] #btn-fullscreen{right:calc(10px + env(safe-area-inset-right,0px))}
+#ctl-head{min-width:0}
+#ctl-me{min-width:0;max-width:56vw;flex:none}
+#ctl-me-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ctl-game{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctl-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl-btn{white-space:nowrap;padding:14px 4px;font-size:clamp(16px,4.4vw,27px)}
+.ctl-btn small{white-space:normal}
+#ctl-acts{align-content:center}
+#screen-ctl.table-mode #ctl-main{flex-direction:column}
+#screen-ctl.table-mode #ctl-acts.table-mode{flex:1;min-height:0;width:100%}
+#ctl-cap-btns .ctl-btn{padding:16px 20px}
+@media (orientation:portrait){
+  #ctl-main{align-items:flex-end;padding-bottom:6px}
+  #ctl-joy-wrap{flex:.95;align-self:flex-end;padding-bottom:10px}
+  #ctl-joy{width:min(42vw,32vh);height:min(42vw,32vh)}
+  #ctl-acts{flex:1.05;align-content:end}
+  #ctl-acts .ctl-btn{aspect-ratio:1/1;display:flex;flex-direction:column;
+    align-items:center;justify-content:center}
+  #ctl-acts .ctl-btn.big{aspect-ratio:auto;min-height:104px}
+  #screen-ctl.ctl-nojoy #ctl-main{align-items:center}
+  #screen-ctl.ctl-nojoy #ctl-acts{align-content:center}
+  #screen-ctl.ctl-nojoy #ctl-acts .ctl-btn{aspect-ratio:1.7/1}
+  #screen-ctl.ctl-nojoy #ctl-acts .ctl-btn.big{min-height:150px}
+  #screen-ctl.table-mode #ctl-main{align-items:stretch;padding-bottom:0}
+}
+@media (orientation:landscape){
+  #ctl-joy{width:min(52vh,40vw);height:min(52vh,40vw)}
+  #ctl-acts{grid-auto-rows:minmax(54px,1fr);height:100%}
+  #ctl-acts.table-mode{height:auto}
+}
 </style>
 </head>
 <body data-screen="home">
@@ -10962,9 +11005,23 @@ function defaultOrientationFor(name){
   if(name === "result") return resultIsFinal ? "portrait" : "landscape";
   return "portrait";   /* home / lobby */
 }
+var ctlFsGestureTried = 0;
 function applyDefaultOrientation(name){
   if(!isPhoneLike()) return;
-  fsOrientation = (orientManualChoice && (name === "game" || name === "result" || name === "ctl"))
+  if(name === "ctl"){
+    /* 手柄模式默认横屏，不受之前手动方向选择影响：方向锁只在
+       全屏下生效，所以进手柄必须和进游戏一样自动进全屏再锁。
+       开局消息没手势时全屏会被拒，靠第一次触摸重试（见下方
+       pointerdown）和竖屏兜底布局。 */
+    fsOrientation = "landscape";
+    ctlFsGestureTried = 0;
+    updateOrientButton();
+    if(fsActive()) lockOrientation();
+    else enterGameFullscreen(true);
+    updateRotateHint();
+    return;
+  }
+  fsOrientation = (orientManualChoice && (name === "game" || name === "result"))
     ? orientManualChoice : defaultOrientationFor(name);
   updateOrientButton();
   if(fsActive()) lockOrientation();
@@ -10991,7 +11048,9 @@ function updateRotateHint(){
       return;
     }
     chip.innerHTML = fsOrientation === "landscape"
-      ? '<span class="rotate-phone">📱</span> 把手机横过来玩'
+      ? (currentScreen === "ctl" && !fsActive()
+          ? '<span class="rotate-phone">📱</span> 点一下屏幕自动切横屏'
+          : '<span class="rotate-phone">📱</span> 把手机横过来玩')
       : '<span class="rotate-phone">📱</span> 把手机竖起来';
     chip.classList.remove("hidden");
     rotateHintTimer = setTimeout(function(){ chip.classList.add("hidden"); }, 4500);
@@ -11170,7 +11229,21 @@ function unlockAudio(){
     if(typeof beastSfx === "function") beastSfx("unlock");
   }catch(e){}
 }
+function ctlFsGestureRetry(e){
+  /* 手柄开局是收到网络消息触发的、没有用户手势，自动全屏常被
+     拒；第一次触摸手柄时借这个手势再进全屏锁横屏。pointerdown
+     未必算 transient activation，所以 down/up 各试一次、每局
+     最多两次，用户之后手动退全屏不会被反复顶回去。 */
+  if(currentScreen !== "ctl" || ctlFsGestureTried >= 2 ||
+     !isPhoneLike() || fsActive() || fsOrientation !== "landscape") return;
+  if(e.target && e.target.closest &&
+     e.target.closest("#btn-exit,#btn-fullscreen,input,textarea")) return;
+  ctlFsGestureTried++;
+  enterGameFullscreen(true);
+}
+document.addEventListener("pointerup", ctlFsGestureRetry, true);
 document.addEventListener("pointerdown", function(e){
+  ctlFsGestureRetry(e);
   unlockAudio();
   var b = e.target && e.target.closest ? e.target.closest("button") : null;
   if(b && !b.disabled && typeof beastSfx === "function"
@@ -13672,6 +13745,7 @@ function ctlBuildActs(){
   $("ctl-joy-wrap").style.display = schema.joy ? "" : "none";
   box.classList.toggle("table-mode", !!schema.table);
   $("screen-ctl").classList.toggle("table-mode", !!schema.table);
+  $("screen-ctl").classList.toggle("ctl-nojoy", !schema.joy && !schema.table);
   if(schema.table){
     ctlBindTable();
     ctl.tbl.key = "";
@@ -14915,6 +14989,15 @@ function ctlBeginRound(g, seed, mapId){
   ctlBindJoy();
   ctlBuildActs();
   showScreen("ctl");
+  /* 结算→下一局同为 ctl 画面，showScreen 不重设方向；每局
+     开头再确认一次横屏全屏（上一局手动退过也重新尝试一次） */
+  if(typeof isPhoneLike === "function" && isPhoneLike()){
+    fsOrientation = "landscape";
+    ctlFsGestureTried = 0;
+    if(fsActive()) lockOrientation();
+    else enterGameFullscreen(true);
+    updateRotateHint();
+  }
   ctlRefreshStatus();
   /* shake parity with normal guests (beast mash / race item) */
   shakeHandler = function(){
@@ -14961,6 +15044,7 @@ function ctlStop(){
   var box = $("ctl-acts");
   if(box) box.classList.remove("table-mode");
   $("screen-ctl").classList.remove("table-mode");
+  $("screen-ctl").classList.remove("ctl-nojoy");
   shakeHandler = null;
 }
 function ctlOnSnapshot(type, snap){
@@ -15131,6 +15215,7 @@ function ctlShowResult(results, isFinal){
   var g = gameById(results.game);
   $("ctl-acts").classList.remove("table-mode");
   $("screen-ctl").classList.remove("table-mode");
+  $("screen-ctl").classList.remove("ctl-nojoy");
   $("ctl-main").style.display = "none";
   $("ctl-result").classList.add("show");
   $("ctl-status").textContent = g.name + " · 结算（看大屏领奖台）";
