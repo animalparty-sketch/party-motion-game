@@ -10990,10 +10990,22 @@ function latPathLabel(path, rtt){
 function stageLooksBlank(st){
   if(!st || !st.children) return true;
   if(!st.isThree) return false;
+  if(st.ctxLost) return true;
   if(st.canvasW < 50 || st.canvasH < 50) return true;
   if(st.graceMs >= 900 && !(st.frames > 0)) return true;
+  /* mid-game render death: frames were flowing, then stopped
+     (context lost / render throwing / rAF chain dead) while the
+     sim and DOM banner keep updating — plain blue/white canvas */
+  if(st.staleRenderMs != null && st.staleRenderMs > 2500) return true;
+  if(st.renderErrors >= 3) return true;
   if(st.sceneChildren != null && st.sceneChildren < 3) return true;
   return false;
+}
+/* share result with no captain connected must not strand everyone
+   in controller/result mode: host returns to lobby on its own */
+function shareResultAutoLobby(phase, captainPresent, resultAgeMs){
+  return phase === "result" && !captainPresent &&
+    typeof resultAgeMs === "number" && resultAgeMs >= 15000;
 }
 function shareSpectatorId(players, captainId){
   if(!Array.isArray(players) || !players.length) return null;
@@ -12001,7 +12013,21 @@ function horDiffId(){ return (room && HOR_DIFFS[room.horDiff])
   ? room.horDiff : "normal"; }
 function horDiffLabel(){ return HOR_DIFFS[horDiffId()].label; }
 function sendCtl(cmd, value){
-  if(hostConn && hostConn.open) hostConn.send({type:"ctl", cmd:cmd, value:value});
+  /* MQTT relay is QoS-0: a single lost ctl packet stranded the
+     captain on the result screen （没回到大厅， live 2026-12-19).
+     Repeat over relay; host phase guards (SHARE_CTL_PHASES) make
+     repeats idempotent — next/rematch/backLobby are rejected once
+     the phase has moved on. */
+  var send = function(){
+    if(hostConn && hostConn.open)
+      try{ hostConn.send({type:"ctl", cmd:cmd, value:value}); }catch(e){}
+  };
+  send();
+  if(hostConn && hostConn._relay){
+    setTimeout(send, 700);
+    setTimeout(send, 1800);
+    setTimeout(send, 3500);
+  }
 }
 function applyHorDiff(id){
   if(!room || !HOR_DIFFS[id]) return;
@@ -12512,11 +12538,36 @@ function registerRenderer(r){
         if(halfRate && (r._frameNo++ % 2 === 0))
           r.shadowMap.needsUpdate = true;
       }
+      r._lastSceneChildren = scene && scene.children ? scene.children.length : 0;
+      try{
+        origRender(scene, camera);
+      }catch(err){
+        r._renderErrors = (r._renderErrors || 0) + 1;
+        throw err;
+      }
+      /* count only frames that actually rendered: counting before
+         the call made a dead context look healthy to the blank
+         watchdog (white/blue canvas, frames>0, no recovery) */
       r._renderCount = (r._renderCount || 0) + 1;
       r._lastRenderAt = Date.now();
-      r._lastSceneChildren = scene && scene.children ? scene.children.length : 0;
-      origRender(scene, camera);
+      r._renderErrors = 0;
     };
+  }
+  if(r.domElement && !r._ctxWatched){
+    r._ctxWatched = true;
+    r.domElement.addEventListener("webglcontextlost", function(e){
+      /* preventDefault allows the browser to restore the context;
+         flag it so the stage watchdog rebuilds if it doesn't */
+      e.preventDefault();
+      r._ctxLost = true; r._ctxLostAt = Date.now();
+    });
+    r.domElement.addEventListener("webglcontextrestored", function(){
+      r._ctxLost = false; r._renderErrors = 0;
+      r._prApplied = 0;
+      if(typeof applyQualityToRenderers === "function")
+        applyQualityToRenderers();
+      window.dispatchEvent(new Event("resize"));
+    });
   }
   r._prApplied = effectivePixelRatio(window.innerWidth, window.innerHeight);
   r.setPixelRatio(r._prApplied);
@@ -12907,6 +12958,34 @@ function broadcastState(){
   if(!isHost || solo || !room) return;
   broadcast({type:"state", room:room});
 }
+/* Critical phase-change messages over the QoS-0 MQTT relay: one
+   lost roundEnd/toLobby packet left controllers stuck in game/
+   result mode. Repeat a few times; guests dedup by timestamp. */
+function broadcastCritical(msg){
+  broadcast(msg);
+  [900, 2600].forEach(function(ms){
+    setTimeout(function(){
+      if(isHost && !solo && room) broadcast(msg);
+    }, ms);
+  });
+}
+/* Share-room heartbeat: periodic state re-sync heals any lost
+   phase message within seconds (lobby state exits controllers
+   unconditionally), and a captain-less result auto-returns to
+   lobby instead of stranding the big screen + controllers. */
+setInterval(function(){
+  if(!isHost || solo || !room || !room.share) return;
+  if(room.phase === "result" &&
+     typeof shareResultAutoLobby === "function" &&
+     shareResultAutoLobby(room.phase,
+       !!(room.captainId && conns[room.captainId]),
+       typeof resultAt === "number" && resultAt
+         ? Date.now() - resultAt : 0)){
+    hostAbortToLobby();
+    return;
+  }
+  broadcastState();
+}, 5000);
 
 function createRoom(attempt, keepCode){
   readName(); setBusy(true);
@@ -13324,6 +13403,19 @@ function handleGuestMsg(conn, msg){
       var oldConn = conns[pid0];
       conn._pid = pid0;
       try{ conn.peer = pid0; }catch(e){}
+      /* Path-upgrade probe: do NOT replace/close the live conn
+         yet. If this lane's welcome is lost or the lane dies
+         seconds later, swapping here stranded the captain on a
+         dead conn while MQTT was already closed host-side
+         (result screen, no way back to lobby). The guest sends
+         claim on the new lane after welcome; claim swaps. */
+      if(msg.upgrade && oldConn && oldConn !== conn && oldConn.open){
+        if(ck) ckByPlayerId[pid0] = ck;
+        guestMapVers[pid0] = num(msg.ver);
+        conn.send({type:"welcome", room:room, you:pid0,
+                   upgrade:true, rejoin:true});
+        return;
+      }
       conns[pid0] = conn;
       if(ck) ckByPlayerId[pid0] = ck;
       guestMapVers[pid0] = num(msg.ver);
@@ -13345,7 +13437,8 @@ function handleGuestMsg(conn, msg){
       } else if(!msg.upgrade && room.phase === "result" && lastResults){
         conn.send({type:"roundEnd", results:lastResults,
           players:room.players, isFinal:lastResultsFinal,
-          share:!!room.share, captainId:room.captainId || null});
+          share:!!room.share, captainId:room.captainId || null,
+          resultAt:resultAt});
       }
       rttPingGuest(conn);
       if(!msg.upgrade){
@@ -13375,6 +13468,18 @@ function handleGuestMsg(conn, msg){
     addChatMsg({sys:true, text:name+" 加入了房间" + (room.share && room.captainId === conn.peer ? "（👑队长）" : "")});
     broadcast({type:"sys", text:name+" 加入了房间" + (room.share && room.captainId === conn.peer ? "（👑队长）" : "")});
     renderLobby(); broadcastState();
+  } else if(msg.type === "resyncReq"){
+    /* controller missed a phase message (QoS-0 loss): re-send
+       whatever phase we are actually in */
+    if(room.phase === "result" && lastResults){
+      conn.send({type:"roundEnd", results:lastResults,
+        players:room.players, isFinal:lastResultsFinal,
+        share:!!room.share, captainId:room.captainId || null,
+        resultAt:resultAt});
+    } else if(room.phase === "lobby"){
+      conn.send({type:"toLobby", room:room, at:Date.now()});
+    }
+    conn.send({type:"state", room:room});
   } else if(msg.type === "ctl"){
     handleCtlMsg(conn, msg);
   } else if(msg.type === "chat"){
@@ -13643,13 +13748,34 @@ function tryPathUpgrade(alsoTurn){
             openFastLane(joinCodeCurrent);
             myLatPath = ""; myLatRtt = 0;
             latGuestStart();
-            if(wasRelay){ stopRelays(); }
-            else if(oldPeer && oldPeer !== p){
-              try{ oldPeer.destroy(); }catch(e){}
-            }
+            /* old lane teardown delayed 10s (fallback below) */
             toast("📡 已升级到" + (lane.kind === "turn" ? "TURN 中继" : "直连") +
                   "线路，延迟应该好多了");
             schedulePathUpgrade();
+            /* fallback: if the new lane dies within seconds, revert
+               to the old lane and re-join on it instead of being
+               stranded on a dead conn (result-screen lockup) */
+            var fbConn = oldConn, fbPeer = oldPeer, fbDone = false;
+            conn.on("close", function(){
+              if(fbDone || hostConn !== conn) return;
+              if(fbConn && fbConn.open){
+                fbDone = true;
+                hostConn = fbConn; peer = fbPeer;
+                try{ fbConn.send({type:"join", name:myName,
+                  ver:MAP_SYS_VER, ck:myClientKey(),
+                  jt:Date.now()}); }catch(e){}
+                toast("📡 新线路断了，已切回原线路");
+                schedulePathUpgrade();
+              }
+            });
+            setTimeout(function(){
+              if(fbDone) return;
+              fbDone = true;
+              if(wasRelay) stopRelays();
+              else if(fbPeer && fbPeer !== peer){
+                try{ fbPeer.destroy(); }catch(e){}
+              }
+            }, 10000);
           } else if(msg.type === "reject"){
             done = true; clearTimeout(kill);
             try{ p.destroy(); }catch(e){}
@@ -13932,10 +14058,19 @@ function handleHostMsg(msg){
     room = sanitizeRoom(msg.room);
     syncShareClasses();
     if(room.phase === "lobby") {
+      /* unconditional exit: any lobby state pulls controllers
+         out of game/result mode, whatever was lost before */
       playing = false;
       if(typeof ctlStop === "function") ctlStop();
       var cr = $("ctl-result"); if(cr) cr.classList.remove("show");
       showScreen("lobby"); renderLobby();
+    } else if(room.phase === "result" && isController() &&
+              typeof ctl !== "undefined" && !ctl.result &&
+              hostConn && hostConn.open &&
+              Date.now() - (window.__resyncReqAt || 0) > 3000){
+      /* roundEnd packet was lost: ask host to re-send it */
+      window.__resyncReqAt = Date.now();
+      try{ hostConn.send({type:"resyncReq"}); }catch(e){}
     }
     else {
       renderLobby();
@@ -14007,11 +14142,15 @@ function handleHostMsg(msg){
     if(isController()){ if(typeof ctlRefreshStatus === "function") ctlRefreshStatus(); }
     else if(playing) renderStandings();
   } else if(msg.type === "roundEnd"){
+    if(msg.resultAt && window.__roundEndSeen === msg.resultAt) return;
+    if(msg.resultAt) window.__roundEndSeen = msg.resultAt;
     room.players = sanitizePlayers(msg.players); room.phase = "result";
     if("captainId" in msg) room.captainId = msg.captainId ? String(msg.captainId).slice(0,64) : null;
     if(typeof msg.share === "boolean") room.share = msg.share;
     showResult(sanitizeResults(msg.results), !!msg.isFinal);
   } else if(msg.type === "toLobby"){
+    if(msg.at && window.__toLobbySeen === msg.at) return;
+    if(msg.at) window.__toLobbySeen = msg.at;
     stopRoundLocal();
     var cr2 = $("ctl-result"); if(cr2) cr2.classList.remove("show");
     room = sanitizeRoom(msg.room);
@@ -14083,7 +14222,8 @@ function hostAbortToLobby(){
   if(!solo) broadcast({type:"pause", on:false});
   stopRoundLocal();
   room.phase = "lobby";
-  broadcast({type:"toLobby", room:room, aborted:true});
+  broadcastCritical({type:"toLobby", room:room, aborted:true, at:Date.now()});
+  broadcastState();
   closeExitSheet();
   showScreen("lobby"); renderLobby();
   addChatMsg({sys:true, text:room.share ? "回到大厅，队长可以再选玩法" : "回到大厅，房主可以再选玩法"});
@@ -19324,8 +19464,9 @@ function endRoundHost(){
   var isFinal = room.qIndex >= room.queue.length - 1;
   var results = {game:g.id, rows:rows, finalDouble:finalDouble};
   lastResults = results; lastResultsFinal = isFinal; resultAt = Date.now();
-  broadcast({type:"roundEnd", results:results, players:room.players, isFinal:isFinal,
-             share:!!room.share, captainId:room.captainId || null});
+  broadcastCritical({type:"roundEnd", results:results, players:room.players, isFinal:isFinal,
+             share:!!room.share, captainId:room.captainId || null,
+             resultAt:resultAt});
   broadcastState();
   showResult(results, isFinal);
 }
@@ -19340,7 +19481,7 @@ function nextRoundHost(){
     startRoundHost();
   } else {
     room.phase = "lobby";
-    broadcast({type:"toLobby", room:room});
+    broadcastCritical({type:"toLobby", room:room, at:Date.now()});
     broadcastState();
     showScreen("lobby"); renderLobby();
     if(isShareHost()) shareHostFsEnsure();
@@ -19779,53 +19920,112 @@ function runGame(g, seed, mapId){
       hostConn.send({type:"live", value:currentScore});
   }, 300);
   runGameImpl(g, seed, mapId || currentMapId, false);
-  /* post-check: if the stage somehow ended up empty (impl threw
-     async, canvas never mounted), rebuild once instead of showing
-     a bare background */
+  /* Continuous stage watchdog (not just round start): first-frame
+     white canvas and mid-game plain-blue canvas (render/context
+     death while sim+DOM keep updating, live 2026-12-19) must
+     self-heal without a manual reload click. Checks every 1s
+     while playing; refit first, then rebuild the impl preserving
+     the host sim so the match continues. */
   var checkToken = window.__roundToken;
   window.__stageRebuilds = 0;
-  [900, 2000, 3600].forEach(function(ms){
-    setTimeout(function(){
-      if(window.__roundToken !== checkToken || !playing) return;
-      if(currentGame !== g || gamePaused) return;
-      var area = $("game-area");
-      if(!area) return;
-      var canvas = area.querySelector("canvas");
-      var rend = null;
-      activeRenderers.forEach(function(r){
-        if(canvas && r.domElement === canvas) rend = r;
+  window.__stageHealAt = 0;
+  clearInterval(window.__stageWatchIv);
+  window.__stageWatchIv = setInterval(function(){
+    if(window.__roundToken !== checkToken || !playing ||
+       currentGame !== g || gamePaused ||
+       document.visibilityState !== "visible"){
+      if(window.__roundToken !== checkToken || !playing)
+        clearInterval(window.__stageWatchIv);
+      return;
+    }
+    var area = $("game-area");
+    if(!area) return;
+    var canvas = area.querySelector("canvas");
+    var rend = null;
+    activeRenderers.forEach(function(r){
+      if(canvas && r.domElement === canvas) rend = r;
+    });
+    var age = Date.now() - roundT0;
+    var blank = stageLooksBlank({
+      children: area.children.length,
+      isThree: !!(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id]),
+      canvasW: canvas ? canvas.clientWidth : 0,
+      canvasH: canvas ? canvas.clientHeight : 0,
+      frames: rend ? (rend._renderCount || 0) : 0,
+      sceneChildren: rend ? rend._lastSceneChildren : null,
+      graceMs: age,
+      ctxLost: !!(rend && rend._ctxLost &&
+        Date.now() - (rend._ctxLostAt || 0) > 1200),
+      staleRenderMs: (rend && rend._lastRenderAt && age > 4000)
+        ? Date.now() - rend._lastRenderAt : null,
+      renderErrors: rend ? (rend._renderErrors || 0) : 0
+    });
+    if(!blank){
+      var ov = $("stage-heal-overlay");
+      if(ov) ov.remove();
+      return;
+    }
+    /* first try a refit (stage sized during rotation/fullscreen) */
+    window.dispatchEvent(new Event("resize"));
+    if(typeof applyQualityToRenderers === "function")
+      applyQualityToRenderers();
+    if(age < 2000) return;
+    if(Date.now() - window.__stageHealAt < 4000) return;
+    if((window.__stageRebuilds || 0) >= 8){
+      if(typeof showGameRetry === "function" &&
+         !$("game-retry-btn"))
+        showGameRetry(g, seed, mapId || currentMapId);
+      return;
+    }
+    window.__stageHealAt = Date.now();
+    window.__stageRebuilds++;
+    healStage(g, seed, mapId || currentMapId);
+  }, 1000);
+}
+/* Rebuild a dead stage mid-match without resetting the match:
+   stash host sims + live values, rebuild impl, restore. Guest
+   views resync from the next snapshot. Loading overlay instead
+   of a white/blue canvas while it recovers. */
+var SIM_GLOBALS = ["beastSim","slapSim","raceSim","turfSim","fishSim",
+  "hideSim","rulesSim","liarSim","crownSim","elevSim","dodgeSim",
+  "bluffSim","gemSim","questSim","tableSim","horSim"];
+function healStage(g, seed, mapId){
+  var stash = {}, liveStash = null;
+  if(isHost){
+    SIM_GLOBALS.forEach(function(n){
+      try{ if(window[n]) stash[n] = window[n]; }catch(e){}
+    });
+    liveStash = Object.assign({}, liveValues);
+  }
+  var screen = $("screen-game");
+  if(screen && !$("stage-heal-overlay")){
+    var ov = document.createElement("div");
+    ov.id = "stage-heal-overlay";
+    ov.className = "panel game-retry-panel";
+    ov.style.cssText = "position:absolute;inset:0;z-index:40;display:flex;" +
+      "flex-direction:column;align-items:center;justify-content:center";
+    ov.innerHTML = '<div style="font-size:52px">📺</div>' +
+      '<h2 style="margin:8px 0 4px">画面恢复中…</h2>' +
+      '<p class="hint" style="margin:0">自动修复中，不用操作，手柄不用重新加入。</p>';
+    screen.style.position = screen.style.position || "relative";
+    screen.appendChild(ov);
+  }
+  if(gameCleanup){ try{ gameCleanup(); }catch(e){} gameCleanup = null; }
+  var area = $("game-area");
+  if(area) area.innerHTML = "";
+  var go = function(){
+    runGameImpl(g, seed, mapId, false);
+    if(isHost){
+      SIM_GLOBALS.forEach(function(n){
+        if(stash[n]){ try{ window[n] = stash[n]; }catch(e){} }
       });
-      var blank = stageLooksBlank({
-        children: area.children.length,
-        isThree: !!(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id]),
-        canvasW: canvas ? canvas.clientWidth : 0,
-        canvasH: canvas ? canvas.clientHeight : 0,
-        frames: rend ? (rend._renderCount || 0) : 0,
-        sceneChildren: rend ? rend._lastSceneChildren : null,
-        graceMs: ms
-      });
-      if(!blank) return;
-      /* first try a refit (stage was sized during rotation/fullscreen),
-         then rebuild the impl; bounded so a truly broken stage lands
-         on the visible retry panel instead of looping */
-      window.dispatchEvent(new Event("resize"));
-      if(typeof applyQualityToRenderers === "function")
-        applyQualityToRenderers();
-      if(ms < 2000) return;
-      if((window.__stageRebuilds || 0) >= 2){
-        if(typeof showGameRetry === "function") showGameRetry(g, seed, mapId || currentMapId);
-        return;
-      }
-      window.__stageRebuilds++;
-      if(gameCleanup){ try{ gameCleanup(); }catch(e){} gameCleanup = null; }
-      area.innerHTML = "";
-      var go = function(){ runGameImpl(g, seed, mapId || currentMapId, false); };
-      if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id] &&
-         typeof THREE === "undefined" && typeof ensureThreeLib === "function")
-        ensureThreeLib(go);
-      else go();
-    }, ms);
-  });
+      if(liveStash) liveValues = liveStash;
+    }
+  };
+  if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id] &&
+     typeof THREE === "undefined" && typeof ensureThreeLib === "function")
+    ensureThreeLib(go);
+  else go();
 }
 function runGameImpl(g, seed, mapId, retried){
   /* First-load failures (THREE still settling, stage size 0 during
@@ -19834,7 +20034,7 @@ function runGameImpl(g, seed, mapId, retried){
      panel — clicking seconds later worked. Retry with backoff and
      wait for THREE between attempts; panel only after ~4s. */
   var attempt = typeof retried === "number" ? retried : (retried ? 1 : 0);
-  var delays = [400, 1200, 2500];
+  var delays = [400, 1200, 2500, 4000, 6000];
   function fail(){
     if(attempt < delays.length){
       var token = window.__roundToken;
@@ -19850,7 +20050,7 @@ function runGameImpl(g, seed, mapId, retried){
         else go();
       }, delays[attempt]);
       var area0 = $("game-area");
-      if(area0 && !area0.children.length)
+      if(area0)
         area0.innerHTML = '<div class="panel game-retry-panel">'
           + '<div style="font-size:52px">📺</div>'
           + '<h2 style="margin:8px 0 4px">画面加载中…</h2>'
@@ -19885,6 +20085,15 @@ function showGameRetry(g, seed, mapId){
     area.innerHTML = "";
     runGameImpl(g, seed, mapId, false);
   });
+  /* even the manual panel auto-retries: big screen may have no
+     one standing next to it to click */
+  var retryToken = window.__roundToken;
+  setTimeout(function(){
+    if(window.__roundToken !== retryToken || !playing ||
+       currentGame !== g || !$("game-retry-btn")) return;
+    area.innerHTML = "";
+    runGameImpl(g, seed, mapId, false);
+  }, 8000);
   toast("⚠️ 画面没加载出来，点「重新加载画面」");
 }
 function finishLocal(){
