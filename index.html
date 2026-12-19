@@ -9312,8 +9312,16 @@ body.share-host #race-respawn,body.share-host #liar-role,
 body.share-host #hide-heart,body.share-host #hide-pulse,
 body.share-host #beast-joy,body.share-host #race-joy,body.share-host #turf-joy,
 body.share-host #hide-joy,body.share-host #fish-joy,body.share-host #rules-joy,
-body.share-host #liar-joy,body.share-host #crown-joy,body.share-host #hor-joy
+body.share-host #liar-joy,body.share-host #crown-joy,body.share-host #hor-joy,
+body.share-host .fish-fight,body.share-host .crown-nav,
+body.share-host #elev-figs,body.share-host #elev-ambush,
+body.share-host #elev-lunge,body.share-host #elev-status
 {display:none!important}
+body.share-host .elev-stage::after{content:"📺 谁是怪物？看各自手柄判断！";
+  position:absolute;left:50%;bottom:14%;transform:translateX(-50%);
+  z-index:30;background:rgba(23,26,56,.82);color:#fff;font-weight:900;
+  font-size:clamp(16px,3vw,26px);padding:10px 22px;border-radius:999px;
+  white-space:nowrap;pointer-events:none}
 /* controller screen */
 #screen-ctl{display:flex;flex-direction:column;height:100%;padding:10px;box-sizing:border-box;
   background:linear-gradient(180deg,#2b2f5e,#171a38);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -9443,6 +9451,48 @@ body[data-screen="ctl"] #btn-fullscreen{right:calc(10px + env(safe-area-inset-ri
   #ctl-acts{grid-auto-rows:minmax(54px,1fr);height:100%}
   #ctl-acts.table-mode{height:auto}
 }
+/* --- live-test fixes: status pill, portrait fill, pressed feedback --- */
+#ctl-me .ctl-dot{flex:none}
+#ctl-me{max-width:none;flex:1 1 auto;min-width:0}
+.ctl-me-txt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+#ctl-me-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctl-me-score{font-size:13px;font-weight:800;opacity:.92;white-space:nowrap}
+#ctl-game{flex:none;font-size:14px}
+#ctl-status{white-space:normal;overflow:visible;text-overflow:clip}
+.ctl-btn,.ctl-tbtn{transition:transform .05s,background .05s,box-shadow .05s}
+.ctl-btn:active,.ctl-btn.down,.ctl-tbtn:active{
+  transform:translateY(5px) scale(.96);color:#fff;
+  background:linear-gradient(180deg,#ffb340,#ff8a3d);
+  box-shadow:0 1px 0 rgba(0,0,0,.4),inset 0 0 0 4px rgba(255,255,255,.55)}
+body[data-screen="ctl"] #toast{top:auto;
+  bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+body[data-screen="ctl"] #rotate-chip{top:auto;
+  bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+body[data-screen="ctl"] #net-chip{top:calc(150px + env(safe-area-inset-top,0px))}
+@media (orientation:portrait){
+  #ctl-main{align-items:stretch}
+  #ctl-joy-wrap{align-self:center}
+  #ctl-joy{width:min(54vw,36vh);height:min(54vw,36vh)}
+  #ctl-acts{align-content:stretch;grid-auto-rows:minmax(76px,1fr);height:100%}
+  #ctl-acts .ctl-btn{aspect-ratio:auto}
+  #screen-ctl.table-mode #ctl-acts{height:auto}
+}
+/* lobby: start label, player name wrap, scroll room for fixed bar */
+#btn-start{white-space:nowrap}
+#screen-lobby .slot .pname{white-space:normal;word-break:break-all}
+#screen-lobby,#screen-result{scroll-padding-bottom:120px}
+#screen-lobby .ai-box{scroll-margin-bottom:120px}
+/* --- big-screen stage guarantee: never a transparent empty area --- */
+body.share-host.in-game #game-area{z-index:1;min-height:0}
+body.share-host.in-game #game-area .beast-stage,
+body.share-host.in-game #game-area .stage3d{background:#79d2f7}
+body.share-host .standings{z-index:28}
+@media (orientation:portrait){
+  body.share-host.in-game #game-area .beast-stage,
+  body.share-host.in-game #game-area .stage3d{min-height:min(62dvh,560px)}
+}
+.game-retry-panel{text-align:center;padding:28px 18px}
+.game-retry-panel .btn{margin-top:14px}
 </style>
 </head>
 <body data-screen="home">
@@ -9571,7 +9621,7 @@ body[data-screen="ctl"] #btn-fullscreen{right:calc(10px + env(safe-area-inset-ri
   </section>
 <section id="screen-ctl" class="hidden">
       <div id="ctl-head">
-        <div id="ctl-me"><span class="ctl-dot"></span><span id="ctl-me-name"></span></div>
+        <div id="ctl-me"><span class="ctl-dot"></span><span class="ctl-me-txt"><span id="ctl-me-name"></span><span id="ctl-me-score"></span></span></div>
         <div id="ctl-game"></div>
       </div>
       <div id="ctl-status">看大屏玩，用这个手柄操作 🎮</div>
@@ -10780,6 +10830,7 @@ var peer = null, hostConn = null;
 var conns = {};           // host: peerId -> DataConnection
 var room = null;          // {code, mode, phase, players:[{id,name,color,score,host,bot}], queue, qIndex}
 var preselectMode = "all";
+var homePickedThisSession = false;
 var liveValues = {}, finals = {}, roundTimer = null, botTimer = null;
 var currentGame = null, currentScore = 0, playing = false, gameCleanup = null;
 var countdownIv = null, countdownFinishFn = null;
@@ -11008,7 +11059,9 @@ function defaultOrientationFor(name){
 var ctlFsGestureTried = 0;
 function applyDefaultOrientation(name){
   if(!isPhoneLike()) return;
-  if(name === "ctl"){
+  if(name === "ctl" ||
+     (name === "game" && typeof isShareHost === "function" &&
+      isShareHost())){
     /* 手柄模式默认横屏，不受之前手动方向选择影响：方向锁只在
        全屏下生效，所以进手柄必须和进游戏一样自动进全屏再锁。
        开局消息没手势时全屏会被拒，靠第一次触摸重试（见下方
@@ -11234,7 +11287,9 @@ function ctlFsGestureRetry(e){
      拒；第一次触摸手柄时借这个手势再进全屏锁横屏。pointerdown
      未必算 transient activation，所以 down/up 各试一次、每局
      最多两次，用户之后手动退全屏不会被反复顶回去。 */
-  if(currentScreen !== "ctl" || ctlFsGestureTried >= 2 ||
+  var shareGame = currentScreen === "game" &&
+    typeof isShareHost === "function" && isShareHost();
+  if((currentScreen !== "ctl" && !shareGame) || ctlFsGestureTried >= 2 ||
      !isPhoneLike() || fsActive() || fsOrientation !== "landscape") return;
   if(e.target && e.target.closest &&
      e.target.closest("#btn-exit,#btn-fullscreen,input,textarea")) return;
@@ -11725,8 +11780,13 @@ function syncHomeStartbar(){
   var bar = $("home-startbar");
   if(!bar) return;
   var picked = preselectMode !== "all";
-  bar.classList.toggle("hidden", !picked || currentScreen !== "home");
-  document.body.classList.toggle("home-picked", picked);
+  /* inherited preselection only highlights the map node; the sticky
+     start bar appears only after a pick in this session, so it never
+     ambushes the create/join card on load */
+  bar.classList.toggle("hidden",
+    !picked || !homePickedThisSession || currentScreen !== "home");
+  document.body.classList.toggle("home-picked",
+    picked && homePickedThisSession);
   if(picked) $("hs-name").textContent = "★ " + gameById(preselectMode).name;
 }
 function renderHomeGames(){
@@ -11735,6 +11795,7 @@ function renderHomeGames(){
   Array.prototype.forEach.call($("home-games").querySelectorAll(".map-node"),function(el){
     el.addEventListener("click",function(){
       preselectMode = (preselectMode===el.dataset.game) ? "all" : el.dataset.game;
+      homePickedThisSession = true;
       prefs.mode = preselectMode; savePrefs();
       if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[preselectMode]) preloadThreeIdle();
       renderHomeGames();
@@ -12028,7 +12089,7 @@ function renderLobby(){
     startBtn.textContent = room.players.length < 2
       ? (solo ? "至少加 1 个 AI 才能开始"
          : share ? "等手机加入或队长加 AI（至少2人）" : "等朋友或加 AI（至少2人）")
-      : (isCaptain() ? "👑 开始游戏（队长）" : "开始游戏");
+      : (isCaptain() ? "👑 开始游戏" : "开始游戏");
   } else {
     startBtn.classList.add("hidden");
   }
@@ -12153,7 +12214,7 @@ function ensurePeerLib(cb){
 
 /* ---- lazy libs: three.js is ~850KB; keep it off the home screen's
    critical path, preload it in the lobby, demand-load at round start ---- */
-var THREE_GAMES = {beast:1, slap:1, race:1, turf:1, fish:1, hide:1, rules:1, liar:1, elevator:1, dodge:1, bluff:1, gem:1, quest:1, horror:1};
+var THREE_GAMES = {beast:1, slap:1, race:1, turf:1, fish:1, hide:1, rules:1, liar:1, crown:1, elevator:1, dodge:1, bluff:1, gem:1, quest:1, athlete:1, stuck:1, kingdoms:1, horror:1};
 var threeWaiters = null;
 function ensureThreeLib(cb){
   if(typeof THREE !== "undefined"){ cb(true); return; }
@@ -12608,12 +12669,29 @@ function allowGuestMessage(conn, msg){
   if(!playerById(conn.peer) || conns[conn.peer] !== conn) return false;
   return true;
 }
-var connToastAt = 0;
+var connToastAt = 0, netDown = false;
 function connLostToast(){
+  netDown = true;
+  var chip = $("net-chip");
+  if(chip){
+    chip.textContent = "📡 连接闪断，自动重连中…别关页面";
+    chip.classList.remove("hidden");
+  }
   var now = Date.now();
-  if(now - connToastAt < 15000) return;
+  if(now - connToastAt < 30000) return;
   connToastAt = now;
   toast("📡 连接闪断，正在自动重连…别关这个页面");
+}
+function connRecovered(){
+  if(!netDown) return;
+  netDown = false;
+  var chip = $("net-chip");
+  if(chip){
+    chip.textContent = "📡 网络断开了，恢复后会自动重连";
+    if(navigator.onLine) chip.classList.add("hidden");
+  }
+  toast("✅ 已重新连接");
+  if(typeof buzz === "function") buzz(40);
 }
 function readName(){
   myName = cleanPlayerName($("name-input").value || myName);
@@ -12666,7 +12744,7 @@ function createRoom(attempt, keepCode){
       if(settled) return;
       settled = true; clearTimeout(openTimer); setBusy(false); homeErr("");
       isHost = true; solo = false; myId = id;
-      room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:sanitizeMapPicks(prefs.mapPicks),
+      room = {code:code, mode:prefs.shareMode ? "all" : preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:prefs.shareMode ? {} : sanitizeMapPicks(prefs.mapPicks),
         share:!!prefs.shareMode, captainId:null,
         players:prefs.shareMode ? [] : [{id:id, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
       enterRoomUI();
@@ -12684,7 +12762,7 @@ function createRoom(attempt, keepCode){
       }
     });
     p.on("open", function(){
-      if(p.__wasDown){ p.__wasDown = false; toast("✅ 已重新连接"); }
+      if(p.__wasDown){ p.__wasDown = false; connRecovered(); }
     });
     p.on("error", function(err){
       if(!settled) retryOrFail(err);
@@ -12695,7 +12773,7 @@ function createRelayRoom(){
   var code = makeCode();
   setBusy(false); homeErr("");
   isHost = true; solo = false; myId = "host-" + code.toLowerCase();
-  room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:sanitizeMapPicks(prefs.mapPicks),
+  room = {code:code, mode:prefs.shareMode ? "all" : preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:prefs.shareMode ? {} : sanitizeMapPicks(prefs.mapPicks),
     share:!!prefs.shareMode, captainId:null,
     players:prefs.shareMode ? [] : [{id:myId, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
   enterRoomUI();
@@ -12827,6 +12905,7 @@ function handleCtlMsg(conn, msg){
 }
 function handleGuestMsg(conn, msg){
   if(!allowGuestMessage(conn, msg)) return;
+  if(netDown) connRecovered();
   if(msg.type === "rttPong"){ rttRecordPong(conn, msg); return; }
   if(msg.type === "ping"){
     if(conn._relay && typeof msg.relayBroker === "number") conn._broker = msg.relayBroker;
@@ -13164,7 +13243,7 @@ function joinRoom(attempt, guestId){
       }
     });
     p.on("open", function(){
-      if(p.__wasDown){ p.__wasDown = false; toast("✅ 已重新连接"); }
+      if(p.__wasDown){ p.__wasDown = false; connRecovered(); }
     });
     p.on("error", function(err){
       if(!settled) retryOrFail(err);
@@ -13173,6 +13252,7 @@ function joinRoom(attempt, guestId){
 }
 function handleHostMsg(msg){
   if(!msg || !room) return;
+  if(netDown) connRecovered();
   if(msg.type === "rttPing"){
     if(hostConn && hostConn.open){
       try{ hostConn.send({type:"rttPong", seq:msg.seq, t0:msg.t0}); }catch(e){}
@@ -13219,7 +13299,7 @@ function handleHostMsg(msg){
       if(msg.mapId && rsMap !== msg.mapId)
         toast("⚠️ 地图版本不一致，已改用默认地图，请刷新页面");
     }
-    beginRound(rsGame, num(msg.seed), rsMap);
+    beginRoundSafe(rsGame, num(msg.seed), rsMap);
   } else if(isController() && ["beast","slap","race","turf","fish","hide","rules","liar","crown","elevator","dodge","bluff","gem","quest","horror","athlete","stuck","kingdoms"].indexOf(msg.type) >= 0){
     /* controller: never run the game render; keep snapshot for status/labels */
     if(typeof ctlOnSnapshot === "function") ctlOnSnapshot(msg.type, msg.snap);
@@ -13538,7 +13618,10 @@ window.addEventListener("online", function(){
   if(peer && peer.disconnected && !peer.destroyed){
     try{ peer.reconnect(); }catch(e){}
   }
-  if(room && !solo) toast("✅ 网络恢复了，正在重连…");
+  if(room && !solo){
+    if(peer && !peer.disconnected && !peer.destroyed) connRecovered();
+    else toast("✅ 网络恢复了，正在重连…");
+  }
 });
 /* a stray script error mid-round used to freeze the game silently;
    surface it once in a while so players know to exit and rejoin */
@@ -13715,10 +13798,16 @@ function ctlSetBtnLabel(b, label){
 }
 function ctlBindTap(b, fn){
   b.addEventListener("pointerdown", function(e){
-    e.preventDefault(); b.classList.add("down"); fn();
+    e.preventDefault(); b.classList.add("down");
+    b._downAt = Date.now();
+    if(typeof buzz === "function") buzz(15);
+    fn();
   });
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-    b.addEventListener(ev, function(){ b.classList.remove("down"); });
+    b.addEventListener(ev, function(){
+      var wait = Math.max(0, 140 - (Date.now() - (b._downAt || 0)));
+      setTimeout(function(){ b.classList.remove("down"); }, wait);
+    });
   });
 }
 function ctlBindHold(b, key, onDown, onUp){
@@ -15091,10 +15180,11 @@ function ctlRefreshStatus(){
   if(me){
     var dot = document.querySelector("#ctl-me .ctl-dot");
     if(dot) dot.style.background = safeColor(me.color, 0);
-    $("ctl-me-name").textContent = me.name +
-      (isCaptain() ? " 👑队长" : "") + " · " + ctlScoreLine();
+    $("ctl-me-name").textContent = me.name + (isCaptain() ? " 👑队长" : "");
+    var scEl = $("ctl-me-score");
+    if(scEl) scEl.textContent = ctlScoreLine();
   }
-  if(g) $("ctl-game").textContent = g.name + " · 📺看大屏";
+  if(g) $("ctl-game").textContent = "📺 " + g.name;
   if(ctl.result) return;
   var snap = ctl.snap, sm = ctlSnapMe(), text = "";
   switch(ctl.gameId){
@@ -18295,7 +18385,7 @@ function startRoundHost(){
              catchStarId:room.catchStarId, mapId:mapId, mapPick:mapPick,
              share:!!room.share, captainId:room.captainId || null,
              ver:MAP_SYS_VER});
-  beginRound(gameId, seed, mapId);
+  beginRoundSafe(gameId, seed, mapId);
   var g = gameById(gameId);
   roundEndsAt = Date.now() + 3400 + mapDurMs(g, mapId).dur + 5000;
   scheduleRoundEnd();
@@ -18638,6 +18728,21 @@ function scoreNumeric(g, v){
     return hideDecode(v).score;
   return v;
 }
+function beginRoundSafe(gameId, seed, mapId, retried){
+  try{
+    beginRound(gameId, seed, mapId);
+  }catch(err){
+    if(window.console) console.error("beginRound " + gameId, err);
+    if(!retried){
+      setTimeout(function(){
+        beginRoundSafe(gameId, seed, mapId, true);
+      }, 300);
+    }else if(typeof showGameRetry === "function" && gameById(gameId)){
+      showScreen("game");
+      showGameRetry(gameById(gameId), seed, mapId);
+    }
+  }
+}
 function beginRound(gameId, seed, mapId){
   var g = gameById(gameId);
   var roundToken = (window.__roundToken = (window.__roundToken || 0) + 1);
@@ -18656,7 +18761,7 @@ function beginRound(gameId, seed, mapId){
     if(typeof ctlBeginRound === "function") ctlBeginRound(g, seed, currentMapId);
     return;
   }
-  if(isShareHost()) shareCamYaw = Math.PI;
+  if(isShareHost()){ shareCamYaw = Math.PI; ctlFsGestureTried = 0; }
   setGameArt($("game-img"), g);
   document.documentElement.style.setProperty("--game-color", g.color || "#ffd93d");
   lastRankChip = "";
@@ -18720,6 +18825,7 @@ function beginRound(gameId, seed, mapId){
   function finishCd(){
       if(!countdownIv && !countdownFinishFn) return;
       clearInterval(countdownIv); countdownIv = null; countdownFinishFn = null;
+      clearTimeout(cdWatchdog);
       /* mark seen only once the guide was actually shown through (or the
          solo player tapped to skip it); leaving mid-countdown keeps the
          slow first-time guide for next time */
@@ -18732,7 +18838,20 @@ function beginRound(gameId, seed, mapId){
          typeof THREE === "undefined"){
         $("cd-num").style.fontSize = "34px";
         $("cd-num").textContent = "加载中…";
+        var threeSettled = false;
+        var threeTimer = setTimeout(function(){
+          /* never sit on 加载中… forever: start anyway, the game
+             itself shows its 3D hint / retry panel */
+          if(threeSettled) return;
+          threeSettled = true;
+          if(window.__roundToken !== roundToken ||
+             !document.body.classList.contains("in-game")) return;
+          cd.classList.add("hidden");
+          runGame(g, seed, currentMapId);
+        }, 6000);
         ensureThreeLib(function(ok){
+          if(threeSettled) return;
+          threeSettled = true; clearTimeout(threeTimer);
           if(window.__roundToken !== roundToken ||
              !document.body.classList.contains("in-game")) return;
           if(!ok){
@@ -18750,6 +18869,16 @@ function beginRound(gameId, seed, mapId){
       }
   }
   countdownFinishFn = finishCd;
+  /* watchdog: a stalled countdown (paused interval, throttled tab,
+     network-triggered start on the big screen) must never leave an
+     empty stage — force the start, unless deliberately paused */
+  var cdWatchdog = setTimeout(function cdWatch(){
+    if(countdownFinishFn !== finishCd) return;
+    if(gamePaused || cdHold){
+      cdWatchdog = setTimeout(cdWatch, 2000); return;
+    }
+    finishCd();
+  }, firstGuide ? 9000 : 5500);
 }
 function scoreDisplay(g, v){
   if(!g) return String(v);
@@ -18937,7 +19066,52 @@ function runGame(g, seed, mapId){
     if(!isHost && hostConn && hostConn.open)
       hostConn.send({type:"live", value:currentScore});
   }, 300);
-  GAME_IMPL[g.id](seed, mapId || currentMapId);
+  runGameImpl(g, seed, mapId || currentMapId, false);
+  /* post-check: if the stage somehow ended up empty (impl threw
+     async, canvas never mounted), rebuild once instead of showing
+     a bare background */
+  var checkToken = window.__roundToken;
+  setTimeout(function(){
+    if(window.__roundToken !== checkToken || !playing) return;
+    if(currentGame !== g) return;
+    var area = $("game-area");
+    if(area && !area.children.length)
+      runGameImpl(g, seed, mapId || currentMapId, true);
+  }, 1200);
+}
+function runGameImpl(g, seed, mapId, retried){
+  try{
+    GAME_IMPL[g.id](seed, mapId);
+  }catch(err){
+    if(window.console) console.error("GAME_IMPL " + g.id, err);
+    if(!retried) return runGameImpl(g, seed, mapId, true);
+    showGameRetry(g, seed, mapId);
+    return false;
+  }
+  var area = $("game-area");
+  if(area && !area.children.length){
+    if(!retried) return runGameImpl(g, seed, mapId, true);
+    showGameRetry(g, seed, mapId);
+    return false;
+  }
+  return true;
+}
+function showGameRetry(g, seed, mapId){
+  var area = $("game-area");
+  if(!area) return;
+  area.innerHTML = '<div class="panel game-retry-panel">'
+    + '<div style="font-size:52px">📺</div>'
+    + '<h2 style="margin:8px 0 4px">画面没加载出来</h2>'
+    + '<p class="hint" style="margin:0">点下面重新加载这一局的画面，'
+    + '手柄不用重新加入。</p>'
+    + '<button type="button" class="btn btn-red" id="game-retry-btn">'
+    + '重新加载画面</button></div>';
+  var b = $("game-retry-btn");
+  if(b) b.addEventListener("click", function(){
+    area.innerHTML = "";
+    runGameImpl(g, seed, mapId, false);
+  });
+  toast("⚠️ 画面没加载出来，点「重新加载画面」");
 }
 function finishLocal(){
   if(isController()) return;   /* controller never collects/sends a final */
@@ -23992,7 +24166,8 @@ function beastSyncScene(ui, state, tNow, dt){
     view.label.visible = !f.gone && !f.out;
     beastPoseFighter(view, f, tNow, dt);
     /* label + stun stars follow above the head */
-    beastDrawLabel(view, f, f.id === myId);
+    beastDrawLabel(view, f, f.id === myId ||
+      (isShareHost() && room.captainId === f.id));
     view.label.position.set(f.x, f.y + 1.95 + (stunned && f.grounded ? -0.3 : 0), f.z);
     view.stars.visible = stunned && !f.out && !f.gone;
     if(view.stars.visible){
@@ -24029,7 +24204,8 @@ function beastSyncScene(ui, state, tNow, dt){
   var tx = 0, tz = 0, wsum = 0;
   state.fighters.forEach(function(f){
     if(f.out || f.gone) return;
-    var w = f.id === myId ? 1.7 : 1;
+    var w = (f.id === myId ||
+      (isShareHost() && room.captainId === f.id)) ? 1.7 : 1;
     tx += f.x * w; tz += f.z * w; wsum += w;
   });
   if(wsum > 0){ tx /= wsum; tz /= wsum; }
@@ -24172,10 +24348,18 @@ GAME_IMPL.beast = function(seed, mapId){
   ui.raf = null; ui.dead = false; ui.myState = null;
   beastInitParticles(ui);
   beastUI = ui;
-  $("score-label").textContent = "存活时间";
-  $("score-unit").textContent = "秒";
+  ui.seed = seed;
+  if(!isShareHost()){
+    $("score-label").textContent = "存活时间";
+    $("score-unit").textContent = "秒";
+  }
 
-  if(isHost) beastInitSim(seed, mapId);
+  if(isHost){
+    beastInitSim(seed, mapId);
+    if(beastSim) beastSim.fighters.forEach(function(f){
+      liveValues[f.id] = (f.lives || 0) * 1000;
+    });
+  }
   else beastView = {snaps: [], lastSeq: 0};
 
   function fit(){ beastResizeScene(ui); }
@@ -24398,6 +24582,12 @@ GAME_IMPL.beast = function(seed, mapId){
       ui.lastStepAt = now;
       if(simDt > 0.002) ui.lastAdvanceSeq = ui.frameSeq;
       refreshInput();
+      /* self-heal: host sim missing or stage resized without a
+         resize event (rotation/fullscreen on the big screen) */
+      if(isHost && !beastSim) beastInitSim(ui.seed || seed, mapId);
+      if(stage.clientWidth > 0 &&
+         (Math.abs(stage.clientWidth - ui.cssW) > 2 ||
+          Math.abs(stage.clientHeight - ui.cssH) > 2)) fit();
       var state = null;
       if(isHost && beastSim){
         var sim = beastSim;
