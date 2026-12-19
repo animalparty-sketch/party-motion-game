@@ -9500,6 +9500,112 @@ var GAMES = [
    desc:"🏚️ 逃离老宅 · 2-6 人第一视角恐怖迷宫个人战（Dark Deception 式）：一层超大迷宫走廊 + 右上角小地图，不分楼层不迷路。每人收集相同数量的 20 颗星星（自己的星星散布全图，小地图金点可见，踩到就拿），集齐后你的大门生成在离最后一颗星最远的外墙处——每人大门位置不同、只有本人能开，看小地图绿门冲过去，先逃出获胜！破损玩偶熊在迷宫巡逻听声辨位，还会优先追星星最多的人；鬼难度房主开局在大厅选（简单/普通/恐怖，影响它的速度、感知和抓捕）。它平时不在小地图显示：抓到人后全员短暂看见它，捡📡雷达/👁️眼球也能让它限时现形（显示剩余秒，到期消失）。左摇杆走、右边拖动看、手电照路；跑步出声会引来它，蹲下关手电更隐蔽，躲进柜子保命。被抓贴脸尖叫跳吓、回出生点（星星保留）。10 分钟天亮还没逃出就被困住！"}
 ];
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
+/* ===== 可选地图系统 (2026-12-19) =====
+   8 个竞技类游戏各 5 套地图 + 随机；钓鱼/抢地盘/甩巴掌/电梯/桌游无地图。
+   mapId 随 roundStart 同步（静态布局每台设备本地建，绝不进快照）；
+   房间设置同步走 sanitizeRoom 白名单（mapPicks）。旧版本客人（join
+   消息无 ver）遇到非默认地图会静默不同步，所以房主开局前检测到旧
+   客人时强制回退默认地图并明说，绝不让两边玩不同的图。 */
+var MAP_SYS_VER = 2;
+var GAME_MAPS = {
+  beast: [
+    {id:"meadow", name:"阳光草原擂台", icon:"🌿", diff:"轻松", desc:"标准擂台，无障碍", c:["#7ed957","#2ed573"]},
+    {id:"ice", name:"冰雪滑台", icon:"🧊", diff:"标准", desc:"地面打滑，边缘雪堆缓冲", c:["#aee9ff","#54c8f0"]},
+    {id:"volcano", name:"火山熔岩台", icon:"🌋", diff:"刺激", desc:"台面缩小，中央弹跳垫", c:["#ff8c42","#e84118"]},
+    {id:"pirate", name:"海盗甲板", icon:"🏴‍☠️", diff:"标准", desc:"长方形甲板，木桶可撞碎", c:["#f7c873","#b5651d"]},
+    {id:"sky", name:"天空浮岛", icon:"☁️", diff:"刺激", desc:"传送门浮岛，掉落扣分复活", c:["#b8f1ff","#7c5cff"]}
+  ],
+  hide: [
+    {id:"zoo", name:"动物园广场", icon:"🐼", diff:"轻松", desc:"标准人群与巡逻", c:["#ffe08a","#ffb84d"]},
+    {id:"market", name:"热闹市集", icon:"🏮", diff:"标准", desc:"摊位遮挡，NPC 停下购物", c:["#ff9db1","#ff5f8f"]},
+    {id:"beach", name:"沙滩派对", icon:"🏖️", diff:"标准", desc:"遮阳伞藏身，海浪声掩护", c:["#ffe9a8","#54c8f0"]},
+    {id:"school", name:"校园操场", icon:"🏫", diff:"刺激", desc:"NPC 成群结队走", c:["#a8e6a1","#3fae4a"]},
+    {id:"night", name:"夜市灯会", icon:"🌙", diff:"刺激", desc:"灯光昏暗，靠动作辨认", c:["#5b2ea6","#2a1a5e"]}
+  ],
+  race: [
+    {id:"candy", name:"糖果乐园", icon:"🍬", diff:"轻松", desc:"标准弯道+跳台", c:["#ff9db1","#ff5da2"]},
+    {id:"choco", name:"巧克力河", icon:"🍫", diff:"标准", desc:"浮板跳跃，掉河减速", c:["#c98a5a","#7a4a21"]},
+    {id:"jelly", name:"果冻弹跳谷", icon:"🍮", diff:"标准", desc:"弹跳垫连环，节奏快", c:["#b8f1ff","#12c2b8"]},
+    {id:"snow", name:"冰淇淋雪山", icon:"🍦", diff:"刺激", desc:"冰面滑行+滚雪球", c:["#eaf9ff","#9adcf5"]},
+    {id:"rainbow", name:"彩虹天空赛道", icon:"🌈", diff:"刺激", desc:"窄道+移动平台", c:["#ffd93d","#ff6b9d"]}
+  ],
+  liar: [
+    {id:"circus", name:"经典马戏棚", icon:"🎪", diff:"轻松", desc:"标准流程", c:["#ffb84d","#e84118"]},
+    {id:"magic", name:"魔术舞台", icon:"🪄", diff:"标准", desc:"道具魔术环节，线索隐蔽", c:["#b388ff","#5b2ea6"]},
+    {id:"acrobat", name:"杂技高台", icon:"🤸", diff:"标准", desc:"走钢丝小游戏，失误露馅", c:["#7ce7ff","#3867d6"]},
+    {id:"animalshow", name:"动物秀场", icon:"🦁", diff:"刺激", desc:"动物助演干扰指认", c:["#ffe08a","#ff8c42"]},
+    {id:"midnight", name:"午夜惊魂秀", icon:"🦇", diff:"刺激", desc:"熄灯环节，靠声音线索", c:["#4a4a7a","#1a1a3a"]}
+  ],
+  crown: [
+    {id:"castle", name:"城堡庭院", icon:"🏰", diff:"轻松", desc:"标准竞技场，皇冠居中", c:["#b388ff","#5b2ea6"]},
+    {id:"volcano", name:"火山祭坛", icon:"🌋", diff:"标准", desc:"中央高台，熔岩喷发封路", c:["#ff8c42","#c22e3e"]},
+    {id:"ice", name:"冰湖竞技场", icon:"🧊", diff:"标准", desc:"全场打滑，冰面碎裂出洞", c:["#aee9ff","#3867d6"]},
+    {id:"pirate", name:"海盗船甲板", icon:"🏴‍☠️", diff:"刺激", desc:"船身摇晃，货物箱可推", c:["#f7c873","#8a5a2e"]},
+    {id:"cloud", name:"云端竞技场", icon:"☁️", diff:"刺激", desc:"多层平台，皇冠在最高层", c:["#d6f5ff","#7c5cff"]}
+  ],
+  rules: [
+    {id:"candyfactory", name:"糖果工厂", icon:"🍭", diff:"轻松", desc:"标准规则池", c:["#ff9db1","#ff5da2"]},
+    {id:"robotlab", name:"机器人实验室", icon:"🤖", diff:"标准", desc:"偏移动/速度规则", c:["#9adcf5","#3867d6"]},
+    {id:"magicshop", name:"魔法工坊", icon:"🔮", diff:"标准", desc:"偏变身规则", c:["#b388ff","#7c3aed"]},
+    {id:"treasure", name:"海盗宝藏库", icon:"💰", diff:"刺激", desc:"偏抢分/翻倍规则", c:["#ffd93d","#d99a06"]},
+    {id:"chaos", name:"混沌次元", icon:"🌀", diff:"刺激", desc:"全规则池，投票翻倍", c:["#ff6b9d","#5b2ea6"]}
+  ],
+  dodge: [
+    {id:"neon", name:"霓虹竞技场", icon:"🌆", diff:"轻松", desc:"标准弹幕，无掩体", c:["#7ce7ff","#7c5cff"]},
+    {id:"forest", name:"森林空地", icon:"🌲", diff:"标准", desc:"树木掩体真挡弹", c:["#a8e6a1","#2e7d32"]},
+    {id:"desert", name:"沙漠遗迹", icon:"🏜️", diff:"标准", desc:"石柱掩体+沙尘暴", c:["#ffe0a8","#d99a06"]},
+    {id:"ocean", name:"海底世界", icon:"🌊", diff:"刺激", desc:"水流推动，泡泡弹大而慢", c:["#54c8f0","#1a5e8a"]},
+    {id:"space", name:"太空站", icon:"🚀", diff:"刺激", desc:"低重力飘移+激光门", c:["#8a9aff","#2a2a6e"]}
+  ],
+  horror: [
+    {id:"mansion", name:"破旧老宅", icon:"🏚️", diff:"轻松", desc:"经典迷宫，无死路", c:["#8a6a8a","#3a2438"]},
+    {id:"school", name:"废弃学校", icon:"🏫", diff:"标准", desc:"柜子更多，熊巡逻更快", c:["#9ab8d8","#3a4a6e"]},
+    {id:"tomb", name:"地下墓穴", icon:"⚰️", diff:"标准", desc:"迷宫更大，光圈更小", c:["#6e6e8a","#26263a"]},
+    {id:"hospital", name:"废弃医院", icon:"🏥", diff:"刺激", desc:"病房小间，熊会假装消失", c:["#b8d8d0","#3a6e62"]},
+    {id:"forest", name:"暗黑森林木屋", icon:"🌲", diff:"刺激", desc:"重雾，靠小地图和声音", c:["#4a7a5a","#14261a"]}
+  ]
+};
+function gameMaps(gameId){ return GAME_MAPS[gameId] || null; }
+function mapDef(gameId, mapId){
+  var list = GAME_MAPS[gameId];
+  if(!list) return null;
+  for(var i = 0; i < list.length; i++)
+    if(list[i].id === mapId) return list[i];
+  return list[0];
+}
+function defaultMapId(gameId){
+  var list = GAME_MAPS[gameId];
+  return list ? list[0].id : null;
+}
+function sanitizeMapPicks(raw){
+  var out = {};
+  if(!raw || typeof raw !== "object") return out;
+  Object.keys(GAME_MAPS).forEach(function(gid){
+    var v = raw[gid];
+    if(v === "random" ||
+       GAME_MAPS[gid].some(function(m){ return m.id === v; }))
+      out[gid] = v;
+  });
+  return out;
+}
+/* resolve the map for a round: explicit pick, or roll for random.
+   rng is host-side; the resolved id travels in roundStart. */
+function resolveMapId(gameId, pick, rng){
+  var list = GAME_MAPS[gameId];
+  if(!list) return null;
+  if(pick && pick !== "random" &&
+     list.some(function(m){ return m.id === pick; })) return pick;
+  var r = rng ? rng() : Math.random();
+  return list[Math.min(list.length - 1, Math.floor(r * list.length))].id;
+}
+var currentMapId = null;   /* resolved map of the round being played */
+var guestMapVers = {};     /* host only: peerId -> MAP_SYS_VER (0 = old) */
+function hasOldGuest(){
+  return Object.keys(guestMapVers).some(function(k){
+    return (guestMapVers[k] || 0) < MAP_SYS_VER;
+  });
+}
+
 var GAME_ICONS = {beast:"🏰", hide:"🕵️", race:"🏁", turf:"🚩", liar:"🎭",
   crown:"👑", rules:"🎲", fish:"🎣",
   slap:"👋", elevator:"🛗", dodge:"🏃", bluff:"🍻", gem:"💎", quest:"🌙",
@@ -9710,6 +9816,7 @@ function sanitizeRoom(r){
           horDiff:["easy","normal","terror"].indexOf(r.horDiff)>=0 ? r.horDiff : "normal",
           matchLen:["short","std","full"].indexOf(r.matchLen)>=0 ? r.matchLen : "std",
           catchStarId:r.catchStarId ? String(r.catchStarId).slice(0,64) : null,
+          mapPicks:sanitizeMapPicks(r.mapPicks),
           players:sanitizePlayers(r.players)};
 }
 function sanitizeResults(res){
@@ -9781,6 +9888,7 @@ if(typeof prefs.name === "string" && prefs.name) myName = prefs.name.slice(0, 8)
 if(prefs.muted) sfxMuted = true;
 if(prefs.hapticsMuted) hapticsMuted = true;
 if(prefs.mode === "all" || GAME_IDS.indexOf(prefs.mode) >= 0) preselectMode = prefs.mode;
+prefs.mapPicks = sanitizeMapPicks(prefs.mapPicks);
 
 $("name-input").value = myName;
 (function(){
@@ -10679,6 +10787,53 @@ function renderAiBox(){
   }
 }
 
+
+/* 地图选择器：单项模式且该游戏有地图时显示；大冒险每局随机地图 */
+function mapPickOf(gameId){
+  if(!room) return "random";
+  if(!room.mapPicks) room.mapPicks = {};
+  return room.mapPicks[gameId] || prefs.mapPicks[gameId] || "random";
+}
+function setMapPick(gameId, pick){
+  if(!isHost || !room || !GAME_MAPS[gameId]) return;
+  if(pick !== "random" &&
+     !GAME_MAPS[gameId].some(function(m){ return m.id === pick; })) return;
+  if(!room.mapPicks) room.mapPicks = {};
+  room.mapPicks[gameId] = pick;
+  prefs.mapPicks[gameId] = pick; savePrefs();
+  renderLobby(); broadcastState();
+}
+function mapPickerHTML(){
+  if(!room || room.mode === "all" || !GAME_MAPS[room.mode])
+    return room && room.mode === "all"
+      ? '<p class="ai-note" style="margin-top:10px">🗺️ 大冒险模式：每局自动随机地图；选单项游戏可以自己挑地图。</p>'
+      : "";
+  var gid = room.mode, list = GAME_MAPS[gid], pick = mapPickOf(gid);
+  var cards = [{id:"random", name:"随机地图", icon:"🎲", diff:"惊喜",
+                desc:"开局抽一张，全员同步", c:["#ffd93d","#ff8c42"]}]
+    .concat(list).map(function(m){
+      var sel = pick === m.id;
+      return '<button type="button" class="map-card' + (sel ? " selected" : "") +
+        '" data-map-pick="' + m.id + '"' + (isHost ? "" : " disabled") +
+        ' aria-pressed="' + (sel ? "true" : "false") +
+        '" aria-label="地图 ' + esc(m.name) + "，" + m.diff + "，" + esc(m.desc) + '">' +
+        '<span class="map-thumb" style="background:linear-gradient(150deg,' +
+          m.c[0] + "," + m.c[1] + ')"><span class="map-icon">' + m.icon +
+          '</span>' + (sel ? '<span class="map-check">✓</span>' : "") + '</span>' +
+        '<span class="map-name">' + esc(m.name) + '</span>' +
+        '<span class="map-diff diff-' + m.diff + '">' + m.diff + '</span>' +
+        '<span class="map-desc">' + esc(m.desc) + '</span></button>';
+    }).join("");
+  var warn = (isHost && hasOldGuest() && pick !== list[0].id)
+    ? '<p class="ai-note map-old-warn">⚠️ 有朋友是旧版本，看不到新地图；开局会自动改用默认地图「' +
+      list[0].name + '」，请他刷新页面再进。</p>' : "";
+  return '<div class="map-picker"><h3>🗺️ 选择地图 · ' +
+    esc(gameById(gid).name) + '</h3><div class="map-grid">' + cards +
+    '</div><p class="ai-note">' +
+    (isHost ? "房主选图，全员同步；随机地图开局时抽。"
+            : "房主选图，你会看到同一张。") + '</p>' + warn + '</div>';
+}
+
 /* ---------------- lobby render ---------------- */
 function renderLobby(){
   if(!room) return;
@@ -10718,13 +10873,19 @@ function renderLobby(){
     + (room.mode==="all"
         ? '<div class="ai-row" style="margin:8px 2px"><span class="ai-label">局长</span><span class="seg">'+lenBtns+'</span></div>'
         : "")
-    + boardHTML(room.mode, !isHost, true, room.matchLen || "std");
+    + boardHTML(room.mode, !isHost, true, room.matchLen || "std")
+    + mapPickerHTML();
   $("mode-area").innerHTML = mh;
   if(isHost){
     Array.prototype.forEach.call($("mode-area").querySelectorAll("[data-mode],[data-game]"),function(el){
       el.addEventListener("click",function(){
         room.mode = el.dataset.mode || el.dataset.game;
         renderLobby(); broadcastState();
+      });
+    });
+    Array.prototype.forEach.call($("mode-area").querySelectorAll("[data-map-pick]"),function(el){
+      el.addEventListener("click",function(){
+        setMapPick(room.mode, el.dataset.mapPick);
       });
     });
     Array.prototype.forEach.call($("mode-area").querySelectorAll("[data-match-len]"),function(el){
@@ -11373,7 +11534,7 @@ function createRoom(attempt, keepCode){
       if(settled) return;
       settled = true; clearTimeout(openTimer); setBusy(false); homeErr("");
       isHost = true; solo = false; myId = id;
-      room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal",
+      room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:sanitizeMapPicks(prefs.mapPicks),
         players:[{id:id, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
       enterRoomUI();
       startRelayHost(code, false);
@@ -11399,7 +11560,7 @@ function createRelayRoom(){
   var code = makeCode();
   setBusy(false); homeErr("");
   isHost = true; solo = false; myId = "host-" + code.toLowerCase();
-  room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal",
+  room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:sanitizeMapPicks(prefs.mapPicks),
     players:[{id:myId, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
   enterRoomUI();
   startRelayHost(code, true);
@@ -11422,6 +11583,7 @@ function guestLeft(conn){
   if(conns[conn.peer] && conns[conn.peer] !== conn) return;
   var p = playerById(conn.peer);
   if(conns[conn.peer] === conn) delete conns[conn.peer];
+  delete guestMapVers[conn.peer];
   if(!room || !p) return;
   if(room.phase === "lobby"){
     room.players = room.players.filter(function(x){ return x.id !== conn.peer; });
@@ -11481,6 +11643,7 @@ function handleGuestMsg(conn, msg){
     return;
   }
   if(msg.type === "join"){
+    guestMapVers[conn.peer] = num(msg.ver);
     if(playerById(conn.peer)){
       /* Same guest retrying on another channel, or the first welcome
          was lost: point replies at this connection and resend. */
@@ -11674,7 +11837,7 @@ function joinRoom(attempt, guestId){
     };
     function sendJoin(){
       if(relayGuest && relayGuest.primaryIdx() >= 0){
-        wrapper.send({type:"join", name:myName, relayBroker:relayGuest.primaryIdx()});
+        wrapper.send({type:"join", name:myName, ver:MAP_SYS_VER, relayBroker:relayGuest.primaryIdx()});
       }
     }
     relayGuest = makeRelayClient(
@@ -11755,7 +11918,7 @@ function joinRoom(attempt, guestId){
       }catch(e){}
       conn.on("open", function(){
         clearTimeout(connTimer);
-        conn.send({type:"join", name:myName});
+        conn.send({type:"join", name:myName, ver:MAP_SYS_VER});
       });
       conn.on("data", function(msg){
         if(msg.type === "welcome"){
@@ -11820,7 +11983,16 @@ function handleHostMsg(msg){
     room.mode = sanitizeRoom({mode:msg.mode}).mode; room.phase = "playing";
     room.catchStarId = msg.catchStarId
       ? String(msg.catchStarId).slice(0,64) : null;
-    beginRound(GAME_IDS.indexOf(msg.game)>=0?msg.game:"beast", num(msg.seed));
+    var rsGame = GAME_IDS.indexOf(msg.game)>=0?msg.game:"beast";
+    var rsMap = null;
+    if(GAME_MAPS[rsGame]){
+      rsMap = (typeof msg.mapId === "string" &&
+        GAME_MAPS[rsGame].some(function(m){ return m.id === msg.mapId; }))
+        ? msg.mapId : defaultMapId(rsGame);
+      if(msg.mapId && rsMap !== msg.mapId)
+        toast("⚠️ 地图版本不一致，已改用默认地图，请刷新页面");
+    }
+    beginRound(rsGame, num(msg.seed), rsMap);
   } else if(msg.type === "beast"){
     if(typeof beastOnSnapshot === "function") beastOnSnapshot(msg.snap);
   } else if(msg.type === "slap"){
@@ -12000,7 +12172,7 @@ function leaveRoom(silent){
 function soloRoom(){
   readName(); homeErr("");
   isHost = true; solo = true; myId = "me";
-  room = {code:"SOLO", mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"easy", horDiff:"normal",
+  room = {code:"SOLO", mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"easy", horDiff:"normal", mapPicks:sanitizeMapPicks(prefs.mapPicks),
     players:[{id:"me", name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
   BOT_NAMES.slice(0,3).forEach(function(n,i){
     room.players.push({id:"bot"+i, name:n, color:COLORS[i+1], score:0, host:false, bot:true});
@@ -12075,12 +12247,14 @@ $("btn-random").addEventListener("click", function(){
   preselectMode = randomGameId(null, true);
   prefs.mode = preselectMode; savePrefs();
   soloRoom();
+  room.mapForceRandom = true;
   toast("🎲 随机抽到：" + gameById(preselectMode).name);
   $("btn-start").click();
 });
 $("btn-rematch").addEventListener("click", function(){
   if(!isHost || !room) return;
   room.mode = randomGameId(room.queue[room.qIndex]);
+  room.mapForceRandom = true;
   toast("🎲 随机抽到：" + gameById(room.mode).name);
   $("btn-start").click();
 });
@@ -15153,10 +15327,24 @@ function startRoundHost(){
        eligible[0].score - eligible[eligible.length-1].score >= 8)
       room.catchStarId = eligible[eligible.length-1].id;
   }
+  /* 地图：队列/随机速开默认随机，单项用房主选择（或上次记忆）；
+     旧版本客人存在时非默认地图强制回退并明说，防静默不同步 */
+  var mapPick = (room.queue.length > 1 || room.mapForceRandom)
+    ? "random" : mapPickOf(gameId);
+  room.mapForceRandom = false;
+  var mapId = resolveMapId(gameId, mapPick,
+    mulberry32((seed ^ 0x51ab) >>> 0));
+  if(mapId && mapId !== defaultMapId(gameId) && hasOldGuest()){
+    mapId = defaultMapId(gameId);
+    toast("⚠️ 有朋友是旧版本，本局改用默认地图，请他刷新页面");
+    broadcast({type:"sys",
+      text:"⚠️ 有朋友是旧版本，本局改用默认地图，刷新页面即可玩新地图"});
+  }
   broadcast({type:"roundStart", game:gameId, seed:seed, queue:room.queue,
              qIndex:room.qIndex, mode:room.mode, players:room.players,
-             catchStarId:room.catchStarId});
-  beginRound(gameId, seed);
+             catchStarId:room.catchStarId, mapId:mapId, mapPick:mapPick,
+             ver:MAP_SYS_VER});
+  beginRound(gameId, seed, mapId);
   var g = gameById(gameId);
   roundEndsAt = Date.now() + 3400 + g.dur + 5000;
   scheduleRoundEnd();
@@ -15489,12 +15677,17 @@ function scoreNumeric(g, v){
     return hideDecode(v).score;
   return v;
 }
-function beginRound(gameId, seed){
+function beginRound(gameId, seed, mapId){
   var g = gameById(gameId);
   var roundToken = (window.__roundToken = (window.__roundToken || 0) + 1);
   if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id] &&
      typeof THREE === "undefined") ensureThreeLib(function(){});
   currentGame = g; currentScore = 0; playing = false;
+  currentMapId = GAME_MAPS[gameId]
+    ? (GAME_MAPS[gameId].some(function(m){ return m.id === mapId; })
+       ? mapId : defaultMapId(gameId))
+    : null;
+  var curMapDef = currentMapId ? mapDef(gameId, currentMapId) : null;
   liveValues = {}; room.players.forEach(function(p){ liveValues[p.id] = 0; });
   setGameArt($("game-img"), g);
   document.documentElement.style.setProperty("--game-color", g.color || "#ffd93d");
@@ -15506,7 +15699,9 @@ function beginRound(gameId, seed){
   var finalRound = room.queue.length > 1 &&
     room.qIndex >= room.queue.length - 1;
   var catchPlayer = room.catchStarId ? playerById(room.catchStarId) : null;
-  $("game-name").textContent = g.name + (room.queue.length>1 ? "（第 "+(room.qIndex+1)+"/"+room.queue.length+" 局）" : "")
+  $("game-name").textContent = g.name +
+    (curMapDef ? " · " + curMapDef.icon + curMapDef.name : "") +
+    (room.queue.length>1 ? "（第 "+(room.qIndex+1)+"/"+room.queue.length+" 局）" : "")
     + (finalRound ? " 🔥决胜局·分数翻倍！" : "");
   var roundNote = (finalRound ? "🔥 决胜局！本局名次分翻倍！ " : "")
     + (catchPlayer ? "⭐ " + catchPlayer.name +
@@ -15526,7 +15721,8 @@ function beginRound(gameId, seed){
 
   var cd = $("countdown");
   setGameArt($("cd-img"), g);
-  $("cd-name").textContent = g.name;
+  $("cd-name").textContent = g.name +
+    (curMapDef ? " · " + curMapDef.icon + " " + curMapDef.name : "");
   $("cd-tip").textContent = GAME_TIPS[g.id] || "";
   $("cd-guide").innerHTML = guideHTML(g);
   $("cd-desc").textContent = roundNote + g.desc +
@@ -15578,11 +15774,11 @@ function beginRound(gameId, seed){
             return;
           }
           cd.classList.add("hidden");
-          runGame(g, seed);
+          runGame(g, seed, currentMapId);
         });
       } else {
         cd.classList.add("hidden");
-        runGame(g, seed);
+        runGame(g, seed, currentMapId);
       }
   }
   countdownFinishFn = finishCd;
@@ -15735,7 +15931,7 @@ function renderStandings(){
   }
 }
 var liveIv = null, timerIv = null, finishedLocal = false;
-function runGame(g, seed){
+function runGame(g, seed, mapId){
   playing = true; finishedLocal = false;
   roundT0 = Date.now();
   clearInterval(timerIv); clearInterval(liveIv);
@@ -15760,7 +15956,7 @@ function runGame(g, seed){
     if(!isHost && hostConn && hostConn.open)
       hostConn.send({type:"live", value:currentScore});
   }, 300);
-  GAME_IMPL[g.id](seed);
+  GAME_IMPL[g.id](seed, mapId || currentMapId);
 }
 function finishLocal(){
   if(finishedLocal) return;
@@ -16556,7 +16752,12 @@ function beastPlatformBox(sim, pl){
 }
 function beastGroundY(sim, x, z){
   var y = -Infinity;
-  if(Math.abs(x) <= sim.halfX && Math.abs(z) <= sim.halfZ) y = 0;
+  if(beastMapDefOf(sim.mapId).islands){
+    beastIslandBoxes(sim).forEach(function(b){
+      if(x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ)
+        y = Math.max(y, b.maxY);
+    });
+  } else if(Math.abs(x) <= sim.halfX && Math.abs(z) <= sim.halfZ) y = 0;
   BEAST_PLATFORMS.forEach(function(pl){
     var b = beastPlatformBox(sim, pl);
     if(x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) y = Math.max(y, b.maxY);
@@ -16567,6 +16768,58 @@ function beastFmtTime(sec){
   sec = Math.max(0, Math.round(sec));
   return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
 }
+
+/* ===== 兽人擂台 5 套地图 (2026-12-19, 硬机制版) =====
+   草原=原图; 冰雪滑台全场打滑+边缘雪堆缓冲; 火山台面加速缩小+
+   中央弹跳垫; 海盗甲板窄长甲板+多木桶+船身摇晃横滑力;
+   天空浮岛三块浮岛+传送门 (真传送), 掉下云海从中央复活扣血
+   (不扣命)。mapId 随 roundStart 同步。 */
+var BEAST_MAP_DEFS = {
+  meadow: {sky: ["vec3(0.16,0.55,0.92)", "vec3(0.45,0.82,0.98)",
+                 "vec3(0.90,0.99,1.0)"],
+    fog: 0xbfeaff, sea: 0x74d96a, rim: 0xffc312},
+  ice: {slippery: true, snowEdge: true,
+    sky: ["vec3(0.35,0.62,0.92)", "vec3(0.70,0.88,0.99)",
+          "vec3(0.98,1.0,1.0)"],
+    fog: 0xd6f2fd, sea: 0xeaf7ff, rim: 0x7ce7ff},
+  volcano: {shrinkAt: 90, shrinkEnd: 215, bounceCentre: true,
+    sky: ["vec3(0.30,0.10,0.16)", "vec3(0.72,0.30,0.22)",
+          "vec3(0.99,0.62,0.35)"],
+    fog: 0x8c4a3a, sea: 0xd63a00, rim: 0xff8c42},
+  pirate: {sway: true, narrowX: 0.84, extraProps: 4,
+    sky: ["vec3(0.10,0.42,0.72)", "vec3(0.35,0.72,0.92)",
+          "vec3(0.99,0.85,0.60)"],
+    fog: 0x9fd4ee, sea: 0x1a7ab8, rim: 0xffd32a},
+  sky: {islands: true, portals: true,
+    sky: ["vec3(0.30,0.55,0.95)", "vec3(0.65,0.85,0.99)",
+          "vec3(1.0,0.92,0.85)"],
+    fog: 0xcfe9fb, sea: 0xf2fbff, rim: 0xff6b9d}
+};
+function beastMapDefOf(mapId){
+  return BEAST_MAP_DEFS[mapId] || BEAST_MAP_DEFS.meadow;
+}
+/* 天空浮岛三块岛 (起始坐标系, 随缩小缩放): 中央大岛+南北小岛 */
+function beastIslandBoxes(sim){
+  var sx = sim.halfX / BEAST.HX0, sz = sim.halfZ / BEAST.HZ0;
+  return [
+    {minX: -6.2 * sx, maxX: 6.2 * sx, minZ: -5.2 * sz, maxZ: 5.2 * sz,
+     minY: -BEAST.PLAT_T, maxY: 0},
+    {minX: -5.4 * sx, maxX: 5.4 * sx, minZ: -14.5 * sz, maxZ: -8.6 * sz,
+     minY: -BEAST.PLAT_T, maxY: 0.4},
+    {minX: -5.4 * sx, maxX: 5.4 * sx, minZ: 8.6 * sz, maxZ: 14.5 * sz,
+     minY: -BEAST.PLAT_T, maxY: 0.4}
+  ];
+}
+function beastPortals(sim){
+  var sz = sim.halfZ / BEAST.HZ0;
+  return [
+    {x: 0, z: -4.3 * sz, tx: 0, tz: -9.6 * sz},
+    {x: 0, z: -9.6 * sz, tx: 0, tz: -4.3 * sz},
+    {x: 0, z: 4.3 * sz, tx: 0, tz: 9.6 * sz},
+    {x: 0, z: 9.6 * sz, tx: 0, tz: 4.3 * sz}
+  ];
+}
+
 var beastSim = null;    /* host only */
 var beastView = null;   /* guest snapshot buffer */
 var beastUI = null;     /* local stage/controls state, both sides */
@@ -16637,13 +16890,17 @@ function beastNewProp(id, kind, x, z){
           heldBy: null, alive: true, respawnT: 0,
           thrownBy: null, thrownT: 0, grounded: false};
 }
-function beastInitSim(seed){
+function beastInitSim(seed, mapId){
   var rng = mulberry32(seed || 1);
   var fighters = room.players.map(function(p, i){
     return beastNewFighter(p, i, room.players.length, rng);
   });
+  if(!BEAST_MAP_DEFS[mapId]) mapId = "meadow";
+  var mDef = BEAST_MAP_DEFS[mapId];
   beastSim = {
-    t: 0, halfX: BEAST.HX0, halfZ: BEAST.HZ0, fighters: fighters,
+    t: 0, mapId: mapId,
+    halfX: BEAST.HX0 * (mDef.narrowX || 1), halfZ: BEAST.HZ0,
+    fighters: fighters,
     props: [beastNewProp("prop0", "crate", -8.2, 0.5),
             beastNewProp("prop1", "ball", 8.2, -1.5),
             beastNewProp("prop2", "crate", 0.4, 6.8),
@@ -16653,6 +16910,12 @@ function beastInitSim(seed){
     warned5: false, warned1: false, rng: rng, crownId: null,
     bananaSeq: 0
   };
+  if(mDef.extraProps){
+    for(var epi = 0; epi < mDef.extraProps; epi++)
+      beastSim.props.push(beastNewProp("barrel" + epi, "crate",
+        (epi % 2 ? -1 : 1) * (4.5 + epi), (epi - 1.5) * 4.2));
+  }
+  beastSim.fighters.forEach(function(f){ f.portalCd = 0; });
   return beastSim;
 }
 function beastFighterById(sim, id){
@@ -16959,7 +17222,10 @@ function beastBoxCollide(sim, e, r, isFighter, box){
     }
     var vn2 = e.vx * nx + e.vy * ny + e.vz * nz;
     var tx = e.vx - vn2 * nx, ty = e.vy - vn2 * ny, tz = e.vz - vn2 * nz;
-    var mu = isFighter ? (e.stunT > 0 ? 0.10 : 0.04) : 0.10;
+    var mu = isFighter
+      ? (beastMapDefOf(sim.mapId).slippery ? 0.008
+         : (e.stunT > 0 ? 0.10 : 0.04))
+      : 0.10;
     e.vx -= tx * mu; e.vy -= ty * mu; e.vz -= tz * mu;
   } else if(ny > 0.55){
     e.grounded = true;
@@ -16967,10 +17233,16 @@ function beastBoxCollide(sim, e, r, isFighter, box){
   }
 }
 function beastPlatformCollide(sim, e, r, isFighter){
-  beastBoxCollide(sim, e, r, isFighter, {
-    minX: -sim.halfX, maxX: sim.halfX, minZ: -sim.halfZ, maxZ: sim.halfZ,
-    minY: -BEAST.PLAT_T, maxY: 0
-  });
+  if(beastMapDefOf(sim.mapId).islands){
+    beastIslandBoxes(sim).forEach(function(b){
+      beastBoxCollide(sim, e, r, isFighter, b);
+    });
+  } else {
+    beastBoxCollide(sim, e, r, isFighter, {
+      minX: -sim.halfX, maxX: sim.halfX, minZ: -sim.halfZ,
+      maxZ: sim.halfZ, minY: -BEAST.PLAT_T, maxY: 0
+    });
+  }
   for(var i = 0; i < BEAST_PLATFORMS.length; i++)
     beastBoxCollide(sim, e, r, isFighter, beastPlatformBox(sim, BEAST_PLATFORMS[i]));
 }
@@ -17342,20 +17614,25 @@ function beastBotThink(sim, f, dt){
 /* ---------------- fixed-step physics ---------------- */
 function beastStep(sim, dt){
   sim.t += dt;
-  if(sim.t < BEAST.SHRINK_AT){
-    sim.halfX = BEAST.HX0; sim.halfZ = BEAST.HZ0;
-  } else if(sim.t > BEAST.SHRINK_END){
-    sim.halfX = BEAST.HX1; sim.halfZ = BEAST.HZ1;
+  var mapDefNow = beastMapDefOf(sim.mapId);
+  var shrinkAt = mapDefNow.shrinkAt || BEAST.SHRINK_AT;
+  var shrinkEnd = mapDefNow.shrinkEnd || BEAST.SHRINK_END;
+  var hx0 = BEAST.HX0 * (mapDefNow.narrowX || 1);
+  var hx1 = BEAST.HX1 * (mapDefNow.narrowX || 1);
+  if(sim.t < shrinkAt){
+    sim.halfX = hx0; sim.halfZ = BEAST.HZ0;
+  } else if(sim.t > shrinkEnd){
+    sim.halfX = hx1; sim.halfZ = BEAST.HZ1;
   } else {
-    var k = (sim.t - BEAST.SHRINK_AT) / (BEAST.SHRINK_END - BEAST.SHRINK_AT);
-    sim.halfX = BEAST.HX0 - k * (BEAST.HX0 - BEAST.HX1);
+    var k = (sim.t - shrinkAt) / (shrinkEnd - shrinkAt);
+    sim.halfX = hx0 - k * (hx0 - hx1);
     sim.halfZ = BEAST.HZ0 - k * (BEAST.HZ0 - BEAST.HZ1);
   }
   if(!sim.warned5 && sim.t >= 120){
     sim.warned5 = true;
     beastEmit(sim, "banner", 0, 3, 0, "⏰ 还剩 3 分钟！每人 3 条命，命多者占优", "#ffc312");
   }
-  if(!sim.warnedShrink && sim.t >= BEAST.SHRINK_AT){
+  if(!sim.warnedShrink && sim.t >= shrinkAt){
     sim.warnedShrink = true;
     beastEmit(sim, "banner", 0, 3, 0, "⚠️ 擂台开始缩小了！", "#ffc312");
   }
@@ -17521,7 +17798,8 @@ function beastStep(sim, dt){
       var maxSpeed = (carryingFighter ? (holdingAwake ? 2.0 : 2.4)
                       : (ent ? 4.1 : 5.7)) * Math.max(mLen, 0.001);
       var accel = (f.grounded ? 46 : 33) * (f.thrownT > 0 ? 0.55 : 1)
-        * (carryingFighter ? 0.5 : (ent ? 0.75 : 1));
+        * (carryingFighter ? 0.5 : (ent ? 0.75 : 1))
+        * (mapDefNow.slippery && f.grounded ? 0.30 : 1);
       if(f.rollT > 0){
         /* roll velocity already set above */
       } else if(mLen > 0.05){
@@ -17536,7 +17814,7 @@ function beastStep(sim, dt){
           f.vx += dvx * s; f.vz += dvz * s;
         }
       } else if(f.grounded && f.rollT <= 0){
-        var dec = 42 * dt;
+        var dec = (mapDefNow.slippery ? 6.5 : 42) * dt;
         var sp = Math.sqrt(f.vx * f.vx + f.vz * f.vz);
         if(sp <= dec){ f.vx = 0; f.vz = 0; }
         else { f.vx -= f.vx / sp * dec; f.vz -= f.vz / sp * dec; }
@@ -17565,7 +17843,7 @@ function beastStep(sim, dt){
       }
     } else if(f.grounded){
       /* limp body flops to a stop so it can be picked up */
-      var slideDec = 26 * dt;
+      var slideDec = (mapDefNow.slippery ? 5 : 26) * dt;
       var ssp = Math.sqrt(f.vx * f.vx + f.vz * f.vz);
       if(ssp <= slideDec){ f.vx = 0; f.vz = 0; }
       else { f.vx -= f.vx / ssp * slideDec; f.vz -= f.vz / ssp * slideDec; }
@@ -17600,6 +17878,44 @@ function beastStep(sim, dt){
     integrate(f);
     if(!f.out) beastPlatformCollide(sim, f, BEAST.STAND_Y, true);
     if(wasGrounded && !f.grounded && f.vy <= 0) f.coyote = Math.max(f.coyote, 0.1);
+    /* 海盗甲板摇晃横滑力 */
+    if(mapDefNow.sway && f.grounded && !f.out)
+      f.x += Math.sin(sim.t * 0.65) * 0.85 * dt;
+    /* 冰雪边缘雪堆缓冲: 靠边时向外速度被雪堆吃掉 */
+    if(mapDefNow.snowEdge && f.grounded && !f.out){
+      if(Math.abs(f.x) > sim.halfX - 1.25)
+        f.vx -= Math.sign(f.x) * Math.max(0, f.vx * Math.sign(f.x)) *
+          Math.min(1, dt * 3.2);
+      if(Math.abs(f.z) > sim.halfZ - 1.25)
+        f.vz -= Math.sign(f.z) * Math.max(0, f.vz * Math.sign(f.z)) *
+          Math.min(1, dt * 3.2);
+    }
+    /* 火山中央弹跳垫 */
+    if(mapDefNow.bounceCentre && f.grounded && !f.out &&
+       Math.abs(f.x) < 3.1 && Math.abs(f.z) < 3.1 && f.stunT <= 0){
+      f.vy = 16.5; f.grounded = false;
+      beastEmit(sim, "land", f.x, 1.4, f.z,
+                "🌋 " + f.name + " 被弹跳垫弹飞了！", "#ff8c42");
+    }
+    /* 天空浮岛传送门 */
+    if(mapDefNow.portals && !f.out && f.respawnT <= 0){
+      f.portalCd = Math.max(0, (f.portalCd || 0) - dt);
+      if(f.portalCd <= 0 && f.grounded){
+        var portals = beastPortals(sim);
+        for(var poi = 0; poi < portals.length; poi++){
+          var po = portals[poi];
+          var pdx = f.x - po.x, pdz = f.z - po.z;
+          if(pdx * pdx + pdz * pdz < 1.1 * 1.1){
+            f.x = po.tx; f.z = po.tz;
+            f.y = Math.max(f.y, 1.6);
+            f.portalCd = 1.6;
+            beastEmit(sim, "wake", f.x, 1.6, f.z,
+                      "🌀 " + f.name + " 穿过传送门！", "#7ce7ff");
+            break;
+          }
+        }
+      }
+    }
   });
   sim.props.forEach(function(pr){
     if(!pr.alive){
@@ -17716,7 +18032,31 @@ function beastStep(sim, dt){
       return !f.out && f.respawnT <= 0 && (f.y < BEAST.KILL_Y
         || Math.abs(f.x) > 34 || Math.abs(f.z) > 38);
     }).sort(function(a, b){ return a.y - b.y; });
-    falling.forEach(function(f){ beastEliminate(sim, f, false); });
+    falling.forEach(function(f){
+      if(mapDefNow.islands && !f.out){
+        /* 掉下云海: 中央复活扣 25 血, 不扣命 */
+        beastDropHolding(sim, f, 0, 1.2, 0);
+        if(f.heldBy){
+          var carrier2 = beastFighterById(sim, f.heldBy);
+          if(carrier2){
+            carrier2.holdingId = null; carrier2.holdingKind = null;
+          }
+          f.heldBy = null;
+        }
+        var killer2 = f.lastHitBy && f.lastHitBy !== f.id &&
+          (sim.t - f.lastHitT < 8)
+          ? beastFighterById(sim, f.lastHitBy) : null;
+        if(killer2 && !killer2.out) killer2.kos++;
+        f.hp = Math.max(12, f.hp - 25);
+        f.x = 0; f.z = 0; f.y = 5.2;
+        f.vx = 0; f.vy = 0; f.vz = 0;
+        f.invulnT = Math.max(f.invulnT, 1.6);
+        f.portalCd = 1.6;
+        f.lastHitBy = null;
+        beastEmit(sim, "elim", 0, 2.2, 0,
+          "☁️ " + f.name + " 掉下云海，中央复活扣 25 血！", f.color);
+      } else beastEliminate(sim, f, false);
+    });
     var alive = sim.fighters.filter(function(f){ return !f.out; });
     if(sim.t >= BEAST.TIME && alive.length > 1){
       sim.over = true;
@@ -17789,7 +18129,7 @@ function beastRound2(v){ return Math.round(v * 100) / 100; }
 function beastSnapshot(sim){
   var events = sim.events.splice(0, sim.events.length);
   return {
-    t: beastRound2(sim.t),
+    t: beastRound2(sim.t), mapId: sim.mapId,
     halfX: beastRound2(sim.halfX), halfZ: beastRound2(sim.halfZ),
     over: sim.over, winnerId: sim.winnerId, crownId: sim.crownId,
     fighters: sim.fighters.map(function(f){
@@ -18767,6 +19107,7 @@ function beastBuildPropMesh(pr){
 }
 function beastCreateScene(stage, opts){
   opts = opts || {};
+  var mDef = beastMapDefOf(opts.mapId);
   var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
@@ -18777,7 +19118,7 @@ function beastCreateScene(stage, opts){
   stage.insertBefore(renderer.domElement, stage.firstChild);
 
   var scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xbfeaff, 85, 175);
+  scene.fog = new THREE.Fog(mDef.fog, 85, 175);
   var camera = new THREE.PerspectiveCamera(44, 1.4, 0.1, 260);
   camera.position.set(0, 17, 21);
 
@@ -18790,9 +19131,9 @@ function beastCreateScene(stage, opts){
         "gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: "varying vec3 vP; void main(){" +
         "float h = clamp(normalize(vP).y * 0.5 + 0.5, 0.0, 1.0);" +
-        "vec3 top = vec3(0.16, 0.55, 0.92);" +
-        "vec3 mid = vec3(0.45, 0.82, 0.98);" +
-        "vec3 low = vec3(0.90, 0.99, 1.0);" +
+        "vec3 top = " + mDef.sky[0] + ";" +
+        "vec3 mid = " + mDef.sky[1] + ";" +
+        "vec3 low = " + mDef.sky[2] + ";" +
         "vec3 c = h > 0.55 ? mix(mid, top, (h - 0.55) / 0.45)" +
         "                   : mix(low, mid, h / 0.55);" +
         "vec3 dir = normalize(vP);" +
@@ -18967,7 +19308,7 @@ function beastCreateScene(stage, opts){
   /* fog sea far below */
   var sea = new THREE.Mesh(
     new THREE.CircleGeometry(130, 40),
-    new THREE.MeshBasicMaterial({color: 0x74d96a, transparent: true, opacity: 0.98}));
+    new THREE.MeshBasicMaterial({color: mDef.sea, transparent: true, opacity: 0.98}));
   sea.rotation.x = -Math.PI / 2;
   sea.position.y = -19;
   scene.add(sea);
@@ -19002,7 +19343,7 @@ function beastCreateScene(stage, opts){
   arena.add(glowRing);
   /* edge rim bars */
   var rimMat = new THREE.MeshStandardMaterial({
-    color: opts.rimColor || 0xffc312, roughness: 0.45,
+    color: opts.rimColor || mDef.rim, roughness: 0.45,
     emissive: opts.rimEmissive || 0xff9d00, emissiveIntensity: 0.18
   });
   var rimBars = [];
@@ -19052,15 +19393,52 @@ function beastCreateScene(stage, opts){
       box.castShadow = true; box.receiveShadow = true;
       platformGroup.add(box);
       var trim = new THREE.Mesh(beastRoundedBox(w + 0.14, 0.12, d + 0.14),
-        new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.5}));
+        new THREE.MeshStandardMaterial({color: mDef.rim, roughness: 0.5}));
       trim.position.set((pl.x0 + pl.x1) / 2, pl.top - 0.17, (pl.z0 + pl.z1) / 2);
       trim.receiveShadow = true;
       platformGroup.add(trim);
     });
     scene.add(platformGroup);
   }
+  /* 天空浮岛: 三块岛 + 传送门光圈 (随缩小在 sync 里缩放) */
+  var islandGroup = null, portalMeshes = [];
+  if(mDef.islands){
+    islandGroup = new THREE.Group();
+    var fakeSim = {halfX: BEAST.HX0, halfZ: BEAST.HZ0, mapId: "sky"};
+    beastIslandBoxes(fakeSim).forEach(function(b){
+      var iw = b.maxX - b.minX, id2 = b.maxZ - b.minZ;
+      var isle = new THREE.Mesh(beastRoundedBox(iw, BEAST.PLAT_T, id2),
+        new THREE.MeshStandardMaterial({color: 0xbfe6f7, roughness: 0.8}));
+      isle.position.set((b.minX + b.maxX) / 2,
+        b.maxY - BEAST.PLAT_T / 2, (b.minZ + b.maxZ) / 2);
+      isle.receiveShadow = true;
+      islandGroup.add(isle);
+      var under = new THREE.Mesh(
+        new THREE.ConeGeometry(Math.min(iw, id2) * 0.42, 3.6, 6),
+        new THREE.MeshStandardMaterial({color: 0x8ab8dd, roughness: 0.95,
+          flatShading: true}));
+      under.rotation.x = Math.PI;
+      under.position.set((b.minX + b.maxX) / 2, b.maxY - BEAST.PLAT_T - 1.8,
+        (b.minZ + b.maxZ) / 2);
+      islandGroup.add(under);
+    });
+    beastPortals(fakeSim).forEach(function(po){
+      var ring = new THREE.Mesh(
+        new THREE.TorusGeometry(1.05, 0.13, 10, 28),
+        new THREE.MeshStandardMaterial({color: 0x7ce7ff, roughness: 0.3,
+          emissive: 0x12c2b8, emissiveIntensity: 0.9}));
+      ring.position.set(po.x, 1.35, po.z);
+      islandGroup.add(ring);
+      portalMeshes.push(ring);
+    });
+    scene.add(islandGroup);
+    arena.visible = false;
+    if(platformGroup) platformGroup.visible = false;
+  }
   return {
     renderer: renderer, scene: scene, camera: camera, platformGroup: platformGroup,
+    islandGroup: islandGroup, portalMeshes: portalMeshes,
+    mapId: opts.mapId || "meadow",
     matTop: matTop, slab: slab, underside: underside, glowRing: glowRing,
     rimBars: rimBars, posts: posts, clouds: clouds, starMat: starMat,
     fighterViews: {}, propViews: {},
@@ -19260,6 +19638,14 @@ function beastSyncScene(ui, state, tNow, dt){
   var halfX = state.halfX || BEAST.HX0;
   var halfZ = state.halfZ || BEAST.HZ0;
   if(ui.platformGroup) ui.platformGroup.scale.set(halfX / BEAST.HX0, 1, halfZ / BEAST.HZ0);
+  if(ui.islandGroup){
+    ui.islandGroup.scale.set(halfX / BEAST.HX0, 1, halfZ / BEAST.HZ0);
+    (ui.portalMeshes || []).forEach(function(ring, i){
+      ring.rotation.y = tNow * 1.6 + i;
+      var ps = 1 + Math.sin(tNow * 3.4 + i * 1.7) * 0.08;
+      ring.scale.set(ps, ps, ps);
+    });
+  }
   ui.matTop.scale.set(halfX, halfZ, 1);
   ui.slab.scale.set(halfX, 1, halfZ);
   ui.underside.scale.set(halfX, 1, halfZ);
@@ -19429,7 +19815,7 @@ function beastMyFighter(state){
 <script>
 "use strict";
 /* ---------------- beast arena: controls + main loop ---------------- */
-GAME_IMPL.beast = function(seed){
+GAME_IMPL.beast = function(seed, mapId){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage" id="beast-stage">'
@@ -19455,7 +19841,14 @@ GAME_IMPL.beast = function(seed){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
-  var ui = beastCreateScene(stage, {platforms: true});
+  if(!BEAST_MAP_DEFS[mapId]) mapId = currentMapId || "meadow";
+  var ui = beastCreateScene(stage, {platforms: true, mapId: mapId});
+  var mapInfo = mapDef("beast", mapId);
+  if(mapInfo){
+    var banner0 = document.querySelector("#game-area .beast-banner");
+    if(banner0) banner0.textContent = mapInfo.icon + " " + mapInfo.name +
+      "：" + mapInfo.desc + "！";
+  }
   ui.stage = stage;
   ui.bannerEl = $("beast-banner");
   ui.bannerUntil = Date.now() + 2400;
@@ -19472,7 +19865,7 @@ GAME_IMPL.beast = function(seed){
   $("score-label").textContent = "存活时间";
   $("score-unit").textContent = "秒";
 
-  if(isHost) beastInitSim(seed);
+  if(isHost) beastInitSim(seed, mapId);
   else beastView = {snaps: [], lastSeq: 0};
 
   function fit(){ beastResizeScene(ui); }
@@ -20781,15 +21174,54 @@ var raceView = null;   /* guest snapshot buffer */
 var raceUI = null;     /* local stage/controls state, both sides */
 var raceCourse = null; /* built once, shared by sim + renderer */
 
+/* ===== 糖果障碍竞速 5 套地图 (2026-12-19, 硬机制版) =====
+   同一条赛道骨架按地图真实改造: 巧克力河大面积泥沼减速段;
+   果冻弹跳谷遍布弹跳垫+低重力; 冰淇淋雪山大面积冰面打滑;
+   彩虹天空赛道全程变窄+更多崩塌砖/激光门+加速带。每张图独立
+   缓存赛道, mapId 随 roundStart 同步, 客人本地建同一条。 */
+var RACE_MAP_DEFS = {
+  candy: {gravMul: 1,
+    pal: [0xffb3c8, 0xa8e6cf, 0xffe29a, 0xb8c6ff, 0xffc8a2, 0xc3f584, 0xf9c6ff, 0x9be7ff],
+    sky: ["vec3(0.15,0.52,0.94)", "vec3(0.44,0.82,0.98)", "vec3(0.92,0.99,1.0)"],
+    fog: 0xbfeaff, sea: 0xeaf9ff},
+  choco: {gravMul: 1,
+    pal: [0x8a5a2e, 0xa8742e, 0x6e4520, 0xc98f3e, 0x7a4a21, 0xb57a3e, 0x5e3a1a, 0xd9a85e],
+    sky: ["vec3(0.55,0.35,0.18)", "vec3(0.92,0.68,0.42)", "vec3(1.0,0.90,0.72)"],
+    fog: 0xe8c998, sea: 0x6e4520},
+  jelly: {gravMul: 0.82,
+    pal: [0xff8ac2, 0x8affd1, 0xffe28a, 0x8ac2ff, 0xd18aff, 0x8aff8a, 0xffb38a, 0x8afff2],
+    sky: ["vec3(0.45,0.30,0.92)", "vec3(0.85,0.55,0.98)", "vec3(1.0,0.88,0.95)"],
+    fog: 0xf2c9f7, sea: 0xffd9f2},
+  snow: {gravMul: 1,
+    pal: [0xffffff, 0xd6f2fd, 0xbfe6f7, 0xeaf7ff, 0xc9eefb, 0xf2fbff, 0xa8d8f8, 0xffffff],
+    sky: ["vec3(0.35,0.62,0.92)", "vec3(0.70,0.88,0.99)", "vec3(0.98,1.0,1.0)"],
+    fog: 0xd6f2fd, sea: 0xffffff},
+  rainbow: {gravMul: 0.92,
+    pal: [0xff4757, 0xff9f1a, 0xffd32a, 0x2ed573, 0x12c2b8, 0x3867d6, 0xa55eea, 0xff6b9d],
+    sky: ["vec3(0.25,0.45,0.98)", "vec3(0.65,0.75,1.0)", "vec3(1.0,0.85,0.95)"],
+    fog: 0xc9d6ff, sea: 0xf2eaff}
+};
+var raceMapId = "candy";
+var raceCourses = {};
+function raceMapDefOf(mapId){
+  return RACE_MAP_DEFS[mapId] || RACE_MAP_DEFS.candy;
+}
+
+
 /* ---------------- course definition ----------------
    P(cx, s0, s1, w, top, kind, color, opts): platform spanning
    progress s0..s1 (s = -z), centred at x=cx, width w. */
-function raceBuildCourse(){
-  if(raceCourse) return raceCourse;
+function raceBuildCourse(mapId){
+  if(!RACE_MAP_DEFS[mapId]) mapId = raceMapId;
+  if(raceCourses[mapId]){
+    raceCourse = raceCourses[mapId];
+    raceMapId = mapId;
+    return raceCourse;
+  }
   var plats = [], walls = [], sweepers = [], hammers = [], balls = [],
       doors = [], fans = [], boxes = [], wps = [], cps = [],
       pendulums = [], lasers = [];
-  var PAL = [0xffb3c8, 0xa8e6cf, 0xffe29a, 0xb8c6ff, 0xffc8a2, 0xc3f584, 0xf9c6ff, 0x9be7ff];
+  var PAL = raceMapDefOf(mapId).pal;
   var pi = 0;
   function P(cx, s0, s1, w, top, kind, opts){
     var p = {id: "p" + plats.length, cx: cx, s0: s0, s1: s1, w: w, top: top,
@@ -21046,12 +21478,71 @@ function raceBuildCourse(){
   pendulums.forEach(function(pd){ pd.s *= SC; });
   lasers.forEach(function(lz){ lz.s *= SC; });
 
+  /* ---- 地图改造层 (坐标已是缩放后, 全长 836) ---- */
+  function topAt(sPos){
+    var best = null;
+    plats.forEach(function(pl){
+      if(pl.move || pl.kind === "bounce" || pl.kind === "crumble") return;
+      if(sPos >= pl.s0 && sPos <= pl.s1 && Math.abs(pl.cx) < 3)
+        if(!best || pl.top > best) best = pl.top;
+    });
+    return best === null ? 0 : best;
+  }
+  function addStrip(cx, s0, s1, w, kind){
+    plats.push({id: "p" + plats.length, cx: cx, s0: s0, s1: s1, w: w,
+      top: topAt((s0 + s1) / 2) + 0.06, kind: kind,
+      color: PAL[plats.length % PAL.length], move: null, phase: 0});
+  }
+  if(mapId === "choco"){
+    /* 巧克力河: 大面积泥沼减速带横贯赛道 */
+    [70, 150, 240, 330, 420, 540, 630, 720].forEach(function(sPos){
+      addStrip(0, sPos, sPos + 9, 8.5, "mud");
+    });
+    plats.forEach(function(pl){
+      if(pl.kind === "normal" && pl.s0 > 290 && pl.s0 < 390 && pl.w > 8)
+        pl.kind = "mud";
+    });
+  } else if(mapId === "jelly"){
+    /* 果冻弹跳谷: 弹跳垫遍布, 踩上就飞 (配合低重力) */
+    [70, 150, 230, 330, 430, 530, 640, 745].forEach(
+      function(sPos){ addStrip(0, sPos, sPos + 3.2, 4.6, "bounce"); });
+    plats.forEach(function(pl){
+      if(pl.kind === "crumble") pl.kind = "bounce";
+    });
+  } else if(mapId === "snow"){
+    /* 冰淇淋雪山: 大面积冰面, 打滑惯性拉满 */
+    plats.forEach(function(pl){
+      if(pl.kind === "normal" && pl.w > 7 &&
+         ((pl.s0 > 195 && pl.s0 < 390) || (pl.s0 > 515 && pl.s0 < 675) ||
+          (pl.s0 > 40 && pl.s0 < 110)))
+        pl.kind = "ice";
+    });
+    sweepers.forEach(function(sw){ sw.speed *= 0.92; });
+  } else if(mapId === "rainbow"){
+    /* 彩虹天空赛道: 全程变窄 + 崩塌砖/激光门/加速带加密 */
+    plats.forEach(function(pl){
+      if(pl.w > 3.4) pl.w = Math.max(3.6, pl.w * 0.82);
+    });
+    [95, 210, 360, 500, 610, 730].forEach(function(sPos, i){
+      addStrip(i % 2 ? -2.2 : 2.2, sPos, sPos + 7, 2.9, "crumble");
+      plats[plats.length - 1].phase = i * 1.3;
+    });
+    [160, 290, 450, 580, 690].forEach(function(sPos){
+      addStrip(0, sPos, sPos + 9, 3.6, "speed");
+    });
+    lasers.push({s: 260, top: topAt(260), phase: 0.5});
+    lasers.push({s: 520, top: topAt(520), phase: 1.2});
+    lasers.push({s: 780, top: topAt(780), phase: 2.0});
+  }
   raceCourse = {
+    mapId: mapId,
     plats: plats, walls: walls, sweepers: sweepers, hammers: hammers,
     balls: balls, doors: doors, fans: fans, boxes: boxes, wps: wps,
     cps: cps, pendulums: pendulums, lasers: lasers,
     finishS: 1672 * SC, length: 1672 * SC
   };
+  raceCourses[mapId] = raceCourse;
+  raceMapId = mapId;
   return raceCourse;
 }
 function racePlatById(id){
@@ -21157,11 +21648,12 @@ function raceNewRacer(p, i, rng){
          stuckT: 0, lastS: 4, sideT: 0, sideDir: 1, itemT: 1 + rng() * 2}
   };
 }
-function raceInitSim(seed){
+function raceInitSim(seed, mapId){
   var rng = mulberry32(seed || 1);
-  var course = raceBuildCourse();
+  if(!RACE_MAP_DEFS[mapId]) mapId = "candy";
+  var course = raceBuildCourse(mapId);
   raceSim = {
-    t: 0, course: course,
+    t: 0, course: course, mapId: mapId,
     racers: room.players.map(function(p, i){ return raceNewRacer(p, i, rng); }),
     drops: [], dropSeq: 0,
     boxes: course.boxes.map(function(b){
@@ -21892,10 +22384,10 @@ function raceStep(sim, dt){
     /* integrate */
     var wasGrounded = r.grounded, fallSpeed = r.vy;
     if(r.flyT > 0){
-      r.vy -= RACE.GRAV * 0.16 * dt;
+      r.vy -= RACE.GRAV * raceMapDefOf(sim.mapId).gravMul * 0.16 * dt;
       if(r.vy < -1.6) r.vy = -1.6;
     } else {
-      r.vy -= RACE.GRAV * dt;
+      r.vy -= RACE.GRAV * raceMapDefOf(sim.mapId).gravMul * dt;
       if(r.vy < -26) r.vy = -26;
     }
     r.x += r.vx * dt;
@@ -22270,6 +22762,7 @@ function raceSnapshot(sim){
   var events = sim.events.splice(0, sim.events.length);
   return {
     t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
+    mapId: sim.mapId,
     firstFinishT: beastRound2(sim.firstFinishT || 0),
     racers: sim.racers.map(function(r){
       return {id: r.id, x: beastRound2(r.x), y: beastRound2(r.y), z: beastRound2(r.z),
@@ -22549,8 +23042,10 @@ function raceTextSprite(text, bg){
   sp.scale.set(7.6, 1.9, 1);
   return sp;
 }
-function raceCreateScene(stage){
-  var course = raceBuildCourse();
+function raceCreateScene(stage, mapId){
+  if(!RACE_MAP_DEFS[mapId]) mapId = currentMapId || "candy";
+  var mDef = RACE_MAP_DEFS[mapId];
+  var course = raceBuildCourse(mapId);
   var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
@@ -22561,7 +23056,7 @@ function raceCreateScene(stage){
   stage.insertBefore(renderer.domElement, stage.firstChild);
 
   var scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xbfeaff, 55, 150);
+  scene.fog = new THREE.Fog(mDef.fog, 55, 150);
   var camera = new THREE.PerspectiveCamera(56, 1.2, 0.1, 320);
   camera.position.set(0, 7, 12);
 
@@ -22573,9 +23068,9 @@ function raceCreateScene(stage){
         "gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: "varying vec3 vP; void main(){" +
         "float h = clamp(normalize(vP).y * 0.5 + 0.5, 0.0, 1.0);" +
-        "vec3 top = vec3(0.15, 0.52, 0.94);" +
-        "vec3 mid = vec3(0.44, 0.82, 0.98);" +
-        "vec3 low = vec3(0.92, 0.99, 1.0);" +
+        "vec3 top = " + mDef.sky[0] + ";" +
+        "vec3 mid = " + mDef.sky[1] + ";" +
+        "vec3 low = " + mDef.sky[2] + ";" +
         "vec3 c = h > 0.55 ? mix(mid, top, (h - 0.55) / 0.45)" +
         "                   : mix(low, mid, h / 0.55);" +
         "vec3 dir = normalize(vP);" +
@@ -22603,7 +23098,7 @@ function raceCreateScene(stage){
   /* cloud sea far below, follows the racer */
   var sea = new THREE.Mesh(
     new THREE.CircleGeometry(170, 36),
-    new THREE.MeshBasicMaterial({color: 0xeaf9ff, transparent: true, opacity: 0.96}));
+    new THREE.MeshBasicMaterial({color: mDef.sea, transparent: true, opacity: 0.96}));
   sea.rotation.x = -Math.PI / 2;
   sea.position.y = -17;
   scene.add(sea);
@@ -23355,7 +23850,7 @@ function raceSyncScene(ui, state, tNow, dt){
 <script>
 "use strict";
 /* ---------------- race controls + main loop ---------------- */
-GAME_IMPL.race = function(seed){
+GAME_IMPL.race = function(seed, mapId){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage" id="race-stage">'
@@ -23382,7 +23877,14 @@ GAME_IMPL.race = function(seed){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
-  var ui = raceCreateScene(stage);
+  if(!RACE_MAP_DEFS[mapId]) mapId = currentMapId || "candy";
+  var ui = raceCreateScene(stage, mapId);
+  var mapInfo = mapDef("race", mapId);
+  if(mapInfo){
+    var banner0 = $("race-banner");
+    if(banner0) banner0.textContent = mapInfo.icon + " " + mapInfo.name +
+      "：" + mapInfo.desc + "！";
+  }
   ui.stage = stage;
   ui.bannerEl = $("race-banner");
   ui.bannerUntil = Date.now() + 3400;
@@ -23400,7 +23902,7 @@ GAME_IMPL.race = function(seed){
   $("score-label").textContent = "我的名次";
   $("score-unit").textContent = "";
 
-  if(isHost) raceInitSim(seed);
+  if(isHost) raceInitSim(seed, mapId);
   else raceView = {snaps: [], lastSeq: 0};
 
   function fit(){
@@ -27791,6 +28293,78 @@ var HIDE_POIS = [
   [-2.2,8.6,Math.PI],[2.2,8.6,Math.PI],[-2.2,-8.6,0],[2.2,-8.6,0],
   [-13.6,-8.6,Math.PI/4],[13.6,-8.6,-Math.PI/4],[-13.6,8.6,Math.PI*0.75],[13.6,8.6,-Math.PI*0.75]
 ];
+
+/* ===== 谁是真人 5 套地图 (2026-12-19, 硬机制版) =====
+   每张图真实改变障碍布局 (碰撞+寻路共用同一列表)、NPC 数量与
+   行为倾向: 市集摊位遮挡多+NPC 常停下买东西; 沙滩遮阳伞藏身+
+   NPC 久站发呆; 校园 NPC 成群结队 (pair 概率大增); 夜市灯光昏暗
+   + AI 视野缩短。mapId 随 roundStart 同步。 */
+var hideMapId = "zoo";
+var HIDE_MAP_DEFS = {
+  zoo: {npcs: 18, pauseMul: 1, pairMul: 1, seeMul: 1, extras: [],
+    sky: ["vec3(0.32,0.55,0.95)", "vec3(0.62,0.85,0.99)", "vec3(1.0,0.93,0.85)"],
+    fog: 0xcdeffd, grass: 0x6fc95e, sunI: 2.2, hemiI: 1.05},
+  market: {npcs: 22, pauseMul: 1.55, pairMul: 1.1, seeMul: 1,
+    extras: [
+      {kind:"b", x:0, z:-7.9, hx:3.0, hz:1.15, prop:"stall"},
+      {kind:"b", x:0, z:7.9, hx:3.0, hz:1.15, prop:"stall"},
+      {kind:"b", x:-12.6, z:3.4, hx:1.5, hz:1.0, prop:"stall"},
+      {kind:"b", x:12.6, z:-3.4, hx:1.5, hz:1.0, prop:"stall"},
+      {kind:"b", x:-3.4, z:0.2, hx:1.1, hz:0.8, prop:"stall"},
+      {kind:"b", x:3.4, z:-0.2, hx:1.1, hz:0.8, prop:"stall"}],
+    sky: ["vec3(0.98,0.62,0.35)", "vec3(1.0,0.82,0.55)", "vec3(1.0,0.95,0.85)"],
+    fog: 0xffe0b8, grass: 0xd9a85e, sunI: 2.3, hemiI: 1.1},
+  beach: {npcs: 16, pauseMul: 1.9, pairMul: 0.8, seeMul: 1,
+    extras: [
+      {kind:"c", x:-6.5, z:-2.5, r:0.55, prop:"umbrella"},
+      {kind:"c", x:6.5, z:2.5, r:0.55, prop:"umbrella"},
+      {kind:"c", x:-6.5, z:2.8, r:0.55, prop:"umbrella"},
+      {kind:"c", x:6.5, z:-2.8, r:0.55, prop:"umbrella"},
+      {kind:"c", x:0, z:-6.8, r:0.55, prop:"umbrella"},
+      {kind:"c", x:0, z:6.8, r:0.55, prop:"umbrella"},
+      {kind:"b", x:-12.4, z:-3.6, hx:1.0, hz:1.0, prop:"castle"},
+      {kind:"b", x:12.4, z:3.6, hx:1.0, hz:1.0, prop:"castle"}],
+    sky: ["vec3(0.20,0.65,0.95)", "vec3(0.55,0.90,0.98)", "vec3(1.0,0.97,0.88)"],
+    fog: 0xd6f2fd, grass: 0xf2d492, sunI: 2.45, hemiI: 1.15},
+  school: {npcs: 20, pauseMul: 0.85, pairMul: 2.6, seeMul: 1,
+    extras: [
+      {kind:"b", x:-6.8, z:-1.8, hx:1.5, hz:0.65, prop:"desk"},
+      {kind:"b", x:-6.8, z:1.8, hx:1.5, hz:0.65, prop:"desk"},
+      {kind:"b", x:6.8, z:-1.8, hx:1.5, hz:0.65, prop:"desk"},
+      {kind:"b", x:6.8, z:1.8, hx:1.5, hz:0.65, prop:"desk"},
+      {kind:"c", x:0, z:-8.4, r:0.4, prop:"hoop"},
+      {kind:"c", x:0, z:8.4, r:0.4, prop:"hoop"}],
+    sky: ["vec3(0.40,0.62,0.95)", "vec3(0.72,0.88,0.99)", "vec3(1.0,0.96,0.88)"],
+    fog: 0xd6ecff, grass: 0x57b368, sunI: 2.2, hemiI: 1.05},
+  night: {npcs: 18, pauseMul: 1.25, pairMul: 1.3, seeMul: 0.82,
+    extras: [
+      {kind:"c", x:-4.5, z:-6.5, r:0.34, prop:"lantern"},
+      {kind:"c", x:4.5, z:-6.5, r:0.34, prop:"lantern"},
+      {kind:"c", x:-4.5, z:6.5, r:0.34, prop:"lantern"},
+      {kind:"c", x:4.5, z:6.5, r:0.34, prop:"lantern"},
+      {kind:"c", x:-11.5, z:0, r:0.34, prop:"lantern"},
+      {kind:"c", x:11.5, z:0, r:0.34, prop:"lantern"},
+      {kind:"b", x:0, z:-8.2, hx:2.6, hz:1.0, prop:"stall"},
+      {kind:"b", x:0, z:8.2, hx:2.6, hz:1.0, prop:"stall"}],
+    sky: ["vec3(0.05,0.06,0.28)", "vec3(0.16,0.14,0.48)", "vec3(0.55,0.35,0.65)"],
+    fog: 0x2a2456, grass: 0x2a3a5e, sunI: 0.85, hemiI: 0.62}
+};
+function hideMapDefOf(mapId){
+  return HIDE_MAP_DEFS[mapId] || HIDE_MAP_DEFS.zoo;
+}
+function hideObstacles(){
+  return HIDE_OBSTACLES.concat(hideMapDefOf(hideMapId).extras);
+}
+function hidePois(){
+  var extra = hideMapDefOf(hideMapId).extras.map(function(ob){
+    return [ob.x, ob.z + (ob.z > 0 ? -2.2 : 2.2),
+            ob.z > 0 ? 0 : Math.PI];
+  });
+  return HIDE_POIS.concat(extra).filter(function(poi){
+    return !hideInsideObstacle(poi[0], poi[1], 0.25);
+  });
+}
+
 var hideSim = null;    /* host only */
 var hideView = null;   /* guest snapshot buffer */
 var hideUI = null;     /* local stage/controls state, both sides */
@@ -27819,12 +28393,13 @@ function hideClosestOnObstacle(ob, x, z){
   return {x:cx, z:cz, d:-Math.min(fx, fz)};
 }
 function hideInsideObstacle(x, z, pad){
-  for(var i = 0; i < HIDE_OBSTACLES.length; i++)
-    if(hideClosestOnObstacle(HIDE_OBSTACLES[i], x, z).d < pad) return true;
+  var obs = hideObstacles();
+  for(var i = 0; i < obs.length; i++)
+    if(hideClosestOnObstacle(obs[i], x, z).d < pad) return true;
   return false;
 }
 function hideCollide(ch, r){
-  HIDE_OBSTACLES.forEach(function(ob){
+  hideObstacles().forEach(function(ob){
     var c = hideClosestOnObstacle(ob, ch.x, ch.z);
     if(c.d >= r) return;
     if(ob.kind === "c"){
@@ -27881,7 +28456,8 @@ function hideNewChar(sim, kind, id, name, slot, rng){
       skill: aiLv === "easy" ? 0.62 : (aiLv === "hard" ? 1.0 : 0.78),
       /* personality: how this panda likes to behave */
       baseSpeed: 0.62 + rng() * 0.34,       /* fraction of player walk */
-      pauseRate: 0.6 + rng() * 0.9,
+      pauseRate: (0.6 + rng() * 0.9) *
+        hideMapDefOf(sim && sim.mapId).pauseMul,
       emoteRate: 0.5 + rng() * 1.1,
       sprintRate: 0.4 + rng() * 1.0,
       copyRate: 0.55 + rng() * 0.8,
@@ -27889,10 +28465,13 @@ function hideNewChar(sim, kind, id, name, slot, rng){
     }
   };
 }
-function hideInitSim(seed){
+function hideInitSim(seed, mapId){
   var rng = mulberry32(seed || 1);
+  if(!HIDE_MAP_DEFS[mapId]) mapId = "zoo";
+  hideMapId = mapId;
   var sim = {
-    t: 0, rng: rng, chars: [], players: [], events: [], eventSeq: 0,
+    t: 0, rng: rng, mapId: mapId, chars: [], players: [],
+    events: [], eventSeq: 0,
     tellEvents: [], over: false, overT: 0, ended: false, winnerId: null,
     look: Math.floor(rng() * 4),
     partyT: 0, partyIdx: 0, leaveT: 0, warned: {},
@@ -27914,7 +28493,7 @@ function hideInitSim(seed){
     var ch = hideNewChar(sim, p.bot ? "bot" : "human", p.id, p.name, i, rng);
     sim.chars.push(ch); sim.players.push(ch);
   });
-  for(var i = 0; i < HIDE.NPCS; i++){
+  for(var i = 0; i < hideMapDefOf(mapId).npcs; i++){
     sim.chars.push(hideNewChar(sim, "npc", "npc" + i, "路人熊猫", -1, rng));
   }
   /* keep spawn points apart so nobody starts inside someone else */
@@ -28283,7 +28862,7 @@ function hideSteer(sim, ch, tx, tz, speed){
   var dist = Math.sqrt(dx * dx + dz * dz);
   if(dist < 0.05) return {x:0, z:0, dist:dist};
   var vx = dx / dist, vz = dz / dist;
-  HIDE_OBSTACLES.forEach(function(ob){
+  hideObstacles().forEach(function(ob){
     var c = hideClosestOnObstacle(ob, ch.x, ch.z);
     if(c.d < 1.35){
       var ax = ch.x - c.x, az = ch.z - c.z;
@@ -28322,7 +28901,8 @@ function hideSteer(sim, ch, tx, tz, speed){
   return {x: vx / len * sp, z: vz / len * sp, dist: dist};
 }
 function hidePickPoi(sim, ch){
-  var poi = HIDE_POIS[Math.floor(sim.rng() * HIDE_POIS.length)];
+  var pois = hidePois();
+  var poi = pois[Math.floor(sim.rng() * pois.length)];
   var pt = hideClampToShrink(sim,
     {x: poi[0] + (sim.rng() - 0.5) * 1.5,
      z: poi[1] + (sim.rng() - 0.5) * 1.5}, 0.9);
@@ -28449,8 +29029,9 @@ function hideNpcThink(sim, ch, dt){
     return;
   }
   if(ai.bumpCd <= 0 && ch.speedNow > 1.2){
-    for(var obi = 0; obi < HIDE_OBSTACLES.length; obi++){
-      var obc = hideClosestOnObstacle(HIDE_OBSTACLES[obi], ch.x, ch.z);
+    var mapObs = hideObstacles();
+    for(var obi = 0; obi < mapObs.length; obi++){
+      var obc = hideClosestOnObstacle(mapObs[obi], ch.x, ch.z);
       if(obc.d > 0.35 && obc.d < 1.05 && rng() < dt * 0.35){
         var bdx = obc.x - ch.x, bdz = obc.z - ch.z;
         var bl = Math.sqrt(bdx * bdx + bdz * bdz) || 1;
@@ -28591,14 +29172,16 @@ function hideNpcChoose(sim, ch){
     var ang = rng() * Math.PI * 2, off = 0.9 + rng() * 1.1;
     ai.followOffX = Math.cos(ang) * off;
     ai.followOffZ = Math.sin(ang) * off;
-  } else if(roll < 0.17 + 0.16 * ai.social){
+  } else if(roll < 0.17 + 0.16 * ai.social *
+             hideMapDefOf(sim.mapId).pairMul){
     var others = sim.chars.filter(function(o){
       return o !== ch && o.kind === "npc" && !o.gone && !o.ai.leaving;
     });
     if(others.length){
       var partner = others[Math.floor(rng() * others.length)];
       ai.state = "pair"; ai.pairAnon = partner.anon;
-      ai.followT = 5 + rng() * 5;
+      ai.followT = (5 + rng() * 5) *
+        (hideMapDefOf(sim.mapId).pairMul > 2 ? 1.7 : 1);
       var a2 = rng() * Math.PI * 2;
       ai.followOffX = Math.cos(a2) * 1.15;
       ai.followOffZ = Math.sin(a2) * 1.15;
@@ -28619,9 +29202,10 @@ function hideNpcChoose(sim, ch){
    they blend in like the crowd. */
 function hideBotParams(){
   var lv = (room && room.aiLevel) || "normal";
-  if(lv === "easy") return {threshold: 88, react: 0.95, see: 11.5, decay: 2.6, speed: 0.9};
-  if(lv === "hard") return {threshold: 42, react: 0.34, see: 15.5, decay: 1.1, speed: 1.04};
-  return {threshold: 60, react: 0.58, see: 13.5, decay: 1.7, speed: 0.98};
+  var seeMul = hideMapDefOf(hideMapId).seeMul;
+  if(lv === "easy") return {threshold: 88, react: 0.95, see: 11.5 * seeMul, decay: 2.6, speed: 0.9};
+  if(lv === "hard") return {threshold: 42, react: 0.34, see: 15.5 * seeMul, decay: 1.1, speed: 1.04};
+  return {threshold: 60, react: 0.58, see: 13.5 * seeMul, decay: 1.7, speed: 0.98};
 }
 function hideBotThink(sim, ch, dt){
   var ai = ch.ai, rng = sim.rng, par = hideBotParams();
@@ -29687,7 +30271,7 @@ function hideStripeTexture(colorA, colorB){
     }
   });
 }
-function hideCreateScene(stage){
+function hideCreateScene(stage, mapId){
   var renderer = new THREE.WebGLRenderer(threeRendererOpts());
   registerRenderer(renderer);
   renderer.shadowMap.enabled = true;
@@ -29697,8 +30281,11 @@ function hideCreateScene(stage){
   renderer.toneMappingExposure = 1.1;
   stage.insertBefore(renderer.domElement, stage.firstChild);
 
+  if(!HIDE_MAP_DEFS[mapId]) mapId = currentMapId || "zoo";
+  hideMapId = mapId;
+  var mDef = HIDE_MAP_DEFS[mapId];
   var scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xcdeffd, 65, 150);
+  scene.fog = new THREE.Fog(mDef.fog, 65, 150);
   var camera = new THREE.PerspectiveCamera(52, 1.2, 0.1, 320);
   camera.position.set(0, 20, 18);
   var sky = new THREE.Mesh(
@@ -29709,9 +30296,9 @@ function hideCreateScene(stage){
         "gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: "varying vec3 vP; void main(){" +
         "float h = clamp(normalize(vP).y * 0.5 + 0.5, 0.0, 1.0);" +
-        "vec3 top = vec3(0.32, 0.55, 0.95);" +
-        "vec3 mid = vec3(0.62, 0.85, 0.99);" +
-        "vec3 low = vec3(1.0, 0.93, 0.85);" +
+        "vec3 top = " + mDef.sky[0] + ";" +
+        "vec3 mid = " + mDef.sky[1] + ";" +
+        "vec3 low = " + mDef.sky[2] + ";" +
         "vec3 c = h > 0.55 ? mix(mid, top, (h - 0.55) / 0.45)" +
         "                   : mix(low, mid, h / 0.55);" +
         "vec3 dir = normalize(vP);" +
@@ -29721,8 +30308,8 @@ function hideCreateScene(stage){
         "gl_FragColor = vec4(c, 1.0); }"
     }));
   scene.add(sky);
-  scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x8a9a6a, 1.05));
-  var sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
+  scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x8a9a6a, mDef.hemiI));
+  var sun = new THREE.DirectionalLight(0xfff1d6, mDef.sunI);
   sun.castShadow = true;
   sun.shadow.mapSize.set(shadowMapSize(), shadowMapSize());
   sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
@@ -29770,7 +30357,7 @@ function hideCreateScene(stage){
   floor.receiveShadow = true;
   scene.add(floor);
   var grass = new THREE.Mesh(new THREE.CircleGeometry(90, 36),
-    new THREE.MeshStandardMaterial({color: 0x6fc95e, roughness: 0.95}));
+    new THREE.MeshStandardMaterial({color: mDef.grass, roughness: 0.95}));
   grass.rotation.x = -Math.PI / 2;
   grass.position.y = -0.72;
   scene.add(grass);
@@ -29914,6 +30501,62 @@ function hideCreateScene(stage){
   danceRing.rotation.x = Math.PI / 2;
   danceRing.position.set(0, 0.06, 7.1);
   scene.add(danceRing);
+  /* 地图专属障碍道具 (与碰撞列表一一对应) */
+  mDef.extras.forEach(function(ob, i){
+    if(ob.prop === "stall"){
+      var g2 = new THREE.Group();
+      g2.position.set(ob.x, 0, ob.z);
+      scene.add(g2);
+      box(ob.hx * 2, 1.1, ob.hz * 2, hideMat(0xa9743a, 0.85), 0, 0.55, 0, g2);
+      var awn2 = box(ob.hx * 2 + 0.5, 0.14, ob.hz * 2 + 0.7,
+        hideMat([0xff6b9d, 0x12c2b8, 0xffc312, 0xff4757][i % 4], 0.65),
+        0, 2.35, 0, g2);
+      awn2.rotation.x = 0.18;
+      [-ob.hx + 0.2, ob.hx - 0.2].forEach(function(px){
+        cyl(0.08, 0.08, 2.3, hideMat(0x8a5a2b, 0.8), px, 1.15, ob.hz - 0.15, g2);
+      });
+    } else if(ob.prop === "umbrella"){
+      cyl(0.07, 0.07, 2.2, hideMat(0xffffff, 0.6), ob.x, 1.1, ob.z);
+      var umb = new THREE.Mesh(new THREE.ConeGeometry(1.65, 0.65, 10),
+        hideMat([0xff6b9d, 0x12c2b8, 0xffd93d, 0xff9f1a][i % 4], 0.6));
+      umb.position.set(ob.x, 2.35, ob.z);
+      umb.castShadow = true;
+      scene.add(umb);
+    } else if(ob.prop === "castle"){
+      box(1.9, 1.15, 1.9, hideMat(0xe8c98a, 0.95), ob.x, 0.57, ob.z);
+      cyl(0.42, 0.5, 1.7, hideMat(0xf2d492, 0.95),
+          ob.x - 0.65, 0.85, ob.z - 0.65);
+      cyl(0.42, 0.5, 1.7, hideMat(0xf2d492, 0.95),
+          ob.x + 0.65, 0.85, ob.z + 0.65);
+      ball(0.3, hideMat(0xff6b9d, 0.5), ob.x, 1.55, ob.z);
+    } else if(ob.prop === "desk"){
+      box(ob.hx * 2, 0.16, ob.hz * 2, hideMat(0xc98d54, 0.8),
+          ob.x, 0.95, ob.z);
+      box(ob.hx * 2 - 0.3, 0.8, ob.hz * 2 - 0.3, hideMat(0x8a5a2b, 0.85),
+          ob.x, 0.45, ob.z);
+      ball(0.26, hideMat(0xff4757, 0.5), ob.x - 0.8, 1.25, ob.z);
+      ball(0.26, hideMat(0x3867d6, 0.5), ob.x + 0.8, 1.25, ob.z);
+    } else if(ob.prop === "hoop"){
+      cyl(0.11, 0.13, 3.1, hideMat(0x3a4a6b, 0.6), ob.x, 1.55, ob.z);
+      box(1.25, 0.85, 0.1, hideMat(0xffffff, 0.55), ob.x, 3.25, ob.z);
+      var hoopRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.34, 0.045, 8, 20),
+        hideMat(0xff6b1a, 0.45));
+      hoopRing.rotation.x = Math.PI / 2;
+      hoopRing.position.set(ob.x, 2.85, ob.z + (ob.z > 0 ? -0.55 : 0.55));
+      scene.add(hoopRing);
+    } else if(ob.prop === "lantern"){
+      cyl(0.07, 0.09, 2.9, hideMat(0x5b2e2e, 0.8), ob.x, 1.45, ob.z);
+      var lant = ball(0.42,
+        new THREE.MeshStandardMaterial(
+          {color: [0xff4757, 0xffc312, 0xff6b9d][i % 3], roughness: 0.4,
+           emissive: [0xff4757, 0xffc312, 0xff6b9d][i % 3],
+           emissiveIntensity: 1.15}),
+        ob.x, 3.05, ob.z);
+      lant.scale.y = 1.18;
+      lant.castShadow = false;
+    }
+  });
   /* drifting clouds */
   var clouds = [];
   var cloudRng = mulberry32(20261216);
@@ -30179,7 +30822,7 @@ function hideSyncScene(ui, state, tNow, dt){
 }
 
 /* ---------------- controls + main loop ---------------- */
-GAME_IMPL.hide = function(seed){
+GAME_IMPL.hide = function(seed, mapId){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage" id="hide-stage">'
@@ -30205,7 +30848,14 @@ GAME_IMPL.hide = function(seed){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
-  var ui = hideCreateScene(stage);
+  if(!HIDE_MAP_DEFS[mapId]) mapId = currentMapId || "zoo";
+  var ui = hideCreateScene(stage, mapId);
+  var mapInfo = mapDef("hide", mapId);
+  if(mapInfo){
+    var banner0 = document.querySelector("#game-area .beast-banner");
+    if(banner0) banner0.textContent = mapInfo.icon + " " + mapInfo.name +
+      "：" + mapInfo.desc + "！";
+  }
   ui.stage = stage;
   ui.bannerEl = $("hide-banner");
   ui.bannerUntil = Date.now() + 4200;
@@ -30224,7 +30874,7 @@ GAME_IMPL.hide = function(seed){
   $("score-label").textContent = "我的分数";
   $("score-unit").textContent = "分";
 
-  if(isHost) hideInitSim(seed);
+  if(isHost) hideInitSim(seed, mapId);
   else hideView = {snaps: [], lastSeq: 0};
 
   function fit(){
@@ -31198,7 +31848,8 @@ function partyMoveStep(pl, dt, opts){
   pl.x += pl.vx * dt;
   pl.z += pl.vz * dt;
   pl.y += pl.vy * dt;
-  var standY = opts.standY;
+  var standY = opts.groundYAt
+    ? opts.groundYAt(pl.x, pl.z, pl.y) : opts.standY;
   if(pl.y <= standY){
     if(!wasGrounded && pl.vy < -4){
       pl.landSquash = 0.32;
@@ -31542,6 +32193,104 @@ function rulesParams(ruleId){
   else if(ruleId === "crown") p.crownMode = true;
   return p;
 }
+
+/* ===== 盲盒规则制造机 5 套地图 (2026-12-19, 硬机制版) =====
+   地图改变规则池抽取权重（分类加权抽卡）；混沌次元是真双法则:
+   投票赢的法则 + 随机另一张同时生效，参数合并，且投票频率翻倍。
+   mapId 随 roundStart 同步, rule/rule2 随快照同步。 */
+var RULES_CATS = {
+  ice: "move", speed: "move", invert: "move", blink: "move",
+  gravity: "move", shrink: "move",
+  bighead: "transform", tiny: "transform", giant: "transform",
+  starrrain: "score", magnet: "score", crown: "score",
+  rocket: "push", swap: "chaos"
+};
+var RULES_MAP_DEFS = {
+  candyfactory: {weights: {}, voteEvery: 30, firstVote: 20,
+    sky: ["vec3(0.98,0.55,0.75)", "vec3(1.0,0.78,0.88)", "vec3(1.0,0.95,0.85)"],
+    fog: [0xffc9dd, 70, 160], sea: 0xffd9ec,
+    ground: "#ff9ec7", rings: ["#ffb7d5", "#fff3c4", "#ffb7d5", "#d6f7ff"],
+    rim: 0xffffff, side: 0xd96a9e, ceil: 0xffb7d5, glyph: "🍬"},
+  robotlab: {weights: {move: 3.2}, voteEvery: 30, firstVote: 20,
+    sky: ["vec3(0.10,0.22,0.42)", "vec3(0.22,0.45,0.72)", "vec3(0.65,0.88,1.0)"],
+    fog: [0x5a8ab8, 70, 160], sea: 0x2a4a72,
+    ground: "#3a5a7c", rings: ["#4a6e96", "#7ce7ff", "#4a6e96", "#c9eefb"],
+    rim: 0x7ce7ff, side: 0x2a425e, ceil: 0x4a6e96, glyph: "🤖"},
+  magicshop: {weights: {transform: 3.4, move: 1.4}, voteEvery: 30,
+    firstVote: 20,
+    sky: ["vec3(0.22,0.10,0.48)", "vec3(0.45,0.25,0.78)", "vec3(0.95,0.75,1.0)"],
+    fog: [0x6a4a9e, 70, 160], sea: 0x4a2a72,
+    ground: "#5b2ea6", rings: ["#7c4dff", "#ffd9ec", "#7c4dff", "#fff3c4"],
+    rim: 0xffd93d, side: 0x3b1d6e, ceil: 0x7c4dff, glyph: "🔮"},
+  treasure: {weights: {score: 3.4, push: 1.6}, voteEvery: 30, firstVote: 20,
+    sky: ["vec3(0.45,0.28,0.10)", "vec3(0.85,0.58,0.22)", "vec3(1.0,0.88,0.55)"],
+    fog: [0xc9985a, 70, 160], sea: 0x8a5a2e,
+    ground: "#a8742e", rings: ["#c98f3e", "#ffe9a8", "#c98f3e", "#fff6d6"],
+    rim: 0xffd32a, side: 0x6e4520, ceil: 0xc98f3e, glyph: "💰"},
+  chaos: {weights: {chaos: 2.2, move: 1.5}, voteEvery: 15, firstVote: 12,
+    double: true,
+    sky: ["vec3(0.08,0.02,0.20)", "vec3(0.35,0.08,0.55)", "vec3(0.99,0.35,0.65)"],
+    fog: [0x3a1a5e, 60, 150], sea: 0x241038,
+    ground: "#2a1450", rings: ["#4a1e8c", "#ff6b9d", "#12c2b8", "#ffd93d"],
+    rim: 0xff6b9d, side: 0x1a0c38, ceil: 0x4a1e8c, glyph: "🌀"}
+};
+function rulesMapDefOf(mapId){
+  return RULES_MAP_DEFS[mapId] || RULES_MAP_DEFS.candyfactory;
+}
+function rulesCardWeight(mapId, ruleId){
+  var w = rulesMapDefOf(mapId).weights[RULES_CATS[ruleId]];
+  return w === undefined ? 1 : w;
+}
+/* 加权不放回抽 3 张投票卡 */
+function rulesDrawCards(sim){
+  var pool = RULES_POOL.filter(function(r){
+    return r.id !== sim.rule && r.id !== sim.rule2;
+  }).map(function(r){ return r.id; });
+  var cards = [];
+  while(cards.length < 3 && pool.length){
+    var total = 0;
+    pool.forEach(function(id){ total += rulesCardWeight(sim.mapId, id); });
+    var roll = sim.rng() * total, idx = 0;
+    while(idx < pool.length - 1){
+      roll -= rulesCardWeight(sim.mapId, pool[idx]);
+      if(roll <= 0) break;
+      idx++;
+    }
+    cards.push(pool[idx]);
+    pool.splice(idx, 1);
+  }
+  return cards;
+}
+/* 双法则参数合并: 取更极端/叠加, 保证两条都真实生效 */
+function rulesMergeParams(a, b){
+  if(!b) return a;
+  var p = {};
+  p.friction = a.friction === undefined ? b.friction
+    : (b.friction === undefined ? a.friction
+       : Math.min(a.friction, b.friction));
+  p.speedMul = Math.max(0.55, Math.min(1.9, a.speedMul * b.speedMul));
+  p.flip = a.flip || b.flip;
+  p.invert = a.invert !== b.invert;
+  p.arenaR = Math.min(a.arenaR, b.arenaR);
+  p.starMul = a.starMul * b.starMul;
+  p.starCap = Math.max(a.starCap, b.starCap);
+  p.starRate = Math.min(a.starRate, b.starRate);
+  p.pushPower = Math.max(a.pushPower, b.pushPower);
+  p.pushCd = Math.min(a.pushCd, b.pushCd);
+  p.scale = a.scale !== 1 ? a.scale : b.scale;
+  p.headScale = Math.max(a.headScale, b.headScale);
+  p.blink = a.blink || b.blink;
+  p.swap = a.swap || b.swap;
+  p.magnet = a.magnet || b.magnet;
+  p.crownMode = a.crownMode || b.crownMode;
+  p.wobble = Math.max(a.wobble, b.wobble);
+  return p;
+}
+function rulesActiveParams(sim){
+  return rulesMergeParams(rulesParams(sim.rule),
+    sim.rule2 ? rulesParams(sim.rule2) : null);
+}
+
 var rulesSim = null, rulesView = null, rulesUI = null;
 
 function rulesPadPos(i){
@@ -31557,8 +32306,9 @@ function rulesSpawnStar(sim, params){
     z: Math.sin(ang) * rad, gold: gold, value: gold ? 5 : 1
   });
 }
-function rulesInitSim(seed){
+function rulesInitSim(seed, mapId){
   var rng = mulberry32(seed || 1);
+  if(!RULES_MAP_DEFS[mapId]) mapId = "candyfactory";
   var spawns = [[-6.8, -6.8], [6.8, -6.8], [-6.8, 6.8], [6.8, 6.8]];
   var players = room.players.map(function(p, idx){
     var pl = partyPlayerBase(p, idx, rng);
@@ -31592,7 +32342,8 @@ function rulesInitSim(seed){
   }
   var sim = {
     t: 0, rng: rng, players: players, stars: [], nextStarId: 1,
-    rule: null, phase: "play", nextVoteAt: RULES.FIRST_VOTE,
+    rule: null, rule2: null, mapId: mapId, phase: "play",
+    nextVoteAt: rulesMapDefOf(mapId).firstVote,
     voteEndsAt: 0, cards: [], votes: [0, 0, 0],
     starTimer: 0, swapT: 5, crownId: null,
     crownBonusUsed: 0, shrinkGraceUntil: 0,
@@ -31605,11 +32356,12 @@ function rulesInitSim(seed){
   rulesSim = sim;
   return sim;
 }
-function rulesApplyRule(sim, ruleId){
-  var oldParams = rulesParams(sim.rule);
+function rulesApplyRule(sim, ruleId, ruleId2){
+  var oldParams = rulesActiveParams(sim);
   sim.rule = ruleId;
+  sim.rule2 = ruleId2 || null;
   sim.crownBonusUsed = 0;
-  if(ruleId === "shrink"){
+  if(ruleId === "shrink" || ruleId2 === "shrink"){
     /* 1s grace + inward shove so nobody falls unfairly */
     sim.shrinkGraceUntil = sim.t + 1;
     sim.players.forEach(function(pl){
@@ -31620,8 +32372,9 @@ function rulesApplyRule(sim, ruleId){
       }
     });
   }
-  var params = rulesParams(ruleId);
+  var params = rulesActiveParams(sim);
   var def = rulesDef(ruleId);
+  var def2 = rulesDef(ruleId2);
   if(oldParams.flip !== params.flip){
     sim.players.forEach(function(pl){
       pl.vy = 0;
@@ -31632,19 +32385,13 @@ function rulesApplyRule(sim, ruleId){
   }
   if(def){
     partyEmit(sim, "rule", 0, 3.4, 0,
-              def.icon + " 新法则生效：" + def.name + "！" + def.desc,
+              def.icon + " 新法则生效：" + def.name + "！" + def.desc +
+              (def2 ? " ＋ " + def2.icon + def2.name + "（双法则！）" : ""),
               "#7c5cff", "");
   }
 }
 function rulesStartVote(sim){
-  var pool = RULES_POOL.filter(function(r){ return r.id !== sim.rule; });
-  var cards = [];
-  while(cards.length < 3 && pool.length){
-    var idx = Math.floor(sim.rng() * pool.length);
-    cards.push(pool[idx].id);
-    pool.splice(idx, 1);
-  }
-  sim.cards = cards;
+  sim.cards = rulesDrawCards(sim);
   sim.votes = [0, 0, 0];
   sim.players.forEach(function(pl){
     if(pl.bot) pl.ai.votePick = sim.rng() < 0.25
@@ -31665,12 +32412,17 @@ function rulesEndVote(sim){
   sim.phase = "play";
   /* last vote ends by t=150, leaving a 30s final phase */
   sim.nextVoteAt = sim.t >= 142 ? 9999
-    : Math.min(sim.t + RULES.VOTE_EVERY, 142);
-  rulesApplyRule(sim, sim.cards[pick]);
+    : Math.min(sim.t + rulesMapDefOf(sim.mapId).voteEvery, 142);
+  var second = null;
+  if(rulesMapDefOf(sim.mapId).double){
+    var others = sim.cards.filter(function(id, i){ return i !== pick; });
+    second = others[Math.floor(sim.rng() * others.length)];
+  }
+  rulesApplyRule(sim, sim.cards[pick], second);
 }
 function rulesDoAct(sim, pl, act){
   if(sim.over || pl.gone || pl.stunT > 0) return;
-  var params = rulesParams(sim.rule);
+  var params = rulesActiveParams(sim);
   if(act === "jump"){
     if(params.blink){
       if(pl.blinkCd > 0) return;
@@ -31711,7 +32463,7 @@ function rulesDoAct(sim, pl, act){
 function rulesBotThink(sim, pl, dt){
   var ai = pl.ai;
   ai.actT -= dt;
-  var params = rulesParams(sim.rule);
+  var params = rulesActiveParams(sim);
   if(sim.phase === "vote" && sim.cards.length === 3){
     var sorted = sim.players.slice().sort(function(a, b){
       return b.stars - a.stars;
@@ -31842,7 +32594,7 @@ function rulesMoveStep(sim, pl, dt, params){
   }
 }
 function rulesStep(sim, dt){
-  var params = rulesParams(sim.rule);
+  var params = rulesActiveParams(sim);
   if(sim.over){
     sim.overT -= dt;
     sim.players.forEach(function(pl){
@@ -31877,7 +32629,7 @@ function rulesStep(sim, dt){
       }
     });
     if(sim.t >= sim.voteEndsAt) rulesEndVote(sim);
-    params = rulesParams(sim.rule);
+    params = rulesActiveParams(sim);
   }
   if(params.swap){
     sim.swapT -= dt;
@@ -32021,10 +32773,11 @@ function rulesHostDisconnect(id){
 }
 function rulesSnapshot(sim){
   var events = sim.events.splice(0, sim.events.length);
-  var params = rulesParams(sim.rule);
+  var params = rulesActiveParams(sim);
   return {
     t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
-    rule: sim.rule, phase: sim.phase, cards: sim.cards,
+    rule: sim.rule, rule2: sim.rule2, mapId: sim.mapId,
+    phase: sim.phase, cards: sim.cards,
     votes: sim.votes,
     voteIn: sim.phase === "vote"
       ? beastRound2(Math.max(0, sim.voteEndsAt - sim.t)) : 0,
@@ -32134,16 +32887,17 @@ function rulesPadTexture(def, color){
     ctx.fillText(def.name, w / 2, h / 2 + 78);
   });
 }
-function rulesCreateScene(stage){
+function rulesCreateScene(stage, mapId){
+  if(!RULES_MAP_DEFS[mapId]) mapId = "candyfactory";
+  var mDef = RULES_MAP_DEFS[mapId];
   var ui = partyScene(stage, {
-    sky: ["vec3(0.3,0.35,0.85)", "vec3(0.55,0.6,0.98)",
-          "vec3(0.9,0.92,1.0)"],
-    fog: [0xa8b8ff, 70, 160], shadowBox: 19
+    sky: mDef.sky, fog: mDef.fog, shadowBox: 19
   });
-  partyCloudSea(ui, 20261217, -15, 0xdfe8ff);
+  ui.mapId = mapId;
+  partyCloudSea(ui, 20261217, -15, mDef.sea);
   var topTex = beastCanvasTex(640, 640, function(ctx, w, h){
-    ctx.fillStyle = "#8a7dff"; ctx.fillRect(0, 0, w, h);
-    var rings = ["#9d8fff", "#ffd9ec", "#9d8fff", "#fff3c4"];
+    ctx.fillStyle = mDef.ground; ctx.fillRect(0, 0, w, h);
+    var rings = mDef.rings;
     rings.forEach(function(c, i){
       ctx.fillStyle = c;
       ctx.beginPath();
@@ -32152,14 +32906,14 @@ function rulesCreateScene(stage){
     });
     ctx.font = "900 110px 'Noto Sans SC',sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("🎲", w / 2, h / 2 + 42);
+    ctx.fillText(mDef.glyph, w / 2, h / 2 + 42);
   });
   ui.island = partyIsland(ui, RULES.R,
     new THREE.MeshStandardMaterial({map: topTex, roughness: 0.65}),
-    0x6a5acd);
+    mDef.side);
   ui.rim = new THREE.Mesh(
     new THREE.TorusGeometry(RULES.R + 0.35, 0.3, 10, 56),
-    new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.5}));
+    new THREE.MeshStandardMaterial({color: mDef.rim, roughness: 0.5}));
   ui.rim.rotation.x = Math.PI / 2;
   ui.rim.position.y = 0.1;
   ui.scene.add(ui.rim);
@@ -32167,11 +32921,70 @@ function rulesCreateScene(stage){
   ui.ceiling = new THREE.Mesh(
     new THREE.CylinderGeometry(RULES.R + 0.7, RULES.R + 0.7, 0.7, 44),
     new THREE.MeshStandardMaterial(
-      {color: 0xb8a8ff, roughness: 0.6, transparent: true,
+      {color: mDef.ceil, roughness: 0.6, transparent: true,
        opacity: 0.85}));
   ui.ceiling.position.y = RULES.CEIL_Y + 1.15;
   ui.ceiling.visible = false;
   ui.scene.add(ui.ceiling);
+  /* 地图主题道具圈 */
+  for(var pri = 0; pri < 8; pri++){
+    var pa = pri / 8 * Math.PI * 2 + 0.4;
+    var px = Math.sin(pa) * (RULES.R - 0.8);
+    var pz = Math.cos(pa) * (RULES.R - 0.8);
+    var prop = null;
+    if(mapId === "candyfactory"){
+      prop = new THREE.Group();
+      var stick = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.09, 1.7, 8),
+        new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.6}));
+      stick.position.y = 0.85; prop.add(stick);
+      var candy = new THREE.Mesh(
+        new THREE.SphereGeometry(0.62, 18, 14),
+        new THREE.MeshStandardMaterial(
+          {color: [0xff6b9d, 0x12c2b8, 0xffd93d, 0xa55eea][pri % 4],
+           roughness: 0.35}));
+      candy.position.y = 2.0; candy.scale.y = 0.55;
+      candy.castShadow = true; prop.add(candy);
+    } else if(mapId === "robotlab"){
+      prop = new THREE.Mesh(
+        new THREE.TorusGeometry(0.62, 0.2, 10, 20),
+        new THREE.MeshStandardMaterial({color: 0x9fb6c9, roughness: 0.35,
+          metalness: 0.7, emissive: 0x1a4a6e, emissiveIntensity: 0.5}));
+      prop.position.y = 1.1;
+      prop.rotation.x = Math.PI / 2.6;
+    } else if(mapId === "magicshop"){
+      prop = new THREE.Mesh(
+        new THREE.ConeGeometry(0.5, 2.2, 6),
+        new THREE.MeshStandardMaterial({color: 0xb98aff, roughness: 0.25,
+          transparent: true, opacity: 0.92,
+          emissive: 0x5b2ea6, emissiveIntensity: 0.7}));
+      prop.position.y = 1.1;
+    } else if(mapId === "treasure"){
+      prop = new THREE.Group();
+      var chest = new THREE.Mesh(beastRoundedBox(1.25, 0.8, 0.9),
+        new THREE.MeshStandardMaterial({color: 0x8a5a2e, roughness: 0.8}));
+      chest.position.y = 0.4; chest.castShadow = true; prop.add(chest);
+      var gold = new THREE.Mesh(
+        new THREE.SphereGeometry(0.5, 14, 10),
+        new THREE.MeshStandardMaterial({color: 0xffd32a, roughness: 0.3,
+          metalness: 0.6, emissive: 0x8a5a00, emissiveIntensity: 0.4}));
+      gold.position.y = 0.85; gold.scale.y = 0.45; prop.add(gold);
+    } else {
+      prop = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 0.85, 0.85),
+        new THREE.MeshStandardMaterial(
+          {color: [0xff6b9d, 0x12c2b8, 0xffd93d, 0xa55eea][pri % 4],
+           roughness: 0.4, emissive: 0x2a1450, emissiveIntensity: 0.6}));
+      prop.position.y = 1.5 + (pri % 3) * 0.5;
+      prop.rotation.set(pa, pa * 1.7, 0.4);
+    }
+    if(prop){
+      if(prop.type !== "Mesh" || mapId === "candyfactory" ||
+         mapId === "treasure") prop.position.set(px, 0, pz);
+      else { prop.position.x = px; prop.position.z = pz; }
+      ui.scene.add(prop);
+    }
+  }
   /* voting pads */
   var padColors = ["#ff4757", "#12c2b8", "#ffc312"];
   ui.pads = [0, 1, 2].map(function(i){
@@ -32209,7 +33022,8 @@ function rulesCreateScene(stage){
 }
 function rulesSyncScene(ui, state, tNow, dt){
   var me = partyMyPlayer(state);
-  var params = rulesParams(state.rule);
+  var params = rulesMergeParams(rulesParams(state.rule),
+    state.rule2 ? rulesParams(state.rule2) : null);
   /* island shrink / ceiling */
   var islandScale = state.arenaR / RULES.R;
   ui.island.scale.set(islandScale, 1, islandScale);
@@ -32307,7 +33121,7 @@ function rulesSyncScene(ui, state, tNow, dt){
   partyBannerTick(ui);
   ui.renderer.render(ui.scene, ui.camera);
 }
-GAME_IMPL.rules = function(seed){
+GAME_IMPL.rules = function(seed, mapId){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage" id="rules-stage">'
@@ -32330,7 +33144,14 @@ GAME_IMPL.rules = function(seed){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
-  var ui = rulesCreateScene(stage);
+  if(!RULES_MAP_DEFS[mapId]) mapId = currentMapId || "candyfactory";
+  var ui = rulesCreateScene(stage, mapId);
+  var mapInfo = mapDef("rules", mapId);
+  if(mapInfo){
+    var banner0 = $("rules-banner");
+    if(banner0) banner0.textContent = mapInfo.icon + " " + mapInfo.name +
+      "：" + mapInfo.desc + "！";
+  }
   ui.stage = stage;
   ui.bannerEl = $("rules-banner");
   ui.bannerUntil = Date.now() + 3600;
@@ -32340,7 +33161,7 @@ GAME_IMPL.rules = function(seed){
   $("score-label").textContent = "我的星星";
   $("score-unit").textContent = "颗";
   if(isHost){
-    rulesInitSim(seed);
+    rulesInitSim(seed, mapId);
     rulesSim.onEvent = function(ev){ rulesApplyEvent(ev); };
   } else rulesView = {snaps: [], lastSeq: 0};
   var fit = partyFit(ui, stage);
@@ -32384,10 +33205,13 @@ GAME_IMPL.rules = function(seed){
     var chip = $("rules-chip");
     if(chip){
       var def = rulesDef(state.rule);
+      var defB = rulesDef(state.rule2);
       chip.textContent = state.phase === "vote"
         ? "🗳️ 投票中 " + Math.ceil(state.voteIn) + " 秒：踩按钮选法则！"
-        : def ? def.icon + " 当前法则：" + def.name + "（" + def.desc +
-                "）· 下次投票 " + Math.ceil(state.nextVoteIn) + " 秒"
+        : def ? def.icon + " 当前法则：" + def.name +
+                (defB ? " ＋ " + defB.icon + defB.name + "（双法则！）"
+                      : "（" + def.desc + "）") +
+                "· 下次投票 " + Math.ceil(state.nextVoteIn) + " 秒"
         : "🎲 当前法则：正常世界 · " + Math.ceil(state.nextVoteIn) +
           " 秒后第一次投票";
     }
@@ -32530,6 +33354,49 @@ function liarProgress(pl, taskId){
   if(taskId === "selfdunk") return tr.selfDunks;
   return 0;
 }
+
+/* ===== 骗子马戏 5 套地图 (2026-12-19, 硬机制版) =====
+   经典马戏棚=原图 3 轮; 魔术舞台 4 轮+魔术帽传送道具环节
+   (踩帽传送到另一顶帽 +2 分); 杂技高台 4 轮+走钢丝小游戏
+   (钢丝上移动攒平衡分, 掉下钢丝晕眩); 动物秀场小动物满场跑
+   (碰到 +4 分); 午夜惊魂秀巡回聚光灯 (灯下破绽放大, 灯外
+   怀疑积累变慢)。mapId 随 roundStart 同步。 */
+var LIAR_MAP_DEFS = {
+  circus: {rounds: 3,
+    sky: ["vec3(0.16,0.10,0.42)", "vec3(0.45,0.30,0.72)",
+          "vec3(0.98,0.75,0.80)"],
+    fog: [0x6a4a9e, 65, 150], water: 0x1e7fc4,
+    floor: ["#fff3d6", "#ff5d73", "#7c5cff"], glyph: "🎭", sunI: 1.9},
+  magic: {rounds: 4, hats: true,
+    sky: ["vec3(0.22,0.10,0.48)", "vec3(0.50,0.28,0.82)",
+          "vec3(0.95,0.80,1.0)"],
+    fog: [0x5b2ea6, 60, 145], water: 0x3a2a8c,
+    floor: ["#2a1450", "#7c4dff", "#ffd93d"], glyph: "🎩", sunI: 1.8},
+  acrobat: {rounds: 4, rope: true,
+    sky: ["vec3(0.35,0.62,0.92)", "vec3(0.70,0.88,0.99)",
+          "vec3(1.0,0.95,0.85)"],
+    fog: [0xbfe6f7, 65, 155], water: 0x12a2c8,
+    floor: ["#fff3d6", "#12c2b8", "#ff9f1a"], glyph: "🤸", sunI: 2.1},
+  animalshow: {rounds: 3, animals: true,
+    sky: ["vec3(0.30,0.68,0.45)", "vec3(0.65,0.92,0.70)",
+          "vec3(1.0,0.97,0.85)"],
+    fog: [0xa8d8b0, 65, 155], water: 0x2e9e8c,
+    floor: ["#fff8e0", "#57b368", "#ff9f1a"], glyph: "🦁", sunI: 2.1},
+  midnight: {rounds: 3, spotlight: true,
+    sky: ["vec3(0.02,0.02,0.12)", "vec3(0.08,0.08,0.30)",
+          "vec3(0.35,0.25,0.55)"],
+    fog: [0x141432, 45, 120], water: 0x0a1a3a,
+    floor: ["#2a2a4a", "#3a3a6e", "#ffd93d"], glyph: "🌙", sunI: 0.85}
+};
+function liarMapDefOf(mapId){
+  return LIAR_MAP_DEFS[mapId] || LIAR_MAP_DEFS.circus;
+}
+function liarSpotlightAt(sim){
+  /* 巡回聚光灯: 沿圆周缓慢移动的光圈 */
+  var a = sim.t * 0.22;
+  return {x: Math.sin(a) * 6.2, z: Math.cos(a) * 6.2, r: 4.6};
+}
+
 var liarSim = null, liarView = null, liarUI = null;
 
 function liarResetTrack(pl){
@@ -32553,6 +33420,18 @@ function liarStartRound(sim){
   sim.roundT = LIAR.ROUND_T;
   sim.reveal = null;
   sim.stars = [];
+  var mDef = liarMapDefOf(sim.mapId);
+  sim.hats = mDef.hats ? [0, 1, 2].map(function(i){
+    var a = i / 3 * Math.PI * 2 + sim.rng();
+    return {id: i, x: Math.sin(a) * 7.6, z: Math.cos(a) * 7.6,
+            cd: 0};
+  }) : [];
+  sim.animals = mDef.animals ? [0, 1, 2].map(function(i){
+    var a = sim.rng() * Math.PI * 2;
+    return {id: i, x: Math.sin(a) * 5, z: Math.cos(a) * 5,
+            yaw: sim.rng() * Math.PI * 2, t: sim.rng() * 3,
+            kind: ["🐰", "🦊", "🐼"][i], cd: 0};
+  }) : [];
   for(var i = 0; i < 7; i++) liarSpawnStar(sim);
   var spawns = [[-7.5, -7.5], [7.5, -7.5], [-7.5, 7.5], [7.5, 7.5]];
   sim.players.forEach(function(pl, idx){
@@ -32565,6 +33444,7 @@ function liarStartRound(sim){
     pl.stunT = 0;
     pl.ai.suspect = {};
     pl.ai.taskBurstT = 0;
+    pl.hatCd = 0; pl.ropeT = 0; pl.ropeScoreT = 0; pl.onRope = false;
   });
   var candidates = sim.players.filter(function(pl){
     return !pl.gone && pl.id !== sim.prevSabId;
@@ -32584,7 +33464,8 @@ function liarStartRound(sim){
             "🎪 第 " + sim.round + " 轮开始！破坏者就藏在你们中间…",
             "#ff6b9d", "");
 }
-function liarInitSim(seed){
+function liarInitSim(seed, mapId){
+  if(!LIAR_MAP_DEFS[mapId]) mapId = "circus";
   var rng = mulberry32(seed || 1);
   var players = room.players.map(function(p, idx){
     var pl = partyPlayerBase(p, idx, rng);
@@ -32613,6 +33494,8 @@ function liarInitSim(seed){
   }
   var sim = {
     t: 0, rng: rng, players: players, stars: [], nextStarId: 1,
+    mapId: mapId, roundsTotal: liarMapDefOf(mapId).rounds,
+    hats: [], animals: [],
     round: 1, phase: "play", roundT: LIAR.ROUND_T, revealT: 0,
     sabId: null, taskId: null, prevSabId: null, prevTaskId: null,
     reveal: null, sentSeq: {}, starTimer: 0,
@@ -32744,11 +33627,17 @@ function liarBotObserve(sim, pl, dt){
     if(o === pl || o.gone) return;
     var s = pl.ai.suspect[o.id] || 0;
     var speed = Math.sqrt(o.vx * o.vx + o.vz * o.vz);
-    if(o.back && speed > 0.8) s += dt * 2.1;
-    if(speed < 0.35 && o.stunT <= 0) s += dt * 0.65;
-    if(o.emoteT > 0.75) s += dt * 1.5;
+    var spotMul = 1;
+    if(liarMapDefOf(sim.mapId).spotlight){
+      var spot = liarSpotlightAt(sim);
+      var sdx = o.x - spot.x, sdz = o.z - spot.z;
+      spotMul = (sdx * sdx + sdz * sdz < spot.r * spot.r) ? 2.1 : 0.45;
+    }
+    if(o.back && speed > 0.8) s += dt * 2.1 * spotMul;
+    if(speed < 0.35 && o.stunT <= 0) s += dt * 0.65 * spotMul;
+    if(o.emoteT > 0.75) s += dt * 1.5 * spotMul;
     var distC = Math.sqrt(o.x * o.x + o.z * o.z);
-    if(distC > LIAR.R - 1.7 && speed > 1.5) s += dt * 1.2;
+    if(distC > LIAR.R - 1.7 && speed > 1.5) s += dt * 1.2 * spotMul;
     sim.players.forEach(function(other){
       if(other === o || other.gone) return;
       var dx = o.x - other.x, dz = o.z - other.z;
@@ -32917,7 +33806,7 @@ function liarStep(sim, dt){
       if(pl.emoteT > 0) pl.emoteT -= dt;
     });
     if(sim.revealT <= 0){
-      if(sim.round >= LIAR.ROUNDS){
+      if(sim.round >= (sim.roundsTotal || LIAR.ROUNDS)){
         sim.over = true;
         sim.overT = 3;
         var sorted = sim.players.slice().sort(function(a, b){
@@ -33017,6 +33906,110 @@ function liarStep(sim, dt){
   });
   if(sim.phase !== "play") return;
   partySoftCollide(sim.players, 0.95);
+  /* ---- 地图机制 ---- */
+  var mapDefNow = liarMapDefOf(sim.mapId);
+  if(mapDefNow.hats){
+    sim.hats.forEach(function(hat){ hat.cd = Math.max(0, hat.cd - dt); });
+    sim.players.forEach(function(pl){
+      if(pl.gone || pl.stunT > 0) return;
+      pl.hatCd = Math.max(0, (pl.hatCd || 0) - dt);
+      if(pl.hatCd > 0) return;
+      for(var hi = 0; hi < sim.hats.length; hi++){
+        var hat = sim.hats[hi];
+        var hdx = pl.x - hat.x, hdz = pl.z - hat.z;
+        if(hdx * hdx + hdz * hdz < 1.15 * 1.15 && hat.cd <= 0){
+          var others = sim.hats.filter(function(h){ return h !== hat; });
+          var dest = others[Math.floor(sim.rng() * others.length)];
+          pl.x = dest.x; pl.z = dest.z; pl.y = LIAR.STAND_Y + 1.2;
+          pl.vx = 0; pl.vz = 0; pl.vy = 2;
+          pl.hatCd = 2.2; dest.cd = 2.2;
+          pl.score += 2;
+          partyEmit(sim, "star", dest.x, 2.0, dest.z,
+                    "🎩 " + pl.name + " 魔术传送 +2 分！",
+                    pl.color, pl.id);
+          break;
+        }
+      }
+    });
+  }
+  if(mapDefNow.rope){
+    sim.players.forEach(function(pl){
+      if(pl.gone) return;
+      var speed2 = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
+      var onRope = Math.abs(pl.z) < 0.62 && Math.abs(pl.x) < LIAR.R - 0.8 &&
+                   pl.grounded;
+      if(onRope && speed2 > 1.1 && pl.stunT <= 0){
+        pl.ropeT = (pl.ropeT || 0) + dt;
+        pl.ropeScoreT = (pl.ropeScoreT || 0) + dt;
+        if(pl.ropeScoreT >= 2){
+          pl.ropeScoreT = 0;
+          pl.score += 3;
+          partyEmit(sim, "star", pl.x, pl.y + 0.8, pl.z,
+                    "🤸 " + pl.name + " 走钢丝 +3 分！", pl.color, pl.id);
+        }
+      } else if(pl.onRope && !onRope && pl.grounded &&
+                (pl.ropeT || 0) > 1.2 && Math.abs(pl.z) >= 0.62 &&
+                Math.abs(pl.x) < LIAR.R - 0.8){
+        /* 从钢丝上掉下来 */
+        pl.stunT = Math.max(pl.stunT, 0.7);
+        pl.ropeT = 0;
+        partyEmit(sim, "wrong", pl.x, pl.y + 0.8, pl.z,
+                  "💫 " + pl.name + " 从钢丝上掉下来了！",
+                  pl.color, pl.id);
+      }
+      if(!onRope && Math.abs(pl.z) >= 0.62) pl.ropeT = 0;
+      pl.onRope = onRope;
+    });
+  }
+  if(mapDefNow.animals){
+    sim.animals.forEach(function(an){
+      an.cd = Math.max(0, an.cd - dt);
+      an.t -= dt;
+      if(an.t <= 0){
+        an.t = 1.2 + sim.rng() * 2.2;
+        an.yaw = sim.rng() * Math.PI * 2;
+      }
+      /* 躲人: 有人靠近就跑 */
+      var fleeX = 0, fleeZ = 0;
+      sim.players.forEach(function(pl){
+        var dx = an.x - pl.x, dz = an.z - pl.z;
+        var d = Math.sqrt(dx * dx + dz * dz);
+        if(d > 0.01 && d < 3.2){ fleeX += dx / d; fleeZ += dz / d; }
+      });
+      var fl = Math.sqrt(fleeX * fleeX + fleeZ * fleeZ);
+      if(fl > 0.01){
+        an.yaw = Math.atan2(fleeX, fleeZ);
+        an.x += fleeX / fl * 4.6 * dt;
+        an.z += fleeZ / fl * 4.6 * dt;
+      } else {
+        an.x += Math.sin(an.yaw) * 2.2 * dt;
+        an.z += Math.cos(an.yaw) * 2.2 * dt;
+      }
+      var ad = Math.sqrt(an.x * an.x + an.z * an.z);
+      if(ad > LIAR.R - 1.2){
+        an.x *= (LIAR.R - 1.2) / ad;
+        an.z *= (LIAR.R - 1.2) / ad;
+        an.yaw += Math.PI * 0.8;
+      }
+      if(an.cd <= 0){
+        for(var ai2 = 0; ai2 < sim.players.length; ai2++){
+          var pl2 = sim.players[ai2];
+          if(pl2.gone || pl2.stunT > 0) continue;
+          var dx2 = pl2.x - an.x, dz2 = pl2.z - an.z;
+          if(dx2 * dx2 + dz2 * dz2 < 1.05 * 1.05){
+            an.cd = 5;
+            pl2.score += 4;
+            partyEmit(sim, "star", an.x, 1.6, an.z,
+                      an.kind + " " + pl2.name + " 摸到小动物 +4 分！",
+                      pl2.color, pl2.id);
+            var na = sim.rng() * Math.PI * 2;
+            an.x = Math.sin(na) * 6; an.z = Math.cos(na) * 6;
+            break;
+          }
+        }
+      }
+    });
+  }
   /* saboteur task completion whisper */
   var sab = partyPlayerById(sim, sim.sabId);
   if(sab && !sim.taskDoneAnnounced){
@@ -33091,6 +34084,16 @@ function liarSnapshotFor(sim, playerId){
   var def = liarTaskDef(sim.taskId);
   return {
     t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
+    mapId: sim.mapId, roundsTotal: sim.roundsTotal || LIAR.ROUNDS,
+    hats: (sim.hats || []).map(function(h){
+      return {id: h.id, x: beastRound2(h.x), z: beastRound2(h.z)};
+    }),
+    animals: (sim.animals || []).map(function(an){
+      return {id: an.id, x: beastRound2(an.x), z: beastRound2(an.z),
+              yaw: beastRound2(an.yaw), kind: an.kind};
+    }),
+    spotlight: liarMapDefOf(sim.mapId).spotlight
+      ? liarSpotlightAt(sim) : null,
     round: sim.round, phase: sim.phase,
     roundT: beastRound2(Math.max(0, sim.roundT)),
     reveal: sim.reveal,
@@ -33195,18 +34198,20 @@ function liarApplyEvent(ev){
 }
 
 /* ---------------- scene + controls ---------------- */
-function liarCreateScene(stage){
+function liarCreateScene(stage, mapId){
+  if(!LIAR_MAP_DEFS[mapId]) mapId = currentMapId || "circus";
+  var mDef = LIAR_MAP_DEFS[mapId];
   var ui = partyScene(stage, {
-    sky: ["vec3(0.16,0.1,0.42)", "vec3(0.45,0.3,0.72)",
-          "vec3(0.98,0.75,0.8)"],
-    fog: [0x6a4a9e, 65, 150], shadowBox: 19,
+    sky: mDef.sky,
+    fog: mDef.fog, shadowBox: 19,
     hemiSky: 0xffe0ec, hemiGround: 0x4a2f6e, hemiI: 0.9,
-    sunColor: 0xffd9a8, sunI: 1.9
+    sunColor: 0xffd9a8, sunI: mDef.sunI
   });
+  ui.mapId = mapId;
   /* water moat */
   var water = new THREE.Mesh(new THREE.CircleGeometry(60, 44),
     new THREE.MeshStandardMaterial(
-      {color: 0x1e7fc4, roughness: 0.25, metalness: 0.15,
+      {color: mDef.water, roughness: 0.25, metalness: 0.15,
        transparent: true, opacity: 0.94}));
   water.rotation.x = -Math.PI / 2;
   water.position.y = -0.55;
@@ -33223,7 +34228,7 @@ function liarCreateScene(stage){
   var floorTex = beastCanvasTex(640, 640, function(ctx, w, h){
     var cx = w / 2, cy = h / 2;
     for(var i = 0; i < 24; i++){
-      ctx.fillStyle = i % 2 ? "#fff3d6" : "#ff5d73";
+      ctx.fillStyle = i % 2 ? mDef.floor[0] : mDef.floor[1];
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, w / 2, i * Math.PI / 12,
@@ -33231,13 +34236,13 @@ function liarCreateScene(stage){
       ctx.closePath();
       ctx.fill();
     }
-    ctx.fillStyle = "#7c5cff";
+    ctx.fillStyle = mDef.floor[2];
     ctx.beginPath();
     ctx.arc(cx, cy, 74, 0, Math.PI * 2);
     ctx.fill();
     ctx.font = "900 84px 'Noto Sans SC',sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("🎭", cx, cy + 32);
+    ctx.fillText(mDef.glyph, cx, cy + 32);
     ctx.strokeStyle = "#ffd76a";
     ctx.lineWidth = 14;
     ctx.beginPath();
@@ -33306,6 +34311,40 @@ function liarCreateScene(stage){
     ui.scene.add(cone);
     ui.spotCones.push(cone);
   });
+  /* 地图道具: 魔术帽 / 钢丝 / 聚光灯圈 */
+  ui.hatViews = {};
+  ui.animalViews = {};
+  if(mDef.rope){
+    var rope = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.045, (LIAR.R - 0.8) * 2, 8),
+      new THREE.MeshStandardMaterial({color: 0x39406e, roughness: 0.4,
+        metalness: 0.6}));
+    rope.rotation.z = Math.PI / 2;
+    rope.position.set(0, 0.55, 0);
+    ui.scene.add(rope);
+    [-(LIAR.R - 0.8), LIAR.R - 0.8].forEach(function(rx){
+      var post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.12, 1.1, 10),
+        new THREE.MeshStandardMaterial({color: 0xff9f1a, roughness: 0.6}));
+      post.position.set(rx, 0.55, 0);
+      ui.scene.add(post);
+    });
+    var ropeGlow = partyRingMesh(1, 0xffd93d, 0.5);
+    ropeGlow.scale.set(LIAR.R - 0.8, 0.62, 1);
+    ropeGlow.position.y = 0.06;
+    ui.scene.add(ropeGlow);
+  }
+  if(mDef.spotlight){
+    ui.spotRing = partyRingMesh(4.6, 0xfff3c4, 0.95);
+    ui.spotRing.position.y = 0.07;
+    ui.scene.add(ui.spotRing);
+    ui.spotDisc = new THREE.Mesh(new THREE.CircleGeometry(4.6, 36),
+      new THREE.MeshBasicMaterial({color: 0xfff3c4, transparent: true,
+        opacity: 0.16, depthWrite: false}));
+    ui.spotDisc.rotation.x = -Math.PI / 2;
+    ui.spotDisc.position.y = 0.05;
+    ui.scene.add(ui.spotDisc);
+  }
   ui.starViews = {};
   ui.viewScale = 1.38;
   return ui;
@@ -33355,6 +34394,69 @@ function liarSyncScene(ui, state, tNow, dt){
   Object.keys(ui.starViews).forEach(function(id){
     if(!seen[id]) ui.starViews[id].visible = false;
   });
+  (state.hats || []).forEach(function(hat){
+    var view = ui.hatViews[hat.id];
+    if(!view){
+      view = new THREE.Group();
+      var brim = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.85, 0.85, 0.12, 20),
+        new THREE.MeshStandardMaterial({color: 0x2a1450, roughness: 0.5}));
+      brim.position.y = 0.08;
+      view.add(brim);
+      var top = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.52, 0.58, 0.85, 20),
+        new THREE.MeshStandardMaterial({color: 0x3a1e6e, roughness: 0.45,
+          emissive: 0x5b2ea6, emissiveIntensity: 0.45}));
+      top.position.y = 0.55;
+      view.add(top);
+      var band = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.6, 0.62, 0.22, 20),
+        new THREE.MeshStandardMaterial({color: 0xffd93d, roughness: 0.4,
+          emissive: 0x8a5a00, emissiveIntensity: 0.5}));
+      band.position.y = 0.24;
+      view.add(band);
+      ui.hatViews[hat.id] = view;
+      ui.scene.add(view);
+    }
+    view.visible = true;
+    view.position.set(hat.x, Math.sin(tNow * 2.6 + hat.id * 2) * 0.08, hat.z);
+    view.rotation.y = tNow * 1.4 + hat.id;
+  });
+  (state.animals || []).forEach(function(an){
+    var view = ui.animalViews[an.id];
+    if(!view){
+      view = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12),
+        new THREE.MeshStandardMaterial(
+          {color: [0xffc9dd, 0xff9f1a, 0xffffff][an.id % 3],
+           roughness: 0.8}));
+      body.position.y = 0.48;
+      body.castShadow = true;
+      view.add(body);
+      var head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10),
+        body.material);
+      head.position.set(0, 0.82, 0.32);
+      view.add(head);
+      [-0.16, 0.16].forEach(function(ex){
+        var ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 8),
+          body.material);
+        ear.position.set(ex, 1.16, 0.3);
+        view.add(ear);
+      });
+      ui.animalViews[an.id] = view;
+      ui.scene.add(view);
+    }
+    view.visible = true;
+    view.position.set(an.x,
+      Math.abs(Math.sin(tNow * 7 + an.id * 2.2)) * 0.16, an.z);
+    view.rotation.y = an.yaw;
+  });
+  if(ui.spotRing && state.spotlight){
+    ui.spotRing.position.x = state.spotlight.x;
+    ui.spotRing.position.z = state.spotlight.z;
+    ui.spotDisc.position.x = state.spotlight.x;
+    ui.spotDisc.position.z = state.spotlight.z;
+  }
   ui.waterRings.forEach(function(ring, i){
     var s = 1 + Math.sin(tNow * 1.6 + i * 1.4) * 0.02;
     ring.scale.set(s, s, 1);
@@ -33371,7 +34473,7 @@ function liarSyncScene(ui, state, tNow, dt){
   partyBannerTick(ui);
   ui.renderer.render(ui.scene, ui.camera);
 }
-GAME_IMPL.liar = function(seed){
+GAME_IMPL.liar = function(seed, mapId){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage" id="liar-stage">'
@@ -33394,7 +34496,14 @@ GAME_IMPL.liar = function(seed){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
-  var ui = liarCreateScene(stage);
+  if(!LIAR_MAP_DEFS[mapId]) mapId = currentMapId || "circus";
+  var ui = liarCreateScene(stage, mapId);
+  var mapInfo = mapDef("liar", mapId);
+  if(mapInfo){
+    var banner0 = $("liar-banner");
+    if(banner0) banner0.textContent = mapInfo.icon + " " + mapInfo.name +
+      "：" + mapInfo.desc + "！";
+  }
   ui.stage = stage;
   ui.bannerEl = $("liar-banner");
   ui.bannerUntil = Date.now() + 3600;
@@ -33406,7 +34515,7 @@ GAME_IMPL.liar = function(seed){
   $("score-label").textContent = "我的分数";
   $("score-unit").textContent = "分";
   if(isHost){
-    liarInitSim(seed);
+    liarInitSim(seed, mapId);
     liarSim.onEvent = function(ev){
       if(!ev.private || ev.pid === myId) liarApplyEvent(ev);
     };
@@ -33452,7 +34561,8 @@ GAME_IMPL.liar = function(seed){
     var statusEl = $("liar-status");
     if(!me){ statusEl.textContent = "正在抽身份…"; return; }
     if(ui.hudEl){
-      ui.hudEl.textContent = "🎪 第 " + state.round + "/3 轮 · " +
+      ui.hudEl.textContent = "🎪 第 " + state.round + "/" +
+        (state.roundsTotal || 3) + " 轮 · " +
         (state.phase === "reveal" ? "揭晓中"
           : "⏰ " + beastFmtTime(state.roundT)) +
         " · " + me.score + " 分";
@@ -33564,6 +34674,85 @@ var CROWN_OBS = [[-5.6, -4.2, 1.15], [5.6, -4.2, 1.15],
                  [-5.6, 4.6, 1.15], [5.6, 4.6, 1.15],
                  [0, -8.2, 1.05], [0, 8.6, 1.05]];
 var CROWN_PADS = [[-8.6, 0], [8.6, 0], [0, -8.6], [0, 8.6]];
+
+/* ===== 皇冠大乱斗 5 套地图 (2026-12-19, 硬机制版) =====
+   城堡庭院=原图；火山=中央祭坛高台+熔岩周期喷发；冰湖=全场打滑+
+   冰洞周期碎裂掉落复活；海盗=长方形甲板+可推货物箱+船身摇晃横滑力；
+   云端=真多层平台（底层云海/中层四岛/顶层皇冠台，弹跳云上下层，
+   掉层落回下层）。高度走 partyMoveStep 的 groundYAt，客人靠
+   roundStart 的 mapId 本地建同一场景，动态物（箱子/冰洞）进快照，
+   熔岩/冰洞相位由 sim.t 推导全员一致。 */
+var CROWN_MAP_DEFS = {
+  castle: {obs: CROWN_OBS, pads: CROWN_PADS, spawn: [0, 0],
+    sky: ["vec3(0.13,0.10,0.42)", "vec3(0.36,0.22,0.72)", "vec3(0.99,0.66,0.42)"],
+    fog: [0x5a4a9a, 70, 160], ground: ["#3b1d6e", "#5b2ea6"], rim: 0xffd32a,
+    side: 0x3a2566, sea: 0x443a78},
+  volcano: {obs: [[-6.4, -5, 1.1], [6.4, -5, 1.1], [-6.4, 5, 1.1], [6.4, 5, 1.1]],
+    pads: [[-9.2, 0], [9.2, 0], [0, -9.2], [0, 9.2]], spawn: [0, 0],
+    platforms: [{x: 0, z: 0, r: 4.7, top: 1.25}, {x: 0, z: 0, r: 3.4, top: 2.05}],
+    lava: [[-7.8, 0, 2.05, 0], [7.8, 0, 2.05, 3], [0, -7.8, 2.05, 6], [0, 7.8, 2.05, 1.5]],
+    sky: ["vec3(0.16,0.05,0.10)", "vec3(0.45,0.14,0.12)", "vec3(0.99,0.55,0.25)"],
+    fog: [0x6e2a1a, 60, 150], ground: ["#3a1a14", "#5e2a1c"], rim: 0xff8c42,
+    side: 0x40201a, sea: 0x5e2418},
+  ice: {obs: [[-5.8, -4.6, 1.05], [5.8, -4.6, 1.05], [-5.8, 4.8, 1.05],
+              [5.8, 4.8, 1.05], [0, 0, 0.9]],
+    pads: [[-8.8, 0], [8.8, 0], [0, -8.8], [0, 8.8]], spawn: [0, 0],
+    slippery: true,
+    sky: ["vec3(0.35,0.62,0.92)", "vec3(0.62,0.85,0.98)", "vec3(0.95,0.99,1.0)"],
+    fog: [0xbfe6f7, 70, 165], ground: ["#7cc4e8", "#c9eefb"], rim: 0xffffff,
+    side: 0x5a9ec9, sea: 0xd6f2fd},
+  pirate: {obs: [[-7.2, -5.2, 1.0], [7.2, -5.2, 1.0], [-7.2, 5.2, 1.0], [7.2, 5.2, 1.0]],
+    pads: [[-9.6, 0], [9.6, 0]], spawn: [0, 0], rect: [11.2, 8.6],
+    crates: [[-3.6, 0], [3.6, 0], [0, -4.2], [0, 4.2]],
+    sky: ["vec3(0.10,0.42,0.72)", "vec3(0.30,0.72,0.92)", "vec3(0.99,0.82,0.55)"],
+    fog: [0x7ab8d9, 70, 170], ground: ["#8a5a2e", "#b57a3e"], rim: 0xffd32a,
+    side: 0x6e4520, sea: 0x1a7ab8},
+  cloud: {obs: [], pads: [[-4.9, 0], [4.9, 0], [0, -4.9], [0, 4.9]],
+    spawn: [0, 0], bouncePads: true,
+    platforms: [{x: -6.9, z: -6.9, r: 2.75, top: 2.4},
+                {x: 6.9, z: -6.9, r: 2.75, top: 2.4},
+                {x: -6.9, z: 6.9, r: 2.75, top: 2.4},
+                {x: 6.9, z: 6.9, r: 2.75, top: 2.4},
+                {x: 0, z: 0, r: 3.6, top: 4.2}],
+    sky: ["vec3(0.30,0.55,0.95)", "vec3(0.62,0.82,0.99)", "vec3(1.0,0.90,0.75)"],
+    fog: [0xcfe9fb, 75, 175], ground: ["#a8d8f8", "#eaf7ff"], rim: 0xffffff,
+    side: 0x8ab8dd, sea: 0xf2fbff}
+};
+function crownMapDefOf(mapId){
+  return CROWN_MAP_DEFS[mapId] || CROWN_MAP_DEFS.castle;
+}
+function crownGroundY(sim, x, z, curY){
+  var y = CROWN.STAND_Y;
+  var plats = crownMapDefOf(sim.mapId).platforms;
+  if(plats) plats.forEach(function(pf){
+    var dx = x - pf.x, dz = z - pf.z;
+    if(dx * dx + dz * dz <= pf.r * pf.r && pf.top <= curY + 0.62)
+      y = Math.max(y, pf.top);
+  });
+  return y;
+}
+/* 熔岩相位: 9 秒一周期, [6.4,7.6) 预警冒泡, [7.6,9) 喷发 */
+function crownLavaPhase(sim, pool){
+  var c = (sim.t + pool[3]) % 9;
+  return c >= 7.6 ? "erupt" : (c >= 6.4 ? "warn" : "calm");
+}
+/* 冰洞相位: 14 秒一周期, [9,11) 裂纹预警, [11,14) 碎开 */
+function crownHolePhase(sim, hole){
+  var c = (sim.t + hole.off) % 14;
+  return c >= 11 ? "open" : (c >= 9 ? "warn" : "closed");
+}
+function crownClampBounds(sim, pl, margin){
+  var def = crownMapDefOf(sim.mapId);
+  if(def.rect){
+    pl.x = beastClamp(pl.x, -def.rect[0] + margin, def.rect[0] - margin);
+    pl.z = beastClamp(pl.z, -def.rect[1] + margin, def.rect[1] - margin);
+  } else {
+    var d = Math.sqrt(pl.x * pl.x + pl.z * pl.z);
+    var max = CROWN.R - margin;
+    if(d > max){ pl.x *= max / d; pl.z *= max / d; }
+  }
+}
+
 var crownSim = null, crownView = null, crownUI = null;
 
 function crownHolder(sim){
@@ -33575,26 +34764,48 @@ function crownInitPlayer(pl){
   pl.punchCd = 0; pl.dashT = 0; pl.slam = false;
   pl.item = null; pl.shieldT = 0; pl.smokeT = 0; pl.boostT = 0;
   pl.padCd = 0; pl.crownLockT = 0; pl.mileIdx = 0; pl.graceT = 0;
+  pl.hazardCd = 0; pl.fallT = 0; pl.spawnX = pl.x; pl.spawnZ = pl.z;
   pl.lastPushedBy = null; pl.lastPushAt = -99;
   return pl;
 }
 function crownSpawnItem(sim){
   var kinds = ["shield", "smoke", "banana", "boots", "boots", "banana"];
-  var ang = sim.rng() * Math.PI * 2;
-  var rad = 3.2 + sim.rng() * 6.2;
+  var def = crownMapDefOf(sim.mapId);
+  var x = 0, z = 0, ok = false;
+  for(var tries = 0; tries < 24 && !ok; tries++){
+    var ang = sim.rng() * Math.PI * 2;
+    var rad = 3.2 + sim.rng() * 6.2;
+    x = Math.cos(ang) * rad; z = Math.sin(ang) * rad;
+    if(def.rect) z *= 0.72;
+    ok = true;
+    (def.lava || []).forEach(function(pool){
+      var dx = x - pool[0], dz = z - pool[1];
+      if(dx * dx + dz * dz < (pool[2] + 0.8) * (pool[2] + 0.8)) ok = false;
+    });
+    (sim.holes || []).forEach(function(hole){
+      var dx = x - hole.x, dz = z - hole.z;
+      if(dx * dx + dz * dz < 2.6 * 2.6) ok = false;
+    });
+    def.obs.forEach(function(ob){
+      var dx = x - ob[0], dz = z - ob[1];
+      if(dx * dx + dz * dz < (ob[2] + 0.9) * (ob[2] + 0.9)) ok = false;
+    });
+  }
   sim.items.push({
     id: sim.nextItemId++,
     kind: kinds[Math.floor(sim.rng() * kinds.length)],
-    x: Math.cos(ang) * rad, z: Math.sin(ang) * rad
+    x: x, z: z, y: crownGroundY(sim, x, z, 99)
   });
 }
-function crownInitSim(seed){
+function crownInitSim(seed, mapId){
   var rng = mulberry32(seed || 1);
+  if(!CROWN_MAP_DEFS[mapId]) mapId = "castle";
+  var def = CROWN_MAP_DEFS[mapId];
   var n = Math.max(4, room.players.length);
   var players = room.players.map(function(p, idx){
     var pl = partyPlayerBase(p, idx, rng);
     var ang = idx / n * Math.PI * 2 + Math.PI / 4;
-    pl.x = Math.sin(ang) * 9.2; pl.z = Math.cos(ang) * 9.2;
+    pl.x = Math.sin(ang) * 9.2; pl.z = Math.cos(ang) * (def.rect ? 6.9 : 9.2);
     pl.y = CROWN.STAND_Y;
     pl.yaw = Math.atan2(-pl.x, -pl.z);
     return crownInitPlayer(pl);
@@ -33609,21 +34820,36 @@ function crownInitSim(seed){
       ei, rng);
     var eAng = ei / 4 * Math.PI * 2 + Math.PI / 4;
     extra.x = Math.sin(eAng) * 9.2;
-    extra.z = Math.cos(eAng) * 9.2;
+    extra.z = Math.cos(eAng) * (def.rect ? 6.9 : 9.2);
     extra.y = CROWN.STAND_Y;
     extra.yaw = Math.atan2(-extra.x, -extra.z);
     extra.virtual = true;
     players.push(crownInitPlayer(extra));
   }
   var sim = {
-    t: 0, rng: rng, players: players,
-    crown: {holderId: null, x: 0, z: 0, y: 1.55, vx: 0, vz: 0, vy: 0,
+    t: 0, rng: rng, players: players, mapId: mapId,
+    crown: {holderId: null, x: def.spawn[0], z: def.spawn[1],
+            y: 1.55, vx: 0, vz: 0, vy: 0,
             state: "ground", lockT: 0, groundT: 0},
     items: [], peels: [], nextItemId: 1, itemTimer: CROWN.ITEM_EVERY,
+    crates: (def.crates || []).map(function(c, i){
+      return {id: i, x: c[0], z: c[1], vx: 0, vz: 0, r: 0.95};
+    }),
+    holes: [],
     events: [], eventSeq: 0,
     over: false, overT: 0, ended: false, winnerId: null,
     warned: {}, finalWarned: false, onEvent: null
   };
+  sim.crown.y = crownGroundY(sim, def.spawn[0], def.spawn[1], 99) + 0.75;
+  if(mapId === "ice"){
+    for(var hi = 0; hi < 3; hi++){
+      var hAng = rng() * Math.PI * 2 + hi * 2.1;
+      var hRad = 5.2 + rng() * 3.4;
+      sim.holes.push({x: Math.cos(hAng) * hRad,
+                      z: Math.sin(hAng) * hRad,
+                      r: 1.55, off: hi * 4.6});
+    }
+  }
   crownSpawnItem(sim);
   crownSpawnItem(sim);
   crownSim = sim;
@@ -33710,6 +34936,7 @@ function crownPunch(sim, pl){
     var dx = o.x - pl.x, dz = o.z - pl.z;
     var dist = Math.sqrt(dx * dx + dz * dz);
     if(dist > CROWN.PUNCH_RANGE || dist < 0.01) return;
+    if(Math.abs(o.y - pl.y) > 2.3) return;   /* 不同层打不到 */
     var dot = (dx * fx + dz * fz) / dist;
     if(dot < 0.3) return;
     var isHolder = sim.crown.holderId === o.id;
@@ -33752,8 +34979,20 @@ function crownDoAct(sim, pl, act){
   else if(act === "jump") partyJumpAct(pl, CROWN.JUMP_V);
   else if(act === "item") crownUseItem(sim, pl);
 }
-function crownAvoidObs(pl){
-  CROWN_OBS.forEach(function(ob){
+function crownAvoidObs(sim, pl){
+  var def = crownMapDefOf(sim.mapId);
+  var obs = def.obs.concat((sim.crates || []).map(function(c){
+    return [c.x, c.z, c.r];
+  }));
+  (def.lava || []).forEach(function(pool){
+    if(crownLavaPhase(sim, pool) !== "calm")
+      obs.push([pool[0], pool[1], pool[2] + 0.4]);
+  });
+  (sim.holes || []).forEach(function(hole){
+    if(crownHolePhase(sim, hole) !== "closed")
+      obs.push([hole.x, hole.z, hole.r + 0.3]);
+  });
+  obs.forEach(function(ob){
     var dx = pl.x - ob[0], dz = pl.z - ob[1];
     var d = Math.sqrt(dx * dx + dz * dz);
     if(d > 0.05 && d < ob[2] + 1.5){
@@ -33790,7 +35029,7 @@ function crownBotThink(sim, pl, dt){
       tx = tx * 0.55 + it.x * 0.45; tz = tz * 0.55 + it.z * 0.45;
     }
     partyBotSeek(pl, tx, tz, 0.4);
-    crownAvoidObs(pl);
+    crownAvoidObs(sim, pl);
     if(pl.item && td < 4.2 && ai.actT <= 0){
       ai.actT = 0.8 + sim.rng();
       crownUseItem(sim, pl);
@@ -33824,9 +35063,21 @@ function crownBotThink(sim, pl, dt){
                           (targetZ - pl.z) * (targetZ - pl.z));
     if(idist < 3.4 && idist < tdist){ targetX = it2.x; targetZ = it2.z; }
   }
+  var targetY = targetPl ? targetPl.y
+    : crownGroundY(sim, sim.crown.x, sim.crown.z, 99);
+  if(crownMapDefOf(sim.mapId).bouncePads && targetY - pl.y > 1.3){
+    /* 目标在上层: 先去最近的弹跳云, 踩上去再追 */
+    var bestPad = null, bestPd = 1e9;
+    crownMapDefOf(sim.mapId).pads.forEach(function(pad){
+      var pdx = pl.x - pad[0], pdz = pl.z - pad[1];
+      var pd = pdx * pdx + pdz * pdz;
+      if(pd < bestPd){ bestPd = pd; bestPad = pad; }
+    });
+    if(bestPad){ targetX = bestPad[0]; targetZ = bestPad[1]; }
+  }
   partyBotSeek(pl, targetX + (sim.rng() - 0.5) * ai.noise * 0.5,
                targetZ + (sim.rng() - 0.5) * ai.noise * 0.5, 0.3);
-  crownAvoidObs(pl);
+  crownAvoidObs(sim, pl);
   if(pl.item === "boots" && targetPl && ai.actT <= 0){
     var bd = Math.sqrt((targetPl.x - pl.x) * (targetPl.x - pl.x) +
                        (targetPl.z - pl.z) * (targetPl.z - pl.z));
@@ -33847,7 +35098,8 @@ function crownStep(sim, dt){
     sim.overT -= dt;
     sim.players.forEach(function(pl){
       pl.input.mx = 0; pl.input.mz = 0;
-      partyMoveStep(pl, dt, {speed: CROWN.SPEED, standY: CROWN.STAND_Y});
+      partyMoveStep(pl, dt, {speed: CROWN.SPEED, standY: CROWN.STAND_Y,
+        groundYAt: function(x, z, cy){ return crownGroundY(sim, x, z, cy); }});
       if(pl.id === sim.winnerId && pl.grounded) pl.vy = 7.5;
     });
     return;
@@ -33896,6 +35148,24 @@ function crownStep(sim, dt){
     if(pl.padCd > 0) pl.padCd -= dt;
     if(pl.crownLockT > 0) pl.crownLockT -= dt;
     if(pl.graceT > 0) pl.graceT -= dt;
+    if(pl.hazardCd > 0) pl.hazardCd -= dt;
+    if(pl.fallT > 0){
+      /* 掉进冰洞: 下沉后在出生点复活, 皇冠已在掉落时脱手 */
+      pl.fallT -= dt;
+      pl.y -= dt * 5.5;
+      pl.input.mx = 0; pl.input.mz = 0;
+      if(pl.fallT <= 0){
+        pl.fallT = 0;
+        pl.x = pl.spawnX; pl.z = pl.spawnZ;
+        pl.y = crownGroundY(sim, pl.x, pl.z, 99);
+        pl.vx = 0; pl.vz = 0; pl.vy = 0;
+        pl.grounded = true; pl.stunT = Math.max(pl.stunT, 0.8);
+        pl.hazardCd = 2;
+        partyEmit(sim, "banner", pl.x, pl.y + 1.6, pl.z,
+                  "🧊 " + pl.name + " 从冰洞爬回来了！", pl.color, pl.id);
+      }
+      return;
+    }
     var isHolder = holder === pl;
     var speed = CROWN.SPEED *
       (isHolder ? CROWN.KING_MUL : 1) *
@@ -33911,8 +35181,13 @@ function crownStep(sim, dt){
                             : 0.84 + pl.ai.skill * 0.13;
       speed = speed / pl.ai.skill * effMul;
     }
+    var mapDefNow = crownMapDefOf(sim.mapId);
     partyMoveStep(pl, dt, {
       speed: speed, standY: CROWN.STAND_Y, jumpV: CROWN.JUMP_V,
+      accelGround: mapDefNow.slippery ? 6.5 : undefined,
+      accelAir: mapDefNow.slippery ? 9 : undefined,
+      friction: mapDefNow.slippery ? 0.92 : undefined,
+      groundYAt: function(x, z, cy){ return crownGroundY(sim, x, z, cy); },
       onLand: function(p){
         if(!p.slam) return;
         p.slam = false;
@@ -33920,17 +35195,17 @@ function crownStep(sim, dt){
         sim.players.forEach(function(o){
           if(o === p || o.gone) return;
           var dx = o.x - p.x, dz = o.z - p.z;
-          if(dx * dx + dz * dz < 3.2 * 3.2) crownHit(sim, p, o, true);
+          if(dx * dx + dz * dz < 3.2 * 3.2 &&
+             Math.abs(o.y - p.y) < 2.3) crownHit(sim, p, o, true);
         });
       }
     });
+    /* 船身摇晃: 周期横滑力, 站着也会被晃走 */
+    if(mapDefNow.rect && pl.grounded && pl.stunT <= 0)
+      pl.vx += Math.sin(sim.t * 0.7) * 2.6 * dt;
     /* arena edge + obstacles */
-    var dist = Math.sqrt(pl.x * pl.x + pl.z * pl.z);
-    if(dist > CROWN.R - 0.6){
-      pl.x *= (CROWN.R - 0.6) / dist;
-      pl.z *= (CROWN.R - 0.6) / dist;
-    }
-    CROWN_OBS.forEach(function(ob){
+    crownClampBounds(sim, pl, 0.6);
+    mapDefNow.obs.forEach(function(ob){
       var dx = pl.x - ob[0], dz = pl.z - ob[1];
       var d2 = dx * dx + dz * dz, rr = ob[2] + 0.55;
       if(d2 < rr * rr && d2 > 0.0001){
@@ -33939,12 +35214,19 @@ function crownStep(sim, dt){
         pl.z = ob[1] + dz / d * rr;
       }
     });
-    /* boost pads */
+    /* boost pads (云端是弹跳云: 直接弹上层) */
     if(pl.padCd <= 0 && pl.grounded && pl.stunT <= 0 && !pl.gone){
-      for(var pi = 0; pi < CROWN_PADS.length; pi++){
-        var pdx = pl.x - CROWN_PADS[pi][0];
-        var pdz = pl.z - CROWN_PADS[pi][1];
+      for(var pi = 0; pi < mapDefNow.pads.length; pi++){
+        var pdx = pl.x - mapDefNow.pads[pi][0];
+        var pdz = pl.z - mapDefNow.pads[pi][1];
         if(pdx * pdx + pdz * pdz < 1.5 * 1.5){
+          if(mapDefNow.bouncePads){
+            pl.padCd = 1.1;
+            pl.vy = 15.5; pl.grounded = false;
+            partyEmit(sim, "boost", pl.x, pl.y + 0.6, pl.z,
+                      "☁️ 弹跳云！", "#7ce7ff", pl.id);
+            break;
+          }
           pl.padCd = 2.2;
           pl.boostT = Math.max(pl.boostT, 1.5);
           var mvx = pl.input.mx, mvz = pl.input.mz;
@@ -33956,12 +35238,47 @@ function crownStep(sim, dt){
         }
       }
     }
+    /* 熔岩喷发: 站在喷发区被冲飞并掉冠 */
+    if(mapDefNow.lava && pl.grounded && pl.hazardCd <= 0 && !pl.gone){
+      for(var li = 0; li < mapDefNow.lava.length; li++){
+        var pool = mapDefNow.lava[li];
+        if(crownLavaPhase(sim, pool) !== "erupt") continue;
+        var ldx = pl.x - pool[0], ldz = pl.z - pool[1];
+        if(ldx * ldx + ldz * ldz < pool[2] * pool[2]){
+          pl.hazardCd = 2.2;
+          crownKnock(sim, pl, pool[0], pool[1], 9, 0.9);
+          pl.vy = 11; pl.grounded = false;
+          partyEmit(sim, "slip", pl.x, pl.y + 1.4, pl.z,
+                    "🌋 " + pl.name + " 被熔岩冲飞了！", "#ff8c42", pl.id);
+          if(crownHolder(sim) === pl)
+            crownDrop(sim, pl, pool[0], pool[1], "熔岩冲飞掉冠！");
+          break;
+        }
+      }
+    }
+    /* 冰洞碎裂: 站在碎开的洞上掉下去 */
+    if(sim.holes.length && pl.grounded && pl.hazardCd <= 0 && !pl.gone){
+      for(var hi2 = 0; hi2 < sim.holes.length; hi2++){
+        var hole = sim.holes[hi2];
+        if(crownHolePhase(sim, hole) !== "open") continue;
+        var hdx = pl.x - hole.x, hdz = pl.z - hole.z;
+        if(hdx * hdx + hdz * hdz < (hole.r - 0.35) * (hole.r - 0.35)){
+          pl.fallT = 1.05; pl.grounded = false;
+          partyEmit(sim, "slip", pl.x, pl.y + 1.2, pl.z,
+                    "🧊 " + pl.name + " 掉进冰洞了！", "#7ce7ff", pl.id);
+          if(crownHolder(sim) === pl)
+            crownDrop(sim, pl, hole.x + 1.5, hole.z, "掉冰洞掉冠！");
+          break;
+        }
+      }
+    }
     /* item pickup */
     if(!pl.item && !pl.gone && pl.stunT <= 0){
       for(var ii = sim.items.length - 1; ii >= 0; ii--){
         var it = sim.items[ii];
         var idx = pl.x - it.x, idz = pl.z - it.z;
-        if(idx * idx + idz * idz < 1.3 * 1.3){
+        if(idx * idx + idz * idz < 1.3 * 1.3 &&
+           Math.abs(pl.y - (it.y || CROWN.STAND_Y)) < 2.2){
           pl.item = it.kind;
           sim.items.splice(ii, 1);
           partyEmit(sim, "pickup", pl.x, pl.y + 1.4, pl.z,
@@ -33974,6 +35291,38 @@ function crownStep(sim, dt){
     }
   });
   partySoftCollide(sim.players, 0.95);
+  /* 海盗货物箱: 可推的动态障碍, 挡路也挡人 */
+  (sim.crates || []).forEach(function(crate){
+    sim.players.forEach(function(pl){
+      if(pl.gone || pl.fallT > 0) return;
+      var dx = crate.x - pl.x, dz = crate.z - pl.z;
+      var d = Math.sqrt(dx * dx + dz * dz), rr = crate.r + 0.55;
+      if(d > 0.01 && d < rr && Math.abs(pl.y - CROWN.STAND_Y) < 1.6){
+        var push = (rr - d);
+        crate.vx += dx / d * push * 14 * dt * 8;
+        crate.vz += dz / d * push * 14 * dt * 8;
+        pl.x = crate.x - dx / d * rr;
+        pl.z = crate.z - dz / d * rr;
+      }
+    });
+    crate.x += crate.vx * dt; crate.z += crate.vz * dt;
+    var keepC = Math.pow(0.12, dt);
+    crate.vx *= keepC; crate.vz *= keepC;
+    var cDef = crownMapDefOf(sim.mapId);
+    if(cDef.rect){
+      crate.x = beastClamp(crate.x, -cDef.rect[0] + 1, cDef.rect[0] - 1);
+      crate.z = beastClamp(crate.z, -cDef.rect[1] + 1, cDef.rect[1] - 1);
+    }
+    cDef.obs.forEach(function(ob){
+      var dx = crate.x - ob[0], dz = crate.z - ob[1];
+      var d = Math.sqrt(dx * dx + dz * dz), rr = ob[2] + crate.r;
+      if(d > 0.01 && d < rr){
+        crate.x = ob[0] + dx / d * rr;
+        crate.z = ob[1] + dz / d * rr;
+        crate.vx *= 0.4; crate.vz *= 0.4;
+      }
+    });
+  });
   /* banana peels */
   for(var qi = sim.peels.length - 1; qi >= 0; qi--){
     var peel = sim.peels[qi];
@@ -34031,18 +35380,31 @@ function crownStep(sim, dt){
     if(cr.state === "flying"){
       cr.vy -= 26 * dt;
       cr.x += cr.vx * dt; cr.z += cr.vz * dt; cr.y += cr.vy * dt;
-      var cd = Math.sqrt(cr.x * cr.x + cr.z * cr.z);
-      if(cd > CROWN.R - 1){
-        cr.x *= (CROWN.R - 1) / cd; cr.z *= (CROWN.R - 1) / cd;
-        cr.vx *= -0.45; cr.vz *= -0.45;
+      var cDef2 = crownMapDefOf(sim.mapId);
+      if(cDef2.rect){
+        if(Math.abs(cr.x) > cDef2.rect[0] - 1){
+          cr.x = beastClamp(cr.x, -cDef2.rect[0] + 1, cDef2.rect[0] - 1);
+          cr.vx *= -0.45;
+        }
+        if(Math.abs(cr.z) > cDef2.rect[1] - 1){
+          cr.z = beastClamp(cr.z, -cDef2.rect[1] + 1, cDef2.rect[1] - 1);
+          cr.vz *= -0.45;
+        }
+      } else {
+        var cd = Math.sqrt(cr.x * cr.x + cr.z * cr.z);
+        if(cd > CROWN.R - 1){
+          cr.x *= (CROWN.R - 1) / cd; cr.z *= (CROWN.R - 1) / cd;
+          cr.vx *= -0.45; cr.vz *= -0.45;
+        }
       }
-      if(cr.y <= 1.25){
-        cr.y = 1.25;
+      var crownFloor = crownGroundY(sim, cr.x, cr.z, cr.y) + 0.45;
+      if(cr.y <= crownFloor){
+        cr.y = crownFloor;
         if(Math.abs(cr.vy) > 3.2){ cr.vy = -cr.vy * 0.42; cr.vx *= 0.6; cr.vz *= 0.6; }
         else {
           cr.state = "ground"; cr.vx = 0; cr.vz = 0; cr.vy = 0;
           cr.groundT = 0;
-          CROWN_OBS.forEach(function(ob){
+          crownMapDefOf(sim.mapId).obs.forEach(function(ob){
             var dx = cr.x - ob[0], dz = cr.z - ob[1];
             var d = Math.sqrt(dx * dx + dz * dz), rr = ob[2] + 1.1;
             if(d < rr){
@@ -34056,10 +35418,14 @@ function crownStep(sim, dt){
     }
     if(cr.state === "ground"){
       cr.groundT += dt;
-      if(cr.groundT > 6 && Math.sqrt(cr.x * cr.x + cr.z * cr.z) > 2.5){
-        /* 没人捡就滚回中央，避免死等 */
+      var spawnPt = crownMapDefOf(sim.mapId).spawn;
+      if(cr.groundT > 6 &&
+         Math.sqrt((cr.x - spawnPt[0]) * (cr.x - spawnPt[0]) +
+                   (cr.z - spawnPt[1]) * (cr.z - spawnPt[1])) > 2.5){
+        /* 没人捡就滚回出生点（祭坛/顶层），避免死等 */
         cr.state = "flying";
-        cr.vx = -cr.x * 0.85; cr.vz = -cr.z * 0.85; cr.vy = 7;
+        cr.vx = (spawnPt[0] - cr.x) * 0.85;
+        cr.vz = (spawnPt[1] - cr.z) * 0.85; cr.vy = 8.5;
         cr.lockT = Math.max(cr.lockT, 0.7);
         cr.groundT = 0;
         partyEmit(sim, "banner", 0, 3, 0,
@@ -34072,7 +35438,9 @@ function crownStep(sim, dt){
         if(pl.gone || pl.stunT > 0 || pl.crownLockT > 0) return;
         var dx = pl.x - cr.x, dz = pl.z - cr.z;
         var d = Math.sqrt(dx * dx + dz * dz);
-        if(d < 1.75 && d < gd){ gd = d; grabber = pl; }
+        if(d < 1.75 && d < gd && Math.abs(pl.y + 0.8 - cr.y) < 2.3){
+          gd = d; grabber = pl;
+        }
       });
       if(grabber){
         cr.holderId = grabber.id;
@@ -34144,6 +35512,7 @@ function crownPlayerExtras(pl){
     worn: Math.round(pl.worn * 10) / 10,
     streak: Math.round(pl.streak * 10) / 10,
     hits: pl.hits, item: pl.item,
+    fallT: beastRound2(Math.max(0, pl.fallT || 0)),
     shieldT: beastRound2(Math.max(0, pl.shieldT)),
     smokeT: beastRound2(Math.max(0, pl.smokeT)),
     boostT: beastRound2(Math.max(0, pl.boostT)),
@@ -34155,12 +35524,20 @@ function crownSnapshot(sim){
   var events = sim.events.splice(0, sim.events.length);
   return {
     t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
+    mapId: sim.mapId,
+    crates: (sim.crates || []).map(function(c){
+      return {id: c.id, x: beastRound2(c.x), z: beastRound2(c.z)};
+    }),
+    holes: (sim.holes || []).map(function(h){
+      return {x: beastRound2(h.x), z: beastRound2(h.z),
+              r: h.r, off: h.off};
+    }),
     crown: {holderId: sim.crown.holderId,
             x: beastRound2(sim.crown.x), z: beastRound2(sim.crown.z),
             y: beastRound2(sim.crown.y), state: sim.crown.state,
             lockT: beastRound2(Math.max(0, sim.crown.lockT))},
     items: sim.items.map(function(it){
-      return {id: it.id, kind: it.kind,
+      return {id: it.id, kind: it.kind, y: beastRound2(it.y || 0.8),
               x: beastRound2(it.x), z: beastRound2(it.z)};
     }),
     peels: sim.peels.map(function(p){
@@ -34253,16 +35630,17 @@ function crownApplyEvent(ev){
 }
 
 /* ---------------- scene + controls ---------------- */
-function crownCreateScene(stage){
+function crownCreateScene(stage, mapId){
+  if(!CROWN_MAP_DEFS[mapId]) mapId = "castle";
+  var mDef = CROWN_MAP_DEFS[mapId];
   var ui = partyScene(stage, {
-    sky: ["vec3(0.13,0.10,0.42)", "vec3(0.36,0.22,0.72)",
-          "vec3(0.99,0.66,0.42)"],
-    fog: [0x5a4a9a, 70, 160], shadowBox: 21, exposure: 1.08
+    sky: mDef.sky, fog: mDef.fog, shadowBox: 21, exposure: 1.08
   });
-  partyCloudSea(ui, 20261219, -15, 0x443a78);
+  ui.mapId = mapId;
+  partyCloudSea(ui, 20261219, -15, mDef.sea);
   var topTex = beastCanvasTex(640, 640, function(ctx, w, h){
-    ctx.fillStyle = "#3b1d6e"; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#5b2ea6";
+    ctx.fillStyle = mDef.ground[0]; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = mDef.ground[1];
     ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2 - 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#ffd32a"; ctx.lineWidth = 9;
@@ -34288,12 +35666,47 @@ function crownCreateScene(stage){
       ctx.fillRect(rng() * w, rng() * h, 7, 4);
     }
   });
-  partyIsland(ui, CROWN.R,
-    new THREE.MeshStandardMaterial({map: topTex, roughness: 0.62}),
-    0x3a2566);
+  if(mDef.rect){
+    var deck = new THREE.Mesh(
+      beastRoundedBox(mDef.rect[0] * 2 + 1.6, 1.9, mDef.rect[1] * 2 + 1.6),
+      new THREE.MeshStandardMaterial({map: topTex, roughness: 0.8}));
+    deck.position.y = -0.95;
+    deck.receiveShadow = true;
+    ui.scene.add(deck);
+    /* 船舷栏杆 */
+    var railMat = new THREE.MeshStandardMaterial(
+      {color: 0x8a5a2e, roughness: 0.8});
+    [[0, -mDef.rect[1] - 0.5, mDef.rect[0] * 2 + 1.6, 0.28],
+     [0, mDef.rect[1] + 0.5, mDef.rect[0] * 2 + 1.6, 0.28],
+     [-mDef.rect[0] - 0.5, 0, 0.28, mDef.rect[1] * 2 + 1.6],
+     [mDef.rect[0] + 0.5, 0, 0.28, mDef.rect[1] * 2 + 1.6]
+    ].forEach(function(r){
+      var rail = new THREE.Mesh(
+        beastRoundedBox(r[2], 0.85, r[3]), railMat);
+      rail.position.set(r[0], 0.42, r[1]);
+      rail.castShadow = true;
+      ui.scene.add(rail);
+    });
+    /* 桅杆+帆 */
+    var mast = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.3, 11, 10), railMat);
+    mast.position.set(-mDef.rect[0] + 1.6, 5.5, 0);
+    mast.castShadow = true;
+    ui.scene.add(mast);
+    var sail = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 4.6, 4.2),
+      new THREE.MeshStandardMaterial({color: 0xfff6e0, roughness: 0.9,
+        side: THREE.DoubleSide}));
+    sail.position.set(-mDef.rect[0] + 1.6, 7.6, 0);
+    ui.scene.add(sail);
+  } else {
+    partyIsland(ui, CROWN.R,
+      new THREE.MeshStandardMaterial({map: topTex, roughness: 0.62}),
+      mDef.side);
+  }
   var rim = new THREE.Mesh(
     new THREE.TorusGeometry(CROWN.R + 0.35, 0.32, 10, 60),
-    new THREE.MeshStandardMaterial({color: 0xffd32a, roughness: 0.32,
+    new THREE.MeshStandardMaterial({color: mDef.rim, roughness: 0.32,
       metalness: 0.55, emissive: 0x8a5a00, emissiveIntensity: 0.32}));
   rim.rotation.x = Math.PI / 2;
   rim.position.y = 0.1;
@@ -34312,11 +35725,72 @@ function crownCreateScene(stage){
       metalness: 0.6, emissive: 0x8a5a00, emissiveIntensity: 0.4}));
   pedTop.position.y = 0.9;
   ui.scene.add(pedTop);
+  /* 地图专属场景件 */
+  ui.lavaMeshes = []; ui.holeMeshes = []; ui.crateMeshes = {};
+  if(mDef.platforms){
+    mDef.platforms.forEach(function(pf){
+      var isCloud = mapId === "cloud";
+      var plat = new THREE.Mesh(
+        new THREE.CylinderGeometry(pf.r, pf.r * 0.82,
+          isCloud ? 0.85 : pf.top, 28),
+        new THREE.MeshStandardMaterial(
+          {color: isCloud ? 0xffffff : 0x6e3a26, roughness: 0.85,
+           transparent: isCloud, opacity: isCloud ? 0.96 : 1}));
+      plat.position.set(pf.x, pf.top - (isCloud ? 0.42 : pf.top / 2), pf.z);
+      plat.castShadow = true; plat.receiveShadow = true;
+      ui.scene.add(plat);
+      var trim = new THREE.Mesh(
+        new THREE.TorusGeometry(pf.r - 0.05, 0.13, 8, 36),
+        new THREE.MeshStandardMaterial(
+          {color: isCloud ? 0xffd93d : 0xff8c42, roughness: 0.4,
+           emissive: isCloud ? 0x8a5a00 : 0x7a2a00, emissiveIntensity: 0.35}));
+      trim.rotation.x = Math.PI / 2;
+      trim.position.set(pf.x, pf.top + 0.03, pf.z);
+      ui.scene.add(trim);
+    });
+  }
+  (mDef.lava || []).forEach(function(pool){
+    var lava = new THREE.Mesh(
+      new THREE.CylinderGeometry(pool[2], pool[2], 0.14, 26),
+      new THREE.MeshStandardMaterial({color: 0xff5a1a, roughness: 0.35,
+        emissive: 0xd63a00, emissiveIntensity: 0.85}));
+    lava.position.set(pool[0], 0.07, pool[1]);
+    ui.scene.add(lava);
+    ui.lavaMeshes.push(lava);
+  });
+  if(mapId === "volcano"){
+    var cone = new THREE.Mesh(
+      new THREE.ConeGeometry(13, 17, 24),
+      new THREE.MeshStandardMaterial({color: 0x5e3428, roughness: 0.95}));
+    cone.position.set(-34, 2, -38);
+    ui.scene.add(cone);
+    var coneTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.4, 4.6, 1.6, 20),
+      new THREE.MeshStandardMaterial({color: 0xff5a1a,
+        emissive: 0xd63a00, emissiveIntensity: 1}));
+    coneTop.position.set(-34, 10.2, -38);
+    ui.scene.add(coneTop);
+  }
+  if(mapId === "ice"){
+    var crysMat = new THREE.MeshStandardMaterial(
+      {color: 0xbfeaff, roughness: 0.25, transparent: true, opacity: 0.9,
+       emissive: 0x2a6e9e, emissiveIntensity: 0.35});
+    for(var ci2 = 0; ci2 < 9; ci2++){
+      var ca = ci2 / 9 * Math.PI * 2 + 0.35;
+      var crys = new THREE.Mesh(
+        new THREE.ConeGeometry(0.55, 2.6 + (ci2 % 3), 6), crysMat);
+      crys.position.set(Math.sin(ca) * (CROWN.R - 0.7), 1.1,
+                        Math.cos(ca) * (CROWN.R - 0.7));
+      crys.rotation.z = Math.sin(ca) * 0.22;
+      crys.castShadow = true;
+      ui.scene.add(crys);
+    }
+  }
   /* royal banner poles around the rim */
   var poleMat = new THREE.MeshStandardMaterial(
     {color: 0xffd32a, roughness: 0.3, metalness: 0.6});
   var flagCols = [0xff4757, 0x12c2b8, 0xffd32a, 0x7c5cff];
-  for(var fi = 0; fi < 8; fi++){
+  for(var fi = 0; fi < (mDef.rect ? 0 : 8); fi++){
     var fa = fi / 8 * Math.PI * 2 + Math.PI / 8;
     var px = Math.sin(fa) * (CROWN.R - 0.5);
     var pz = Math.cos(fa) * (CROWN.R - 0.5);
@@ -34343,7 +35817,7 @@ function crownCreateScene(stage){
     {color: 0xb5651d, roughness: 0.85});
   var barrelMat = new THREE.MeshStandardMaterial(
     {color: 0x3867d6, roughness: 0.6});
-  CROWN_OBS.forEach(function(ob, oi){
+  mDef.obs.forEach(function(ob, oi){
     var mesh;
     if(oi % 2 === 0){
       mesh = new THREE.Mesh(beastRoundedBox(1.9, 1.7, 1.9), crateMat);
@@ -34362,12 +35836,14 @@ function crownCreateScene(stage){
     ui.scene.add(cap);
   });
   /* boost pads */
-  ui.padMeshes = CROWN_PADS.map(function(pad){
+  ui.padMeshes = mDef.pads.map(function(pad){
     var g = new THREE.Group();
-    var disc = partyDiscMesh(1.5, 0x12c2b8, 0.42);
+    var disc = partyDiscMesh(1.5,
+      mDef.bouncePads ? 0xff6b9d : 0x12c2b8, 0.42);
     disc.position.y = 0.06;
     g.add(disc);
-    var ring = partyRingMesh(1.5, 0xbffcff, 0.95);
+    var ring = partyRingMesh(1.5,
+      mDef.bouncePads ? 0xffd0e2 : 0xbffcff, 0.95);
     ring.position.y = 0.09;
     g.add(ring);
     for(var ci = 0; ci < 3; ci++){
@@ -34431,6 +35907,9 @@ function crownSyncScene(ui, state, tNow, dt){
     ui.pillar.material.opacity = 0.22 + Math.sin(tNow * 6) * 0.07;
     ui.crownRing.position.x = cx;
     ui.crownRing.position.z = cz;
+    ui.crownRing.position.y = holder
+      ? Math.max(0.1, holder.y - 0.68)
+      : Math.max(0.1, (state.crown.y || 1.25) - 0.42);
     ui.crownRing.visible = !smoked;
     var rp = 1 + Math.sin(tNow * 5) * 0.1;
     ui.crownRing.scale.set(rp, rp, 1);
@@ -34438,6 +35917,52 @@ function crownSyncScene(ui, state, tNow, dt){
   ui.padMeshes.forEach(function(g, i){
     var s = 1 + Math.sin(tNow * 4.4 + i * 1.7) * 0.06;
     g.scale.set(s, 1, s);
+  });
+  /* 地图动态件: 熔岩相位 / 冰洞 / 货物箱 / 船身摇晃 */
+  var sDef = crownMapDefOf(ui.mapId);
+  if(ui.lavaMeshes && sDef.lava){
+    ui.lavaMeshes.forEach(function(mesh, i){
+      var phase = crownLavaPhase({t: state.t}, sDef.lava[i]);
+      var k = phase === "erupt" ? 1.22 + Math.sin(tNow * 18) * 0.08
+            : phase === "warn" ? 1.08 + Math.sin(tNow * 10) * 0.05 : 1;
+      mesh.scale.set(k, phase === "erupt" ? 3.2 : 1, k);
+      mesh.material.emissiveIntensity =
+        phase === "erupt" ? 1.7 : (phase === "warn" ? 1.25 : 0.85);
+    });
+  }
+  if(sDef.rect) ui.scene.rotation.z = Math.sin(state.t * 0.7) * 0.022;
+  (state.holes || []).forEach(function(hole, i){
+    var mesh = ui.holeMeshes[i];
+    if(!mesh){
+      mesh = new THREE.Group();
+      var dark = new THREE.Mesh(
+        new THREE.CylinderGeometry(hole.r, hole.r, 0.12, 24),
+        new THREE.MeshBasicMaterial({color: 0x0a2a44}));
+      dark.position.y = 0.06;
+      mesh.add(dark);
+      var crack = partyRingMesh(hole.r, 0xffffff, 0.9);
+      crack.position.y = 0.14;
+      mesh.add(crack);
+      ui.holeMeshes[i] = mesh;
+      ui.scene.add(mesh);
+    }
+    var phase = crownHolePhase({t: state.t}, hole);
+    mesh.visible = phase !== "closed";
+    mesh.position.set(hole.x, 0, hole.z);
+    var hs = phase === "open" ? 1 : 0.72 + Math.sin(tNow * 9) * 0.06;
+    mesh.scale.set(hs, 1, hs);
+  });
+  (state.crates || []).forEach(function(crate){
+    var mesh = ui.crateMeshes[crate.id];
+    if(!mesh){
+      mesh = new THREE.Mesh(beastRoundedBox(1.85, 1.7, 1.85),
+        new THREE.MeshStandardMaterial({color: 0xd99a4e, roughness: 0.85}));
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      ui.crateMeshes[crate.id] = mesh;
+      ui.scene.add(mesh);
+    }
+    mesh.position.set(crate.x, 0.85, crate.z);
+    mesh.rotation.y = crate.x * 0.12 + crate.z * 0.09;
   });
   /* items */
   var seenItems = {};
@@ -34451,7 +35976,8 @@ function crownSyncScene(ui, state, tNow, dt){
       ui.scene.add(mesh);
     }
     mesh.visible = true;
-    mesh.position.set(it.x, 0.95 + Math.sin(tNow * 3.4 + it.id) * 0.16, it.z);
+    mesh.position.set(it.x, (it.y || 0.8) + 0.35 +
+      Math.sin(tNow * 3.4 + it.id) * 0.16, it.z);
     mesh.rotation.y = tNow * 1.8 + it.id;
   });
   Object.keys(ui.itemMeshes).forEach(function(id){
@@ -34531,7 +36057,7 @@ function crownSyncScene(ui, state, tNow, dt){
   partyBannerTick(ui);
   ui.renderer.render(ui.scene, ui.camera);
 }
-GAME_IMPL.crown = function(seed){
+GAME_IMPL.crown = function(seed, mapId){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage" id="crown-stage">'
@@ -34556,7 +36082,14 @@ GAME_IMPL.crown = function(seed){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
-  var ui = crownCreateScene(stage);
+  if(!CROWN_MAP_DEFS[mapId]) mapId = currentMapId || "castle";
+  var ui = crownCreateScene(stage, mapId);
+  var mapInfo = mapDef("crown", mapId);
+  if(mapInfo){
+    var banner0 = $("crown-banner");
+    if(banner0) banner0.textContent = mapInfo.icon + " " + mapInfo.name +
+      "：" + mapInfo.desc + "！";
+  }
   ui.stage = stage;
   ui.bannerEl = $("crown-banner");
   ui.bannerUntil = Date.now() + 3600;
@@ -34566,7 +36099,7 @@ GAME_IMPL.crown = function(seed){
   $("score-label").textContent = "我的戴冠";
   $("score-unit").textContent = "秒";
   if(isHost){
-    crownInitSim(seed);
+    crownInitSim(seed, mapId);
     crownSim.onEvent = function(ev){ crownApplyEvent(ev); };
   } else crownView = {snaps: [], lastSeq: 0};
   var fit = partyFit(ui, stage);
@@ -34638,7 +36171,7 @@ GAME_IMPL.crown = function(seed){
                 c - (x * fx2 + z * fz2) * scale];
       }
       ctx.fillStyle = "#12c2b8";
-      CROWN_PADS.forEach(function(pad){
+      crownMapDefOf(ui.mapId).pads.forEach(function(pad){
         var p = pt(pad[0], pad[1]);
         ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, Math.PI * 2); ctx.fill();
       });
@@ -34726,7 +36259,11 @@ GAME_IMPL.crown = function(seed){
       statusEl.textContent = "⏳ 皇冠刚被打掉，你 " +
         me.crownLockT.toFixed(1) + " 秒内捡不回，先拦住别人！";
     } else {
-      statusEl.textContent = "👑 皇冠落地了，冲过去戴上它！";
+      statusEl.textContent = "👑 皇冠落地了，冲过去戴上它！" +
+        (ui.mapId === "cloud" ? "踩粉色弹跳云上顶层！"
+         : ui.mapId === "volcano" ? "小心熔岩喷发！"
+         : ui.mapId === "ice" ? "小心脚下冰洞裂纹！"
+         : ui.mapId === "pirate" ? "货物箱可以推来堵路！" : "");
     }
   }
 
@@ -36220,6 +37757,50 @@ var DODGE_PHASE_TIPS = ["", "左右摆动的锤子判定更严，跳/蹲要更�
   "🚀 火箭障碍看着远、冲得快，提前动手！",
   "⛓️ 双段障碍：跳完立刻蹲、蹲完立刻跳！",
   "三连双段全开，活下去就是赢！"];
+
+/* ===== 超级躲闪 5 套地图 (2026-12-19, 硬机制版) =====
+   森林/沙漠: 掩体障碍真挡弹——掩体到达时蹲下躲在树/石柱后,
+   不管障碍高低都被挡下 (判定在 dodgeResolveObs 里真实生效)。
+   沙漠: 沙尘暴周期遮挡箭头提示。海底: 水流周期改变重力+泡泡弹
+   (判定更宽松但个头大)。太空: 低重力飘移 + 激光门障碍
+   (蹲下或跳得够高才能过)。 */
+var DODGE_MAP_DEFS = {
+  neon: {grav: 30, jumpV: 10.4,
+    sky: ["vec3(0.10,0.06,0.32)", "vec3(0.30,0.16,0.62)", "vec3(0.99,0.45,0.75)"],
+    fog: [0x3a2a72, 34, 95], ground: 0x241a4a, slab: 0x3a2a72,
+    hill: [0x3a2a72, 0x4a358c], banner: "🌃 霓虹竞技场 · 全员同屏一起跑！"},
+  forest: {grav: 30, jumpV: 10.4, cover: "tree",
+    sky: ["vec3(0.35,0.70,0.55)", "vec3(0.62,0.90,0.70)", "vec3(1.0,0.95,0.75)"],
+    fog: [0xa8d8b0, 34, 95], ground: 0x2e7a3e, slab: 0x6e4a2e,
+    hill: [0x2e7a3e, 0x3e9e52], banner: "🌲 森林空地 · 蹲在树后挡障碍！"},
+  desert: {grav: 30, jumpV: 10.4, cover: "pillar", storm: true,
+    sky: ["vec3(0.95,0.72,0.42)", "vec3(0.99,0.85,0.58)", "vec3(1.0,0.95,0.80)"],
+    fog: [0xe8c998, 30, 88], ground: 0xd9a85e, slab: 0xb57a3e,
+    hill: [0xc9985a, 0xe0b878], banner: "🏜️ 沙漠遗迹 · 石柱挡弹，小心沙尘暴！"},
+  ocean: {grav: 21, jumpV: 9.6, current: true, bubble: true,
+    sky: ["vec3(0.05,0.30,0.55)", "vec3(0.12,0.55,0.80)", "vec3(0.55,0.90,0.95)"],
+    fog: [0x2a7ab8, 30, 90], ground: 0x1a5a8c, slab: 0x2a7ab8,
+    hill: [0x1a6e9e, 0x2a8ab8], banner: "🌊 海底世界 · 水流推着你飘！"},
+  space: {grav: 16.5, jumpV: 8.8, laser: true,
+    sky: ["vec3(0.02,0.02,0.10)", "vec3(0.08,0.08,0.28)", "vec3(0.35,0.25,0.65)"],
+    fog: [0x141432, 34, 100], ground: 0x1c1c38, slab: 0x2e2e52,
+    hill: [0x23234a, 0x2e2e5e], banner: "🚀 太空站 · 低重力，小心激光门！"}
+};
+function dodgeMapDefOf(mapId){
+  return DODGE_MAP_DEFS[mapId] || DODGE_MAP_DEFS.neon;
+}
+/* 沙尘暴: 每 24 秒来 4 秒 (t>=20 起), 期间箭头提示被遮住 */
+function dodgeStormAt(mapId, t){
+  if(!dodgeMapDefOf(mapId).storm || t < 20) return false;
+  return ((t - 20) % 24) < 4;
+}
+/* 海底水流: 正弦周期, 返回重力修正 (上涌时更飘) */
+function dodgeCurrentGrav(mapId, t){
+  var def = dodgeMapDefOf(mapId);
+  if(!def.current) return def.grav;
+  return def.grav - Math.sin(t * 0.55) * 5.5;
+}
+
 var dodgeSim = null, dodgeView = null, dodgeUI = null;
 
 /* everyone runs side by side on ONE track: slot = lane in depth */
@@ -36236,14 +37817,21 @@ function dodgePhase(t){
 /* shared obstacle schedule: arrival times at the players' line.
    First two are tutorials (low then high); spacing shrinks and
    patterns appear as the run goes on. */
-function dodgeBuildSchedule(rng){
+function dodgeBuildSchedule(rng, mapId){
   var obs = [], t = 2.4, lastType = null, sameRun = 0;
   function flip(type){ return type === "low" ? "high" : "low"; }
+  var mDef = dodgeMapDefOf(mapId);
   function push(at, type, kind){
-    obs.push({idx: obs.length, at: Math.round(at * 100) / 100,
+    var o = {idx: obs.length, at: Math.round(at * 100) / 100,
               type: type, kind: kind || "normal",
               variant: Math.floor(rng() * 3),
-              feintFrom: kind === "feint" ? flip(type) : null});
+              feintFrom: kind === "feint" ? flip(type) : null};
+    /* 掩体: 森林/沙漠每约 7 秒有一棵树/石柱同行, 蹲下可挡 */
+    if(mDef.cover && at > 12 && Math.floor(at / 7) !==
+       Math.floor((at - 1.9) / 7) && kind !== "duo")
+      o.cover = true;
+    if(mDef.bubble && rng() < 0.4) o.bubble = true;
+    obs.push(o);
   }
   push(t, "low"); t += 1.7; push(t, "high"); t += 1.55;
   lastType = "high"; sameRun = 1;
@@ -36309,6 +37897,8 @@ function dodgeBuildSchedule(rng){
       extra = 0.92;
       sameRun = 1; lastType = flip(type);
     } else {
+      if(mDef.laser && t > 18 && pick === "normal" && rng() < 0.34)
+        pick = "laser";
       push(t, type, pick);
       sameRun = type === lastType ? sameRun + 1 : 1;
       lastType = type;
@@ -36333,12 +37923,14 @@ function dodgeResultLabel(value){
   return "🏃 " + d.score + " 分 · 躲过 " + d.passed + " 个 · ❤️×" +
          d.hearts + " · 完美 " + d.perfects + " 次";
 }
-function dodgeInitSim(seed){
+function dodgeInitSim(seed, mapId){
   var rng = mulberry32(seed ^ 0xd0d6e);
+  if(!DODGE_MAP_DEFS[mapId]) mapId = "neon";
   var sim = {
     t: 0, over: false, overT: 0, ended: false, winnerId: null,
+    mapId: mapId,
     phase: 0, eventSeq: 0, events: [], onEvent: null,
-    schedule: dodgeBuildSchedule(rng),
+    schedule: dodgeBuildSchedule(rng, mapId),
     players: room.players.map(function(p, i){
       var pl = partyPlayerBase(p, i, rng);
       pl.x = DODGE.PX; pl.z = dodgeLaneZ(i, room.players.length);
@@ -36362,7 +37954,7 @@ function dodgeGroundY(pl){ return DODGE.STAND; }
 function dodgeDoJump(sim, pl){
   if(pl.out || pl.stunT > 0.25) return;
   if(pl.grounded || pl.coyote > 0){
-    pl.vy = DODGE.JUMP_V;
+    pl.vy = dodgeMapDefOf(sim.mapId).jumpV;
     pl.grounded = false; pl.coyote = 0;
     pl.ducking = false;
     pl.jumpStartT = sim.t;
@@ -36390,6 +37982,7 @@ function dodgeBotThink(sim, pl){
     var lv = (room && room.aiLevel) || "normal";
     var missBase = lv === "easy" ? 0.20 : (lv === "hard" ? 0.045 : 0.10);
     var miss = missBase + dodgePhase(sim.t) * 0.009 +
+      (dodgeStormAt(sim.mapId, sim.t) ? 0.06 : 0) +
       (obs.kind === "feint" ? 0.030 : obs.kind === "boost" ? 0.020 :
        obs.kind === "duo" ? 0.014 : obs.kind === "sway" ? 0.012 : 0);
     if(Math.random() < miss){
@@ -36398,7 +37991,8 @@ function dodgeBotThink(sim, pl){
         ? (obs.type === "low" ? "duck" : "jump") : null;
       pl.botActAt = obs.at - 0.05 - Math.random() * 0.12;
     } else {
-      pl.botAct = obs.type === "low" ? "jump" : "duck";
+      pl.botAct = (obs.cover || obs.kind === "laser") ? "duck"
+        : obs.type === "low" ? "jump" : "duck";
       var nextObs = sim.schedule[pl.obsIdx + 1];
       var isDouble = nextObs && nextObs.type === obs.type &&
                      nextObs.at - obs.at < 0.6;
@@ -36409,6 +38003,9 @@ function dodgeBotThink(sim, pl){
         : obs.type === "low"
         ? 0.30 + Math.random() * 0.14
         : 0.22 + Math.random() * 0.20;
+      /* 低重力/水流: 跳跃滞空更久, AI 提前量按重力缩放 */
+      var gravK = 30 / Math.max(10, dodgeCurrentGrav(sim.mapId, sim.t));
+      if(pl.botAct === "jump") lead *= Math.min(1.7, gravK);
       pl.botActAt = obs.at - lead;
     }
   }
@@ -36429,11 +38026,22 @@ function dodgeResolveObs(sim, pl, obs){
   if(pl.out) return;
   if(pl.invulnT > 0) return; /* still getting up: no score, no hit */
   var height = pl.y - dodgeGroundY(pl);
-  var clear = false, perfect = false;
-  if(obs.type === "low"){
+  var clear = false, perfect = false, blocked = false;
+  if(obs.cover && pl.ducking && pl.grounded && pl.duckAmt > 0.42){
+    /* 掩体真挡弹: 蹲在树/石柱后, 高低障碍都被挡下 */
+    clear = true; blocked = true;
+    perfect = (sim.t - pl.duckStartT) < 0.45;
+  } else if(obs.kind === "laser"){
+    /* 激光门: 蹲下钻过, 或跳得够高跃过 */
+    clear = (pl.ducking && pl.grounded && pl.duckAmt > 0.5) ||
+            height > 1.35;
+    perfect = clear && height > 1.35 && height < 1.75;
+  } else if(obs.type === "low"){
     /* the swinging hammer is wide: jump higher to clear it */
-    clear = height > (obs.kind === "sway" ? 0.85 : 0.62);
-    perfect = clear && height < (obs.kind === "sway" ? 1.30 : 1.16);
+    clear = height > (obs.kind === "sway" ? 0.85
+                      : obs.bubble ? 0.45 : 0.62);
+    perfect = clear && height < (obs.kind === "sway" ? 1.30
+                                 : obs.bubble ? 1.35 : 1.16);
   } else {
     clear = pl.ducking && pl.grounded &&
             pl.duckAmt > (obs.kind === "sway" ? 0.62 : 0.42);
@@ -36443,7 +38051,7 @@ function dodgeResolveObs(sim, pl, obs){
     pl.passed++;
     pl.streak++;
     var pts = (obs.kind && obs.kind !== "normal" ? 15 : 10) +
-              (perfect ? 5 : 0);
+              (blocked ? 5 : 0) + (perfect ? 5 : 0);
     if(perfect) pl.perfects++;
     var milestone = pl.streak % 10 === 0;
     if(milestone) pts += 20;
@@ -36451,6 +38059,7 @@ function dodgeResolveObs(sim, pl, obs){
     partyEmit(sim, milestone ? "combo" : (perfect ? "perfect" : "pass"),
               pl.x, pl.y + 1.1, pl.z,
               milestone ? "🔥 " + pl.name + " 连躲 " + pl.streak + " 个！"
+              : blocked ? "🛡️ " + pl.name + " 躲在掩体后挡下了！"
                         : "", pl.color, pl.id);
   } else {
     /* warm-up shield: humans stumble but lose no heart in the
@@ -36486,7 +38095,7 @@ function dodgeStep(sim, dt){
       if(pl.stunT > 0) pl.stunT -= dt;
       pl.duckAmt = Math.max(0, pl.duckAmt - dt * 5);
       if(!pl.grounded){
-        pl.vy -= DODGE.GRAV * dt;
+        pl.vy -= dodgeCurrentGrav(sim.mapId, sim.t) * dt;
         pl.y += pl.vy * dt;
         if(pl.y <= dodgeGroundY(pl)){
           pl.y = dodgeGroundY(pl); pl.vy = 0; pl.grounded = true;
@@ -36526,7 +38135,7 @@ function dodgeStep(sim, dt){
     /* jump physics on the player's own floor */
     var groundY = dodgeGroundY(pl);
     if(!pl.grounded){
-      pl.vy -= DODGE.GRAV * dt;
+      pl.vy -= dodgeCurrentGrav(sim.mapId, sim.t) * dt;
       pl.y += pl.vy * dt;
       if(pl.y <= groundY){
         pl.y = groundY;
@@ -36543,6 +38152,8 @@ function dodgeStep(sim, dt){
       pl.y = groundY;
     }
     pl.vx = (pl.out || pl.stunT > 0) ? 0 : 6;
+    if(dodgeMapDefOf(sim.mapId).current && !pl.out)
+      pl.x = DODGE.PX + Math.sin(sim.t * 0.55 + pl.slot) * 0.35;
     if(pl.grounded && !pl.out && pl.stunT <= 0)
       pl.walk += dt * speed * 1.35;
     /* obstacles arriving at this player */
@@ -36579,7 +38190,8 @@ function dodgeActiveObs(sim){
     return dx > -4.5 && dx < 12.5;
   }).map(function(obs){
     return {i: obs.idx, at: obs.at, type: obs.type, variant: obs.variant,
-            kind: obs.kind || "normal", feintFrom: obs.feintFrom || null};
+            kind: obs.kind || "normal", feintFrom: obs.feintFrom || null,
+            cover: !!obs.cover, bubble: !!obs.bubble};
   });
 }
 function dodgePlayerExtras(pl){
@@ -36592,6 +38204,7 @@ function dodgeSnapshot(sim){
   var events = sim.events.splice(0, sim.events.length);
   return {
     t: beastRound2(sim.t), over: sim.over, winnerId: sim.winnerId,
+    mapId: sim.mapId, storm: dodgeStormAt(sim.mapId, sim.t),
     phase: sim.phase, speed: beastRound2(dodgeSpeed(sim.t)),
     obstacles: dodgeActiveObs(sim),
     players: sim.players.map(function(pl){
@@ -36845,7 +38458,7 @@ function dodgeObsBody(type, variant, W){
   }
   return g;
 }
-function dodgeObstacleMesh(obs, W){
+function dodgeObstacleMesh(obs, W, mapId){
   var group = new THREE.Group();
   group.userData = {sway: [], flames: [], feintFake: [], feintReal: []};
   var g = new THREE.Group();
@@ -36922,8 +38535,33 @@ function dodgeObstacleMesh(obs, W){
     g.add(fake); g.add(real); g.add(beacon);
     group.userData.feintFake.push(fake);
     group.userData.feintReal.push(real);
+  } else if(obs.kind === "laser"){
+    /* 激光门: 红色光束横在腰高, 蹲下钻过或高跳跃过 */
+    [-(W / 2 + 0.35), W / 2 + 0.35].forEach(function(z){
+      g.add(dodgeBox(0.34, 2.9, 0.34, 0x39406e, 0, 1.45, z));
+      g.add(dodgeBox(0.44, 0.44, 0.44, 0xff4757, 0, 2.95, z,
+                     {emissive: 0x9e0d24, emissiveI: 1.2}));
+    });
+    g.add(dodgeBox(0.16, 0.16, W + 0.7, 0xff2244, 0, 1.55, 0,
+                   {emissive: 0xff2244, emissiveI: 1.6}));
+    g.add(dodgeBox(0.10, 0.10, W + 0.7, 0xff8899, 0, 1.55, 0,
+                   {emissive: 0xff8899, emissiveI: 1.2}));
+    g.add(dodgeArrow("high", W, 0xff4757, 0x9e0d24));
   } else {
     g.add(dodgeObsBody(obs.type, obs.variant, W));
+    if(obs.bubble){
+      var bubMat = new THREE.MeshStandardMaterial(
+        {color: 0xbfeaff, transparent: true, opacity: 0.45,
+         roughness: 0.15, emissive: 0x2a7ab8, emissiveIntensity: 0.5});
+      for(var bi = 0; bi < 5; bi++){
+        var bub = new THREE.Mesh(
+          new THREE.SphereGeometry(0.55 + (bi % 3) * 0.18, 16, 12), bubMat);
+        bub.position.set((bi % 2 ? 0.5 : -0.4),
+          obs.type === "low" ? 0.75 : 1.95,
+          -W / 2 + (bi + 0.5) * W / 5);
+        g.add(bub);
+      }
+    }
     if(obs.kind === "duo"){
       [-(W / 2 + 0.3), W / 2 + 0.3].forEach(function(z){
         g.add(dodgeBox(0.14, 2.7, 0.14, 0xe84393, 0, 1.35, z,
@@ -36933,6 +38571,32 @@ function dodgeObstacleMesh(obs, W){
                      {emissive: 0x7a0d45, emissiveI: 0.7}));
     }
   }
+  if(obs.cover){
+    /* 掩体排在障碍前方: 森林是树, 沙漠是石柱 */
+    var coverKind = dodgeMapDefOf(mapId).cover;
+    var nCover = Math.max(3, Math.round(W / 1.62));
+    for(var cvi = 0; cvi < nCover; cvi++){
+      var cz = -W / 2 + (cvi + 0.5) * W / nCover;
+      if(coverKind === "pillar"){
+        var pillar = dodgeBox(0.72, 2.15, 0.72, 0xc9a86a, -1.3, 1.07, cz);
+        g.add(pillar);
+        g.add(dodgeBox(0.92, 0.3, 0.92, 0xa8843e, -1.3, 2.3, cz));
+      } else {
+        var trunk = dodgeBox(0.3, 1.15, 0.3, 0x7a4a26, -1.3, 0.57, cz);
+        g.add(trunk);
+        var canopy = new THREE.Mesh(
+          new THREE.SphereGeometry(0.88, 16, 12),
+          dodgeMat(cvi % 2 ? 0x2e9e57 : 0x3cb56a, {rough: 1}));
+        canopy.position.set(-1.3, 1.75, cz);
+        canopy.castShadow = true;
+        g.add(canopy);
+      }
+    }
+    var shield = new THREE.Mesh(new THREE.OctahedronGeometry(0.3),
+      dodgeMat(0x2ed573, {emissive: 0x0d7a3a, emissiveI: 0.9}));
+    shield.position.set(-1.3, 3.0, W / 2 + 0.62);
+    g.add(shield);
+  }
   group.add(g);
   var blob = beastBlobShadow(1.05);
   blob.position.set(0, 0.045, 0);
@@ -36941,16 +38605,18 @@ function dodgeObstacleMesh(obs, W){
   beastAddOutline(group, 0.045);
   return group;
 }
-function dodgeCreateScene(stage, seed, n){
+function dodgeCreateScene(stage, seed, n, mapId){
+  if(!DODGE_MAP_DEFS[mapId]) mapId = "neon";
+  var mDef = DODGE_MAP_DEFS[mapId];
   var ui = partyScene(stage, {
     fov: 55, exposure: 1.27,
-    sky: ["vec3(0.30,0.52,0.92)", "vec3(0.62,0.76,1.0)",
-          "vec3(1.0,0.86,0.58)"],
-    fog: [0x9fc8ee, 34, 95],
+    sky: mDef.sky,
+    fog: mDef.fog,
     hemiSky: 0xeaf7ff, hemiGround: 0x6fbf6a, hemiI: 1.38,
     sunColor: 0xfff2d0, sunI: 2.3, shadowBox: 17
   });
   ui.viewScale = 1.14;
+  ui.mapId = mapId;
   ui.nLanes = n;
   var W = dodgeTrackW(n);
   ui.trackW = W;
@@ -36962,7 +38628,7 @@ function dodgeCreateScene(stage, seed, n){
   for(var h = 0; h < 7; h++){
     var hill = new THREE.Mesh(
       new THREE.SphereGeometry(6 + rng() * 7, 18, 12),
-      dodgeMat(h % 2 ? 0x57b368 : 0x6fc47e, {rough: 1}));
+      dodgeMat(h % 2 ? mDef.hill[0] : mDef.hill[1], {rough: 1}));
     hill.scale.y = 0.42;
     hill.position.set(-28 + h * 10 + rng() * 3, -3.2, -24 - rng() * 8);
     ui.scene.add(hill);
@@ -36981,14 +38647,14 @@ function dodgeCreateScene(stage, seed, n){
   beastAddSparkles(ui.scene, 160, 44, 20, 0xffffff);
   /* grass field */
   var ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 60),
-    dodgeMat(0x4da85e, {rough: 1}));
+    dodgeMat(mDef.ground, {rough: 1}));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.56;
   ground.receiveShadow = true;
   ui.scene.add(ground);
   /* ONE wide track, every lane on the same ground */
   var slab = new THREE.Mesh(beastRoundedBox(18.6, 0.55, W + 2.7, 0.18),
-                            dodgeMat(0x8a4a38, {rough: 0.8}));
+                            dodgeMat(mDef.slab, {rough: 0.8}));
   slab.position.set(0.2, -0.28, 0);
   slab.receiveShadow = true;
   ui.scene.add(slab);
@@ -37071,7 +38737,7 @@ function dodgeCreateScene(stage, seed, n){
   bctx.font = "900 58px 'Noto Sans SC',sans-serif";
   bctx.textAlign = "center"; bctx.textBaseline = "middle";
   bctx.fillStyle = "#fff3c4";
-  bctx.fillText("🏃 超级躲闪 · 全员同屏一起跑！", 512, 60);
+  bctx.fillText(mDef.banner, 512, 60);
   var banTex = new THREE.CanvasTexture(banCv);
   banTex.colorSpace = THREE.SRGBColorSpace;
   var banner = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.26),
@@ -37126,6 +38792,15 @@ function dodgeCreateScene(stage, seed, n){
 }
 function dodgeSyncScene(ui, state, tNow, dt){
   partyBannerTick(ui);
+  /* 沙尘暴: 雾气骤浓, 障碍临近才看得清 */
+  if(ui.scene.fog){
+    var mFog = dodgeMapDefOf(ui.mapId).fog;
+    if(state.storm){
+      ui.scene.fog.near = 6; ui.scene.fog.far = 24;
+    } else {
+      ui.scene.fog.near = mFog[1]; ui.scene.fog.far = mFog[2];
+    }
+  }
   if(ui.gateLightMats) ui.gateLightMats.forEach(function(m, i){
     m.emissiveIntensity = 1.15 + Math.sin(tNow * 5 + i * 1.7) * 0.55;
   });
@@ -37142,7 +38817,7 @@ function dodgeSyncScene(ui, state, tNow, dt){
     seen[obs.i] = true;
     var view = ui.obsViews[obs.i];
     if(!view){
-      view = dodgeObstacleMesh(obs, ui.trackW);
+      view = dodgeObstacleMesh(obs, ui.trackW, ui.mapId);
       ui.obsViews[obs.i] = view;
       ui.scene.add(view);
     }
@@ -37239,7 +38914,7 @@ function dodgeSyncScene(ui, state, tNow, dt){
   if(me) ui.myState = me;
   ui.renderer.render(ui.scene, ui.camera);
 }
-GAME_IMPL.dodge = function(seed){
+GAME_IMPL.dodge = function(seed, mapId){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage" id="dodge-stage">'
@@ -37260,8 +38935,15 @@ GAME_IMPL.dodge = function(seed){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
+  if(!DODGE_MAP_DEFS[mapId]) mapId = currentMapId || "neon";
   var nLanes = Math.max(2, Math.min(6, room.players.length));
-  var ui = dodgeCreateScene(stage, seed, nLanes);
+  var ui = dodgeCreateScene(stage, seed, nLanes, mapId);
+  var mapInfo = mapDef("dodge", mapId);
+  if(mapInfo){
+    var banner0 = $("dodge-banner");
+    if(banner0) banner0.textContent = mapInfo.icon + " " + mapInfo.name +
+      "：" + mapInfo.desc + "！";
+  }
   ui.stage = stage;
   ui.bannerEl = $("dodge-banner");
   ui.bannerUntil = Date.now() + 3600;
@@ -37272,7 +38954,7 @@ GAME_IMPL.dodge = function(seed){
   $("score-label").textContent = "我的分数";
   $("score-unit").textContent = "分";
   if(isHost){
-    dodgeInitSim(seed);
+    dodgeInitSim(seed, mapId);
     dodgeSim.onEvent = function(ev){ dodgeApplyEvent(ev); };
   } else dodgeView = {snaps: [], lastSeq: 0};
   var fit = partyFit(ui, stage);
@@ -46582,17 +48264,78 @@ var HOR = {
   GHOST_PATROL: 2.4, GHOST_INVEST: 3.05, GHOST_CHASE: 3.55,
   R: 0.34, EYE: 1.62, EYE_CROUCH: 1.05
 };
+
+/* ===== 逃离老宅 5 套地图 (2026-12-19, 硬机制版) =====
+   全部保持无死路编织生成。差异真实生效: 迷宫大小/环路密度/
+   道具种类与藏身柜密度/熊速度/雾与手电范围/闪电频率;
+   医院熊会周期性消失再现身。mapId 随 roundStart 同步,
+   种子+mapId 确定性生成同一迷宫。 */
+var horMapId = "mansion";
+var HOR_MAP_DEFS = {
+  mansion: {n: 13, loopP: 0.20, propCap: 54, ghostMul: 1,
+    kinds: ["wardrobe","crate","mannequin","shelf","table","sofa",
+            "wardrobe","bed","crate","mannequin","wardrobe","shelf"],
+    colors: [0x4a3220,0x5d4128,0xb8a89a,0x4c3822,0x6b4a2e,0x5e2f38,
+             0x54381f,0x4a5a72,0x54402a,0xa89a8c,0x5e3d22,0x453320],
+    fog: 0.042, fogColor: 0x0b0408, torchDist: 26, torchI: 95,
+    wall: ["#6e4a52", "#5f3e46"], wall2: ["#4e5468", "#42485c"],
+    floor: ["#5e4630", "#523c28"], lamp: 0xff8c5a, lightning: [16, 22]},
+  school: {n: 13, loopP: 0.27, propCap: 62, ghostMul: 1.08,
+    kinds: ["wardrobe","desk","locker","table","shelf","desk",
+            "wardrobe","locker","crate","desk","wardrobe","shelf"],
+    colors: [0x4a5a72,0x8a6a42,0x3e5a6e,0x6b4a2e,0x4c3822,0x7a5a34,
+             0x54381f,0x46627a,0x54402a,0x8a6a42,0x5e3d22,0x453320],
+    fog: 0.040, fogColor: 0x0a0d14, torchDist: 26, torchI: 95,
+    wall: ["#5a6e7a", "#4a5e6a"], wall2: ["#6e7a5a", "#5e6a4a"],
+    floor: ["#4a4238", "#3e382e"], lamp: 0xbfe6ff, lightning: [16, 22]},
+  tomb: {n: 15, loopP: 0.16, propCap: 58, ghostMul: 1.04,
+    kinds: ["altar","chest","crate","mannequin","shelf","altar",
+            "wardrobe","chest","barrel","mannequin","wardrobe","crate"],
+    colors: [0x6e5a3a,0x8a6a2e,0x5d4128,0xa89a8c,0x4c3822,0x7a6238,
+             0x54381f,0x9e7a34,0x54402a,0xb8a89a,0x5e3d22,0x453320],
+    fog: 0.052, fogColor: 0x0d0a06, torchDist: 19, torchI: 80,
+    wall: ["#6e5f4a", "#5f5140"], wall2: ["#57504a", "#4a443e"],
+    floor: ["#4a3e30", "#3e3428"], lamp: 0xffa03c, lightning: [22, 26]},
+  hospital: {n: 13, loopP: 0.30, propCap: 64, ghostMul: 1.05,
+    vanish: true,
+    kinds: ["wardrobe","bed","tub","locker","table","bed",
+            "wardrobe","mannequin","crate","bed","wardrobe","shelf"],
+    colors: [0x5a6e72,0xb8c4c4,0x9ab8ba,0x46627a,0x6b7a7e,0xa8bab8,
+             0x54381f,0xa89a8c,0x54402a,0xb8c4c4,0x5e3d22,0x453320],
+    fog: 0.046, fogColor: 0x0a1214, torchDist: 24, torchI: 92,
+    wall: ["#5a6e6a", "#4a5e5a"], wall2: ["#6e7a7a", "#5e6a6a"],
+    floor: ["#3e4a4a", "#343e3e"], lamp: 0x9ef2e8, lightning: [14, 20]},
+  forest: {n: 14, loopP: 0.24, propCap: 56, ghostMul: 1.06,
+    kinds: ["wardrobe","crate","barrel","shelf","table","sofa",
+            "wardrobe","bed","crate","mannequin","wardrobe","stove"],
+    colors: [0x3e4a32,0x5d4128,0x4a3a26,0x4c3822,0x6b4a2e,0x44543a,
+             0x54381f,0x4a5a72,0x54402a,0xa89a8c,0x5e3d22,0x3a3226],
+    fog: 0.062, fogColor: 0x060d0a, torchDist: 20, torchI: 88,
+    wall: ["#4a5a48", "#3e4e3c"], wall2: ["#3c4a3e", "#323e34"],
+    floor: ["#3a3428", "#302a20"], lamp: 0xffc98a, lightning: [8, 12]}
+};
+function horMapDefOf(mapId){
+  return HOR_MAP_DEFS[mapId] || HOR_MAP_DEFS.mansion;
+}
+function horN(){ return horMapDefOf(horMapId).n; }
+
 var horSim = null, horView = null, horUI = null;
 var horMazeCache = {seed: null, maze: null};
 /* spawn cells scale with the map: bottom-mid, bottom corners,
    top-mid (ghost), top corners */
 function horSpawnCells(){
-  var N = HOR.N, mid = Math.floor(N / 2);
+  var N = horN(), mid = Math.floor(N / 2);
   return [(N - 1) * N + mid, (N - 1) * N, N * N - 1,
           mid, 0, N - 1];
 }
 function horDiffOf(sim){
-  return HOR_DIFFS[(sim && sim.diff) || "normal"] || HOR_DIFFS.normal;
+  var base = HOR_DIFFS[(sim && sim.diff) || "normal"] || HOR_DIFFS.normal;
+  var mul = horMapDefOf(sim && sim.mapId).ghostMul;
+  if(mul === 1) return base;
+  var out = {};
+  for(var k in base) out[k] = base[k];
+  out.patrol *= mul; out.invest *= mul; out.chase *= mul;
+  return out;
 }
 /* current star leader (ghost prioritises hunting them) */
 function horLeader(sim){
@@ -46606,21 +48349,25 @@ function horLeader(sim){
 
 /* ---------- maze generation (deterministic from seed) ---------- */
 function horCellCenter(idx){
-  var i = idx % HOR.N, j = Math.floor(idx / HOR.N);
-  return {x: (i - (HOR.N - 1) / 2) * HOR.CELL,
-          z: (j - (HOR.N - 1) / 2) * HOR.CELL, i: i, j: j};
+  var i = idx % horN(), j = Math.floor(idx / horN());
+  return {x: (i - (horN() - 1) / 2) * HOR.CELL,
+          z: (j - (horN() - 1) / 2) * HOR.CELL, i: i, j: j};
 }
 function horCellAt(x, z){
-  var i = Math.round(x / HOR.CELL + (HOR.N - 1) / 2);
-  var j = Math.round(z / HOR.CELL + (HOR.N - 1) / 2);
-  i = beastClamp(i, 0, HOR.N - 1); j = beastClamp(j, 0, HOR.N - 1);
-  return j * HOR.N + i;
+  var i = Math.round(x / HOR.CELL + (horN() - 1) / 2);
+  var j = Math.round(z / HOR.CELL + (horN() - 1) / 2);
+  i = beastClamp(i, 0, horN() - 1); j = beastClamp(j, 0, horN() - 1);
+  return j * horN() + i;
 }
-function horGenMaze(seed){
-  if(horMazeCache.seed === seed && horMazeCache.maze)
+function horGenMaze(seed, mapId){
+  if(!HOR_MAP_DEFS[mapId]) mapId = horMapId;
+  horMapId = mapId;
+  var mDef = HOR_MAP_DEFS[mapId];
+  var cacheKey = seed + "|" + mapId;
+  if(horMazeCache.seed === cacheKey && horMazeCache.maze)
     return horMazeCache.maze;
   var rng = mulberry32((seed || 1) ^ 0x51ab3);
-  var N = HOR.N, open = [], k;
+  var N = mDef.n, open = [], k;
   for(k = 0; k < N * N; k++) open.push({});
   function link(a, b){ open[a][b] = 1; open[b][a] = 1; }
   /* recursive backtracker */
@@ -46646,7 +48393,7 @@ function horGenMaze(seed){
     [[1,0],[0,1]].forEach(function(d){
       var ni = i2 + d[0], nj = j2 + d[1];
       if(ni >= N || nj >= N) return;
-      if(rng() < 0.20) link(k, nj * N + ni);
+      if(rng() < mDef.loopP) link(k, nj * N + ni);
     });
   }
   /* braid away every dead end: a cornered player (or the bear
@@ -46699,10 +48446,8 @@ function horGenMaze(seed){
                   wall:1});
   }
   /* props against walls: wardrobes to hide in + dressing */
-  var kinds = ["wardrobe","crate","mannequin","shelf","table","sofa",
-               "wardrobe","bed","crate","mannequin","wardrobe","shelf"];
-  var colors = [0x4a3220,0x5d4128,0xb8a89a,0x4c3822,0x6b4a2e,0x5e2f38,
-                0x54381f,0x4a5a72,0x54402a,0xa89a8c,0x5e3d22,0x453320];
+  var kinds = mDef.kinds;
+  var colors = mDef.colors;
   var props = [], hideSpots = [];
   var cellOrder = [];
   for(k = 0; k < N * N; k++) cellOrder.push(k);
@@ -46716,7 +48461,7 @@ function horGenMaze(seed){
     spawnCells[c] = 1; });
   var placed = 0;
   cellOrder.forEach(function(cell){
-    if(placed >= 54 || spawnCells[cell]) return;
+    if(placed >= mDef.propCap || spawnCells[cell]) return;
     if(rng() < 0.45) return;
     var cc = horCellCenter(cell);
     /* pick a side with a wall so the prop hugs it, corridor stays wide */
@@ -46772,10 +48517,10 @@ function horGenMaze(seed){
     for(var jj = j0; jj <= j1; jj++)
       for(var ii = i0; ii <= i1; ii++) boxGrid[jj * N + ii].push(b);
   });
-  var maze = {seed:seed, open:open, boxes:boxes, props:props,
-              hideSpots:hideSpots, doorSpots:doorSpots, half:half,
-              boxGrid:boxGrid};
-  horMazeCache = {seed:seed, maze:maze};
+  var maze = {seed:seed, mapId:mapId, n:N, open:open, boxes:boxes,
+              props:props, hideSpots:hideSpots, doorSpots:doorSpots,
+              half:half, boxGrid:boxGrid};
+  horMazeCache = {seed:cacheKey, maze:maze};
   return maze;
 }
 /* 视角自动跟随移动方向：把 yaw 朝目标方向转一小步——走最短
@@ -46798,10 +48543,10 @@ function horSpawnYaw(maze, cell){
   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
     var cur = cell, run = 0;
     while(true){
-      var ci = cur % HOR.N, cj = Math.floor(cur / HOR.N);
+      var ci = cur % horN(), cj = Math.floor(cur / horN());
       var ni = ci + d[0], nj = cj + d[1];
-      if(ni < 0 || nj < 0 || ni >= HOR.N || nj >= HOR.N) break;
-      var nb = nj * HOR.N + ni;
+      if(ni < 0 || nj < 0 || ni >= horN() || nj >= horN()) break;
+      var nb = nj * horN() + ni;
       if(!maze.open[cur][nb]) break;
       run++; cur = nb;
     }
@@ -46983,8 +48728,10 @@ function horFinalValues(){
 }
 
 /* ---------- host simulation ---------- */
-function horInitSim(seed){
-  var maze = horGenMaze(seed);
+function horInitSim(seed, mapId){
+  if(!HOR_MAP_DEFS[mapId]) mapId = "mansion";
+  horMapId = mapId;
+  var maze = horGenMaze(seed, mapId);
   var rng = mulberry32((seed || 1) ^ 0x77c3d);
   var spawnCells = horSpawnCells();
   var aiLv = (room && room.aiLevel) || "normal";
@@ -47018,7 +48765,7 @@ function horInitSim(seed){
     /* own stars: spread over the maze, away from spawn */
     var dist = horCellDist(maze, pl.spawn.cell);
     var cands = [];
-    for(var cell = 0; cell < HOR.N * HOR.N; cell++)
+    for(var cell = 0; cell < horN() * horN(); cell++)
       if(dist[cell] >= 3) cands.push(cell);
     var picked = [];
     while(picked.length < HOR.STARS && cands.length){
@@ -47049,7 +48796,7 @@ function horInitSim(seed){
   ["radar","radar","radar","radar","eye","eye","eye"]
   .forEach(function(kind, i){
     var cell = 0, guard = 0;
-    do{ cell = Math.floor(rng() * HOR.N * HOR.N); guard++; }
+    do{ cell = Math.floor(rng() * horN() * horN()); guard++; }
     while(guard < 40 && horCellDist(maze, spawnCells[0])[cell] < 3);
     var c = horCellCenter(cell);
     items.push({id:i, kind:kind, cell:cell, x:c.x, z:c.z,
@@ -47057,11 +48804,12 @@ function horInitSim(seed){
   });
   var gc = horCellCenter(spawnCells[3]);
   var sim = {
-    t:0, rng:rng, maze:maze, players:players, items:items, doors:[],
-    diff:diff,
+    t:0, rng:rng, maze:maze, mapId:mapId, players:players,
+    items:items, doors:[], diff:diff, vanishT: 26 + rng() * 10,
     ghost:{x:gc.x, z:gc.z, y:0, yaw:0, state:"patrol",
            path:null, target:null, loseT:0, searchT:0,
-           waitT:2, speed:HOR_DIFFS[diff].patrol, jaw:0, walk:0},
+           waitT:2, speed:HOR_DIFFS[diff].patrol *
+             horMapDefOf(mapId).ghostMul, jaw:0, walk:0, vanished:0},
     events:[], eventSeq:0, revealAllT:0,
     over:false, overT:0, ended:false, winnerId:null,
     escapeCount:0, lightningT:14 + rng() * 16, onEvent:null
@@ -47245,7 +48993,7 @@ function horCatch(sim, pl){
   /* ghost retreats to a far corner */
   var dist = horCellDist(sim.maze, pl.spawn.cell);
   var far = [];
-  for(var cell = 0; cell < HOR.N * HOR.N; cell++)
+  for(var cell = 0; cell < horN() * horN(); cell++)
     if(dist[cell] >= 12) far.push(cell);
   var fc = horCellCenter(far.length
     ? far[Math.floor(sim.rng() * far.length)]
@@ -47544,14 +49292,14 @@ function horStepGhost(sim, dt){
   if(g.state === "patrol"){
     if(g.waitT > 0){ g.waitT -= dt; g.jaw = Math.max(0, g.jaw - dt * 3); return; }
     if(!g.patrolDest){
-      var cell = Math.floor(sim.rng() * HOR.N * HOR.N);
+      var cell = Math.floor(sim.rng() * horN() * horN());
       /* patrol drifts toward the star leader's area, so leading
          the race means living with the bear nearby */
       var leader = horLeader(sim);
       if(leader && !leader.hidden && sim.rng() < 0.72){
         var ldist = horCellDist(sim.maze, horCellAt(leader.x, leader.z));
         var near = [];
-        for(var nc = 0; nc < HOR.N * HOR.N; nc++)
+        for(var nc = 0; nc < horN() * horN(); nc++)
           if(ldist[nc] >= 2 && ldist[nc] <= 5) near.push(nc);
         if(near.length)
           cell = near[Math.floor(sim.rng() * near.length)];
@@ -47624,7 +49372,7 @@ function horStepGhost(sim, dt){
     } else if(g.state === "investigate"){
       g.state = "search"; g.searchT = diff.search * 0.75; g.path = null;
     } else if(g.state === "search" && g.searchT < 2){
-      var kk = Math.floor(sim.rng() * HOR.N * HOR.N);
+      var kk = Math.floor(sim.rng() * horN() * horN());
       var c2 = horCellCenter(kk);
       g.invest = {x:c2.x, z:c2.z, cell:kk};
       g.path = null;
@@ -47643,13 +49391,43 @@ function horStep(sim, dt){
     if(pl.bot) horStepAi(sim, pl, dt);
     else horStepPlayer(sim, pl, dt);
   });
-  horStepGhost(sim, dt);
+  if(horMapDefOf(sim.mapId).vanish && !sim.over){
+    /* 废弃医院: 熊周期性消失, 几秒后在别处现身 */
+    sim.vanishT -= dt;
+    if(sim.ghost.vanished > 0){
+      sim.ghost.vanished -= dt;
+      if(sim.ghost.vanished <= 0){
+        var leader = horLeader(sim);
+        var anchor = leader || sim.players[0];
+        for(var vt = 0; vt < 24; vt++){
+          var vcell = Math.floor(sim.rng() * horN() * horN());
+          var vc = horCellCenter(vcell);
+          var vdist = anchor
+            ? Math.hypot(vc.x - anchor.x, vc.z - anchor.z) : 99;
+          if(vdist > 9 && vdist < 20){
+            sim.ghost.x = vc.x; sim.ghost.z = vc.z;
+            break;
+          }
+        }
+        sim.ghost.state = "patrol";
+        sim.ghost.path = null; sim.ghost.target = null;
+        sim.vanishT = 30 + sim.rng() * 14;
+        horEmit(sim, "growl", sim.ghost.x, 2, sim.ghost.z,
+                "🐻 熊在别处现身了……", "#ff4757", "", false);
+      }
+    } else if(sim.vanishT <= 0 && sim.ghost.state !== "chase"){
+      sim.ghost.vanished = 4.5;
+      horEmit(sim, "banner", 0, 2, 0,
+              "👻 熊消失了……它会在别处出现！", "#9ef2e8", "", false);
+    }
+  }
+  if(!(sim.ghost.vanished > 0)) horStepGhost(sim, dt);
   sim.items.forEach(function(it){
     if(it.state === "world"){
       /* unpicked items expire and reappear elsewhere */
       it.ttl -= dt;
       if(it.ttl <= 0){
-        var cell0 = Math.floor(sim.rng() * HOR.N * HOR.N);
+        var cell0 = Math.floor(sim.rng() * horN() * horN());
         var c0 = horCellCenter(cell0);
         it.cell = cell0; it.x = c0.x; it.z = c0.z;
         it.ttl = 75 + sim.rng() * 45;
@@ -47658,7 +49436,7 @@ function horStep(sim, dt){
     }
     it.respawnT -= dt;
     if(it.respawnT <= 0){
-      var cell = Math.floor(sim.rng() * HOR.N * HOR.N);
+      var cell = Math.floor(sim.rng() * horN() * horN());
       var c = horCellCenter(cell);
       it.cell = cell; it.x = c.x; it.z = c.z; it.state = "world";
       it.ttl = 75 + sim.rng() * 45;
@@ -47666,7 +49444,8 @@ function horStep(sim, dt){
   });
   sim.lightningT -= dt;
   if(sim.lightningT <= 0){
-    sim.lightningT = 16 + sim.rng() * 22;
+    var li = horMapDefOf(sim.mapId).lightning;
+    sim.lightningT = li[0] + sim.rng() * li[1];
     horEmit(sim, "lightning", 0, 6, 0, "", "", "", false);
   }
   if(sim.over && !sim.ended){
@@ -47696,9 +49475,11 @@ function horSnapshotFor(sim, pid){
         channel: pl.channel ? horR2(pl.channel.t / pl.channel.dur) : -1,
         gone: pl.gone};
     }),
+    mapId: sim.mapId,
     ghost: {x:horR2(sim.ghost.x), y:0,
       z:horR2(sim.ghost.z), yaw:horR2(sim.ghost.yaw),
       state:sim.ghost.state, jaw:horR2(sim.ghost.jaw),
+      vanished: sim.ghost.vanished > 0 ? 1 : 0,
       walk:horR2(sim.ghost.walk || 0)},
     myStars: me ? me.starList.filter(function(st){ return !st.taken; })
       .map(function(st){ return {x:horR2(st.x), z:horR2(st.z)}; }) : [],
@@ -48310,8 +50091,11 @@ function horPoseGhost(view, ghost, tNow, dt){
   view.rim.intensity = chase ? 13 : 6.5;
   view.eyeMat.emissiveIntensity = chase ? 4.6 : 3.0;
 }
-function horCreateScene(stage, seed){
-  var maze = horGenMaze(seed);
+function horCreateScene(stage, seed, mapId){
+  if(!HOR_MAP_DEFS[mapId]) mapId = currentMapId || "mansion";
+  horMapId = mapId;
+  var mDef = HOR_MAP_DEFS[mapId];
+  var maze = horGenMaze(seed, mapId);
   /* start facing into the maze through an open side of my spawn cell */
   var spawnYaw = Math.PI;
   var myIdx = 0;
@@ -48326,8 +50110,8 @@ function horCreateScene(stage, seed){
   renderer.toneMappingExposure = 1.18;
   stage.insertBefore(renderer.domElement, stage.firstChild);
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0408);
-  scene.fog = new THREE.FogExp2(0x0b0408, 0.042);
+  scene.background = new THREE.Color(mDef.fogColor);
+  scene.fog = new THREE.FogExp2(mDef.fogColor, mDef.fog);
   var camera = new THREE.PerspectiveCamera(72, 1.4, 0.05, 70);
   scene.add(new THREE.HemisphereLight(0x35405e, 0x2a1214, 0.42));
   var ui = {
@@ -48344,15 +50128,19 @@ function horCreateScene(stage, seed){
       window.matchMedia("(prefers-reduced-motion: reduce)").matches),
     cssW:800, cssH:500
   };
-  var torch = new THREE.SpotLight(0xffe2b0, 95, 26, 0.54, 0.52, 1.32);
+  var torch = new THREE.SpotLight(0xffe2b0, mDef.torchI,
+    mDef.torchDist, 0.54, 0.52, 1.32);
   scene.add(torch); scene.add(torch.target);
   ui.torch = torch;
   var fill = new THREE.PointLight(0xffd9a8, 3.2, 5.5, 1.7);
   scene.add(fill);
   ui.fill = fill;
-  var wallTex = horWallTexture("#6e4a52", "#5f3e46", "rgba(30,10,14,.34)");
-  var wallTex2 = horWallTexture("#4e5468", "#42485c", "rgba(12,14,30,.36)");
-  var floorTex = horFloorTexture("#5e4630", "#523c28", "rgba(20,10,4,.55)");
+  var wallTex = horWallTexture(mDef.wall[0], mDef.wall[1],
+    "rgba(30,10,14,.34)");
+  var wallTex2 = horWallTexture(mDef.wall2[0], mDef.wall2[1],
+    "rgba(12,14,30,.36)");
+  var floorTex = horFloorTexture(mDef.floor[0], mDef.floor[1],
+    "rgba(20,10,4,.55)");
   [wallTex, wallTex2, floorTex].forEach(function(tx){
     tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
   });
@@ -48399,10 +50187,13 @@ function horCreateScene(stage, seed){
   });
   /* sparse red lamps so corridors read at a distance */
   ui.lamps = [];
-  [[3,3],[9,3],[3,9],[9,9],[6,6]].forEach(function(ij, li){
-    var cell = ij[1] * HOR.N + ij[0];
+  var lampCells = [[3,3],[horN()-4,3],[3,horN()-4],
+                   [horN()-4,horN()-4],
+                   [Math.floor(horN()/2),Math.floor(horN()/2)]];
+  lampCells.forEach(function(ij, li){
+    var cell = ij[1] * horN() + ij[0];
     var c = horCellCenter(cell);
-    var lamp = new THREE.PointLight(li === 4 ? 0xff4030 : 0xff8c5a,
+    var lamp = new THREE.PointLight(li === 4 ? 0xff4030 : mDef.lamp,
       li === 4 ? 16 : 9, 13, 1.7);
     lamp.position.set(c.x, 2.85, c.z);
     scene.add(lamp);
@@ -48692,7 +50483,8 @@ function horSyncScene(ui, state, tNow, dt){
     gp.y = 0;
     gp.yaw = beastAngLerp(gp.yaw, ghost.yaw, Math.min(1, dt * 10));
     gp.state = ghost.state; gp.jaw = ghost.jaw; gp.walk = ghost.walk;
-    horPoseGhost(ui.ghostView, gp, tNow, dt);
+    ui.ghostView.group.visible = !ghost.vanished;
+    if(!ghost.vanished) horPoseGhost(ui.ghostView, gp, tNow, dt);
   }
   /* my stars */
   var stars = state.myStars || [];
@@ -48869,7 +50661,7 @@ var HOR_JUMPSCARE_SVG =
   '<path d="M58 394 L80 392 L66 368 Z"/><path d="M372 388 L350 390 L364 364 Z"/>' +
   '<path d="M344 396 L322 394 L336 368 Z"/></g></svg>';
 
-GAME_IMPL.horror = function(seed){
+GAME_IMPL.horror = function(seed, mapId){
   var area = $("game-area");
   area.innerHTML =
     '<div class="beast-stage hor-stage" id="hor-stage">'
@@ -48902,12 +50694,16 @@ GAME_IMPL.horror = function(seed){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
     return;
   }
-  var ui = horCreateScene(stage, seed);
+  if(!HOR_MAP_DEFS[mapId]) mapId = currentMapId || "mansion";
+  var ui = horCreateScene(stage, seed, mapId);
   ui.stage = stage;
   ui.bannerEl = $("hor-banner");
   ui.bannerUntil = Date.now() + 4200;
   if(ui.bannerEl)
-    ui.bannerEl.textContent = "🧸 鬼难度：" + horDiffLabel() +
+    ui.bannerEl.textContent = (mapDef("horror", mapId)
+        ? mapDef("horror", mapId).icon + " " +
+          mapDef("horror", mapId).name + " · " : "") +
+      "🧸 鬼难度：" + horDiffLabel() +
       "，破玩偶熊在巡逻…别出声" +
       (window.innerHeight > window.innerWidth
         ? "（📱横屏视野更大）" : "");
@@ -48925,7 +50721,7 @@ GAME_IMPL.horror = function(seed){
   $("score-label").textContent = "星星";
   $("score-unit").textContent = "";
   if(isHost){
-    horInitSim(seed);
+    horInitSim(seed, mapId);
     horSim.onEvent = function(ev){
       if(!ev.private || ev.pid === myId) horApplyEvent(ev);
     };
@@ -49805,6 +51601,47 @@ GAME_IMPL.horror = function(seed){
   @media(prefers-reduced-motion:reduce){
     .board-map.zoo .map-node.selected .tile{transform:scale(1.08)}
   }
+</style>
+
+<style id="map-picker-css">
+/* 可选地图选择器 (2026-12-19): 随机 + 5 张地图卡，程序化缩略图 */
+.map-picker{margin-top:14px}
+.map-picker h3{margin:0 0 8px;font-size:16px}
+.map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.map-card{display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 4px 8px;border:3px solid var(--line,#24304d);border-radius:16px;
+  background:#fffdf4;cursor:pointer;font-family:inherit;min-height:96px;
+  box-shadow:0 3px 0 rgba(36,48,77,.25);transition:transform .12s}
+.map-card:active{transform:scale(.96)}
+.map-card.selected{border-color:#f5b301;background:#fff6d8;
+  box-shadow:0 0 0 3px #ffd93d,0 5px 0 rgba(36,48,77,.3);
+  transform:translateY(-2px)}
+.map-card:disabled{cursor:default;opacity:.92}
+.map-thumb{position:relative;width:100%;height:44px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  border:2.5px solid rgba(36,48,77,.55);overflow:hidden}
+.map-thumb::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 22% 18%,rgba(255,255,255,.55),transparent 42%),
+             radial-gradient(circle at 82% 88%,rgba(255,255,255,.3),transparent 40%)}
+.map-icon{font-size:27px;filter:drop-shadow(0 2px 0 rgba(36,48,77,.35));z-index:1}
+.map-check{position:absolute;top:2px;right:5px;z-index:2;width:19px;height:19px;
+  border-radius:50%;background:#2ed573;color:#fff;font-size:12px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #24304d}
+.map-name{font-weight:900;font-size:13px;line-height:1.2;text-align:center}
+.map-diff{font-size:10.5px;font-weight:900;padding:0 7px;border-radius:99px;
+  border:2px solid rgba(36,48,77,.5)}
+.diff-轻松{background:#d8f7d0}.diff-标准{background:#ffe9a8}
+.diff-刺激{background:#ffd0d8}.diff-惊喜{background:#e6dcff}
+.map-desc{font-size:10.5px;line-height:1.25;color:var(--muted,#46536e);
+  text-align:center}
+.map-old-warn{color:#b3541e;font-weight:700}
+@media(max-width:380px){.map-grid{gap:6px}.map-name{font-size:12px}
+  .map-thumb{height:38px}.map-icon{font-size:23px}}
+@media(orientation:landscape) and (max-height:560px){
+  .map-grid{grid-template-columns:repeat(6,1fr)}
+  .map-card{min-height:84px}.map-desc{display:none}}
+@media(prefers-reduced-motion:reduce){.map-card{transition:none}}
 </style>
 </body>
 </html>
