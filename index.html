@@ -11023,7 +11023,7 @@ function shareSpectatorId(players, captainId){
    host stayed 0/6). Path upgrades happen only after a welcome. */
 function joinLanePlan(attempt){
   var kinds = ["direct","turn","mqtt","direct"];
-  var timeouts = [10000, 14000, 20000, 10000]; /* TURN alloc+DTLS and slow MQTT CONNACK (HiveMQ ~5.7s) need the room */
+  var timeouts = [12000, 16000, 20000, 12000]; /* TURN alloc+DTLS and slow MQTT CONNACK (HiveMQ ~5.7s) need the room */
   var a = Math.max(0, Math.min(3, attempt|0));
   return {kind:kinds[a], lanes:1, timeout:timeouts[a], last:a >= 3};
 }
@@ -12354,15 +12354,9 @@ function peerIdFor(code){ return "muse-party-v1-" + code.toLowerCase(); }
    TURN over TCP and TLS on port 443 is included alongside plain UDP TURN. */
 var ICE_SERVERS = [
   { urls: "stun:stun.l.google.com:19302" },
-  { urls: "stun:stun1.l.google.com:19302" },
   { urls: "stun:stun.cloudflare.com:3478" },
-  { urls: "stun:stun.sipgate.net:3478" },
-  { urls: "stun:stun.antisip.com:3478" },
-  { urls: "stun:stun.voipbuster.com:3478" },
   { urls: "turn:eu-0.turn.peerjs.com:3478", username: "peerjs", credential: "peerjsp" },
   { urls: "turn:us-0.turn.peerjs.com:3478", username: "peerjs", credential: "peerjsp" },
-  { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
-  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
   { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
   { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
   { urls: "turn:openrelay.metered.ca:80?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
@@ -13358,6 +13352,16 @@ function handleGuestMsg(conn, msg){
     if(conn._relay && typeof msg.relayBroker === "number") conn._broker = msg.relayBroker;
     return;
   }
+  if(msg.type === "iceDiag"){
+    /* guest's direct/TURN probe failed; show why on the big screen
+       so same-WiFi-but-MQTT is diagnosable without guessing */
+    var diagText = "📡 " + (msg.lane === "turn" ? "TURN" : "直连") +
+      "升级失败：" + String(msg.why || "").slice(0, 140);
+    conn._iceDiag = diagText;
+    toast(diagText);
+    addChatMsg({sys:true, text:diagText});
+    return;
+  }
   if(msg.type === "leave"){ guestLeft(conn, true); return; }
   if(msg.type === "claim"){
     /* racing-lane winner: point replies at this lane, close others */
@@ -13684,6 +13688,42 @@ function latStop(){
    TURN/MQTT we keep trying to upgrade to a direct lane mid-session
    without dropping the game (host dedup by clientKey + join stamp
    makes the swap seamless, and only ever after a welcome). */
+
+/* Why did ICE fail? Candidate-type census from getStats, e.g.
+   "本地host2(mDNS)/srflx1/relay0 远端host1/srflx0 对checking3/failed2".
+   Same-WiFi direct usually dies on mDNS .local host candidates that
+   the other device cannot resolve (AP isolation / WebView), or on
+   srflx pairs the router will not hairpin — this label tells which. */
+function iceDiagLabel(pc){
+  return new Promise(function(resolve){
+    if(!pc || !pc.getStats){ resolve(""); return; }
+    var done = false;
+    var to = setTimeout(function(){ if(!done){ done = true; resolve(""); } }, 900);
+    pc.getStats().then(function(stats){
+      if(done) return; done = true; clearTimeout(to);
+      var L = {}, R = {}, P = {}, mdns = false;
+      stats.forEach(function(r){
+        if(r.type === "local-candidate"){
+          L[r.candidateType] = (L[r.candidateType] || 0) + 1;
+          if(/\.local$/i.test(r.address || r.ip || "")) mdns = true;
+        } else if(r.type === "remote-candidate"){
+          R[r.candidateType] = (R[r.candidateType] || 0) + 1;
+          if(/\.local$/i.test(r.address || r.ip || "")) mdns = true;
+        } else if(r.type === "candidate-pair"){
+          P[r.state] = (P[r.state] || 0) + 1;
+        }
+      });
+      function fmt(m){
+        return ["host","srflx","relay","prflx"].filter(function(k){ return m[k]; })
+          .map(function(k){ return k + m[k]; }).join("/") || "无";
+      }
+      var pairs = Object.keys(P).map(function(k){ return k + P[k]; }).join("/");
+      resolve("本地" + fmt(L) + (mdns ? "(mDNS)" : "") +
+              " 远端" + fmt(R) + (pairs ? " 对" + pairs : "") +
+              " ICE:" + (pc.iceConnectionState || "?"));
+    }).catch(function(){ if(!done){ done = true; clearTimeout(to); resolve(""); } });
+  });
+}
 var upgradeTimer = null, upgradeSeq = 0, joinCodeCurrent = "";
 function openFastLane(code){
   if(room && room.share && hostConn && !hostConn._relay &&
@@ -13709,90 +13749,110 @@ function schedulePathUpgrade(){
 }
 function tryPathUpgrade(alsoTurn){
   if(!joinCodeCurrent || typeof Peer === "undefined") return;
-  var lanes = [{kind:"direct", delay:0}];
-  if(alsoTurn) lanes.push({kind:"turn", delay:1500});
-  lanes.forEach(function(lane){
-    setTimeout(function(){
-      if(!room || isHost || !hostConn) return;
-      if(!hostConn._relay && myLatPath === "direct") return;
-      var lid = makeGuestId() + "-u" + (++upgradeSeq) +
-        (lane.kind === "turn" ? "t" : "d");
-      var p;
-      try{ p = new Peer(lid, peerOpts(lane.kind === "turn")); }
-      catch(e){ return; }
-      var done = false;
-      var kill = setTimeout(function(){
-        if(!done){ done = true; try{ p.destroy(); }catch(e){} }
-      }, 7000);
-      p.on("open", function(){
+  /* Sequential probes: direct first with a full ICE window, TURN
+     only if direct fails. The old parallel probes (direct + TURN
+     1.5s apart, 7s kill incl. signaling) contended for candidate
+     gathering, could swap onto the worse TURN lane, and timed out
+     before LAN pairs finished checking. Failures report their ICE
+     candidate census to the host over the live lane. */
+  var lanes = alsoTurn ? ["direct", "turn"] : ["direct"];
+  (function nextLane(li){
+    if(li >= lanes.length) return;
+    if(!room || isHost || !hostConn) return;
+    if(!hostConn._relay && myLatPath === "direct") return;
+    var kind = lanes[li];
+    var lid = makeGuestId() + "-u" + (++upgradeSeq) +
+      (kind === "turn" ? "t" : "d");
+    var p;
+    try{ p = new Peer(lid, peerOpts(kind === "turn")); }
+    catch(e){ nextLane(li + 1); return; }
+    var done = false, probeConn = null;
+    function failLane(why){
+      if(done) return; done = true; clearTimeout(kill);
+      var pc = probeConn && probeConn.peerConnection;
+      iceDiagLabel(pc).then(function(d){
+        try{ p.destroy(); }catch(e){}
+        if(hostConn && hostConn.open){
+          try{ hostConn.send({type:"iceDiag", lane:kind,
+            why:(why || "timeout") + (d ? " " + d : "")}); }catch(e){}
+        }
+        nextLane(li + 1);
+      });
+    }
+    var kill = setTimeout(function(){ failLane("ice-timeout"); }, 10000);
+    p.on("open", function(){
+      if(done) return;
+      var conn = p.connect(peerIdFor(joinCodeCurrent),
+        {reliable:true, serialization:"json"});
+      probeConn = conn;
+      conn.on("open", function(){
+        try{ conn.send({type:"join", name:myName, ver:MAP_SYS_VER,
+                        ck:myClientKey(), upgrade:true,
+                        jt:Date.now()}); }catch(e){}
+      });
+      conn.on("data", function(msg){
         if(done) return;
-        var conn = p.connect(peerIdFor(joinCodeCurrent),
-          {reliable:true, serialization:"json"});
-        conn.on("open", function(){
-          try{ conn.send({type:"join", name:myName, ver:MAP_SYS_VER,
-                          ck:myClientKey(), upgrade:true,
-                          jt:Date.now()}); }catch(e){}
-        });
-        conn.on("data", function(msg){
-          if(done) return;
-          if(msg.type === "welcome" && msg.upgrade){
-            done = true; clearTimeout(kill);
-            var oldPeer = peer, oldConn = hostConn;
-            var wasRelay = !!(oldConn && oldConn._relay);
-            peer = p; hostConn = conn;
-            myId = String(msg.you || myId);
-            room = sanitizeRoom(msg.room);
-            syncShareClasses();
-            try{ conn.send({type:"claim", ck:myClientKey(), jt:Date.now()}); }catch(e){}
-            if(hostFastConn){ try{ hostFastConn.close(); }catch(e){} hostFastConn = null; }
-            openFastLane(joinCodeCurrent);
-            myLatPath = ""; myLatRtt = 0;
-            latGuestStart();
-            /* old lane teardown delayed 10s (fallback below) */
-            toast("📡 已升级到" + (lane.kind === "turn" ? "TURN 中继" : "直连") +
-                  "线路，延迟应该好多了");
-            schedulePathUpgrade();
-            /* fallback: if the new lane dies within seconds, revert
-               to the old lane and re-join on it instead of being
-               stranded on a dead conn (result-screen lockup) */
-            var fbConn = oldConn, fbPeer = oldPeer, fbDone = false;
-            conn.on("close", function(){
-              if(fbDone || hostConn !== conn) return;
-              if(fbConn && fbConn.open){
-                fbDone = true;
-                hostConn = fbConn; peer = fbPeer;
-                try{ fbConn.send({type:"join", name:myName,
-                  ver:MAP_SYS_VER, ck:myClientKey(),
-                  jt:Date.now()}); }catch(e){}
-                toast("📡 新线路断了，已切回原线路");
-                schedulePathUpgrade();
-              }
-            });
-            setTimeout(function(){
-              if(fbDone) return;
+        if(msg.type === "welcome" && msg.upgrade){
+          done = true; clearTimeout(kill);
+          var oldPeer = peer, oldConn = hostConn;
+          var wasRelay = !!(oldConn && oldConn._relay);
+          peer = p; hostConn = conn;
+          myId = String(msg.you || myId);
+          room = sanitizeRoom(msg.room);
+          syncShareClasses();
+          try{ conn.send({type:"claim", ck:myClientKey(), jt:Date.now()}); }catch(e){}
+          if(hostFastConn){ try{ hostFastConn.close(); }catch(e){} hostFastConn = null; }
+          openFastLane(joinCodeCurrent);
+          myLatPath = ""; myLatRtt = 0;
+          latGuestStart();
+          /* old lane teardown delayed 10s (fallback below) */
+          toast("📡 已升级到" + (kind === "turn" ? "TURN 中继" : "直连") +
+                "线路，延迟应该好多了");
+          schedulePathUpgrade();
+          /* fallback: if the new lane dies within seconds, revert
+             to the old lane and re-join on it instead of being
+             stranded on a dead conn (result-screen lockup) */
+          var fbConn = oldConn, fbPeer = oldPeer, fbDone = false;
+          conn.on("close", function(){
+            if(fbDone || hostConn !== conn) return;
+            if(fbConn && fbConn.open){
               fbDone = true;
-              if(wasRelay) stopRelays();
-              else if(fbPeer && fbPeer !== peer){
-                try{ fbPeer.destroy(); }catch(e){}
-              }
-            }, 10000);
-          } else if(msg.type === "reject"){
-            done = true; clearTimeout(kill);
-            try{ p.destroy(); }catch(e){}
-          }
-        });
-        conn.on("close", function(){
-          if(!done){ done = true; clearTimeout(kill);
-            try{ p.destroy(); }catch(e){} }
-        });
-        conn.on("error", function(){});
+              hostConn = fbConn; peer = fbPeer;
+              try{ fbConn.send({type:"join", name:myName,
+                ver:MAP_SYS_VER, ck:myClientKey(),
+                jt:Date.now()}); }catch(e){}
+              toast("📡 新线路断了，已切回原线路");
+              schedulePathUpgrade();
+            }
+          });
+          setTimeout(function(){
+            if(fbDone) return;
+            fbDone = true;
+            if(wasRelay) stopRelays();
+            else if(fbPeer && fbPeer !== peer){
+              try{ fbPeer.destroy(); }catch(e){}
+            }
+          }, 10000);
+        } else if(msg.type === "reject"){
+          failLane("reject");
+        }
       });
-      p.on("error", function(){
-        if(!done){ done = true; clearTimeout(kill);
-          try{ p.destroy(); }catch(e){} }
-      });
-    }, lane.delay);
-  });
+      conn.on("close", function(){ failLane("conn-closed"); });
+      conn.on("error", function(){});
+      try{
+        var pc2 = conn.peerConnection;
+        if(pc2 && pc2.addEventListener){
+          pc2.addEventListener("iceconnectionstatechange", function(){
+            if(!done && pc2.iceConnectionState === "failed")
+              failLane("ice-failed");
+          });
+        }
+      }catch(e){}
+    });
+    p.on("error", function(err){
+      failLane((err && err.type) || "peer-error");
+    });
+  })(0);
 }
 var joinFailReasons = {};   /* tier -> why it failed, shown in chip/error */
 function joinRoom(attempt, joinStamp){
@@ -13954,6 +14014,9 @@ function joinRoom(attempt, joinStamp){
     function retryOrFail(err){
       if(settled) return;
       settled = true; clearTimeout(failTimer);
+      /* census BEFORE destroying the peer, or getStats is empty */
+      var diagP = (stage === "ice" && hostConn && hostConn.peerConnection)
+        ? iceDiagLabel(hostConn.peerConnection) : Promise.resolve("");
       try{ p.destroy(); }catch(e){}
       if(peer === p){ peer = null; hostConn = null; }
       /* host id not found (wrong code, host page closed, or host is on
@@ -13972,7 +14035,8 @@ function joinRoom(attempt, joinStamp){
         setTimeout(function(){ joinRoom(2, joinStamp); }, 300);
         return;
       }
-      nextAttempt((err && err.type ? err.type : "network") + "·" + stage + "阶段");
+      var baseWhy = (err && err.type ? err.type : "network") + "·" + stage + "阶段";
+      diagP.then(function(d){ nextAttempt(d ? baseWhy + " " + d : baseWhy); });
     }
     p.on("open", function(id){
       if(settled) return;
@@ -13984,7 +14048,7 @@ function joinRoom(attempt, joinStamp){
       hostConn = conn;
       var connTimer = setTimeout(function(){
         if(!settled && !conn.open) retryOrFail({type:"ice-timeout"});
-      }, plan.kind === "turn" ? 11000 : 7000);
+      }, plan.kind === "turn" ? 13000 : 9000);
       try{
         var pc = conn.peerConnection;
         if(pc && pc.addEventListener){
