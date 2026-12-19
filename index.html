@@ -11001,6 +11001,36 @@ function shareSpectatorId(players, captainId){
     return captainId;
   return shareNextCaptain(players, null) || players[0].id;
 }
+
+/* sequential single-lane join ladder: exactly ONE lane is ever in
+   flight. The hedged race (412f07e) let direct/TURN/MQTT joins land
+   on the host together; host dedup is last-join-wins and closes the
+   previous conn, discarding its in-flight welcome, while the guest
+   is first-welcome-wins and destroys the losers — the two rules
+   together killed the winner and removed the player (join failed,
+   host stayed 0/6). Path upgrades happen only after a welcome. */
+function joinLanePlan(attempt){
+  var kinds = ["direct","turn","mqtt","direct"];
+  var timeouts = [7000, 7000, 9000, 7000];
+  var a = Math.max(0, Math.min(3, attempt|0));
+  return {kind:kinds[a], lanes:1, timeout:timeouts[a], last:a >= 3};
+}
+/* a join stamped before the last accepted join for that player is a
+   stale lane/resend: it must not replace (and close) the live conn */
+function joinStampAccept(stored, jt){
+  if(typeof jt !== "number" || !isFinite(jt)) return true;
+  if(typeof stored !== "number" || !isFinite(stored)) return true;
+  return jt >= stored;
+}
+function laneFailLabel(reasons){
+  if(!reasons) return "";
+  var names = {direct:"直连", turn:"TURN", mqtt:"MQTT"};
+  var parts = [];
+  ["direct","turn","mqtt"].forEach(function(k){
+    if(reasons[k]) parts.push(names[k] + "失败:" + reasons[k]);
+  });
+  return parts.join(" · ");
+}
 /*SHARE_PURE_END*/
 var shareCamYaw = Math.PI;   /* host spectator camera yaw, updated by render loops */
 function isShareRoom(){ return !!(room && room.share && !solo); }
@@ -12787,7 +12817,7 @@ function makeCode(){
   for(var i=0;i<6;i++) s += chars[bytes[i] % chars.length];
   return s;
 }
-function makeGuestId(){ return "muse-party-guest-" + myClientKey(); }
+function makeGuestId(){ return "muse-party-guest-" + secureRandomHex(12); }
 function cleanPlayerName(value){
   return String(value || "玩家").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0,8) || "玩家";
 }
@@ -12964,6 +12994,7 @@ function setupGuestConn(conn){
    the reliable channel. Host only accepts input on this lane. */
 var inputSeqByPeer = {};
 var ckByPlayerId = {};        /* host: playerId -> stable device clientKey */
+var joinStampByPlayer = {};   /* host: playerId -> last accepted join stamp */
 var dcGraceTimers = {};       /* host: playerId -> disconnect grace timer */
 var DC_GRACE_MS = 20000;
 var lastRoundSeed = 0, lastRoundMapId = null, lastResults = null,
@@ -13185,7 +13216,10 @@ function handleGuestMsg(conn, msg){
     var ckc = /^[a-f0-9]{24}$/.test(String(msg.ck || "")) ? String(msg.ck) : "";
     var foundC = dedupResolvePlayer(room.players, ckByPlayerId,
                                      conn.peer, ckc);
+    if(foundC && !joinStampAccept(joinStampByPlayer[foundC.id],
+                                   num(msg.jt) || undefined)) return;
     if(foundC){
+      if(num(msg.jt)) joinStampByPlayer[foundC.id] = num(msg.jt);
       var oldC = conns[foundC.id];
       conn._pid = foundC.id;
       try{ conn.peer = foundC.id; }catch(e){}
@@ -13206,7 +13240,14 @@ function handleGuestMsg(conn, msg){
     var ck = /^[a-f0-9]{24}$/.test(String(msg.ck || "")) ? String(msg.ck) : "";
     var existing = dedupResolvePlayer(room.players, ckByPlayerId,
                                        conn.peer, ck);
+    if(existing && !joinStampAccept(joinStampByPlayer[existing.id],
+                                     num(msg.jt) || undefined)){
+      /* stale lane/resend from an earlier join attempt: never let it
+         replace and close the live connection */
+      return;
+    }
     if(existing){
+      if(num(msg.jt)) joinStampByPlayer[existing.id] = num(msg.jt);
       /* same device rejoining / racing lane / path upgrade: replace
          the connection on the SAME slot — never a second character.
          Captain role, score and sim entity all keep the old id. */
@@ -13257,6 +13298,7 @@ function handleGuestMsg(conn, msg){
     var name = cleanPlayerName(msg.name);
     room.players.push({id:conn.peer, name:name, color:COLORS[room.players.length], score:0, host:false, bot:false});
     if(ck) ckByPlayerId[conn.peer] = ck;
+    if(num(msg.jt)) joinStampByPlayer[conn.peer] = num(msg.jt);
     if(room.share && !room.captainId) room.captainId = conn.peer;
     conns[conn.peer] = conn;
     conn.send({type:"welcome", room:room, you:conn.peer});
@@ -13428,6 +13470,10 @@ function latChipSync(){
     } else text = "📡 等手柄加入…";
   } else {
     text = "📡 " + latPathLabel(myLatPath || (hostConn && hostConn._relay ? "mqtt" : ""), myLatRtt);
+    if(myLatPath !== "direct" && typeof joinFailReasons !== "undefined"){
+      var why = laneFailLabel(joinFailReasons);
+      if(why) text += "（" + why + "）";
+    }
   }
   if(chip.textContent !== text) chip.textContent = text;
   chip.classList.remove("hidden");
@@ -13451,17 +13497,12 @@ function latStop(){
 }
 
 
-/* ---- hedged connection racing (happy-eyeballs) ----
-   Old ladder was sequential: direct (6s) -> TURN (6s) -> MQTT, and a
-   peer-unavailable on direct jumped straight to MQTT — that's how a
-   phone in SG landed on a 583ms MQTT relay while the host was a
-   remote browser. Now lanes race: direct at t0, TURN hedged at
-   +1.2s, MQTT hedged at +4.5s (true last resort). First welcome
-   wins, winner sends "claim" so the host points replies at that
-   lane and closes the others. If the winner is TURN/MQTT we keep
-   trying to upgrade to a direct lane mid-session without dropping
-   the game (host dedup by clientKey makes the swap seamless). */
-var joinRace = null;      /* active initial-join race state */
+/* ---- join ladder + post-join path upgrade ----
+   Initial join is a sequential single-lane ladder (see joinRoom):
+   hedged racing broke joining outright. If the winning lane is
+   TURN/MQTT we keep trying to upgrade to a direct lane mid-session
+   without dropping the game (host dedup by clientKey + join stamp
+   makes the swap seamless, and only ever after a welcome). */
 var upgradeTimer = null, upgradeSeq = 0, joinCodeCurrent = "";
 function openFastLane(code){
   if(room && room.share && hostConn && !hostConn._relay &&
@@ -13508,7 +13549,8 @@ function tryPathUpgrade(alsoTurn){
           {reliable:true, serialization:"json"});
         conn.on("open", function(){
           try{ conn.send({type:"join", name:myName, ver:MAP_SYS_VER,
-                          ck:myClientKey(), upgrade:true}); }catch(e){}
+                          ck:myClientKey(), upgrade:true,
+                          jt:Date.now()}); }catch(e){}
         });
         conn.on("data", function(msg){
           if(done) return;
@@ -13520,7 +13562,7 @@ function tryPathUpgrade(alsoTurn){
             myId = String(msg.you || myId);
             room = sanitizeRoom(msg.room);
             syncShareClasses();
-            try{ conn.send({type:"claim", ck:myClientKey()}); }catch(e){}
+            try{ conn.send({type:"claim", ck:myClientKey(), jt:Date.now()}); }catch(e){}
             if(hostFastConn){ try{ hostFastConn.close(); }catch(e){} hostFastConn = null; }
             openFastLane(joinCodeCurrent);
             myLatPath = ""; myLatRtt = 0;
@@ -13550,8 +13592,11 @@ function tryPathUpgrade(alsoTurn){
     }, lane.delay);
   });
 }
-function joinRoom(attempt, guestId){
+var joinFailReasons = {};   /* tier -> why it failed, shown in chip/error */
+function joinRoom(attempt, joinStamp){
   readName();
+  /* The click handler used to pass the MouseEvent in as `attempt`, which
+     silently disabled every retry. Normalise defensively. */
   attempt = (typeof attempt === "number" && attempt >= 0) ? attempt : 0;
   var rawCode = $("join-code").value || "";
   var cm = /room=([A-Za-z0-9]{6})/.exec(rawCode) ||
@@ -13559,47 +13604,35 @@ function joinRoom(attempt, guestId){
   var code = (cm ? cm[1] : rawCode.replace(/[^A-Za-z0-9]/g, "")).toUpperCase();
   $("join-code").value = code;
   if(code.length !== 6){ homeErr("房间码是 6 位字母+数字组合，检查一下有没有输错"); return; }
-  if(!guestId) guestId = makeGuestId();
+  /* fresh random peer id per attempt: a clientKey-derived id collides
+     (unavailable-id) with any still-registered earlier tab/attempt,
+     and identity dedup is by ck in the join message anyway */
+  var guestId = makeGuestId();
+  if(attempt === 0){ joinFailReasons = {}; joinStamp = Date.now(); }
+  if(!joinStamp) joinStamp = Date.now();
   joinCodeCurrent = code;
   setBusy(true);
-  homeErr("正在连接房间…（直连/TURN/备用通道竞速中，房主页面要一直开着）");
+  /* Sequential single-lane ladder (joinLanePlan): direct, TURN, MQTT,
+     direct again. Exactly one lane is ever in flight — the hedged
+     race let several joins land on the host together, host dedup
+     closed the previous conn (discarding its welcome) while the
+     guest destroyed the "losers", killing the winner. Joining must
+     never be worse than the plain ladder; latency path upgrades run
+     only after a successful welcome (schedulePathUpgrade). */
+  var plan = joinLanePlan(attempt);
+  homeErr([
+    "正在连接房间…（房主的页面要一直开着）",
+    "直连没通，换 TURN 线路重试…",
+    "换备用通道连接中，稍等几秒…",
+    "最后再试一次直连…"
+  ][Math.min(attempt, 3)]);
 
-  var race = joinRace = {code:code, settled:false, lanes:{}, timers:[]};
-  function laneDone(kind){
-    var L = race.lanes[kind];
-    if(L) L.dead = true;
-    var alive = Object.keys(race.lanes).some(function(k){
-      return !race.lanes[k].dead;
-    });
-    if(!race.settled && !alive && race.mqttStarted) raceFail();
-  }
-  function cleanupLosers(winnerKind){
-    race.timers.forEach(clearTimeout);
-    Object.keys(race.lanes).forEach(function(k){
-      if(k === winnerKind) return;
-      var L = race.lanes[k];
-      L.dead = true;
-      if(L.peer){ try{ L.peer.destroy(); }catch(e){} }
-    });
-    if(winnerKind !== "mqtt" && relayGuest) stopRelays();
-  }
-  function raceFail(){
-    if(race.settled) return;
-    race.settled = true;
-    cleanupLosers(null);
-    setBusy(false);
-    homeErr("没连上这个房间。最常见的原因：① 房间码输错（6 位字母+数字）；② 房主已经关掉页面——房间在房主页面里运行，关掉就没了。让房主确认页面开着、重新核对房间码再试；还不行就换个网络（Wi-Fi/流量互换），或先单人练习。");
-  }
-  function guestWelcome(msg, conn, lanePeer, kind){
-    if(race.settled) return;
-    race.settled = true;
-    cleanupLosers(kind);
-    peer = lanePeer || null;
+  function guestWelcome(msg, conn, kind){
     hostConn = conn;
     setBusy(false); homeErr("");
     isHost = false; solo = false;
     room = sanitizeRoom(msg.room); myId = String(msg.you || guestId);
-    try{ conn.send({type:"claim", ck:myClientKey()}); }catch(e){}
+    try{ conn.send({type:"claim", ck:myClientKey(), jt:joinStamp}); }catch(e){}
     enterRoomUI();
     latGuestStart();
     openFastLane(code);
@@ -13608,162 +13641,179 @@ function joinRoom(attempt, guestId){
     schedulePathUpgrade();
     addChatMsg({sys:true, text:room.share
       ? (room.captainId === myId
-          ? "📺 已加入大屏房间 "+room.code+"，你是 👑队长：选游戏点开始"
-          : "📺 已加入大屏房间 "+room.code+"，你是手柄玩家，等队长开局")
-      : "已加入房间 "+room.code+"，等房主选玩法开始"});
+          ? "📺 已加入大屏房间 " + room.code + "，你是 👑队长：选游戏点开始"
+          : "📺 已加入大屏房间 " + room.code + "，你是手柄玩家，等队长开局")
+      : "已加入房间 " + room.code + "，等房主选玩法开始"});
   }
   function guestReject(reason){
-    if(race.settled) return;
-    race.settled = true;
-    cleanupLosers(null);
     setBusy(false);
     homeErr(reason || "进不了这个房间");
     cleanupPeer();
   }
-  function startPeerLane(kind, delay){
-    race.lanes[kind] = {dead:false, peer:null};
-    var t = setTimeout(function(){
-      if(race.settled) return;
-      ensurePeerLib(function(ok){
-        if(race.settled) return;
-        if(!ok){ laneDone(kind); return; }
-        var lid = kind === "direct" ? guestId : guestId + "-t";
-        var p;
-        try{ p = new Peer(lid, peerOpts(kind === "turn" ? true : "direct")); }
-        catch(e){ laneDone(kind); return; }
-        race.lanes[kind].peer = p;
-        var laneSettled = false;
-        var failTimer = setTimeout(function(){
-          if(!laneSettled && !race.settled){
-            laneSettled = true;
-            try{ p.destroy(); }catch(e){}
-            laneDone(kind);
-          }
-        }, 8000);
-        p.on("open", function(){
-          if(race.settled || laneSettled) return;
-          var conn = p.connect(peerIdFor(code),
-            {reliable:true, serialization:"json"});
-          race.lanes[kind].conn = conn;
-          conn.on("open", function(){
-            try{ conn.send({type:"join", name:myName,
-                            ver:MAP_SYS_VER, ck:myClientKey()}); }catch(e){}
-          });
-          conn.on("data", function(msg){
-            if(msg.type === "welcome"){
-              if(race.settled) return;
-              laneSettled = true; clearTimeout(failTimer);
-              guestWelcome(msg, conn, p, kind);
-            } else if(msg.type === "reject"){
-              guestReject(msg.reason);
-            } else if(race.settled && hostConn === conn){
-              handleHostMsg(msg);
-            }
-          });
-          conn.on("close", function(){
-            clearTimeout(failTimer);
-            if(race.settled && hostConn === conn){
-              if(room) settleHostLeft();
-              return;
-            }
-            if(!laneSettled){ laneSettled = true; laneDone(kind); }
-          });
-          conn.on("error", function(){});
-        });
-        p.on("disconnected", function(){
-          if(race.settled && peer === p && !p.destroyed){
-            p.__wasDown = true; connLostToast();
-            try{ p.reconnect(); }catch(e){}
-          }
-        });
-        p.on("open", function(){
-          if(p.__wasDown){ p.__wasDown = false; connRecovered(); }
-        });
-        p.on("error", function(err){
-          if(race.settled && peer === p) return;
-          if(!laneSettled){
-            laneSettled = true; clearTimeout(failTimer);
-            try{ p.destroy(); }catch(e){}
-            laneDone(kind);
-          }
-        });
-      });
-    }, delay);
-    race.timers.push(t);
+  function nextAttempt(reason){
+    if(reason) joinFailReasons[plan.kind] = reason;
+    if(!plan.last){
+      setTimeout(function(){ joinRoom(attempt + 1, joinStamp); }, 300);
+    } else {
+      setBusy(false);
+      var why = laneFailLabel(joinFailReasons);
+      homeErr("没连上这个房间。最常见的原因：① 房间码输错（6 位字母+数字）；② 房主已经关掉页面——房间在房主页面里运行，关掉就没了。让房主确认页面开着、重新核对房间码再试；还不行就换个网络（Wi-Fi/流量互换），或先单人练习。" +
+        (why ? "（诊断：" + why + "）" : ""));
+    }
   }
-  function startMqttLane(delay){
-    race.lanes.mqtt = {dead:false, peer:null};
-    var t = setTimeout(function(){
-      if(race.settled) return;
-      race.mqttStarted = true;
-      var settledR = false;
-      var resendTimer = null;
-      var failTimerR = setTimeout(function(){
-        if(settledR || race.settled) return;
-        settledR = true; clearInterval(resendTimer);
-        laneDone("mqtt");
-      }, 9000);
-      var wrapper = {
-        peer: guestId, open: true, _relay: true,
-        on: function(){},
-        send: function(msg){
-          if(relayGuest) relayGuest.publish(relayTopic(code, "up"),
-            { from: guestId, msg: msg }, relayGuest.primaryIdx());
-        },
-        close: function(){ this.open = false; }
-      };
-      race.lanes.mqtt.conn = wrapper;
-      function sendJoin(){
-        if(relayGuest && relayGuest.primaryIdx() >= 0){
-          wrapper.send({type:"join", name:myName, ver:MAP_SYS_VER,
-                        ck:myClientKey(),
-                        relayBroker:relayGuest.primaryIdx()});
-        }
+
+  if(plan.kind === "mqtt"){
+    /* Relay channel — the only lane active in this attempt */
+    var settledR = false;
+    var resendTimer = null;
+    var failTimerR = setTimeout(function(){
+      if(settledR) return;
+      settledR = true; clearInterval(resendTimer);
+      stopRelays();
+      nextAttempt(relayGuest && relayGuest.primaryIdx() >= 0
+        ? "房主无响应" : "中继连不上");
+    }, plan.timeout);
+    var wrapper = {
+      peer: guestId, open: true, _relay: true,
+      on: function(){},
+      send: function(msg){
+        if(relayGuest) relayGuest.publish(relayTopic(code, "up"),
+          { from: guestId, msg: msg }, relayGuest.primaryIdx());
+      },
+      close: function(){ this.open = false; }
+    };
+    function sendJoin(){
+      if(relayGuest && relayGuest.primaryIdx() >= 0){
+        wrapper.send({type:"join", name:myName, ver:MAP_SYS_VER,
+                      ck:myClientKey(), jt:joinStamp,
+                      relayBroker:relayGuest.primaryIdx()});
       }
-      relayGuest = makeRelayClient(
-        [relayTopic(code, "down/" + guestId), relayTopic(code, "down/all")],
-        function(env){
-          var msg = env.msg;
-          if(!msg || typeof msg !== "object") return;
-          if(msg.type === "welcome"){
-            if(settledR || race.settled) return;
-            settledR = true; clearTimeout(failTimerR);
-            clearInterval(resendTimer);
-            guestWelcome(msg, wrapper, null, "mqtt");
-            clearInterval(relayPingTimer);
-            relayPingTimer = setInterval(function(){
-              if(hostConn === wrapper && wrapper.open){
-                wrapper.send({type:"ping",
-                  relayBroker: relayGuest ? relayGuest.primaryIdx() : -1});
-              }
-            }, 15000);
-          } else if(msg.type === "reject"){
-            if(!race.settled) guestReject(msg.reason);
-          } else if(race.settled && hostConn === wrapper){
-            handleHostMsg(msg);
-          }
-        },
-        function(primary){
-          if(primary < 0) return;
-          if(!settledR && !race.settled) sendJoin();
-          else if(hostConn === wrapper)
-            wrapper.send({type:"ping", relayBroker:primary});
+    }
+    relayGuest = makeRelayClient(
+      [relayTopic(code, "down/" + guestId), relayTopic(code, "down/all")],
+      function(env){
+        var msg = env.msg;
+        if(!msg || typeof msg !== "object") return;
+        if(msg.type === "welcome"){
+          if(settledR) return;
+          settledR = true; clearTimeout(failTimerR); clearInterval(resendTimer);
+          guestWelcome(msg, wrapper, "mqtt");
+          clearInterval(relayPingTimer);
+          relayPingTimer = setInterval(function(){
+            if(hostConn === wrapper && wrapper.open){
+              wrapper.send({type:"ping",
+                relayBroker: relayGuest ? relayGuest.primaryIdx() : -1});
+            }
+          }, 15000);
+        } else if(msg.type === "reject"){
+          if(settledR) return;
+          settledR = true; clearTimeout(failTimerR); clearInterval(resendTimer);
+          guestReject(msg.reason);
+        } else if(settledR){
+          handleHostMsg(msg);
         }
-      );
-      resendTimer = setInterval(function(){
-        if(race.settled){ clearInterval(resendTimer); return; }
-        sendJoin();
-      }, 3000);
-    }, delay);
-    race.timers.push(t);
+      },
+      function(primary){
+        if(primary < 0) return;
+        if(!settledR) sendJoin();
+        else if(hostConn === wrapper)
+          wrapper.send({type:"ping", relayBroker:primary});
+      }
+    );
+    /* The host may start listening after our first join: keep asking.
+       Same joinStamp, so the host treats resends as the same join. */
+    resendTimer = setInterval(sendJoin, 3000);
+    return;
   }
-  startPeerLane("direct", 0);
-  startPeerLane("turn", 1200);
-  startMqttLane(4500);
-  /* overall cap so the UI never spins forever */
-  race.timers.push(setTimeout(function(){
-    if(!race.settled) raceFail();
-  }, 16000));
+
+  ensurePeerLib(function(ok){
+    if(!ok){
+      if(plan.kind === "direct" && attempt === 0){
+        joinFailReasons.direct = "联机组件没加载";
+        joinRoom(2, joinStamp); return;
+      }
+      setBusy(false);
+      homeErr("联机组件没加载出来，检查网络后刷新，或先单人练习。");
+      return;
+    }
+    var p = new Peer(guestId, peerOpts(plan.kind === "turn" ? true : "direct"));
+    peer = p;
+    var settled = false;
+    var failTimer = setTimeout(function(){ retryOrFail({type:"timeout"}); },
+                               plan.timeout);
+    function retryOrFail(err){
+      if(settled) return;
+      settled = true; clearTimeout(failTimer);
+      try{ p.destroy(); }catch(e){}
+      if(peer === p){ peer = null; hostConn = null; }
+      /* host id not found (wrong code, host page closed, or host is on
+         the relay channel): the TURN retry connects to the same host
+         id and cannot help, jump to relay — final direct attempt
+         still runs after MQTT in case the host just appeared */
+      if(err && err.type === "peer-unavailable" && attempt === 0){
+        joinFailReasons.direct = "peer-unavailable";
+        setTimeout(function(){ joinRoom(2, joinStamp); }, 300);
+        return;
+      }
+      nextAttempt(err && err.type ? err.type : "network");
+    }
+    p.on("open", function(id){
+      if(settled) return;
+      myId = id;
+      /* serialization:"json" — Safari mishandles PeerJS binary packing
+         on some versions; every message here is plain JSON anyway. */
+      var conn = p.connect(peerIdFor(code), {reliable:true, serialization:"json"});
+      hostConn = conn;
+      var connTimer = setTimeout(function(){
+        if(!settled && !conn.open) retryOrFail({type:"ice-timeout"});
+      }, 5000);
+      try{
+        var pc = conn.peerConnection;
+        if(pc && pc.addEventListener){
+          pc.addEventListener("iceconnectionstatechange", function(){
+            if(!settled && (pc.iceConnectionState === "failed"))
+              retryOrFail({type:"ice-failed"});
+          });
+        }
+      }catch(e){}
+      conn.on("open", function(){
+        clearTimeout(connTimer);
+        conn.send({type:"join", name:myName, ver:MAP_SYS_VER,
+                   ck:myClientKey(), jt:joinStamp});
+      });
+      conn.on("data", function(msg){
+        if(msg.type === "welcome"){
+          if(settled) return;
+          settled = true; clearTimeout(failTimer); clearTimeout(connTimer);
+          guestWelcome(msg, conn, plan.kind);
+        } else if(msg.type === "reject"){
+          if(settled) return;
+          settled = true; clearTimeout(failTimer); clearTimeout(connTimer);
+          guestReject(msg.reason);
+        } else if(settled){
+          handleHostMsg(msg);
+        }
+      });
+      conn.on("close", function(){
+        clearTimeout(connTimer);
+        if(!settled){ retryOrFail({type:"conn-closed"}); return; }
+        if(room && hostConn === conn) settleHostLeft();
+      });
+      conn.on("error", function(){ if(!settled) retryOrFail({type:"conn-error"}); });
+    });
+    p.on("disconnected", function(){
+      if(settled && peer === p && !p.destroyed){
+        p.__wasDown = true; connLostToast();
+        try{ p.reconnect(); }catch(e){}
+      }
+    });
+    p.on("open", function(){
+      if(p.__wasDown){ p.__wasDown = false; connRecovered(); }
+    });
+    p.on("error", function(err){
+      if(!settled) retryOrFail(err);
+    });
+  });
 }
 function handleHostMsg(msg){
   if(!msg || !room) return;
