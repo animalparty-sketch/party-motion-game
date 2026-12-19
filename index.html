@@ -12343,18 +12343,15 @@ var ICE_SERVERS = [
   { urls: "stun:stun.relay.metered.ca:80" }
 ];
 function peerOpts(relayOnly){
-  /* "direct": STUN only, no TURN candidates — first join attempt can
-     never silently land on a far TURN relay when a direct path exists.
-     true: TURN-relay-only fallback. false: everything (host side). */
-  var servers = relayOnly === "direct"
-    ? ICE_SERVERS.filter(function(x){ return String(x.urls).indexOf("stun:") === 0; })
-    : ICE_SERVERS;
+  /* Working-era config (pre-c8ea1e7): every lane gets the full ICE
+     server list; only the TURN fallback restricts transport to relay.
+     The latency commit's STUN-only "direct" lane + bundle/rtcp policy
+     coincided with join ICE timeouts on every lane —
+     join reliability beats path purity; upgrades run after welcome. */
   return { debug: 0, config: {
-    iceServers: servers,
-    iceCandidatePoolSize: 8,
-    bundlePolicy: "max-bundle",
-    rtcpMuxPolicy: "require",
-    iceTransportPolicy: relayOnly === true ? "relay" : "all"
+    iceServers: ICE_SERVERS,
+    iceCandidatePoolSize: 4,
+    iceTransportPolicy: relayOnly ? "relay" : "all"
   } };
 }
 /* The library ships with the page; only if that copy somehow fails to load
@@ -12680,7 +12677,10 @@ function makeRelayClient(subscriptions, onMessage, onPrimary){
         var pid = i + 1;
         try{ b.ws.send(mqttPacket(0x82, [pid >> 8, pid & 255].concat(mqttStr(topic), [0]))); }catch(e){}
       });
-      if(client.primaryIdx() !== wasPrimary) notifyPrimary();
+      /* notify on every broker connect: host presence must publish
+         the moment ANY broker is up, guest join likewise — waiting
+         for a primary change can leave presence unsent for good */
+      notifyPrimary();
     } else if(type === 3){ /* PUBLISH */
       if(body.length < 2) return;
       var tlen = (body[0] << 8) | body[1];
@@ -12785,10 +12785,11 @@ function startRelayHost(code, warnIfDown){
       wrappers[from] = conn;
       setupGuestConn(conn);
     }
+    if(env.msg.type === "presencePing"){ publishPresence(); return; }
     conn._broker = brokerIdx;
     conn._lastSeen = Date.now();
     if(conn._handlers.data) conn._handlers.data(env.msg);
-  }, null);
+  }, function(){ publishPresence(); });
   relayHost = client;
   /* Presence heartbeat: lets a joining guest distinguish
      房主不在线 (no presence on any broker) from 路径失败
@@ -12800,7 +12801,7 @@ function startRelayHost(code, warnIfDown){
                              share: !!(room && room.share) } }, null);
   }
   publishPresence();
-  client._presenceTimer = setInterval(publishPresence, 8000);
+  client._presenceTimer = setInterval(publishPresence, 3000);
   /* A relay guest that vanishes (app killed) never sends a close: reap
      anyone silent for over a minute. Guests ping every 15s. */
   client._reapTimer = setInterval(function(){
@@ -12942,8 +12943,8 @@ function createRoom(attempt, keepCode){
       room = {code:code, mode:prefs.shareMode ? "all" : preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:prefs.shareMode ? {} : sanitizeMapPicks(prefs.mapPicks),
         share:!!prefs.shareMode, captainId:null,
         players:prefs.shareMode ? [] : [{id:id, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
-      enterRoomUI();
       startRelayHost(code, false);
+      enterRoomUI();
       rttStartTimer();
       addChatMsg({sys:true, text:prefs.shareMode
         ? "📺 大屏房间创建好了：手机打开链接输入房间码 "+code+" 加入当手柄，第一个加入的人是队长。⚠️ 大屏页面别关，关掉房间就解散。"
@@ -13018,8 +13019,8 @@ function createRelayRoom(){
   room = {code:code, mode:prefs.shareMode ? "all" : preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:prefs.shareMode ? {} : sanitizeMapPicks(prefs.mapPicks),
     share:!!prefs.shareMode, captainId:null,
     players:prefs.shareMode ? [] : [{id:myId, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
-  enterRoomUI();
   startRelayHost(code, true);
+  enterRoomUI();
   rttStartTimer();
   addChatMsg({sys:true, text:prefs.shareMode
     ? "📺 已用备用通道创建大屏房间：手机输入房间码 "+code+" 加入当手柄（可能要等几秒），第一个加入的人是队长。⚠️ 大屏别关。"
@@ -13612,7 +13613,7 @@ function tryPathUpgrade(alsoTurn){
       var lid = makeGuestId() + "-u" + (++upgradeSeq) +
         (lane.kind === "turn" ? "t" : "d");
       var p;
-      try{ p = new Peer(lid, peerOpts(lane.kind === "turn" ? true : "direct")); }
+      try{ p = new Peer(lid, peerOpts(lane.kind === "turn")); }
       catch(e){ return; }
       var done = false;
       var kill = setTimeout(function(){
@@ -13764,6 +13765,7 @@ function joinRoom(attempt, joinStamp){
     };
     function sendJoin(){
       if(relayGuest && relayGuest.primaryIdx() >= 0){
+        wrapper.send({type:"presencePing"});
         wrapper.send({type:"join", name:myName, ver:MAP_SYS_VER,
                       ck:myClientKey(), jt:joinStamp,
                       relayBroker:relayGuest.primaryIdx()});
@@ -13818,7 +13820,7 @@ function joinRoom(attempt, joinStamp){
       homeErr("联机组件没加载出来，检查网络后刷新，或先单人练习。");
       return;
     }
-    var p = new Peer(guestId, peerOpts(plan.kind === "turn" ? true : "direct"));
+    var p = new Peer(guestId, peerOpts(plan.kind === "turn"));
     peer = p;
     var settled = false, stage = "broker信令";
     var failTimer = setTimeout(function(){ retryOrFail({type:"timeout"}); },
