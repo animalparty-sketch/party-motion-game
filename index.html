@@ -11011,7 +11011,7 @@ function shareSpectatorId(players, captainId){
    host stayed 0/6). Path upgrades happen only after a welcome. */
 function joinLanePlan(attempt){
   var kinds = ["direct","turn","mqtt","direct"];
-  var timeouts = [7000, 7000, 9000, 7000];
+  var timeouts = [10000, 14000, 20000, 10000]; /* TURN alloc+DTLS and slow MQTT CONNACK (HiveMQ ~5.7s) need the room */
   var a = Math.max(0, Math.min(3, attempt|0));
   return {kind:kinds[a], lanes:1, timeout:timeouts[a], last:a >= 3};
 }
@@ -12338,7 +12338,9 @@ var ICE_SERVERS = [
   { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
   { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
   { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
-  { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+  { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:80?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "stun:stun.relay.metered.ca:80" }
 ];
 function peerOpts(relayOnly){
   /* "direct": STUN only, no TURN candidates — first join attempt can
@@ -12601,9 +12603,15 @@ function peerFailMsg(action){
 var RELAY_BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
   "wss://broker.hivemq.com:8884/mqtt",
-  "wss://test.mosquitto.org:8081/mqtt"
+  "wss://test.mosquitto.org:8081/mqtt",
+  /* port-443 broker: the only lane that survives egress firewalls
+     that allow nothing but HTTPS (cloud browsers, some carriers) */
+  "wss://mqtt.eclipseprojects.io:443/mqtt",
+  "wss://broker.connectmq.com:8084/mqtt"
 ];
 var relayHost = null, relayGuest = null, relayPingTimer = null;
+var hostSignaling = ""; /* "" | online | down | relay — shown on lat chip */
+var hostReviveTimer = null;
 function relayTopic(code, part){ return "muse-party-v1/" + code.toLowerCase() + "/" + part; }
 function mqttStr(str){
   var b = new TextEncoder().encode(str);
@@ -12717,7 +12725,7 @@ function makeRelayClient(subscriptions, onMessage, onPrimary){
     try{ ws = new WebSocket(b.url, "mqtt"); }catch(e){ scheduleReconnect(b); return; }
     b.ws = ws; b.buf = new Uint8Array(0);
     ws.binaryType = "arraybuffer";
-    var openTimer = setTimeout(function(){ try{ ws.close(); }catch(e){} }, 8000);
+    var openTimer = setTimeout(function(){ try{ ws.close(); }catch(e){} }, 12000);
     ws.onopen = function(){
       clearTimeout(openTimer);
       var cid = prefix + "-" + b.idx;
@@ -12765,8 +12773,12 @@ function startRelayHost(code, warnIfDown){
         _lastSeen: Date.now(), _handlers: {},
         on: function(ev, fn){ this._handlers[ev] = fn; },
         send: function(msg){
+          /* publish on every connected broker: host and guest may
+             only share ONE reachable broker, and it is not
+             necessarily the one the join arrived on. The guest
+             dedups by envelope mid, so copies are harmless. */
           if(relayHost) relayHost.publish(relayTopic(code, "down/" + from),
-            { from: myId, msg: msg }, this._broker);
+            { from: myId, msg: msg }, null);
         },
         close: function(){ this.open = false; }
       };
@@ -12778,6 +12790,17 @@ function startRelayHost(code, warnIfDown){
     if(conn._handlers.data) conn._handlers.data(env.msg);
   }, null);
   relayHost = client;
+  /* Presence heartbeat: lets a joining guest distinguish
+     房主不在线 (no presence on any broker) from 路径失败
+     (presence seen but welcome never arrived). */
+  function publishPresence(){
+    if(relayHost === client)
+      client.publish(relayTopic(code, "presence"),
+        { from: myId, msg: { type:"hostPresence", ts: Date.now(),
+                             share: !!(room && room.share) } }, null);
+  }
+  publishPresence();
+  client._presenceTimer = setInterval(publishPresence, 8000);
   /* A relay guest that vanishes (app killed) never sends a close: reap
      anyone silent for over a minute. Guests ping every 15s. */
   client._reapTimer = setInterval(function(){
@@ -12800,7 +12823,7 @@ function startRelayHost(code, warnIfDown){
 }
 function stopRelays(){
   clearInterval(relayPingTimer); relayPingTimer = null;
-  if(relayHost){ clearInterval(relayHost._reapTimer); try{ relayHost.close(); }catch(e){} relayHost = null; }
+  if(relayHost){ clearInterval(relayHost._reapTimer); clearInterval(relayHost._presenceTimer); try{ relayHost.close(); }catch(e){} relayHost = null; }
   if(relayGuest){ try{ relayGuest.close(); }catch(e){} relayGuest = null; }
 }
 
@@ -12914,6 +12937,7 @@ function createRoom(attempt, keepCode){
     p.on("open", function(id){
       if(settled) return;
       settled = true; clearTimeout(openTimer); setBusy(false); homeErr("");
+      hostSignaling = "online";
       isHost = true; solo = false; myId = id;
       room = {code:code, mode:prefs.shareMode ? "all" : preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:prefs.shareMode ? {} : sanitizeMapPicks(prefs.mapPicks),
         share:!!prefs.shareMode, captainId:null,
@@ -12931,20 +12955,64 @@ function createRoom(attempt, keepCode){
     });
     p.on("disconnected", function(){
       if(settled && peer === p && !p.destroyed){
-        p.__wasDown = true; connLostToast();
+        p.__wasDown = true; hostSignaling = "down"; latChipSync();
+        connLostToast();
         try{ p.reconnect(); }catch(e){}
       }
     });
     p.on("open", function(){
-      if(p.__wasDown){ p.__wasDown = false; connRecovered(); }
+      if(p.__wasDown){ p.__wasDown = false; hostSignaling = "online";
+        latChipSync(); connRecovered(); }
     });
     p.on("error", function(err){
-      if(!settled) retryOrFail(err);
+      if(!settled){ retryOrFail(err); return; }
+      /* settled host peer died (broker dropped us / id lost):
+         re-register the same room code so the room stays joinable
+         instead of silently showing 0/6 forever */
+      if(peer === p && isHost && room && room.code === code &&
+         (isTransientPeerErr(err) || err.type === "unavailable-id")){
+        hostSignaling = "down"; latChipSync();
+        scheduleHostRevive(code);
+      }
     });
   });
 }
+function scheduleHostRevive(code){
+  if(hostReviveTimer) return;
+  hostReviveTimer = setTimeout(function(){
+    hostReviveTimer = null;
+    if(!isHost || !room || room.code !== code) return;
+    ensurePeerLib(function(ok){
+      if(!ok || !isHost || !room || room.code !== code){ scheduleHostRevive(code); return; }
+      var p = new Peer(peerIdFor(code), peerOpts(false));
+      peer = p;
+      p.on("open", function(id){
+        myId = id; hostSignaling = "online"; latChipSync();
+        toast("✅ 房主信令已恢复，朋友可以加入了");
+      });
+      p.on("connection", function(conn){
+        if(conn.label === "ctl-input") setupFastConn(conn);
+        else setupGuestConn(conn);
+      });
+      p.on("disconnected", function(){
+        if(peer === p && !p.destroyed){
+          hostSignaling = "down"; latChipSync();
+          try{ p.reconnect(); }catch(e){}
+        }
+      });
+      p.on("error", function(err){
+        if(peer !== p) return;
+        hostSignaling = "down"; latChipSync();
+        try{ p.destroy(); }catch(e){}
+        if(peer === p) peer = null;
+        scheduleHostRevive(code);
+      });
+    });
+  }, 4000);
+}
 function createRelayRoom(){
   var code = makeCode();
+  hostSignaling = "relay";
   setBusy(false); homeErr("");
   isHost = true; solo = false; myId = "host-" + code.toLowerCase();
   room = {code:code, mode:prefs.shareMode ? "all" : preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:prefs.shareMode ? {} : sanitizeMapPicks(prefs.mapPicks),
@@ -13467,7 +13535,14 @@ function latChipSync(){
       var p = playerById(worst.peer);
       text = "📡 " + (p ? p.name + " " : "") +
         latPathLabel(worst._path || (worst._relay ? "mqtt" : ""), worst._rttEst || 0);
-    } else text = "📡 等手柄加入…";
+    } else {
+      var relayOk = relayHost && relayHost.connectedCount() > 0;
+      text = hostSignaling === "down"
+        ? "⚠️ 房主信令断开，正在重连…（朋友暂时进不来）"
+        : "📡 房主在线·等手柄加入" +
+          (hostSignaling === "relay" ? "（备用通道）"
+           : relayOk ? "（备用通道✓）" : "（备用通道连接中…）");
+    }
   } else {
     text = "📡 " + latPathLabel(myLatPath || (hostConn && hostConn._relay ? "mqtt" : ""), myLatRtt);
     if(myLatPath !== "direct" && typeof joinFailReasons !== "undefined"){
@@ -13664,21 +13739,26 @@ function joinRoom(attempt, joinStamp){
 
   if(plan.kind === "mqtt"){
     /* Relay channel — the only lane active in this attempt */
-    var settledR = false;
+    var settledR = false, hostSeen = false;
     var resendTimer = null;
     var failTimerR = setTimeout(function(){
       if(settledR) return;
       settledR = true; clearInterval(resendTimer);
+      var diag = !(relayGuest && relayGuest.primaryIdx() >= 0)
+        ? "中继连不上·broker阶段"
+        : hostSeen ? "房主在線但无响应·welcome超时"
+                   : "房主不在线或中继未通·presence超时";
       stopRelays();
-      nextAttempt(relayGuest && relayGuest.primaryIdx() >= 0
-        ? "房主无响应" : "中继连不上");
+      nextAttempt(diag);
     }, plan.timeout);
     var wrapper = {
       peer: guestId, open: true, _relay: true,
       on: function(){},
       send: function(msg){
+        /* all connected brokers, not just primary: host may only
+           be reachable on a different one (dedup by mid host-side) */
         if(relayGuest) relayGuest.publish(relayTopic(code, "up"),
-          { from: guestId, msg: msg }, relayGuest.primaryIdx());
+          { from: guestId, msg: msg }, null);
       },
       close: function(){ this.open = false; }
     };
@@ -13690,10 +13770,12 @@ function joinRoom(attempt, joinStamp){
       }
     }
     relayGuest = makeRelayClient(
-      [relayTopic(code, "down/" + guestId), relayTopic(code, "down/all")],
+      [relayTopic(code, "down/" + guestId), relayTopic(code, "down/all"),
+       relayTopic(code, "presence")],
       function(env){
         var msg = env.msg;
         if(!msg || typeof msg !== "object") return;
+        if(msg.type === "hostPresence"){ hostSeen = true; return; }
         if(msg.type === "welcome"){
           if(settledR) return;
           settledR = true; clearTimeout(failTimerR); clearInterval(resendTimer);
@@ -13738,7 +13820,7 @@ function joinRoom(attempt, joinStamp){
     }
     var p = new Peer(guestId, peerOpts(plan.kind === "turn" ? true : "direct"));
     peer = p;
-    var settled = false;
+    var settled = false, stage = "broker信令";
     var failTimer = setTimeout(function(){ retryOrFail({type:"timeout"}); },
                                plan.timeout);
     function retryOrFail(err){
@@ -13751,14 +13833,22 @@ function joinRoom(attempt, joinStamp){
          id and cannot help, jump to relay — final direct attempt
          still runs after MQTT in case the host just appeared */
       if(err && err.type === "peer-unavailable" && attempt === 0){
-        joinFailReasons.direct = "peer-unavailable";
+        joinFailReasons.direct = "peer-unavailable·broker信令";
         setTimeout(function(){ joinRoom(2, joinStamp); }, 300);
         return;
       }
-      nextAttempt(err && err.type ? err.type : "network");
+      /* signaling broker itself unreachable: the TURN attempt dials
+         the same broker and cannot help — jump straight to MQTT */
+      if(attempt === 0 && stage === "broker信令" && isTransientPeerErr(err)){
+        joinFailReasons.direct = (err.type || "network") + "·broker信令";
+        setTimeout(function(){ joinRoom(2, joinStamp); }, 300);
+        return;
+      }
+      nextAttempt((err && err.type ? err.type : "network") + "·" + stage + "阶段");
     }
     p.on("open", function(id){
       if(settled) return;
+      stage = "ice";
       myId = id;
       /* serialization:"json" — Safari mishandles PeerJS binary packing
          on some versions; every message here is plain JSON anyway. */
@@ -13766,7 +13856,7 @@ function joinRoom(attempt, joinStamp){
       hostConn = conn;
       var connTimer = setTimeout(function(){
         if(!settled && !conn.open) retryOrFail({type:"ice-timeout"});
-      }, 5000);
+      }, plan.kind === "turn" ? 11000 : 7000);
       try{
         var pc = conn.peerConnection;
         if(pc && pc.addEventListener){
@@ -13777,6 +13867,7 @@ function joinRoom(attempt, joinStamp){
         }
       }catch(e){}
       conn.on("open", function(){
+        stage = "welcome";
         clearTimeout(connTimer);
         conn.send({type:"join", name:myName, ver:MAP_SYS_VER,
                    ck:myClientKey(), jt:joinStamp});
