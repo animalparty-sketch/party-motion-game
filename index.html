@@ -9487,6 +9487,14 @@ body.share-host.in-game #game-area{z-index:1;min-height:0}
 body.share-host.in-game #game-area .beast-stage,
 body.share-host.in-game #game-area .stage3d{background:#79d2f7}
 body.share-host .standings{z-index:28}
+body.share-host .wrap{max-width:none;width:100%;padding:6px 10px;box-sizing:border-box}
+body.share-host.in-game #screen-game{height:calc(var(--app-h,100dvh) - 12px);display:flex;flex-direction:column}
+body.share-host.in-game #game-area{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:6px;overflow:hidden}
+body.share-host.in-game #game-area .beast-stage,
+body.share-host.in-game #game-area .stage3d{flex:1;height:auto;min-height:0;width:100%;margin:0}
+body.share-host.in-game #game-area .hint,
+body.share-host.in-game #game-area .beast-status{display:none}
+body.share-host #screen-lobby,body.share-host #screen-result{min-height:calc(var(--app-h,100dvh) - 12px)}
 #lat-chip{position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:67;
   pointer-events:none;background:rgba(20,26,54,.88);color:#fff;
@@ -10915,11 +10923,36 @@ var SHARE_CTL_PHASES = {
   resetScore:["lobby"], next:["result"], rematch:["result"],
   backLobby:["result","playing"]
 };
-function shareCtlAllowed(room, senderId, cmd){
+function shareCtlAllowed(room, senderId, cmd, captainPresent){
   if(!room || !room.share) return false;
-  if(!senderId || room.captainId !== senderId) return false;
+  if(!senderId) return false;
   var phases = SHARE_CTL_PHASES[cmd];
-  return !!phases && phases.indexOf(room.phase) >= 0;
+  if(!phases || phases.indexOf(room.phase) < 0) return false;
+  if(room.captainId === senderId) return true;
+  /* captain disconnected: any present human may continue/back-to-lobby
+     so controllers never strand in result/controller mode */
+  if(captainPresent === false &&
+     ["next","rematch","backLobby"].indexOf(cmd) >= 0 &&
+     room.players.some(function(p){ return p && !p.bot && p.id === senderId; }))
+    return true;
+  return false;
+}
+/* reconnect dedup: same device (clientKey) or same peer id resolves to
+   the existing player slot, never a second character */
+function dedupResolvePlayer(players, ckMap, peerId, ck){
+  if(!Array.isArray(players)) return null;
+  var i, p;
+  for(i = 0; i < players.length; i++){
+    p = players[i];
+    if(p && peerId && p.id === peerId) return p;
+  }
+  if(ck && ckMap){
+    for(i = 0; i < players.length; i++){
+      p = players[i];
+      if(p && ckMap[p.id] === ck) return p;
+    }
+  }
+  return null;
 }
 /* Controller joystick is screen-space (x right, y down). The host
    rotates it into world space with the big-screen spectator camera
@@ -10934,7 +10967,7 @@ function shareRotateInput(mx, mz, yaw){
 /* latency pipeline pure helpers: input coalescing / stale drop /
    snapshot throttle / path label (Node-tested) */
 function ctlInputDue(lastSend, now, changed){
-  if(changed) return now - lastSend >= 16;      /* ~60Hz on change */
+  if(changed) return now - lastSend >= 8;       /* immediate-ish on change */
   return now - lastSend >= 100;                 /* 10Hz heartbeat */
 }
 function inputSeqAccept(lastSeq, seq){
@@ -10950,6 +10983,17 @@ function latPathLabel(path, rtt){
     : path === "turn" ? "🟡中继TURN"
     : path === "direct" ? "🟢直连" : "⚪连接中";
   return base + (rtt > 0 ? " " + Math.round(rtt) + "ms" : "");
+}
+/* blank-stage detector: DOM children alone proved nothing (sky-only
+   canvas + HUD passed). A 3D stage must have a sized canvas, frames
+   actually rendered, and a populated scene. */
+function stageLooksBlank(st){
+  if(!st || !st.children) return true;
+  if(!st.isThree) return false;
+  if(st.canvasW < 50 || st.canvasH < 50) return true;
+  if(st.graceMs >= 900 && !(st.frames > 0)) return true;
+  if(st.sceneChildren != null && st.sceneChildren < 3) return true;
+  return false;
 }
 function shareSpectatorId(players, captainId){
   if(!Array.isArray(players) || !players.length) return null;
@@ -10975,7 +11019,8 @@ function canControl(){
 }
 /* share host may start/next only as fallback when there is no captain */
 function hostCanStartNext(){
-  return isHost && (!isShareRoom() || !room.captainId);
+  return isHost && (!isShareRoom() || !room.captainId ||
+    (typeof conns !== "undefined" && !conns[room.captainId]));
 }
 function syncShareClasses(){
   document.body.classList.toggle("share-host", isShareHost());
@@ -11008,6 +11053,15 @@ if(prefs.hapticsMuted) hapticsMuted = true;
 if(prefs.mode === "all" || GAME_IDS.indexOf(prefs.mode) >= 0) preselectMode = prefs.mode;
 prefs.mapPicks = sanitizeMapPicks(prefs.mapPicks);
 prefs.shareMode = !!prefs.shareMode;
+if(!/^[a-f0-9]{24}$/.test(prefs.clientKey || "")){
+  prefs.clientKey = Array.prototype.map.call(
+    (window.crypto && crypto.getRandomValues)
+      ? crypto.getRandomValues(new Uint8Array(12))
+      : Array.from({length:12}, function(){ return Math.floor(Math.random()*256); }),
+    function(v){ return v.toString(16).padStart(2, "0"); }).join("");
+  savePrefs();
+}
+function myClientKey(){ return prefs.clientKey; }
 
 $("name-input").value = myName;
 function renderShareToggle(){
@@ -11054,10 +11108,10 @@ function showScreen(name){
      免得把玩家手动切的方向又顶回去、或每局来回翻转。 */
   currentScreen = name;
   currentScreenDefault = defaultOrientationFor(name);
-  var sameGamePhase =
-    (prev === "game" && name === "result" &&
+  var sameGamePhase = !(typeof isShareHost === "function" && isShareHost()) &&
+    ((prev === "game" && name === "result" &&
      currentScreenDefault === "landscape") ||
-    (prev === "result" && name === "game" && prevDefault === "landscape");
+    (prev === "result" && name === "game" && prevDefault === "landscape"));
   if(name !== prev && !sameGamePhase) applyDefaultOrientation(name);
   updateLandscapeClass();
   window.scrollTo(0,0);
@@ -11094,16 +11148,16 @@ function isPhoneLike(){
      matchMedia("(hover:none)").matches)) && !isWideDesktop();
 }
 function defaultOrientationFor(name){
+  if(typeof isShareHost === "function" && isShareHost()) return "landscape";
   if(name === "game" || name === "ctl") return "landscape";
   if(name === "result") return resultIsFinal ? "portrait" : "landscape";
   return "portrait";   /* home / lobby */
 }
 var ctlFsGestureTried = 0;
 function applyDefaultOrientation(name){
-  if(!isPhoneLike()) return;
-  if(name === "ctl" ||
-     (name === "game" && typeof isShareHost === "function" &&
-      isShareHost())){
+  var shareHost = typeof isShareHost === "function" && isShareHost();
+  if(!isPhoneLike() && !shareHost && name !== "ctl") return;
+  if(name === "ctl" || shareHost){
     /* 手柄模式默认横屏，不受之前手动方向选择影响：方向锁只在
        全屏下生效，所以进手柄必须和进游戏一样自动进全屏再锁。
        开局消息没手势时全屏会被拒，靠第一次触摸重试（见下方
@@ -11123,6 +11177,19 @@ function applyDefaultOrientation(name){
   else if(name === "game") enterGameFullscreen(true);
   updateRotateHint();
 }
+/* Big screen must be fullscreen landscape from room creation through
+   lobby/game/result; manual orientation memory never overrides it.
+   Called on the create click (gesture), room entry, every round
+   start and result; tap prompt is the fallback. */
+function shareHostFsEnsure(){
+  if(typeof isShareHost !== "function" || !isShareHost()) return;
+  fsOrientation = "landscape";
+  ctlFsGestureTried = 0;
+  updateOrientButton();
+  if(fsActive()) lockOrientation();
+  else enterGameFullscreen(true);
+  updateRotateHint();
+}
 function physicalOrientation(){
   return window.innerWidth > window.innerHeight ? "landscape" : "portrait";
 }
@@ -11133,22 +11200,34 @@ function updateRotateHint(){
   var chip = $("rotate-chip");
   if(!chip) return;
   clearTimeout(rotateHintTimer);
-  if(!isPhoneLike() || physicalOrientation() === fsOrientation){
+  var shareHost2 = typeof isShareHost === "function" && isShareHost();
+  if((!isPhoneLike() && !shareHost2) ||
+     (physicalOrientation() === fsOrientation &&
+      !(shareHost2 && !fsActive()))){
     chip.classList.add("hidden");
     return;
   }
   rotateHintTimer = setTimeout(function(){
-    if(!isPhoneLike() || physicalOrientation() === fsOrientation){
+    var sh3 = typeof isShareHost === "function" && isShareHost();
+    if((!isPhoneLike() && !sh3) ||
+       (physicalOrientation() === fsOrientation && !(sh3 && !fsActive()))){
       chip.classList.add("hidden");
       return;
     }
     chip.innerHTML = fsOrientation === "landscape"
-      ? (currentScreen === "ctl" && !fsActive()
-          ? '<span class="rotate-phone">📱</span> 点一下屏幕自动切横屏'
+      ? ((currentScreen === "ctl" ||
+          (typeof isShareHost === "function" && isShareHost())) && !fsActive()
+          ? '<span class="rotate-phone">📺</span> 点一下屏幕进入全屏横屏'
           : '<span class="rotate-phone">📱</span> 把手机横过来玩')
       : '<span class="rotate-phone">📱</span> 把手机竖起来';
     chip.classList.remove("hidden");
-    rotateHintTimer = setTimeout(function(){ chip.classList.add("hidden"); }, 4500);
+    rotateHintTimer = setTimeout(function(){
+      if(typeof isShareHost === "function" && isShareHost() &&
+         (!fsActive() || physicalOrientation() !== "landscape")){
+        updateRotateHint(); return;
+      }
+      chip.classList.add("hidden");
+    }, 4500);
   }, 700);
 }
 function updateOrientButton(){
@@ -11329,10 +11408,10 @@ function ctlFsGestureRetry(e){
      拒；第一次触摸手柄时借这个手势再进全屏锁横屏。pointerdown
      未必算 transient activation，所以 down/up 各试一次、每局
      最多两次，用户之后手动退全屏不会被反复顶回去。 */
-  var shareGame = currentScreen === "game" &&
-    typeof isShareHost === "function" && isShareHost();
+  var shareGame = typeof isShareHost === "function" && isShareHost() &&
+    currentScreen !== "home";
   if((currentScreen !== "ctl" && !shareGame) || ctlFsGestureTried >= 2 ||
-     !isPhoneLike() || fsActive() || fsOrientation !== "landscape") return;
+     fsActive() || fsOrientation !== "landscape") return;
   if(e.target && e.target.closest &&
      e.target.closest("#btn-exit,#btn-fullscreen,input,textarea")) return;
   ctlFsGestureTried++;
@@ -12203,6 +12282,7 @@ $("chat-close").addEventListener("click",function(){
 });
 function enterRoomUI(){
   syncShareClasses();
+  if(typeof shareHostFsEnsure === "function") shareHostFsEnsure();
   if(typeof preloadThreeIdle === "function") preloadThreeIdle();
   $("btn-exit").classList.remove("hidden");
   showScreen("lobby");
@@ -12220,6 +12300,9 @@ var ICE_SERVERS = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" },
   { urls: "stun:stun.cloudflare.com:3478" },
+  { urls: "stun:stun.sipgate.net:3478" },
+  { urls: "stun:stun.antisip.com:3478" },
+  { urls: "stun:stun.voipbuster.com:3478" },
   { urls: "turn:eu-0.turn.peerjs.com:3478", username: "peerjs", credential: "peerjsp" },
   { urls: "turn:us-0.turn.peerjs.com:3478", username: "peerjs", credential: "peerjsp" },
   { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
@@ -12236,7 +12319,9 @@ function peerOpts(relayOnly){
     : ICE_SERVERS;
   return { debug: 0, config: {
     iceServers: servers,
-    iceCandidatePoolSize: 4,
+    iceCandidatePoolSize: 8,
+    bundlePolicy: "max-bundle",
+    rtcpMuxPolicy: "require",
     iceTransportPolicy: relayOnly === true ? "relay" : "all"
   } };
 }
@@ -12398,6 +12483,9 @@ function registerRenderer(r){
         if(halfRate && (r._frameNo++ % 2 === 0))
           r.shadowMap.needsUpdate = true;
       }
+      r._renderCount = (r._renderCount || 0) + 1;
+      r._lastRenderAt = Date.now();
+      r._lastSceneChildren = scene && scene.children ? scene.children.length : 0;
       origRender(scene, camera);
     };
   }
@@ -12699,7 +12787,7 @@ function makeCode(){
   for(var i=0;i<6;i++) s += chars[bytes[i] % chars.length];
   return s;
 }
-function makeGuestId(){ return "muse-party-guest-" + secureRandomHex(12); }
+function makeGuestId(){ return "muse-party-guest-" + myClientKey(); }
 function cleanPlayerName(value){
   return String(value || "玩家").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0,8) || "玩家";
 }
@@ -12715,9 +12803,11 @@ function allowGuestMessage(conn, msg){
   /* joystick input now runs up to ~60Hz on change; it has seq-based
      stale-drop host-side, so give it a higher cap than other msgs */
   if(conn._rateCount > (msg.type === "input" ? 160 : 80)) return false;
-  if(msg.type === "ping" || msg.type === "join" || msg.type === "leave") return true;
-  if(!playerById(conn.peer) || !conns[conn.peer] ||
-     (conns[conn.peer] !== conn && conn.label !== "ctl-input")) return false;
+  if(msg.type === "ping" || msg.type === "join" || msg.type === "leave" ||
+     msg.type === "claim") return true;
+  var pidA = conn._pid || conn.peer;
+  if(!playerById(pidA) || !conns[pidA] ||
+     (conns[pidA] !== conn && conn.label !== "ctl-input")) return false;
   return true;
 }
 var connToastAt = 0, netDown = false;
@@ -12873,9 +12963,20 @@ function setupGuestConn(conn){
    retransmit on the reliable main channel. Buttons/acts stay on
    the reliable channel. Host only accepts input on this lane. */
 var inputSeqByPeer = {};
+var ckByPlayerId = {};        /* host: playerId -> stable device clientKey */
+var dcGraceTimers = {};       /* host: playerId -> disconnect grace timer */
+var DC_GRACE_MS = 20000;
+var lastRoundSeed = 0, lastRoundMapId = null, lastResults = null,
+    lastResultsFinal = false, resultAt = 0;
 function setupFastConn(conn){
   conn.on("data", function(msg){
     if(!msg || msg.type !== "input") return;
+    if(!playerById(conn.peer) && msg.ck){
+      var found = dedupResolvePlayer(room ? room.players : [],
+                                     ckByPlayerId, null, String(msg.ck));
+      if(found){ conn._pid = found.id; try{ conn.peer = found.id; }catch(e){} }
+    }
+    if(conn._pid) try{ conn.peer = conn._pid; }catch(e){}
     if(!playerById(conn.peer) || !conns[conn.peer]) return;
     handleGuestMsg(conn, msg);
   });
@@ -12893,74 +12994,113 @@ function shareCaptainSuccession(leavingId){
   addChatMsg({sys:true, text:text});
   broadcast({type:"sys", text:text});
 }
-function guestLeft(conn){
-  if(pauseHolders[conn.peer]){
-    delete pauseHolders[conn.peer];
-    delete pauseForced[conn.peer];
-    refreshPauseHolders();
-  }
-  /* A superseded connection (guest retried on another channel) closing
-     must not kick the player who already rejoined. */
-  if(conns[conn.peer] && conns[conn.peer] !== conn) return;
-  var p = playerById(conn.peer);
-  if(conns[conn.peer] === conn) delete conns[conn.peer];
-  delete guestMapVers[conn.peer];
-  if(!room || !p) return;
+function clearSimGone(pid){
+  /* reconnect within grace: release AI-takeover/gone flags wherever
+     the current sim keeps them (elimination only happens after grace) */
+  var sims = [];
+  ["beastSim","slapSim","raceSim","turfSim","fishSim","hideSim",
+   "rulesSim","liarSim","crownSim","elevSim","dodgeSim","bluffSim",
+   "gemSim","questSim","tableSim","horSim"].forEach(function(n){
+    try{ if(typeof window[n] !== "undefined" && window[n]) sims.push(window[n]); }catch(e){}
+  });
+  sims.forEach(function(sim){
+    ["fighters","racers","players","chars"].forEach(function(k){
+      (sim[k] || []).forEach(function(e){
+        if(e && e.id === pid){
+          e.gone = false; e.disconnected = false;
+          if(e.input){ e.input.mx = 0; e.input.mz = 0; }
+        }
+      });
+    });
+  });
+}
+function finalizeGuestLeft(pid){
+  delete dcGraceTimers[pid];
+  if(!room || conns[pid]) return;   /* reconnected in time */
+  var p = playerById(pid);
+  if(!p) return;
   if(room.phase === "lobby"){
-    room.players = room.players.filter(function(x){ return x.id !== conn.peer; });
+    room.players = room.players.filter(function(x){ return x.id !== pid; });
     room.players.forEach(function(x,i){ x.color = COLORS[i]; });
-    shareCaptainSuccession(conn.peer);
+    delete ckByPlayerId[pid];
+    shareCaptainSuccession(pid);
     addChatMsg({sys:true, text:p.name+" 离开了房间"});
     renderLobby(); broadcastState();
   } else if(playing || room.phase === "playing"){
     toast(p.name+" 掉线了");
-    if(currentGame && currentGame.id === "beast" && typeof beastHostDisconnect === "function"){
-      beastHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "slap" && typeof slapHostDisconnect === "function"){
-      slapHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "race" && typeof raceHostDisconnect === "function"){
-      raceHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "turf" && typeof turfHostDisconnect === "function"){
-      turfHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "fish" && typeof fishHostDisconnect === "function"){
-      fishHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "hide" && typeof hideHostDisconnect === "function"){
-      hideHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "rules" && typeof rulesHostDisconnect === "function"){
-      rulesHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "liar" && typeof liarHostDisconnect === "function"){
-      liarHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "crown" && typeof crownHostDisconnect === "function"){
-      crownHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "elevator" && typeof elevHostDisconnect === "function"){
-      elevHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "dodge" && typeof dodgeHostDisconnect === "function"){
-      dodgeHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "bluff" && typeof bluffHostDisconnect === "function"){
-      bluffHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "gem" && typeof gemHostDisconnect === "function"){
-      gemHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "quest" && typeof questHostDisconnect === "function"){
-      questHostDisconnect(conn.peer);
-    } else if(currentGame && currentGame.id === "horror" && typeof horHostDisconnect === "function"){
-      horHostDisconnect(conn.peer);
-    } else if(currentGame && ["athlete","stuck","kingdoms"].indexOf(currentGame.id) >= 0 && typeof tableHostDisconnect === "function"){
-      tableHostDisconnect(conn.peer);
-    } else {
-      collectFinal(conn.peer, liveValues[conn.peer] || 0);
-    }
-    shareCaptainSuccession(conn.peer);
+    var gid = currentGame && currentGame.id;
+    var fn = {beast:"beastHostDisconnect", slap:"slapHostDisconnect",
+      race:"raceHostDisconnect", turf:"turfHostDisconnect",
+      fish:"fishHostDisconnect", hide:"hideHostDisconnect",
+      rules:"rulesHostDisconnect", liar:"liarHostDisconnect",
+      crown:"crownHostDisconnect", elevator:"elevHostDisconnect",
+      dodge:"dodgeHostDisconnect", bluff:"bluffHostDisconnect",
+      gem:"gemHostDisconnect", quest:"questHostDisconnect",
+      horror:"horHostDisconnect", athlete:"tableHostDisconnect",
+      stuck:"tableHostDisconnect", kingdoms:"tableHostDisconnect"}[gid];
+    if(fn && typeof window[fn] === "function") window[fn](pid);
+    else collectFinal(pid, liveValues[pid] || 0);
+    shareCaptainSuccession(pid);
     broadcastState();
   } else if(room.phase === "result"){
-    shareCaptainSuccession(conn.peer);
+    shareCaptainSuccession(pid);
     broadcastState();
+    if(isHost && lastResults) refreshResultFallback();
   }
+}
+function refreshResultFallback(){
+  /* captain gone at result: big-screen continue buttons come back */
+  var can = hostCanStartNext();
+  var isFinal = lastResultsFinal;
+  $("btn-next").classList.toggle("hidden", !can);
+  $("btn-back-lobby").classList.toggle("hidden", !can || isFinal);
+  $("btn-rematch").classList.toggle("hidden", !(can && isFinal));
+  var waitEl = $("result-wait");
+  if(isShareHost() && room.captainId && conns[room.captainId]){
+    waitEl.textContent = "👑 等队长在手机上继续…（大屏只负责显示）";
+    waitEl.classList.remove("hidden");
+  } else if(isShareHost()){
+    waitEl.textContent = "👑 队长不在，大屏或任意手柄都可以继续";
+    waitEl.classList.remove("hidden");
+  }
+}
+function guestLeft(conn, explicit){
+  var pid = conn._pid || conn.peer;
+  if(pauseHolders[pid]){
+    delete pauseHolders[pid];
+    delete pauseForced[pid];
+    refreshPauseHolders();
+  }
+  /* superseded connection closing must not kick the rejoined player */
+  if(conns[pid] && conns[pid] !== conn) return;
+  var p = playerById(pid);
+  if(conns[pid] === conn) delete conns[pid];
+  delete guestMapVers[pid];
+  if(!room || !p) return;
+  if(explicit || room.phase === "lobby"){
+    clearTimeout(dcGraceTimers[pid]); delete dcGraceTimers[pid];
+    finalizeGuestLeft(pid);
+    return;
+  }
+  /* playing/result: 20s grace — same device rejoining resumes the
+     same character/captain slot; elimination/succession only after */
+  toast(p.name+" 掉线了，20 秒内重连可继续");
+  broadcast({type:"sys", text:p.name+" 掉线了，等待重连…"});
+  clearTimeout(dcGraceTimers[pid]);
+  dcGraceTimers[pid] = setTimeout(function(){ finalizeGuestLeft(pid); },
+                                   DC_GRACE_MS);
+  if(room.phase === "result") refreshResultFallback();
 }
 /* captain control channel: only the captain, only in share mode,
    only phase-appropriate commands (shareCtlAllowed). Values are
    re-validated here; the captain never mutates room state directly. */
 function handleCtlMsg(conn, msg){
-  if(!shareCtlAllowed(room, conn.peer, String(msg.cmd || ""))) return;
+  var pid = conn._pid || conn.peer;
+  var capPresent = !!(room && room.captainId && conns[room.captainId]);
+  var staleResult = room && room.phase === "result" &&
+    resultAt && Date.now() - resultAt > 25000;
+  if(!shareCtlAllowed(room, pid, String(msg.cmd || ""),
+                      capPresent && !staleResult)) return;
   var v = msg.value;
   switch(msg.cmd){
     case "start":
@@ -12997,7 +13137,37 @@ function handleCtlMsg(conn, msg){
       break;
   }
 }
+var lastInputByPeer = {};
+function dispatchHostInput(pid, msg){
+  if(!room || room.phase !== "playing" || !currentGame) return;
+  var gid = currentGame.id;
+  var fn = {beast:"beastHostInput", race:"raceHostInput",
+    turf:"turfHostInput", fish:"fishHostInput", hide:"hideHostInput",
+    rules:"rulesHostInput", liar:"liarHostInput",
+    crown:"crownHostInput", horror:"horHostInput"}[gid];
+  if(fn && typeof window[fn] === "function") window[fn](pid, msg);
+}
+/* input extrapolation: on a jittery/relay path packets arrive in
+   bursts; re-applying the last joystick vector for up to ~350ms
+   (decaying) masks the gaps instead of stop-start stutter */
+setInterval(function(){
+  if(!isHost || solo || !room || room.phase !== "playing") return;
+  var now = Date.now();
+  Object.keys(lastInputByPeer).forEach(function(pid){
+    var li = lastInputByPeer[pid];
+    var age = now - li.at;
+    if(age < 90 || age > 350) return;
+    if(!conns[pid]) return;
+    var m = li.msg;
+    if(typeof m.mx !== "number" && typeof m.mz !== "number") return;
+    if(!m.mx && !m.mz) return;
+    var k = age > 220 ? 0.55 : 1;
+    dispatchHostInput(pid, Object.assign({}, m,
+      {mx:(m.mx || 0) * k, mz:(m.mz || 0) * k}));
+  });
+}, 50);
 function handleGuestMsg(conn, msg){
+  if(conn._pid) try{ conn.peer = conn._pid; }catch(e){}
   if(!allowGuestMessage(conn, msg)) return;
   if(netDown) connRecovered();
   if(msg.type === "rttPong"){ rttRecordPong(conn, msg); return; }
@@ -13009,24 +13179,75 @@ function handleGuestMsg(conn, msg){
     if(conn._relay && typeof msg.relayBroker === "number") conn._broker = msg.relayBroker;
     return;
   }
-  if(msg.type === "leave"){ guestLeft(conn); return; }
+  if(msg.type === "leave"){ guestLeft(conn, true); return; }
+  if(msg.type === "claim"){
+    /* racing-lane winner: point replies at this lane, close others */
+    var ckc = /^[a-f0-9]{24}$/.test(String(msg.ck || "")) ? String(msg.ck) : "";
+    var foundC = dedupResolvePlayer(room.players, ckByPlayerId,
+                                     conn.peer, ckc);
+    if(foundC){
+      var oldC = conns[foundC.id];
+      conn._pid = foundC.id;
+      try{ conn.peer = foundC.id; }catch(e){}
+      conns[foundC.id] = conn;
+      clearTimeout(dcGraceTimers[foundC.id]);
+      delete dcGraceTimers[foundC.id];
+      clearSimGone(foundC.id);
+      if(oldC && oldC !== conn){ try{ oldC.close(); }catch(e){} }
+    }
+    return;
+  }
   if(msg.type === "pauseReq"){
     if(room.phase !== "playing") return;
     hostPauseRequest(conn.peer, !!msg.on);
     return;
   }
   if(msg.type === "join"){
+    var ck = /^[a-f0-9]{24}$/.test(String(msg.ck || "")) ? String(msg.ck) : "";
+    var existing = dedupResolvePlayer(room.players, ckByPlayerId,
+                                       conn.peer, ck);
+    if(existing){
+      /* same device rejoining / racing lane / path upgrade: replace
+         the connection on the SAME slot — never a second character.
+         Captain role, score and sim entity all keep the old id. */
+      var pid0 = existing.id;
+      var oldConn = conns[pid0];
+      conn._pid = pid0;
+      try{ conn.peer = pid0; }catch(e){}
+      conns[pid0] = conn;
+      if(ck) ckByPlayerId[pid0] = ck;
+      guestMapVers[pid0] = num(msg.ver);
+      clearTimeout(dcGraceTimers[pid0]); delete dcGraceTimers[pid0];
+      clearSimGone(pid0);
+      if(oldConn && oldConn !== conn){
+        try{ oldConn.close(); }catch(e){}
+      }
+      conn.send({type:"welcome", room:room, you:pid0,
+                 upgrade:!!msg.upgrade, rejoin:true});
+      /* resync phase so a rejoined controller lands in the right UI */
+      if(!msg.upgrade && room.phase === "playing" && currentGame){
+        conn.send({type:"roundStart", game:currentGame.id,
+          seed:lastRoundSeed, queue:room.queue, qIndex:room.qIndex,
+          mode:room.mode, players:room.players,
+          catchStarId:room.catchStarId, mapId:lastRoundMapId,
+          share:!!room.share, captainId:room.captainId || null,
+          ver:MAP_SYS_VER});
+      } else if(!msg.upgrade && room.phase === "result" && lastResults){
+        conn.send({type:"roundEnd", results:lastResults,
+          players:room.players, isFinal:lastResultsFinal,
+          share:!!room.share, captainId:room.captainId || null});
+      }
+      rttPingGuest(conn);
+      if(!msg.upgrade){
+        addChatMsg({sys:true, text:existing.name+" 重新连上了"});
+        broadcast({type:"sys", text:existing.name+" 重新连上了"});
+        broadcastState();
+      }
+      return;
+    }
     guestMapVers[conn.peer] = num(msg.ver);
     if(room.share && !shareJoinAllowed(true, msg.ver)){
       conn.send({type:"reject", reason:"📺 大屏共享模式需要新版本，请刷新页面后再加入"});
-      return;
-    }
-    if(playerById(conn.peer)){
-      /* Same guest retrying on another channel, or the first welcome
-         was lost: point replies at this connection and resend. */
-      conns[conn.peer] = conn;
-      conn.send({type:"welcome", room:room, you:conn.peer});
-      rttPingGuest(conn);
       return;
     }
     if(room.phase !== "lobby"){ conn.send({type:"reject", reason:"游戏已经开始了，等下一局再进"}); return; }
@@ -13035,6 +13256,7 @@ function handleGuestMsg(conn, msg){
       : "房间满了（最多6人含 AI，让房主先减少 AI）"}); return; }
     var name = cleanPlayerName(msg.name);
     room.players.push({id:conn.peer, name:name, color:COLORS[room.players.length], score:0, host:false, bot:false});
+    if(ck) ckByPlayerId[conn.peer] = ck;
     if(room.share && !room.captainId) room.captainId = conn.peer;
     conns[conn.peer] = conn;
     conn.send({type:"welcome", room:room, you:conn.peer});
@@ -13066,15 +13288,8 @@ function handleGuestMsg(conn, msg){
       var rot = shareRotateInput(Number(msg.mx) || 0, Number(msg.mz) || 0, shareCamYaw);
       msg = Object.assign({}, msg, rot);
     }
-    if(room.phase === "playing" && currentGame && currentGame.id === "beast" && typeof beastHostInput === "function") beastHostInput(conn.peer, msg);
-    else if(room.phase === "playing" && currentGame && currentGame.id === "race" && typeof raceHostInput === "function") raceHostInput(conn.peer, msg);
-    else if(room.phase === "playing" && currentGame && currentGame.id === "turf" && typeof turfHostInput === "function") turfHostInput(conn.peer, msg);
-    else if(room.phase === "playing" && currentGame && currentGame.id === "fish" && typeof fishHostInput === "function") fishHostInput(conn.peer, msg);
-    else if(room.phase === "playing" && currentGame && currentGame.id === "hide" && typeof hideHostInput === "function") hideHostInput(conn.peer, msg);
-    else if(room.phase === "playing" && currentGame && currentGame.id === "rules" && typeof rulesHostInput === "function") rulesHostInput(conn.peer, msg);
-    else if(room.phase === "playing" && currentGame && currentGame.id === "liar" && typeof liarHostInput === "function") liarHostInput(conn.peer, msg);
-    else if(room.phase === "playing" && currentGame && currentGame.id === "crown" && typeof crownHostInput === "function") crownHostInput(conn.peer, msg);
-    else if(room.phase === "playing" && currentGame && currentGame.id === "horror" && typeof horHostInput === "function") horHostInput(conn.peer, msg);
+    lastInputByPeer[conn.peer] = {msg:msg, at:Date.now()};
+    dispatchHostInput(conn.peer, msg);
   } else if(msg.type === "act"){
     if(room.phase !== "playing" || !currentGame) return;
     if(currentGame.id === "slap"){
@@ -13236,10 +13451,107 @@ function latStop(){
 }
 
 
+/* ---- hedged connection racing (happy-eyeballs) ----
+   Old ladder was sequential: direct (6s) -> TURN (6s) -> MQTT, and a
+   peer-unavailable on direct jumped straight to MQTT — that's how a
+   phone in SG landed on a 583ms MQTT relay while the host was a
+   remote browser. Now lanes race: direct at t0, TURN hedged at
+   +1.2s, MQTT hedged at +4.5s (true last resort). First welcome
+   wins, winner sends "claim" so the host points replies at that
+   lane and closes the others. If the winner is TURN/MQTT we keep
+   trying to upgrade to a direct lane mid-session without dropping
+   the game (host dedup by clientKey makes the swap seamless). */
+var joinRace = null;      /* active initial-join race state */
+var upgradeTimer = null, upgradeSeq = 0, joinCodeCurrent = "";
+function openFastLane(code){
+  if(room && room.share && hostConn && !hostConn._relay &&
+     peer && !peer.destroyed){
+    try{
+      var fc = peer.connect(peerIdFor(code),
+        {reliable:false, serialization:"json", label:"ctl-input"});
+      hostFastConn = fc;
+      fc.on("close", function(){ if(hostFastConn === fc) hostFastConn = null; });
+      fc.on("error", function(){ if(hostFastConn === fc) hostFastConn = null; });
+    }catch(e){}
+  }
+}
+function schedulePathUpgrade(){
+  clearTimeout(upgradeTimer);
+  upgradeTimer = setTimeout(function(){
+    if(!room || solo || isHost || !hostConn) return;
+    var path = hostConn._relay ? "mqtt" : (myLatPath || "");
+    if(path === "direct") return;          /* already best */
+    tryPathUpgrade(path === "mqtt");
+    schedulePathUpgrade();
+  }, 18000);
+}
+function tryPathUpgrade(alsoTurn){
+  if(!joinCodeCurrent || typeof Peer === "undefined") return;
+  var lanes = [{kind:"direct", delay:0}];
+  if(alsoTurn) lanes.push({kind:"turn", delay:1500});
+  lanes.forEach(function(lane){
+    setTimeout(function(){
+      if(!room || isHost || !hostConn) return;
+      if(!hostConn._relay && myLatPath === "direct") return;
+      var lid = makeGuestId() + "-u" + (++upgradeSeq) +
+        (lane.kind === "turn" ? "t" : "d");
+      var p;
+      try{ p = new Peer(lid, peerOpts(lane.kind === "turn" ? true : "direct")); }
+      catch(e){ return; }
+      var done = false;
+      var kill = setTimeout(function(){
+        if(!done){ done = true; try{ p.destroy(); }catch(e){} }
+      }, 7000);
+      p.on("open", function(){
+        if(done) return;
+        var conn = p.connect(peerIdFor(joinCodeCurrent),
+          {reliable:true, serialization:"json"});
+        conn.on("open", function(){
+          try{ conn.send({type:"join", name:myName, ver:MAP_SYS_VER,
+                          ck:myClientKey(), upgrade:true}); }catch(e){}
+        });
+        conn.on("data", function(msg){
+          if(done) return;
+          if(msg.type === "welcome" && msg.upgrade){
+            done = true; clearTimeout(kill);
+            var oldPeer = peer, oldConn = hostConn;
+            var wasRelay = !!(oldConn && oldConn._relay);
+            peer = p; hostConn = conn;
+            myId = String(msg.you || myId);
+            room = sanitizeRoom(msg.room);
+            syncShareClasses();
+            try{ conn.send({type:"claim", ck:myClientKey()}); }catch(e){}
+            if(hostFastConn){ try{ hostFastConn.close(); }catch(e){} hostFastConn = null; }
+            openFastLane(joinCodeCurrent);
+            myLatPath = ""; myLatRtt = 0;
+            latGuestStart();
+            if(wasRelay){ stopRelays(); }
+            else if(oldPeer && oldPeer !== p){
+              try{ oldPeer.destroy(); }catch(e){}
+            }
+            toast("📡 已升级到" + (lane.kind === "turn" ? "TURN 中继" : "直连") +
+                  "线路，延迟应该好多了");
+            schedulePathUpgrade();
+          } else if(msg.type === "reject"){
+            done = true; clearTimeout(kill);
+            try{ p.destroy(); }catch(e){}
+          }
+        });
+        conn.on("close", function(){
+          if(!done){ done = true; clearTimeout(kill);
+            try{ p.destroy(); }catch(e){} }
+        });
+        conn.on("error", function(){});
+      });
+      p.on("error", function(){
+        if(!done){ done = true; clearTimeout(kill);
+          try{ p.destroy(); }catch(e){} }
+      });
+    }, lane.delay);
+  });
+}
 function joinRoom(attempt, guestId){
   readName();
-  /* The click handler used to pass the MouseEvent in as `attempt`, which
-     silently disabled every retry. Normalise defensively. */
   attempt = (typeof attempt === "number" && attempt >= 0) ? attempt : 0;
   var rawCode = $("join-code").value || "";
   var cm = /room=([A-Za-z0-9]{6})/.exec(rawCode) ||
@@ -13248,33 +13560,52 @@ function joinRoom(attempt, guestId){
   $("join-code").value = code;
   if(code.length !== 6){ homeErr("房间码是 6 位字母+数字组合，检查一下有没有输错"); return; }
   if(!guestId) guestId = makeGuestId();
+  joinCodeCurrent = code;
   setBusy(true);
-  /* Attempt ladder: 0 direct WebRTC, 1 TURN-relay-only WebRTC (UDP
-     blocked), 2 MQTT/WSS relay (WebRTC unusable, e.g. some iPhones),
-     3 direct once more in case the host only just created the room. */
-  homeErr([
-    "正在连接房间…（房主的页面要一直开着）",
-    "直连没通，换一条线路重试…",
-    "换备用通道连接中，稍等几秒…",
-    "最后再试一次直连…"
-  ][Math.min(attempt, 3)]);
+  homeErr("正在连接房间…（直连/TURN/备用通道竞速中，房主页面要一直开着）");
 
-  function guestWelcome(msg, conn){
+  var race = joinRace = {code:code, settled:false, lanes:{}, timers:[]};
+  function laneDone(kind){
+    var L = race.lanes[kind];
+    if(L) L.dead = true;
+    var alive = Object.keys(race.lanes).some(function(k){
+      return !race.lanes[k].dead;
+    });
+    if(!race.settled && !alive && race.mqttStarted) raceFail();
+  }
+  function cleanupLosers(winnerKind){
+    race.timers.forEach(clearTimeout);
+    Object.keys(race.lanes).forEach(function(k){
+      if(k === winnerKind) return;
+      var L = race.lanes[k];
+      L.dead = true;
+      if(L.peer){ try{ L.peer.destroy(); }catch(e){} }
+    });
+    if(winnerKind !== "mqtt" && relayGuest) stopRelays();
+  }
+  function raceFail(){
+    if(race.settled) return;
+    race.settled = true;
+    cleanupLosers(null);
+    setBusy(false);
+    homeErr("没连上这个房间。最常见的原因：① 房间码输错（6 位字母+数字）；② 房主已经关掉页面——房间在房主页面里运行，关掉就没了。让房主确认页面开着、重新核对房间码再试；还不行就换个网络（Wi-Fi/流量互换），或先单人练习。");
+  }
+  function guestWelcome(msg, conn, lanePeer, kind){
+    if(race.settled) return;
+    race.settled = true;
+    cleanupLosers(kind);
+    peer = lanePeer || null;
     hostConn = conn;
     setBusy(false); homeErr("");
-    isHost = false; solo = false; room = sanitizeRoom(msg.room); myId = String(msg.you||guestId);
+    isHost = false; solo = false;
+    room = sanitizeRoom(msg.room); myId = String(msg.you || guestId);
+    try{ conn.send({type:"claim", ck:myClientKey()}); }catch(e){}
     enterRoomUI();
     latGuestStart();
-    /* open the unordered joystick fast lane (share controllers) */
-    if(room.share && conn && !conn._relay && peer && !peer.destroyed){
-      try{
-        var fc = peer.connect(peerIdFor(code),
-          {reliable:false, serialization:"json", label:"ctl-input"});
-        hostFastConn = fc;
-        fc.on("close", function(){ if(hostFastConn === fc) hostFastConn = null; });
-        fc.on("error", function(){ if(hostFastConn === fc) hostFastConn = null; });
-      }catch(e){}
-    }
+    openFastLane(code);
+    if(kind === "mqtt")
+      toast("⚠️ 现在走备用中继通道，延迟会比较高；正在后台尝试升级直连…");
+    schedulePathUpgrade();
     addChatMsg({sys:true, text:room.share
       ? (room.captainId === myId
           ? "📺 已加入大屏房间 "+room.code+"，你是 👑队长：选游戏点开始"
@@ -13282,155 +13613,157 @@ function joinRoom(attempt, guestId){
       : "已加入房间 "+room.code+"，等房主选玩法开始"});
   }
   function guestReject(reason){
+    if(race.settled) return;
+    race.settled = true;
+    cleanupLosers(null);
     setBusy(false);
     homeErr(reason || "进不了这个房间");
     cleanupPeer();
   }
-  function nextAttempt(){
-    if(attempt < 3){ setTimeout(function(){ joinRoom(attempt + 1, guestId); }, 300); }
-    else {
-      setBusy(false);
-      homeErr("没连上这个房间。最常见的原因：① 房间码输错（6 位字母+数字）；② 房主已经关掉页面——房间在房主页面里运行，关掉就没了。让房主确认页面开着、重新核对房间码再试；还不行就换个网络（Wi-Fi/流量互换），或先单人练习。");
-    }
-  }
-
-  if(attempt === 2){
-    /* Relay channel */
-    var settledR = false;
-    var resendTimer = null;
-    var failTimerR = setTimeout(function(){
-      if(settledR) return;
-      settledR = true; clearInterval(resendTimer);
-      stopRelays();
-      nextAttempt();
-    }, 9000);
-    var wrapper = {
-      peer: peerIdFor(code), open: true, _relay: true,
-      on: function(){},
-      send: function(msg){
-        if(relayGuest) relayGuest.publish(relayTopic(code, "up"),
-          { from: guestId, msg: msg }, relayGuest.primaryIdx());
-      },
-      close: function(){ this.open = false; }
-    };
-    function sendJoin(){
-      if(relayGuest && relayGuest.primaryIdx() >= 0){
-        wrapper.send({type:"join", name:myName, ver:MAP_SYS_VER, relayBroker:relayGuest.primaryIdx()});
-      }
-    }
-    relayGuest = makeRelayClient(
-      [relayTopic(code, "down/" + guestId), relayTopic(code, "down/all")],
-      function(env){
-        var msg = env.msg;
-        if(!msg || typeof msg !== "object") return;
-        if(msg.type === "welcome"){
-          if(settledR) return;
-          settledR = true; clearTimeout(failTimerR); clearInterval(resendTimer);
-          guestWelcome(msg, wrapper);
-          clearInterval(relayPingTimer);
-          relayPingTimer = setInterval(function(){
-            if(hostConn === wrapper && wrapper.open){
-              wrapper.send({type:"ping", relayBroker: relayGuest ? relayGuest.primaryIdx() : -1});
-            }
-          }, 15000);
-        } else if(msg.type === "reject"){
-          if(settledR) return;
-          settledR = true; clearTimeout(failTimerR); clearInterval(resendTimer);
-          guestReject(msg.reason);
-        } else if(settledR){
-          handleHostMsg(msg);
-        }
-      },
-      function(primary){
-        if(primary < 0) return;
-        if(!settledR) sendJoin();
-        else if(hostConn === wrapper) wrapper.send({type:"ping", relayBroker:primary});
-      }
-    );
-    /* The host may start listening after our first join: keep asking. */
-    resendTimer = setInterval(sendJoin, 3000);
-    return;
-  }
-
-  ensurePeerLib(function(ok){
-    if(!ok){
-      if(attempt < 2){ joinRoom(2, guestId); return; }
-      setBusy(false);
-      homeErr("联机组件没加载出来，检查网络后刷新，或先单人练习。");
-      return;
-    }
-    var p = new Peer(guestId, peerOpts(attempt === 1 ? true : "direct"));
-    peer = p;
-    var settled = false;
-    var failTimer = setTimeout(function(){ retryOrFail({type:"network"}); }, 6000);
-    function retryOrFail(err){
-      if(settled) return;
-      settled = true; clearTimeout(failTimer);
-      try{ p.destroy(); }catch(e){}
-      if(peer === p){ peer = null; hostConn = null; }
-      /* host id not found (wrong code, host page closed, or host is on
-         the relay channel): the TURN retry cannot help, jump to relay */
-      if(err && err.type === "peer-unavailable" && attempt === 0){
-        setTimeout(function(){ joinRoom(2, guestId); }, 300);
-        return;
-      }
-      nextAttempt();
-    }
-    p.on("open", function(id){
-      if(settled) return;
-      myId = id;
-      /* serialization:"json" — Safari mishandles PeerJS binary packing
-         on some versions; every message here is plain JSON anyway. */
-      var conn = p.connect(peerIdFor(code), {reliable:true, serialization:"json"});
-      hostConn = conn;
-      var connTimer = setTimeout(function(){
-        if(!settled && !conn.open) retryOrFail({type:"network"});
-      }, 4500);
-      try{
-        var pc = conn.peerConnection;
-        if(pc && pc.addEventListener){
-          pc.addEventListener("iceconnectionstatechange", function(){
-            if(!settled && (pc.iceConnectionState === "failed")) retryOrFail({type:"network"});
+  function startPeerLane(kind, delay){
+    race.lanes[kind] = {dead:false, peer:null};
+    var t = setTimeout(function(){
+      if(race.settled) return;
+      ensurePeerLib(function(ok){
+        if(race.settled) return;
+        if(!ok){ laneDone(kind); return; }
+        var lid = kind === "direct" ? guestId : guestId + "-t";
+        var p;
+        try{ p = new Peer(lid, peerOpts(kind === "turn" ? true : "direct")); }
+        catch(e){ laneDone(kind); return; }
+        race.lanes[kind].peer = p;
+        var laneSettled = false;
+        var failTimer = setTimeout(function(){
+          if(!laneSettled && !race.settled){
+            laneSettled = true;
+            try{ p.destroy(); }catch(e){}
+            laneDone(kind);
+          }
+        }, 8000);
+        p.on("open", function(){
+          if(race.settled || laneSettled) return;
+          var conn = p.connect(peerIdFor(code),
+            {reliable:true, serialization:"json"});
+          race.lanes[kind].conn = conn;
+          conn.on("open", function(){
+            try{ conn.send({type:"join", name:myName,
+                            ver:MAP_SYS_VER, ck:myClientKey()}); }catch(e){}
           });
+          conn.on("data", function(msg){
+            if(msg.type === "welcome"){
+              if(race.settled) return;
+              laneSettled = true; clearTimeout(failTimer);
+              guestWelcome(msg, conn, p, kind);
+            } else if(msg.type === "reject"){
+              guestReject(msg.reason);
+            } else if(race.settled && hostConn === conn){
+              handleHostMsg(msg);
+            }
+          });
+          conn.on("close", function(){
+            clearTimeout(failTimer);
+            if(race.settled && hostConn === conn){
+              if(room) settleHostLeft();
+              return;
+            }
+            if(!laneSettled){ laneSettled = true; laneDone(kind); }
+          });
+          conn.on("error", function(){});
+        });
+        p.on("disconnected", function(){
+          if(race.settled && peer === p && !p.destroyed){
+            p.__wasDown = true; connLostToast();
+            try{ p.reconnect(); }catch(e){}
+          }
+        });
+        p.on("open", function(){
+          if(p.__wasDown){ p.__wasDown = false; connRecovered(); }
+        });
+        p.on("error", function(err){
+          if(race.settled && peer === p) return;
+          if(!laneSettled){
+            laneSettled = true; clearTimeout(failTimer);
+            try{ p.destroy(); }catch(e){}
+            laneDone(kind);
+          }
+        });
+      });
+    }, delay);
+    race.timers.push(t);
+  }
+  function startMqttLane(delay){
+    race.lanes.mqtt = {dead:false, peer:null};
+    var t = setTimeout(function(){
+      if(race.settled) return;
+      race.mqttStarted = true;
+      var settledR = false;
+      var resendTimer = null;
+      var failTimerR = setTimeout(function(){
+        if(settledR || race.settled) return;
+        settledR = true; clearInterval(resendTimer);
+        laneDone("mqtt");
+      }, 9000);
+      var wrapper = {
+        peer: guestId, open: true, _relay: true,
+        on: function(){},
+        send: function(msg){
+          if(relayGuest) relayGuest.publish(relayTopic(code, "up"),
+            { from: guestId, msg: msg }, relayGuest.primaryIdx());
+        },
+        close: function(){ this.open = false; }
+      };
+      race.lanes.mqtt.conn = wrapper;
+      function sendJoin(){
+        if(relayGuest && relayGuest.primaryIdx() >= 0){
+          wrapper.send({type:"join", name:myName, ver:MAP_SYS_VER,
+                        ck:myClientKey(),
+                        relayBroker:relayGuest.primaryIdx()});
         }
-      }catch(e){}
-      conn.on("open", function(){
-        clearTimeout(connTimer);
-        conn.send({type:"join", name:myName, ver:MAP_SYS_VER});
-      });
-      conn.on("data", function(msg){
-        if(msg.type === "welcome"){
-          if(settled) return;
-          settled = true; clearTimeout(failTimer); clearTimeout(connTimer);
-          guestWelcome(msg, conn);
-        } else if(msg.type === "reject"){
-          if(settled) return;
-          settled = true; clearTimeout(failTimer); clearTimeout(connTimer);
-          guestReject(msg.reason);
-        } else if(settled){
-          handleHostMsg(msg);
-        }
-      });
-      conn.on("close", function(){
-        clearTimeout(connTimer);
-        if(!settled){ retryOrFail({type:"network"}); return; }
-        if(room && hostConn === conn) settleHostLeft();
-      });
-      conn.on("error", function(){ if(!settled) retryOrFail({type:"network"}); });
-    });
-    p.on("disconnected", function(){
-      if(settled && peer === p && !p.destroyed){
-        p.__wasDown = true; connLostToast();
-        try{ p.reconnect(); }catch(e){}
       }
-    });
-    p.on("open", function(){
-      if(p.__wasDown){ p.__wasDown = false; connRecovered(); }
-    });
-    p.on("error", function(err){
-      if(!settled) retryOrFail(err);
-    });
-  });
+      relayGuest = makeRelayClient(
+        [relayTopic(code, "down/" + guestId), relayTopic(code, "down/all")],
+        function(env){
+          var msg = env.msg;
+          if(!msg || typeof msg !== "object") return;
+          if(msg.type === "welcome"){
+            if(settledR || race.settled) return;
+            settledR = true; clearTimeout(failTimerR);
+            clearInterval(resendTimer);
+            guestWelcome(msg, wrapper, null, "mqtt");
+            clearInterval(relayPingTimer);
+            relayPingTimer = setInterval(function(){
+              if(hostConn === wrapper && wrapper.open){
+                wrapper.send({type:"ping",
+                  relayBroker: relayGuest ? relayGuest.primaryIdx() : -1});
+              }
+            }, 15000);
+          } else if(msg.type === "reject"){
+            if(!race.settled) guestReject(msg.reason);
+          } else if(race.settled && hostConn === wrapper){
+            handleHostMsg(msg);
+          }
+        },
+        function(primary){
+          if(primary < 0) return;
+          if(!settledR && !race.settled) sendJoin();
+          else if(hostConn === wrapper)
+            wrapper.send({type:"ping", relayBroker:primary});
+        }
+      );
+      resendTimer = setInterval(function(){
+        if(race.settled){ clearInterval(resendTimer); return; }
+        sendJoin();
+      }, 3000);
+    }, delay);
+    race.timers.push(t);
+  }
+  startPeerLane("direct", 0);
+  startPeerLane("turn", 1200);
+  startMqttLane(4500);
+  /* overall cap so the UI never spins forever */
+  race.timers.push(setTimeout(function(){
+    if(!race.settled) raceFail();
+  }, 16000));
 }
 function handleHostMsg(msg){
   if(!msg || !room) return;
@@ -13455,8 +13788,10 @@ function handleHostMsg(msg){
   if(msg.type === "state"){
     room = sanitizeRoom(msg.room);
     syncShareClasses();
-    if(room.phase === "lobby" && !playing) {
+    if(room.phase === "lobby") {
+      playing = false;
       if(typeof ctlStop === "function") ctlStop();
+      var cr = $("ctl-result"); if(cr) cr.classList.remove("show");
       showScreen("lobby"); renderLobby();
     }
     else {
@@ -13535,6 +13870,7 @@ function handleHostMsg(msg){
     showResult(sanitizeResults(msg.results), !!msg.isFinal);
   } else if(msg.type === "toLobby"){
     stopRoundLocal();
+    var cr2 = $("ctl-result"); if(cr2) cr2.classList.remove("show");
     room = sanitizeRoom(msg.room);
     showScreen("lobby"); renderLobby();
     syncShareClasses();
@@ -13574,6 +13910,7 @@ function settleHostLeft(){
 }
 function cleanupPeer(){
   rttStopTimer(); latStop();
+  clearTimeout(upgradeTimer); upgradeTimer = null;
   try{ if(hostFastConn) hostFastConn.close(); }catch(e){}
   hostFastConn = null; inputSeqByPeer = {};
   try{ if(hostConn) hostConn.close(); }catch(e){}
@@ -13695,7 +14032,13 @@ function soloRoom(){
       text:BOT_CHAT[Math.floor(Math.random()*BOT_CHAT.length)]});
   }, 600);
 }
-$("btn-create").addEventListener("click", function(){ createRoom(0); });
+$("btn-create").addEventListener("click", function(){
+  if(prefs.shareMode){
+    fsOrientation = "landscape"; ctlFsGestureTried = 0;
+    if(!fsActive()) enterGameFullscreen(true); else lockOrientation();
+  }
+  createRoom(0);
+});
 /* 切后台自动暂停: a call / lock screen / app switch mid-round used to
    let the wall-clock round timer run on, so coming back could mean the
    round had already ended. Solo pauses are exempt from the 20s cap
@@ -13959,6 +14302,7 @@ function ctlSendInput(){
      (lane.dataChannel.bufferedAmount || 0) > 16384) return;
   ctl.lastSend = now; ctl.lastInputKey = key;
   m.seq = ++ctl.inputSeq;
+  if(typeof myClientKey === "function") m.ck = myClientKey();
   if(lane && lane.open){ try{ lane.send(m); }catch(e){} }
 }
 function ctlTick(){
@@ -15554,6 +15898,21 @@ function ctlBuildResultButtons(){
     wait.textContent = cap
       ? "👑 等队长 " + cap.name + " 继续…"
       : "等大屏继续…";
+    /* captain may be gone: after 25s anyone may continue (host
+       enforces the same stale-result rule) */
+    clearTimeout(ctl._staleT);
+    ctl._staleT = setTimeout(function(){
+      if(!ctl.result || isCaptain()) return;
+      wait.textContent = "👑 队长还没继续，你也可以接管：";
+      var b1 = ctlBtn(ctl.resultFinal ? "🎲 随机再来一局" : "▶️ 下一局");
+      ctlBindTap(b1, function(){
+        sendCtl(ctl.resultFinal ? "rematch" : "next");
+      });
+      box.appendChild(b1);
+      var b2 = ctlBtn("🏠 回大厅");
+      ctlBindTap(b2, function(){ sendCtl("backLobby"); });
+      box.appendChild(b2);
+    }, 26000);
   }
 }
 </script>
@@ -18583,6 +18942,7 @@ function startRoundHost(){
     broadcast({type:"sys",
       text:"⚠️ 有朋友是旧版本，本局改用默认地图，刷新页面即可玩新地图"});
   }
+  lastRoundSeed = seed; lastRoundMapId = mapId;
   broadcast({type:"roundStart", game:gameId, seed:seed, queue:room.queue,
              qIndex:room.qIndex, mode:room.mode, players:room.players,
              catchStarId:room.catchStarId, mapId:mapId, mapPick:mapPick,
@@ -18820,8 +19180,10 @@ function endRoundHost(){
   room.phase = "result";
   var isFinal = room.qIndex >= room.queue.length - 1;
   var results = {game:g.id, rows:rows, finalDouble:finalDouble};
+  lastResults = results; lastResultsFinal = isFinal; resultAt = Date.now();
   broadcast({type:"roundEnd", results:results, players:room.players, isFinal:isFinal,
              share:!!room.share, captainId:room.captainId || null});
+  broadcastState();
   showResult(results, isFinal);
 }
 $("btn-next").addEventListener("click", function(){
@@ -18836,7 +19198,9 @@ function nextRoundHost(){
   } else {
     room.phase = "lobby";
     broadcast({type:"toLobby", room:room});
+    broadcastState();
     showScreen("lobby"); renderLobby();
+    if(isShareHost()) shareHostFsEnsure();
     addChatMsg({sys:true, text:room.share ? "回到大厅，队长可以再选玩法" : "回到大厅，房主可以再选玩法"});
   }
 }
@@ -18966,7 +19330,7 @@ function beginRound(gameId, seed, mapId){
     if(typeof ctlBeginRound === "function") ctlBeginRound(g, seed, currentMapId);
     return;
   }
-  if(isShareHost()){ shareCamYaw = Math.PI; ctlFsGestureTried = 0; }
+  if(isShareHost()){ shareCamYaw = Math.PI; shareHostFsEnsure(); }
   setGameArt($("game-img"), g);
   document.documentElement.style.setProperty("--game-color", g.color || "#ffd93d");
   lastRankChip = "";
@@ -19276,13 +19640,49 @@ function runGame(g, seed, mapId){
      async, canvas never mounted), rebuild once instead of showing
      a bare background */
   var checkToken = window.__roundToken;
-  setTimeout(function(){
-    if(window.__roundToken !== checkToken || !playing) return;
-    if(currentGame !== g) return;
-    var area = $("game-area");
-    if(area && !area.children.length)
-      runGameImpl(g, seed, mapId || currentMapId, true);
-  }, 1200);
+  window.__stageRebuilds = 0;
+  [900, 2000, 3600].forEach(function(ms){
+    setTimeout(function(){
+      if(window.__roundToken !== checkToken || !playing) return;
+      if(currentGame !== g || gamePaused) return;
+      var area = $("game-area");
+      if(!area) return;
+      var canvas = area.querySelector("canvas");
+      var rend = null;
+      activeRenderers.forEach(function(r){
+        if(canvas && r.domElement === canvas) rend = r;
+      });
+      var blank = stageLooksBlank({
+        children: area.children.length,
+        isThree: !!(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id]),
+        canvasW: canvas ? canvas.clientWidth : 0,
+        canvasH: canvas ? canvas.clientHeight : 0,
+        frames: rend ? (rend._renderCount || 0) : 0,
+        sceneChildren: rend ? rend._lastSceneChildren : null,
+        graceMs: ms
+      });
+      if(!blank) return;
+      /* first try a refit (stage was sized during rotation/fullscreen),
+         then rebuild the impl; bounded so a truly broken stage lands
+         on the visible retry panel instead of looping */
+      window.dispatchEvent(new Event("resize"));
+      if(typeof applyQualityToRenderers === "function")
+        applyQualityToRenderers();
+      if(ms < 2000) return;
+      if((window.__stageRebuilds || 0) >= 2){
+        if(typeof showGameRetry === "function") showGameRetry(g, seed, mapId || currentMapId);
+        return;
+      }
+      window.__stageRebuilds++;
+      if(gameCleanup){ try{ gameCleanup(); }catch(e){} gameCleanup = null; }
+      area.innerHTML = "";
+      var go = function(){ runGameImpl(g, seed, mapId || currentMapId, false); };
+      if(typeof THREE_GAMES !== "undefined" && THREE_GAMES[g.id] &&
+         typeof THREE === "undefined" && typeof ensureThreeLib === "function")
+        ensureThreeLib(go);
+      else go();
+    }, ms);
+  });
 }
 function runGameImpl(g, seed, mapId, retried){
   /* First-load failures (THREE still settling, stage size 0 during
@@ -19537,6 +19937,7 @@ function showResult(results, isFinal){
     waitEl.classList.toggle("hidden", isHost);
   }
   showScreen("result");
+  if(isShareHost()) shareHostFsEnsure();
   if(!results.hostLeft) recordCareer(results);
   var myRank = 0;
   results.rows.forEach(function(r){
