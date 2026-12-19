@@ -46637,6 +46637,38 @@ function horGenMaze(seed){
       if(rng() < 0.20) link(k, nj * N + ni);
     });
   }
+  /* braid away every dead end: a cornered player (or the bear
+     camping the only exit) makes escape impossible, so each
+     degree<2 cell knocks through one more internal wall —
+     preferring a neighbour that is itself a dead end, which
+     fixes two at once. Outer boundary is never touched (only
+     in-bounds neighbours are candidates), connectivity only
+     grows, and the seeded rng keeps every client on the same
+     map. Corners/edges always have a second in-bounds
+     neighbour, so this terminates with zero dead ends. */
+  function degree(cell){ return Object.keys(open[cell]).length; }
+  var braidGuard = 0;
+  while(braidGuard++ < N * N * 4){
+    var deadEnds = [];
+    for(k = 0; k < N * N; k++) if(degree(k) < 2) deadEnds.push(k);
+    if(!deadEnds.length) break;
+    deadEnds.forEach(function(cell){
+      if(degree(cell) >= 2) return;
+      var ci = cell % N, cj = Math.floor(cell / N), cands = [];
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var ni = ci + d[0], nj = cj + d[1];
+        if(ni < 0 || nj < 0 || ni >= N || nj >= N) return;
+        var nb = nj * N + ni;
+        if(!open[cell][nb]) cands.push(nb);
+      });
+      if(!cands.length) return;
+      cands.sort(function(a, b){ return degree(a) - degree(b); });
+      var bestDeg = degree(cands[0]);
+      var best = cands.filter(function(c){
+        return degree(c) === bestDeg; });
+      link(cell, best[Math.floor(rng() * best.length)]);
+    });
+  }
   /* wall boxes */
   var boxes = [], half = N * HOR.CELL / 2, T = 0.36;
   boxes.push({x0:-half-T, z0:-half-T, x1:half+T, z1:-half, wall:1});
@@ -46733,6 +46765,19 @@ function horGenMaze(seed){
               boxGrid:boxGrid};
   horMazeCache = {seed:seed, maze:maze};
   return maze;
+}
+/* 视角自动跟随移动方向：把 yaw 朝目标方向转一小步——走最短
+   弧、转速封顶、与帧率无关、不超调。纯函数便于单测。 */
+function horWrapAngle(a){
+  while(a > Math.PI) a -= Math.PI * 2;
+  while(a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+function horAutoYawStep(yaw, target, dt, rate){
+  var diff = horWrapAngle(target - yaw);
+  var maxStep = Math.max(0, rate) * Math.max(0, dt);
+  if(Math.abs(diff) <= maxStep) return target;
+  return yaw + (diff > 0 ? maxStep : -maxStep);
 }
 /* 出生朝向：选直通最远的开放走廊方向（同长时朝向地图中心），
    不正对墙、也不对着一格就拐弯的死墙 */
@@ -48404,6 +48449,7 @@ function horJumpscare(ui){
      whatever wall the bear caught us against */
   if(typeof ui.spawnYaw === "number"){
     ui.camYaw = ui.spawnYaw; ui.camPitch = 0;
+    ui.autoYaw = null; ui.autoJoyAngle = null;
     if(ui.input) ui.input.yaw = ui.spawnYaw;
   }
   buzz(320);
@@ -48834,11 +48880,11 @@ GAME_IMPL.horror = function(seed){
     +     HOR_JUMPSCARE_SVG + '</div>'
     +   '<div class="hor-black hidden" id="hor-black" aria-hidden="true"></div>'
     + '</div>'
-    + '<div class="beast-status" id="hor-status">左摇杆走 · 右边拖动看 · 看小地图找星星</div>'
+    + '<div class="beast-status" id="hor-status">左摇杆走，视角自动跟随 · 拖动可环顾 · 看小地图找星星</div>'
     + '<p class="hint" style="text-align:center">🏚️ <b>逃离老宅</b>：一层超大迷宫 + 小地图，每人集齐 20 颗自己的星星（金点），'
     + '大门会生成在离最后一颗星最远处（绿门），先开门逃出获胜！<b>破玩偶熊平时不在小地图显示</b>，'
     + '它优先追星星最多的人；抓到人后全员短暂看见它，捡📡雷达/👁️眼球限时现形（看剩余秒）。跑步出声引来它；蹲下关手电隐蔽，躲柜子保命，被抓回出生点。'
-    + '<br>键盘：WASD 移动 · 鼠标拖动视角 · E 互动 · C 蹲 · F 手电 · Shift 疾跑</p>';
+    + '<br>左摇杆/WASD 移动（视角自动转向移动方向，迷宫没有死胡同）· 拖动画面环顾 · E 互动 · C 蹲 · F 手电 · Shift 疾跑</p>';
   var stage = $("hor-stage");
   if(typeof THREE === "undefined"){
     stage.innerHTML = '<p class="hint" style="text-align:center;padding:40px 16px">3D 组件没加载出来，刷新页面再试。</p>';
@@ -48899,8 +48945,49 @@ GAME_IMPL.horror = function(seed){
       var len = Math.hypot(v.x, v.y);
       if(len > 1){ v.x /= len; v.y /= len; }
     }
-    ui.input.mx = v.x;
-    ui.input.mz = -v.y;
+    /* 视角自动跟随移动方向（不用再一直拖动旋转）：
+       移动输入原本是镜头相对的，直接把镜头转向移动方向会
+       反馈自旋（推右 -> 镜头右转 -> 右方跟着转 -> 一直绕圈）。
+       所以先把玩家意图锁成世界方向 ui.autoYaw：开始移动时
+       按当前视角定方向，摇杆/按键方向转多少、世界方向就跟
+       着转多少，摇杆不动则世界方向不动；镜头以封顶转速平滑
+       追上它。发给房主的 mx/mz 每帧按当前镜头反算，使世界
+       移动方向恒定——镜头追赶期间人已经朝目标方向跑了，
+       逃跑不用等视角转完。拖动环顾时暂停跟随（松手后约
+       1 秒恢复），环顾期间移动方向也不被拖偏。协议不变：
+       仍是同样的 mx/mz/yaw，只是本地算得更聪明。 */
+    var nowMs = Date.now();
+    var dtIn = ui.horLastInputAt
+      ? Math.min(0.12, (nowMs - ui.horLastInputAt) / 1000) : 0;
+    ui.horLastInputAt = nowMs;
+    var rawMx = v.x, rawMz = -v.y;
+    var mag = Math.hypot(rawMx, rawMz);
+    var meHidden = ui.myState &&
+      (ui.myState.hidden || ui.myState.escaped);
+    if(mag > 0.18 && !meHidden){
+      var joyAngle = Math.atan2(rawMx, rawMz);
+      if(ui.autoYaw === null || ui.autoYaw === undefined){
+        ui.autoYaw = ui.camYaw - joyAngle;
+      }else{
+        ui.autoYaw -= horWrapAngle(joyAngle - ui.autoJoyAngle);
+      }
+      ui.autoJoyAngle = joyAngle;
+      if(!ui.lookActive && nowMs >= (ui.lookPauseUntil || 0)){
+        ui.camYaw = horAutoYawStep(ui.camYaw, ui.autoYaw, dtIn, 3.2);
+        /* 俯仰也慢慢回正，免得低头看地跑全程 */
+        var pitchStep = 1.6 * dtIn;
+        ui.camPitch = Math.abs(ui.camPitch) <= pitchStep ? 0
+          : ui.camPitch - Math.sign(ui.camPitch) * pitchStep;
+      }
+      var off = ui.autoYaw - ui.camYaw;
+      ui.input.mx = -Math.sin(off) * mag;
+      ui.input.mz = Math.cos(off) * mag;
+    }else{
+      ui.autoYaw = null;
+      ui.autoJoyAngle = null;
+      ui.input.mx = rawMx;
+      ui.input.mz = rawMz;
+    }
     ui.input.yaw = ui.camYaw;
     ui.input.run = ui.runHeld ? 1 : 0;
     ui.input.crouch = ui.crouchOn ? 1 : 0;
@@ -48958,6 +49045,7 @@ GAME_IMPL.horror = function(seed){
     if(e.target.closest &&
        e.target.closest(".beast-joy,.hor-actions")) return;
     look.active = true; look.pointerId = e.pointerId;
+    ui.lookActive = true;   /* 拖动环顾优先，暂停视角自动跟随 */
     look.lastX = e.clientX; look.lastY = e.clientY;
     horDroneStart();
   });
@@ -48970,7 +49058,12 @@ GAME_IMPL.horror = function(seed){
     refreshInput();
   });
   function lookEnd(e){
-    if(e.pointerId === look.pointerId) look.active = false;
+    if(e.pointerId === look.pointerId){
+      look.active = false;
+      ui.lookActive = false;
+      /* 松手后留约 1 秒看清环顾的方向，再恢复自动跟随 */
+      ui.lookPauseUntil = Date.now() + 1000;
+    }
   }
   stage.addEventListener("pointerup", lookEnd);
   stage.addEventListener("pointercancel", lookEnd);
@@ -49011,8 +49104,10 @@ GAME_IMPL.horror = function(seed){
     if(ui.dead) return;
     var dir = PARTY_KEYMAP[e.key];
     if(dir){ ui.keys[dir] = true; refreshInput(); e.preventDefault(); return; }
-    if(e.key === "ArrowLeft"){ ui.camYaw += 0.22; refreshInput(); return; }
-    if(e.key === "ArrowRight"){ ui.camYaw -= 0.22; refreshInput(); return; }
+    if(e.key === "ArrowLeft"){ ui.camYaw += 0.22;
+      ui.lookPauseUntil = Date.now() + 1000; refreshInput(); return; }
+    if(e.key === "ArrowRight"){ ui.camYaw -= 0.22;
+      ui.lookPauseUntil = Date.now() + 1000; refreshInput(); return; }
     if(e.repeat) return;
     if(e.key === "e" || e.key === "E" || e.key === " ") doInteract();
     else if(e.key === "c" || e.key === "C") $("hor-btn-crouch")
