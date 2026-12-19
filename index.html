@@ -9281,6 +9281,126 @@ body.tbl-lite #table-shell .ath-runner.turn .ath-run-ring{
 
 </style>
 
+
+<style id="share-mode-css">
+/* ===== 屏幕共享模式 Wave 1: big-screen host + phone controllers ===== */
+#btn-share-toggle.on{background:linear-gradient(180deg,#ffd93d,#ffb340);color:#5a3b00;border-color:#e8a020}
+#share-banner{display:none;background:linear-gradient(90deg,#6a5cff,#00b8d9);color:#fff;
+  border-radius:14px;padding:10px 14px;font-weight:800;text-align:center;margin:8px 0}
+body.share-host #share-banner,body.share-ctl #share-banner{display:block}
+#share-join-url{display:none;text-align:center;font-size:clamp(15px,2.6vw,26px);font-weight:700;
+  word-break:break-all;margin:6px 0;color:#334}
+body.share-host #share-join-url{display:block}
+body.share-host .room-code{font-size:clamp(64px,14vw,150px);letter-spacing:.14em;line-height:1.05}
+body.share-host .slot{font-size:clamp(17px,2.6vw,26px);padding:14px}
+body.share-host #lobby-title{font-size:clamp(26px,4.5vw,44px)}
+body.share-host .standings{font-size:clamp(16px,2.4vw,24px)}
+body.share-host .standings{font-size:clamp(16px,2.4vw,24px)}
+body.share-host .score-line{font-size:clamp(18px,3vw,30px)}
+body.share-host #game-name{font-size:clamp(22px,3.6vw,38px)}
+body.share-host #chat-fab,body.share-host #btn-guide{display:none!important}
+/* hide local-player controls on the big screen (host is not a player) */
+body.share-host .beast-actions,body.share-host .party-actions,
+body.share-host .slap-controls,body.share-host .race-actions,
+body.share-host .turf-actions,body.share-host .hide-actions,
+body.share-host .fish-actions,body.share-host .fish-duel-btns,
+body.share-host .elev-actions,body.share-host .dodge-actions,
+body.share-host .hor-actions,body.share-host .bluff-actions,
+body.share-host .gem-actions,body.share-host .quest-actions,
+body.share-host .stuck-actions,body.share-host .tbl-controls,
+body.share-host #race-respawn,body.share-host #liar-role,
+body.share-host #hide-heart,body.share-host #hide-pulse,
+body.share-host #beast-joy,body.share-host #race-joy,body.share-host #turf-joy,
+body.share-host #hide-joy,body.share-host #fish-joy,body.share-host #rules-joy,
+body.share-host #liar-joy,body.share-host #crown-joy,body.share-host #hor-joy
+{display:none!important}
+/* controller screen */
+#screen-ctl{display:flex;flex-direction:column;height:100%;padding:10px;box-sizing:border-box;
+  background:linear-gradient(180deg,#2b2f5e,#171a38);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#ctl-head{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800}
+#ctl-me{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
+  border-radius:999px;padding:5px 14px 5px 6px}
+#ctl-me .ctl-dot{width:26px;height:26px;border-radius:50%;border:3px solid #fff}
+#ctl-game{margin-left:auto;text-align:right;font-size:15px;opacity:.92}
+#ctl-status{min-height:30px;font-size:16px;font-weight:700;text-align:center;margin:6px 0}
+#ctl-main{flex:1;display:flex;gap:12px;min-height:0}
+#ctl-joy-wrap{flex:1.1;display:flex;align-items:center;justify-content:center}
+#ctl-joy{position:relative;width:min(46vh,62vw);height:min(46vh,62vw);max-width:320px;max-height:320px;
+  border-radius:50%;background:rgba(255,255,255,.10);border:3px solid rgba(255,255,255,.35)}
+#ctl-knob{position:absolute;left:50%;top:50%;width:42%;height:42%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#cfd6ff);transform:translate(-50%,-50%);
+  box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none}
+#ctl-acts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center}
+.ctl-btn{border:none;border-radius:22px;padding:18px 8px;font-size:clamp(19px,4.6vw,28px);
+  font-weight:900;color:#26305c;background:linear-gradient(180deg,#fff,#dfe6ff);
+  box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none}
+.ctl-btn small{display:block;font-size:13px;font-weight:700;opacity:.65;margin-top:3px}
+.ctl-btn:active,.ctl-btn.down{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35);
+  background:linear-gradient(180deg,#ffe9a8,#ffd93d)}
+.ctl-btn.big{grid-column:1/-1;padding:30px 8px;font-size:clamp(26px,7vw,40px)}
+.ctl-btn:disabled{opacity:.45}
+#ctl-look{position:absolute;inset:0}
+#ctl-result{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+#ctl-result.show{display:flex}
+#ctl-result .ctl-rank{font-size:clamp(40px,11vw,72px);font-weight:900}
+#ctl-result .ctl-score{font-size:clamp(20px,5vw,30px);font-weight:800}
+#ctl-result .ctl-rows{font-size:17px;line-height:1.7}
+#ctl-cap-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+body.share-ctl #chat-fab{display:none!important}
+/* Wave 2 big-screen public-only: hide every local-player private area
+   (own hand / role card / reserved / candidate rack / my chip).
+   Public board (market, pool, race map, seats, pile) stays visible
+   but is not clickable on the big screen. */
+body.share-host .bluff-hand,body.share-host .bluff-novice,
+body.share-host .bluff-cups,body.share-host .gem-mine,
+body.share-host #quest-board,body.share-host #quest-role,
+body.share-host .hand-row,body.share-host .stuck-rack,
+body.share-host .stuck-askpanel,body.share-host .ath-pick-grid,
+body.share-host .ath-my-chip,body.share-host .kd-role-pop
+{display:none!important}
+body.share-host .gem-board button,body.share-host .table-board button,
+body.share-host .quest-board button,body.share-host .bluff-pile,
+body.share-host .ts-layer button{pointer-events:none!important}
+/* controller tabletop panel (wave 2) */
+#screen-ctl.table-mode{touch-action:pan-y}
+#ctl-acts.table-mode{display:block;overflow-y:auto;touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;padding:2px 2px 14px}
+.ctl-table{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.ctl-sec{background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.18);
+  border-radius:20px;padding:10px 12px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.ctl-sec.priv{background:linear-gradient(180deg,rgba(255,217,61,.22),rgba(255,255,255,.10));
+  border-color:rgba(255,217,61,.55)}
+.ctl-sec h3{margin:0 0 8px;font-size:16px}
+.ctl-sec .ctl-note{font-size:14px;opacity:.88;line-height:1.45}
+.ctl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}
+.ctl-grid.cand{grid-template-columns:repeat(4,1fr)}
+@media (orientation:landscape){.ctl-grid.cand{grid-template-columns:repeat(6,1fr)}}
+.ctl-tbtn{border:none;border-radius:18px;padding:12px 7px;min-height:58px;
+  font-size:17px;font-weight:900;color:#26305c;touch-action:manipulation;
+  background:linear-gradient(180deg,#fff,#dfe6ff);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.ctl-tbtn small{display:block;font-size:12.5px;font-weight:700;opacity:.68;margin-top:3px;line-height:1.3}
+.ctl-tbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ctl-tbtn.sel{background:linear-gradient(180deg,#ffe9a8,#ffd93d);
+  outline:4px solid #ff8a3d;outline-offset:-4px}
+.ctl-tbtn:disabled{opacity:.42}
+.ctl-tbtn.down{opacity:.38;filter:grayscale(.7)}
+.ctl-tbtn.big{width:100%;padding:18px 8px;font-size:21px}
+.ctl-row{display:flex;gap:9px;flex-wrap:wrap}
+.ctl-row>.ctl-tbtn{flex:1 1 140px}
+.ctl-pips{display:inline-flex;gap:3px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.ctl-pip{display:inline-block;min-width:20px;padding:1px 5px;border-radius:999px;
+  color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.ctl-players{display:flex;gap:7px;flex-wrap:wrap}
+.ctl-pchip{background:rgba(0,0,0,.28);border-radius:999px;padding:6px 12px;
+  font-size:14.5px;font-weight:800}
+.ctl-pchip.turn{background:#ffd93d;color:#5a3b00}
+.ctl-free{display:flex;gap:9px}
+.ctl-free input{flex:1;min-width:0;border:none;border-radius:16px;padding:14px;
+  font-size:17px;font-weight:700;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+.ctl-cap{align-self:center;background:none;border:2px dashed rgba(255,255,255,.45);
+  color:#fff;border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:800;
+  touch-action:manipulation}
+</style>
 </head>
 <body data-screen="home">
 <div class="wrap">
@@ -9301,6 +9421,8 @@ body.tbl-lite #table-shell .ath-runner.turn .ath-run-ring{
       </div>
       <div class="home-actions">
         <button id="btn-create" class="btn btn-yellow">创建房间</button>
+        <button id="btn-share-toggle" class="btn btn-ghost" style="margin-top:8px">📺 屏幕共享模式：关</button>
+        <p class="hint" id="share-toggle-hint" style="display:none">大屏当主机（电视/投影），大家用手机扫码/输房间号当手柄；第一个加入的人是队长，负责选游戏和开局。</p>
         <button id="btn-solo" class="btn btn-teal">单人练习</button>
       </div>
       <button id="btn-random" class="btn btn-block">🎲 随机短关 · 单人速开</button>
@@ -9332,6 +9454,8 @@ body.tbl-lite #table-shell .ath-runner.turn .ath-run-ring{
   <!-- LOBBY -->
   <section id="screen-lobby" class="hidden">
     <div class="panel">
+      <div id="share-banner">📺 屏幕共享模式</div>
+      <div id="share-join-url"></div>
       <div class="code-box">
         <div class="label" id="code-label">房间码 · 发给朋友</div>
         <div class="room-code" id="room-code">------</div>
@@ -9402,6 +9526,24 @@ body.tbl-lite #table-shell .ath-runner.turn .ath-run-ring{
       <p class="hint hidden" id="result-wait">等房主继续…可以打开右下角聊天聊两句，想走点左上角「退出」。</p>
     </div>
   </section>
+<section id="screen-ctl" class="hidden">
+      <div id="ctl-head">
+        <div id="ctl-me"><span class="ctl-dot"></span><span id="ctl-me-name"></span></div>
+        <div id="ctl-game"></div>
+      </div>
+      <div id="ctl-status">看大屏玩，用这个手柄操作 🎮</div>
+      <div id="ctl-main">
+        <div id="ctl-joy-wrap"><div id="ctl-joy"><div id="ctl-knob"></div></div></div>
+        <div id="ctl-acts"></div>
+      </div>
+      <div id="ctl-result">
+        <div class="ctl-rank" id="ctl-result-rank"></div>
+        <div class="ctl-score" id="ctl-result-score"></div>
+        <div class="ctl-rows" id="ctl-result-rows"></div>
+        <div id="ctl-cap-btns"></div>
+        <div id="ctl-result-wait" class="hint"></div>
+      </div>
+    </section>
 </div>
 
 <div id="countdown" class="countdown hidden">
@@ -9506,7 +9648,7 @@ var GAME_IDS = GAMES.map(function(g){ return g.id; });
    房间设置同步走 sanitizeRoom 白名单（mapPicks）。旧版本客人（join
    消息无 ver）遇到非默认地图会静默不同步，所以房主开局前检测到旧
    客人时强制回退默认地图并明说，绝不让两边玩不同的图。 */
-var MAP_SYS_VER = 6; /* v6: + liar/rules (wave4) layouts rebuilt; old guests warned, default no longer syncs for rebuilt games */
+var MAP_SYS_VER = 7; /* v7: 屏幕共享模式（share 房间需 ver>=7 加入；普通房间旧客人照常） */ /* v6: + liar/rules (wave4) layouts rebuilt; old guests warned, default no longer syncs for rebuilt games */
 var GAME_MAPS = {
   beast: [
     {id:"meadow", name:"风车草原擂台", icon:"🌿", diff:"轻松", desc:"环形沟壑+四桥，中央风车臂横扫", c:["#7ed957","#2ed573"]},
@@ -9601,8 +9743,9 @@ function resolveMapId(gameId, pick, rng){
 var currentMapId = null;   /* resolved map of the round being played */
 var guestMapVers = {};     /* host only: peerId -> MAP_SYS_VER (0 = old) */
 function hasOldGuest(){
+  /* map layouts need v6; v7 (share mode) guests are not "old" for maps */
   return Object.keys(guestMapVers).some(function(k){
-    return (guestMapVers[k] || 0) < MAP_SYS_VER;
+    return (guestMapVers[k] || 0) < 6;
   });
 }
 
@@ -10566,6 +10709,8 @@ function sanitizeRoom(r){
           horDiff:["easy","normal","terror"].indexOf(r.horDiff)>=0 ? r.horDiff : "normal",
           matchLen:["short","std","full"].indexOf(r.matchLen)>=0 ? r.matchLen : "std",
           catchStarId:r.catchStarId ? String(r.catchStarId).slice(0,64) : null,
+          share:!!r.share,
+          captainId:r.captainId ? String(r.captainId).slice(0,64) : null,
           mapPicks:sanitizeMapPicks(r.mapPicks),
           players:sanitizePlayers(r.players)};
 }
@@ -10626,6 +10771,93 @@ var sfxMuted = false;
 var hapticsMuted = false;  /* 震动与音效分开开关: 静音不该连触觉反馈一起没了 */
 var careerRecorded = false;
 
+/* ================================================================
+   屏幕共享模式 Wave 1 (big-screen host + phone controllers)
+   Role model: room.share=true 时房主只是大屏（isHost 但不在
+   room.players 里），players = 手机手柄 + AI（最多 6）。
+   room.captainId = 第一个加入的真人（队长），负责选游戏/开局/
+   下一局；队长离开顺位给下一个真人；没有队长时大屏房主可兜底
+   开局/下一局。普通房间/单人完全不受影响。
+   ================================================================ */
+/*SHARE_PURE_BEGIN*/
+/* pure helpers (no DOM) — extracted by Node tests */
+function shareNextCaptain(players, leavingId){
+  if(!Array.isArray(players)) return null;
+  for(var i = 0; i < players.length; i++){
+    var p = players[i];
+    if(p && !p.bot && p.id && p.id !== leavingId) return p.id;
+  }
+  return null;
+}
+function shareJoinAllowed(share, ver){
+  /* share rooms need v7+ controllers; normal rooms accept anyone */
+  return !share || (Number(ver) || 0) >= 7;
+}
+var SHARE_CTL_PHASES = {
+  start:["lobby"], mode:["lobby"], mapPick:["lobby"], aiCount:["lobby"],
+  aiLevel:["lobby"], horDiff:["lobby"], matchLen:["lobby"],
+  resetScore:["lobby"], next:["result"], rematch:["result"],
+  backLobby:["result","playing"]
+};
+function shareCtlAllowed(room, senderId, cmd){
+  if(!room || !room.share) return false;
+  if(!senderId || room.captainId !== senderId) return false;
+  var phases = SHARE_CTL_PHASES[cmd];
+  return !!phases && phases.indexOf(room.phase) >= 0;
+}
+/* Controller joystick is screen-space (x right, y down). The host
+   rotates it into world space with the big-screen spectator camera
+   yaw, using the same convention as partyCamInput: forward on
+   screen = away from camera. yaw=PI (camera south of arena looking
+   north, e.g. beast/fish fixed overview) is the identity mapping. */
+function shareRotateInput(mx, mz, yaw){
+  var fx = Math.sin(yaw), fz = Math.cos(yaw);
+  var rx = -Math.cos(yaw), rz = Math.sin(yaw);
+  return {mx: fx * (-mz) + rx * mx, mz: fz * (-mz) + rz * mx};
+}
+function shareSpectatorId(players, captainId){
+  if(!Array.isArray(players) || !players.length) return null;
+  if(captainId && players.some(function(p){ return p && p.id === captainId; }))
+    return captainId;
+  return shareNextCaptain(players, null) || players[0].id;
+}
+/*SHARE_PURE_END*/
+var shareCamYaw = Math.PI;   /* host spectator camera yaw, updated by render loops */
+function isShareRoom(){ return !!(room && room.share && !solo); }
+function isShareHost(){ return isHost && isShareRoom(); }
+function isController(){ return !isHost && isShareRoom(); }
+function isCaptain(){ return isController() && room.captainId === myId; }
+/* who may drive lobby controls: normal host / solo / share captain.
+   Share host = false while a captain exists (captain owns controls);
+   with no captain the big-screen host is fallback operator so the
+   room can never get stuck (preset mode/AI, start/next). */
+function canControl(){
+  if(solo) return true;
+  if(!room) return isHost;
+  if(room.share) return isCaptain() || (isHost && !room.captainId);
+  return isHost;
+}
+/* share host may start/next only as fallback when there is no captain */
+function hostCanStartNext(){
+  return isHost && (!isShareRoom() || !room.captainId);
+}
+function syncShareClasses(){
+  document.body.classList.toggle("share-host", isShareHost());
+  document.body.classList.toggle("share-ctl", isController());
+}
+function shareJoinUrl(){
+  var base = location.href.split("?")[0].split("#")[0];
+  return base + "?room=" + (room ? room.code : "");
+}
+/* spectator target object from a sim state player list (captain first) */
+function shareSpectatorFrom(list){
+  if(!list || !list.length) return null;
+  var id = room ? shareSpectatorId(room.players, room.captainId) : null;
+  var found = null;
+  list.forEach(function(pl){ if(pl && pl.id === id) found = pl; });
+  return found || list[0];
+}
+
 /* device prefs (name / sound / last mode): same guarded localStorage
    pattern as career stats, so private mode just means session-only */
 var PREFS_KEY = "animalPartyPrefsV1";
@@ -10639,8 +10871,23 @@ if(prefs.muted) sfxMuted = true;
 if(prefs.hapticsMuted) hapticsMuted = true;
 if(prefs.mode === "all" || GAME_IDS.indexOf(prefs.mode) >= 0) preselectMode = prefs.mode;
 prefs.mapPicks = sanitizeMapPicks(prefs.mapPicks);
+prefs.shareMode = !!prefs.shareMode;
 
 $("name-input").value = myName;
+function renderShareToggle(){
+  var b = $("btn-share-toggle");
+  if(!b) return;
+  b.textContent = "📺 屏幕共享模式：" + (prefs.shareMode ? "开" : "关");
+  b.classList.toggle("on", !!prefs.shareMode);
+  var h = $("share-toggle-hint");
+  if(h) h.style.display = prefs.shareMode ? "" : "none";
+}
+renderShareToggle();
+$("btn-share-toggle").addEventListener("click", function(){
+  prefs.shareMode = !prefs.shareMode;
+  savePrefs(); renderShareToggle();
+  if(typeof buzz === "function") buzz(15);
+});
 (function(){
   var m = /[?&]room=([A-Za-z0-9]{6})/.exec(location.search||"");
   if(m) $("join-code").value = m[1].toUpperCase();
@@ -10657,7 +10904,7 @@ function updateLandscapeClass(){
 var currentScreen = "home", currentScreenDefault = "portrait";
 function showScreen(name){
   var prev = currentScreen, prevDefault = currentScreenDefault;
-  ["home","lobby","game","result"].forEach(function(s){
+  ["home","lobby","game","ctl","result"].forEach(function(s){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
   document.body.classList.toggle("in-game", name === "game");
@@ -10711,13 +10958,13 @@ function isPhoneLike(){
      matchMedia("(hover:none)").matches)) && !isWideDesktop();
 }
 function defaultOrientationFor(name){
-  if(name === "game") return "landscape";
+  if(name === "game" || name === "ctl") return "landscape";
   if(name === "result") return resultIsFinal ? "portrait" : "landscape";
   return "portrait";   /* home / lobby */
 }
 function applyDefaultOrientation(name){
   if(!isPhoneLike()) return;
-  fsOrientation = (orientManualChoice && (name === "game" || name === "result"))
+  fsOrientation = (orientManualChoice && (name === "game" || name === "result" || name === "ctl"))
     ? orientManualChoice : defaultOrientationFor(name);
   updateOrientButton();
   if(fsActive()) lockOrientation();
@@ -11168,6 +11415,7 @@ function careerBestValue(g, value){
     ? scoreNumeric(g, num(value)) : num(value);
 }
 function recordCareer(results){
+  if(isShareHost()) return;   /* big screen is not a player */
   if(careerRecorded || !results || !results.rows) return;
   careerRecorded = true;
   var mine = null, rank = 0;
@@ -11467,10 +11715,18 @@ var HOR_DIFFS = {
 function horDiffId(){ return (room && HOR_DIFFS[room.horDiff])
   ? room.horDiff : "normal"; }
 function horDiffLabel(){ return HOR_DIFFS[horDiffId()].label; }
-function setHorDiff(id){
-  if(!isHost || !room || !HOR_DIFFS[id]) return;
+function sendCtl(cmd, value){
+  if(hostConn && hostConn.open) hostConn.send({type:"ctl", cmd:cmd, value:value});
+}
+function applyHorDiff(id){
+  if(!room || !HOR_DIFFS[id]) return;
   room.horDiff = id;
   renderLobby(); broadcastState();
+}
+function setHorDiff(id){
+  if(isCaptain()){ sendCtl("horDiff", id); return; }
+  if(!isHost) return;
+  applyHorDiff(id);
 }
 function aiLevelLabel(){
   var lv = room && room.aiLevel;
@@ -11479,7 +11735,12 @@ function aiLevelLabel(){
 function aiCount(){ return room ? room.players.filter(function(p){ return p.bot; }).length : 0; }
 function humanCount(){ return room ? room.players.filter(function(p){ return !p.bot; }).length : 0; }
 function setAiCount(n){
-  if(!isHost || !room || room.phase !== "lobby") return;
+  if(isCaptain()){ sendCtl("aiCount", n); return; }
+  if(!isHost) return;
+  applyAiCount(n);
+}
+function applyAiCount(n){
+  if(!room || room.phase !== "lobby") return;
   n = Math.max(0, Math.min(6 - humanCount(), n));
   while(aiCount() < n){
     var idx = 0;
@@ -11497,10 +11758,15 @@ function setAiCount(n){
   room.players.forEach(function(p, i){ p.color = COLORS[i]; });
   renderLobby(); broadcastState();
 }
-function setAiLevel(lv){
-  if(!isHost || !room) return;
+function applyAiLevel(lv){
+  if(!room || ["easy","normal","hard"].indexOf(lv) < 0) return;
   room.aiLevel = lv;
   renderLobby(); broadcastState();
+}
+function setAiLevel(lv){
+  if(isCaptain()){ sendCtl("aiLevel", lv); return; }
+  if(!isHost) return;
+  applyAiLevel(lv);
 }
 function renderAiBox(){
   var box = $("ai-box");
@@ -11508,15 +11774,15 @@ function renderAiBox(){
   var maxAi = 6 - humanCount(), cur = aiCount();
   var countBtns = [0,1,2,3,4,5].map(function(n){
     return '<button type="button" class="seg-btn'+(n===cur?" selected":"")+'" data-ai-count="'+n+'"'
-      + ((!isHost || n > maxAi) ? " disabled" : "") + '>' + n + ' 个</button>';
+      + ((!canControl() || n > maxAi) ? " disabled" : "") + '>' + n + ' 个</button>';
   }).join("");
   var lvBtns = AI_LEVELS.map(function(l){
     return '<button type="button" class="seg-btn'+((room.aiLevel||"normal")===l.id?" selected":"")+'" data-ai-level="'+l.id+'"'
-      + (isHost ? "" : " disabled") + '>' + l.label + '</button>';
+      + (canControl() ? "" : " disabled") + '>' + l.label + '</button>';
   }).join("");
   var horBtns = ["easy","normal","terror"].map(function(id){
     return '<button type="button" class="seg-btn'+(horDiffId()===id?" selected":"")+'" data-hor-diff="'+id+'"'
-      + (isHost ? "" : " disabled") + '>' + HOR_DIFFS[id].label + '</button>';
+      + (canControl() ? "" : " disabled") + '>' + HOR_DIFFS[id].label + '</button>';
   }).join("");
   box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（全部 ' + GAMES.length + ' 关都能补）</h3>'
     + '<div class="ai-row"><span class="ai-label">AI 数量</span><span class="seg">' + countBtns + '</span></div>'
@@ -11524,13 +11790,13 @@ function renderAiBox(){
     + ((room.mode === "horror" || room.mode === "all")
       ? '<div class="ai-row"><span class="ai-label">🧸 鬼难度</span><span class="seg">' + horBtns + '</span></div>'
         + '<p class="ai-note">🧸 鬼难度只影响《逃离老宅》：简单鬼慢、感知弱；恐怖鬼快、耳聪目明、抓得更准，还会优先追星星最多的人。'
-        + (isHost ? "开局前选好，全员同步。" : "房主已选：" + horDiffLabel() + "。") + '</p>'
+        + (canControl() ? "开局前选好，全员同步。" : (isShareRoom() ? "队长已选：" : "房主已选：") + horDiffLabel() + "。") + '</p>'
       : "")
-    + '<p class="ai-note">' + (isHost
+    + '<p class="ai-note">' + (canControl()
         ? "AI 会和真人同台竞技（选大冒险时也会参加其他关卡），但有 2 名以上真人时 AI 只是陪练：成绩展示、不占名次分，真人之间单独排名（单人练习时 AI 正常排名）。房间最多 6 人含 AI，朋友要进来先把 AI 减下来。"
-        : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台玩全部 " + GAMES.length + " 关。")
+        : (isShareRoom() ? "队长设置：AI " : "房主设置：AI ") + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台玩全部 " + GAMES.length + " 关。")
     + '</p></div>';
-  if(isHost){
+  if(canControl()){
     Array.prototype.forEach.call(box.querySelectorAll("[data-ai-count]"), function(el){
       el.addEventListener("click", function(){ setAiCount(Number(el.dataset.aiCount)); });
     });
@@ -11550,14 +11816,19 @@ function mapPickOf(gameId){
   if(!room.mapPicks) room.mapPicks = {};
   return room.mapPicks[gameId] || prefs.mapPicks[gameId] || "random";
 }
-function setMapPick(gameId, pick){
-  if(!isHost || !room || !GAME_MAPS[gameId]) return;
+function applyMapPick(gameId, pick, savePref){
+  if(!room || !GAME_MAPS[gameId]) return;
   if(pick !== "random" &&
      !GAME_MAPS[gameId].some(function(m){ return m.id === pick; })) return;
   if(!room.mapPicks) room.mapPicks = {};
   room.mapPicks[gameId] = pick;
-  prefs.mapPicks[gameId] = pick; savePrefs();
+  if(savePref){ prefs.mapPicks[gameId] = pick; savePrefs(); }
   renderLobby(); broadcastState();
+}
+function setMapPick(gameId, pick){
+  if(isCaptain()){ sendCtl("mapPick", {gameId:gameId, pick:pick}); return; }
+  if(!isHost) return;
+  applyMapPick(gameId, pick, true);
 }
 function mapPickerHTML(){
   if(!room || room.mode === "all" || !GAME_MAPS[room.mode])
@@ -11570,7 +11841,7 @@ function mapPickerHTML(){
     .concat(list).map(function(m){
       var sel = pick === m.id;
       return '<button type="button" class="map-card' + (sel ? " selected" : "") +
-        '" data-map-pick="' + m.id + '"' + (isHost ? "" : " disabled") +
+        '" data-map-pick="' + m.id + '"' + (canControl() ? "" : " disabled") +
         ' aria-pressed="' + (sel ? "true" : "false") +
         '" aria-label="地图 ' + esc(m.name) + "，" + m.diff + "，" + esc(m.desc) + '">' +
         '<span class="map-thumb" style="background:linear-gradient(150deg,' +
@@ -11588,19 +11859,36 @@ function mapPickerHTML(){
   return '<div class="map-picker"><h3>🗺️ 选择地图 · ' +
     esc(gameById(gid).name) + '</h3><div class="map-grid">' + cards +
     '</div><p class="ai-note">' +
-    (isHost ? "房主选图，全员同步；随机地图开局时抽。"
-            : "房主选图，你会看到同一张。") + '</p>' + warn + '</div>';
+    (canControl() ? (isShareRoom() ? "队长选图，全员同步；随机地图开局时抽。" : "房主选图，全员同步；随机地图开局时抽。")
+            : (isShareRoom() ? "队长选图，大屏会显示同一张。" : "房主选图，你会看到同一张。")) + '</p>' + warn + '</div>';
 }
 
 /* ---------------- lobby render ---------------- */
 function renderLobby(){
   if(!room) return;
+  syncShareClasses();
+  var share = isShareRoom();
+  var banner = $("share-banner");
+  if(banner) banner.textContent = share
+    ? (isShareHost() ? "📺 屏幕共享模式 · 这台是大屏，手机扫码/输房间码加入当手柄"
+       : isCaptain() ? "📺 屏幕共享模式 · 你是 👑队长，选好游戏点开始"
+       : "📺 屏幕共享模式 · 你是手柄玩家，看大屏玩，等队长开局")
+    : "";
+  var joinUrl = $("share-join-url");
+  if(joinUrl) joinUrl.textContent = share && isShareHost() ? shareJoinUrl() : "";
   $("room-code").textContent = solo ? "单人练习" : room.code;
-  $("code-label").textContent = solo ? "和 AI 对战 · " + aiCount() + " 个 AI · " + aiLevelLabel() + "难度" : "房间码 · 发给朋友";
+  $("code-label").textContent = solo ? "和 AI 对战 · " + aiCount() + " 个 AI · " + aiLevelLabel() + "难度"
+    : share ? "房间码 · 手机输入这个码加入" : "房间码 · 发给朋友";
   $("btn-copy-code").classList.toggle("hidden", solo);
   $("lobby-hint").textContent = solo
     ? "选好玩法就开始；默认简单 AI，觉得没挑战再往上调难度。每场新对局总分自动清零，生涯战绩单独保留。"
-    : "把页面链接 + 6 位房间码（字母+数字）发给朋友，2–6 人到齐后房主开始。⚠️ 房间在房主页面里运行，房主别关页面。";
+    : share
+      ? (isShareHost()
+          ? "大屏只负责显示，不占玩家位；2–6 个手机/AI 到齐后由 👑队长 在手机上开局。⚠️ 大屏页面别关，关掉房间就解散。"
+          : isCaptain()
+            ? "你是队长：选游戏、地图和 AI，然后点开始。其他人看大屏、用手机当手柄。"
+            : "等队长选游戏开局；开局后这个手机就是你的手柄，看大屏玩。")
+      : "把页面链接 + 6 位房间码（字母+数字）发给朋友，2–6 人到齐后房主开始。⚠️ 房间在房主页面里运行，房主别关页面。";
   $("player-count").textContent = "(" + room.players.length + "/6)";
   var html = "";
   for(var i=0;i<6;i++){
@@ -11608,36 +11896,42 @@ function renderLobby(){
     if(p){
       html += '<div class="slot filled">' + avatarHTML(p.color)
         + '<div class="pname">'+esc(p.name)+(p.id===myId?"（我）":"")+'</div>'
-        + '<div class="ptag">'+animalNameForColor(p.color)+' · '+(p.host?"房主":(p.bot?("AI 玩家 · "+aiLevelLabel()):"玩家"))+'</div>'
+        + '<div class="ptag">'+animalNameForColor(p.color)+' · '+((share && room.captainId===p.id)?"👑队长":(p.host?"房主":(p.bot?("AI 玩家 · "+aiLevelLabel()):"玩家")))+'</div>'
         + '<div class="pscore">'+fmtPts(p.score)+' 分</div></div>';
     } else {
-      html += '<div class="slot"><div class="avatar" style="background:var(--bg2);color:var(--muted)">?</div><div>' + (solo ? "空位 · 可加 AI" : "等朋友加入…") + '</div></div>';
+      html += '<div class="slot"><div class="avatar" style="background:var(--bg2);color:var(--muted)">?</div><div>' + (solo ? "空位 · 可加 AI" : (share ? "等手机加入…" : "等朋友加入…")) + '</div></div>';
     }
   }
   $("player-slots").innerHTML = html;
   renderAiBox();
 
-  $("mode-title").textContent = isHost ? "🗺️ 冒险地图 · 选任务（房主）" : "🗺️ 冒险地图（房主选任务）";
+  $("mode-title").textContent = canControl()
+    ? (share ? (isCaptain() ? "🗺️ 冒险地图 · 选任务（队长）" : "🗺️ 冒险地图 · 选任务（大屏兜底，等队长加入）")
+             : "🗺️ 冒险地图 · 选任务（房主）")
+    : share ? (isShareHost() ? "🗺️ 冒险地图（等队长在手机上选）" : "🗺️ 冒险地图（队长选任务）")
+            : "🗺️ 冒险地图（房主选任务）";
   var thumbs = GAMES.map(function(g){return '<span class="thumb-chip"><img src="'+g.img+'" alt="" loading="lazy" decoding="async"></span>';}).join("");
   var lenOpts = [["short","短程 5 关","约25分钟"],["std","标准 8 关","约40分钟"],["full","全程 "+GAMES.length+" 关","约1.5小时"]];
   var lenBtns = lenOpts.map(function(o){
     return '<button type="button" class="seg-btn'+(((room.matchLen||"std")===o[0])?" selected":"")+'" data-match-len="'+o[0]+'"'
-      + (isHost ? "" : " disabled") + ' aria-label="' + o[1] + "，" + o[2] + '">' + o[1]
+      + (canControl() ? "" : " disabled") + ' aria-label="' + o[1] + "，" + o[2] + '">' + o[1]
       + '<br><span style="font-size:11px;font-weight:700;opacity:.72">' + o[2] + '</span></button>';
   }).join("");
-  var mh = '<button type="button" class="mode-all'+(room.mode==="all"?" selected":"")+'" data-mode="all"'+(isHost?"":" disabled")+'>'
+  var mh = '<button type="button" class="mode-all'+(room.mode==="all"?" selected":"")+'" data-mode="all"'+(canControl()?"":" disabled")+'>'
     + '<span class="thumbs">'+thumbs+'</span>'
     + '<span><span class="gname">🏁 全部轮流大冒险</span><br><span class="gdesc">随机抽关打完一整场（短程 5 关约25分钟 / 标准 8 关约40分钟 / 全程 18 关约1.5小时），总分定胜负；或点地图选单关练习</span></span></button>'
     + (room.mode==="all"
         ? '<div class="ai-row" style="margin:8px 2px"><span class="ai-label">局长</span><span class="seg">'+lenBtns+'</span></div>'
         : "")
     + mapPickerHTML()
-    + boardHTML(room.mode, !isHost, true, room.matchLen || "std");
+    + boardHTML(room.mode, !canControl(), true, room.matchLen || "std");
   $("mode-area").innerHTML = mh;
-  if(isHost){
+  if(canControl()){
     Array.prototype.forEach.call($("mode-area").querySelectorAll("[data-mode],[data-game]"),function(el){
       el.addEventListener("click",function(){
-        room.mode = el.dataset.mode || el.dataset.game;
+        var mode = el.dataset.mode || el.dataset.game;
+        if(isCaptain()){ sendCtl("mode", mode); return; }
+        room.mode = mode;
         renderLobby(); broadcastState();
       });
     });
@@ -11648,24 +11942,30 @@ function renderLobby(){
     });
     Array.prototype.forEach.call($("mode-area").querySelectorAll("[data-match-len]"),function(el){
       el.addEventListener("click",function(){
+        if(isCaptain()){ sendCtl("matchLen", el.dataset.matchLen); return; }
         room.matchLen = el.dataset.matchLen;
         renderLobby(); broadcastState();
       });
     });
   }
   var startBtn = $("btn-start");
-  if(isHost){
+  if(canControl() || hostCanStartNext()){
     startBtn.classList.remove("hidden");
     startBtn.disabled = room.players.length < 2;
-    startBtn.textContent = room.players.length < 2 ? (solo ? "至少加 1 个 AI 才能开始" : "等朋友或加 AI（至少2人）") : "开始游戏";
+    startBtn.textContent = room.players.length < 2
+      ? (solo ? "至少加 1 个 AI 才能开始"
+         : share ? "等手机加入或队长加 AI（至少2人）" : "等朋友或加 AI（至少2人）")
+      : (isCaptain() ? "👑 开始游戏（队长）" : "开始游戏");
   } else {
     startBtn.classList.add("hidden");
   }
+  $("btn-motion").classList.toggle("hidden", isShareHost());
+  $("btn-leave").textContent = isShareHost() ? "结束大屏房间" : "离开房间";
   $("btn-motion").textContent = (typeof motionProbing !== "undefined" && motionProbing)
     ? "体感检测中…轻轻晃一下" : (motionOn ? "体感已启用 ✓" : "启用手机体感");
   var rsBtn = $("btn-reset-score");
   if(rsBtn) rsBtn.classList.toggle("hidden",
-    !(isHost && room.players.some(function(p){ return p.score > 0; })));
+    !(canControl() && room.players.some(function(p){ return p.score > 0; })));
 }
 
 /* ---------------- chat ---------------- */
@@ -11726,6 +12026,7 @@ $("chat-close").addEventListener("click",function(){
   chatOpen = false; $("chat-drawer").classList.add("hidden");
 });
 function enterRoomUI(){
+  syncShareClasses();
   if(typeof preloadThreeIdle === "function") preloadThreeIdle();
   $("btn-exit").classList.remove("hidden");
   showScreen("lobby");
@@ -12293,11 +12594,14 @@ function createRoom(attempt, keepCode){
       settled = true; clearTimeout(openTimer); setBusy(false); homeErr("");
       isHost = true; solo = false; myId = id;
       room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:sanitizeMapPicks(prefs.mapPicks),
-        players:[{id:id, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
+        share:!!prefs.shareMode, captainId:null,
+        players:prefs.shareMode ? [] : [{id:id, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
       enterRoomUI();
       startRelayHost(code, false);
       rttStartTimer();
-      addChatMsg({sys:true, text:"房间创建好了，把链接和房间码 "+code+" 发给朋友吧。⚠️ 房间在你的页面里运行，别关这个页面，不然朋友就进不来了。"});
+      addChatMsg({sys:true, text:prefs.shareMode
+        ? "📺 大屏房间创建好了：手机打开链接输入房间码 "+code+" 加入当手柄，第一个加入的人是队长。⚠️ 大屏页面别关，关掉房间就解散。"
+        : "房间创建好了，把链接和房间码 "+code+" 发给朋友吧。⚠️ 房间在你的页面里运行，别关这个页面，不然朋友就进不来了。"});
     });
     p.on("connection", function(conn){ setupGuestConn(conn); });
     p.on("disconnected", function(){
@@ -12319,16 +12623,30 @@ function createRelayRoom(){
   setBusy(false); homeErr("");
   isHost = true; solo = false; myId = "host-" + code.toLowerCase();
   room = {code:code, mode:preselectMode, phase:"lobby", queue:[], qIndex:0, aiLevel:"normal", horDiff:"normal", mapPicks:sanitizeMapPicks(prefs.mapPicks),
-    players:[{id:myId, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
+    share:!!prefs.shareMode, captainId:null,
+    players:prefs.shareMode ? [] : [{id:myId, name:myName, color:COLORS[0], score:0, host:true, bot:false}]};
   enterRoomUI();
   startRelayHost(code, true);
   rttStartTimer();
-  addChatMsg({sys:true, text:"已用备用通道创建房间。把链接和房间码 "+code+" 发给朋友吧（加入可能要等几秒）。⚠️ 别关这个页面，关掉房间就解散了。"});
+  addChatMsg({sys:true, text:prefs.shareMode
+    ? "📺 已用备用通道创建大屏房间：手机输入房间码 "+code+" 加入当手柄（可能要等几秒），第一个加入的人是队长。⚠️ 大屏别关。"
+    : "已用备用通道创建房间。把链接和房间码 "+code+" 发给朋友吧（加入可能要等几秒）。⚠️ 别关这个页面，关掉房间就解散了。"});
 }
 function setupGuestConn(conn){
   conn.on("data", function(msg){ handleGuestMsg(conn, msg); });
   conn.on("close", function(){ guestLeft(conn); });
   if(conn.on) conn.on("error", function(){});
+}
+function shareCaptainSuccession(leavingId){
+  if(!room || !room.share || room.captainId !== leavingId) return;
+  /* skip humans who already disconnected (still listed mid-match) */
+  var present = room.players.filter(function(p){ return p.bot || conns[p.id]; });
+  room.captainId = shareNextCaptain(present, leavingId);
+  var cap = room.captainId ? playerById(room.captainId) : null;
+  var text = cap ? "👑 队长离开了，" + cap.name + " 接任队长"
+                 : "👑 队长离开了，暂时没有队长，大屏可以兜底开局/下一局";
+  addChatMsg({sys:true, text:text});
+  broadcast({type:"sys", text:text});
 }
 function guestLeft(conn){
   if(pauseHolders[conn.peer]){
@@ -12346,6 +12664,7 @@ function guestLeft(conn){
   if(room.phase === "lobby"){
     room.players = room.players.filter(function(x){ return x.id !== conn.peer; });
     room.players.forEach(function(x,i){ x.color = COLORS[i]; });
+    shareCaptainSuccession(conn.peer);
     addChatMsg({sys:true, text:p.name+" 离开了房间"});
     renderLobby(); broadcastState();
   } else if(playing || room.phase === "playing"){
@@ -12385,6 +12704,52 @@ function guestLeft(conn){
     } else {
       collectFinal(conn.peer, liveValues[conn.peer] || 0);
     }
+    shareCaptainSuccession(conn.peer);
+    broadcastState();
+  } else if(room.phase === "result"){
+    shareCaptainSuccession(conn.peer);
+    broadcastState();
+  }
+}
+/* captain control channel: only the captain, only in share mode,
+   only phase-appropriate commands (shareCtlAllowed). Values are
+   re-validated here; the captain never mutates room state directly. */
+function handleCtlMsg(conn, msg){
+  if(!shareCtlAllowed(room, conn.peer, String(msg.cmd || ""))) return;
+  var v = msg.value;
+  switch(msg.cmd){
+    case "start":
+      if(room.players.length >= 2 && typeof startMatchHost === "function") startMatchHost();
+      break;
+    case "next":
+      if(typeof nextRoundHost === "function") nextRoundHost();
+      break;
+    case "rematch":
+      /* final-result random rematch, same as host btn-rematch */
+      if(typeof rematchHost === "function") rematchHost();
+      break;
+    case "backLobby":
+      hostAbortToLobby();
+      break;
+    case "mode":
+      if(v === "all" || GAME_IDS.indexOf(v) >= 0){
+        room.mode = v; renderLobby(); broadcastState();
+      }
+      break;
+    case "mapPick":
+      if(v && typeof v === "object") applyMapPick(String(v.gameId || ""), String(v.pick || ""), false);
+      break;
+    case "aiCount": applyAiCount(num(v)); break;
+    case "aiLevel": applyAiLevel(String(v || "")); break;
+    case "horDiff": applyHorDiff(String(v || "")); break;
+    case "matchLen":
+      if(["short","std","full"].indexOf(v) >= 0){
+        room.matchLen = v; renderLobby(); broadcastState();
+      }
+      break;
+    case "resetScore":
+      if(typeof resetScoreHost === "function") resetScoreHost();
+      break;
   }
 }
 function handleGuestMsg(conn, msg){
@@ -12402,6 +12767,10 @@ function handleGuestMsg(conn, msg){
   }
   if(msg.type === "join"){
     guestMapVers[conn.peer] = num(msg.ver);
+    if(room.share && !shareJoinAllowed(true, msg.ver)){
+      conn.send({type:"reject", reason:"📺 大屏共享模式需要新版本，请刷新页面后再加入"});
+      return;
+    }
     if(playerById(conn.peer)){
       /* Same guest retrying on another channel, or the first welcome
          was lost: point replies at this connection and resend. */
@@ -12411,15 +12780,20 @@ function handleGuestMsg(conn, msg){
       return;
     }
     if(room.phase !== "lobby"){ conn.send({type:"reject", reason:"游戏已经开始了，等下一局再进"}); return; }
-    if(room.players.length >= 6){ conn.send({type:"reject", reason:"房间满了（最多6人含 AI，让房主先减少 AI）"}); return; }
+    if(room.players.length >= 6){ conn.send({type:"reject", reason:room.share
+      ? "房间满了（最多6个手柄含 AI，让队长先减少 AI）"
+      : "房间满了（最多6人含 AI，让房主先减少 AI）"}); return; }
     var name = cleanPlayerName(msg.name);
     room.players.push({id:conn.peer, name:name, color:COLORS[room.players.length], score:0, host:false, bot:false});
+    if(room.share && !room.captainId) room.captainId = conn.peer;
     conns[conn.peer] = conn;
     conn.send({type:"welcome", room:room, you:conn.peer});
     rttPingGuest(conn);
-    addChatMsg({sys:true, text:name+" 加入了房间"});
-    broadcast({type:"sys", text:name+" 加入了房间"});
+    addChatMsg({sys:true, text:name+" 加入了房间" + (room.share && room.captainId === conn.peer ? "（👑队长）" : "")});
+    broadcast({type:"sys", text:name+" 加入了房间" + (room.share && room.captainId === conn.peer ? "（👑队长）" : "")});
     renderLobby(); broadcastState();
+  } else if(msg.type === "ctl"){
+    handleCtlMsg(conn, msg);
   } else if(msg.type === "chat"){
     var p = playerById(conn.peer); if(!p) return;
     var m = {from:conn.peer, name:p.name, text:String(msg.text||"").slice(0,120)};
@@ -12432,6 +12806,14 @@ function handleGuestMsg(conn, msg){
     liveValues[conn.peer] = liveScore;
     renderStandings(); broadcastLive();
   } else if(msg.type === "input"){
+    /* 屏幕共享：手柄摇杆是屏幕坐标，房主按大屏观众镜头 yaw 转成世界坐标。
+       fish 的 aim 已是世界坐标、horror 自带 yaw，都不旋转。 */
+    if(room.share && currentGame &&
+       ["beast","race","turf","hide","rules","liar","crown"].indexOf(currentGame.id) >= 0 &&
+       (typeof msg.mx === "number" || typeof msg.mz === "number")){
+      var rot = shareRotateInput(Number(msg.mx) || 0, Number(msg.mz) || 0, shareCamYaw);
+      msg = Object.assign({}, msg, rot);
+    }
     if(room.phase === "playing" && currentGame && currentGame.id === "beast" && typeof beastHostInput === "function") beastHostInput(conn.peer, msg);
     else if(room.phase === "playing" && currentGame && currentGame.id === "race" && typeof raceHostInput === "function") raceHostInput(conn.peer, msg);
     else if(room.phase === "playing" && currentGame && currentGame.id === "turf" && typeof turfHostInput === "function") turfHostInput(conn.peer, msg);
@@ -12559,7 +12941,11 @@ function joinRoom(attempt, guestId){
     setBusy(false); homeErr("");
     isHost = false; solo = false; room = sanitizeRoom(msg.room); myId = String(msg.you||guestId);
     enterRoomUI();
-    addChatMsg({sys:true, text:"已加入房间 "+room.code+"，等房主选玩法开始"});
+    addChatMsg({sys:true, text:room.share
+      ? (room.captainId === myId
+          ? "📺 已加入大屏房间 "+room.code+"，你是 👑队长：选游戏点开始"
+          : "📺 已加入大屏房间 "+room.code+"，你是手柄玩家，等队长开局")
+      : "已加入房间 "+room.code+"，等房主选玩法开始"});
   }
   function guestReject(reason){
     setBusy(false);
@@ -12726,8 +13112,15 @@ function handleHostMsg(msg){
   }
   if(msg.type === "state"){
     room = sanitizeRoom(msg.room);
-    if(room.phase === "lobby" && !playing) { showScreen("lobby"); renderLobby(); }
-    else renderLobby();
+    syncShareClasses();
+    if(room.phase === "lobby" && !playing) {
+      if(typeof ctlStop === "function") ctlStop();
+      showScreen("lobby"); renderLobby();
+    }
+    else {
+      renderLobby();
+      if(isController() && typeof ctlOnRoomState === "function") ctlOnRoomState();
+    }
   } else if(msg.type === "pause"){
     setGamePaused(!!msg.on);
   } else if(msg.type === "chat"){
@@ -12739,6 +13132,9 @@ function handleHostMsg(msg){
     room.queue = sanitizeRoom({queue:msg.queue}).queue;
     room.qIndex = Math.max(0,Math.min(GAMES.length-1,num(msg.qIndex)));
     room.mode = sanitizeRoom({mode:msg.mode}).mode; room.phase = "playing";
+    if(typeof msg.share === "boolean") room.share = msg.share;
+    if("captainId" in msg) room.captainId = msg.captainId ? String(msg.captainId).slice(0,64) : null;
+    syncShareClasses();
     room.catchStarId = msg.catchStarId
       ? String(msg.catchStarId).slice(0,64) : null;
     var rsGame = GAME_IDS.indexOf(msg.game)>=0?msg.game:"beast";
@@ -12751,6 +13147,9 @@ function handleHostMsg(msg){
         toast("⚠️ 地图版本不一致，已改用默认地图，请刷新页面");
     }
     beginRound(rsGame, num(msg.seed), rsMap);
+  } else if(isController() && ["beast","slap","race","turf","fish","hide","rules","liar","crown","elevator","dodge","bluff","gem","quest","horror","athlete","stuck","kingdoms"].indexOf(msg.type) >= 0){
+    /* controller: never run the game render; keep snapshot for status/labels */
+    if(typeof ctlOnSnapshot === "function") ctlOnSnapshot(msg.type, msg.snap);
   } else if(msg.type === "beast"){
     if(typeof beastOnSnapshot === "function") beastOnSnapshot(msg.snap);
   } else if(msg.type === "slap"){
@@ -12785,15 +13184,21 @@ function handleHostMsg(msg){
     if(typeof tableOnSnapshot === "function") tableOnSnapshot(msg.type, msg.snap);
   } else if(msg.type === "liveAll"){
     liveValues = {}; Object.keys(msg.values||{}).slice(0,8).forEach(function(k){ liveValues[String(k).slice(0,64)] = num(msg.values[k]); });
-    if(playing) renderStandings();
+    if(isController()){ if(typeof ctlRefreshStatus === "function") ctlRefreshStatus(); }
+    else if(playing) renderStandings();
   } else if(msg.type === "roundEnd"){
     room.players = sanitizePlayers(msg.players); room.phase = "result";
+    if("captainId" in msg) room.captainId = msg.captainId ? String(msg.captainId).slice(0,64) : null;
+    if(typeof msg.share === "boolean") room.share = msg.share;
     showResult(sanitizeResults(msg.results), !!msg.isFinal);
   } else if(msg.type === "toLobby"){
     stopRoundLocal();
     room = sanitizeRoom(msg.room);
     showScreen("lobby"); renderLobby();
-    addChatMsg({sys:true, text: msg.aborted ? "房主结束了本局，回到大厅" : "回到大厅，房主可以再选玩法"});
+    syncShareClasses();
+    addChatMsg({sys:true, text: msg.aborted
+      ? (room.share ? "本局结束，回到大厅，等队长选下一局" : "房主结束了本局，回到大厅")
+      : (room.share ? "回到大厅，队长可以再选玩法" : "回到大厅，房主可以再选玩法")});
   }
 }
 /* host vanished mid-match: crown the current leader instead of
@@ -12801,7 +13206,7 @@ function handleHostMsg(msg){
 function settleHostLeft(){
   if(room && room.queue && room.queue.length > 1 &&
      room.players.some(function(p){ return p.score > 0; })){
-    toast("房主离开了房间，按当前总分结算");
+    toast(room.share ? "大屏房主离开了房间，按当前总分结算" : "房主离开了房间，按当前总分结算");
     var humans = room.players.filter(function(p){ return !p.bot; });
     var rows = room.players.map(function(p){
       return {id:p.id, name:p.name, color:p.color, value:0, points:0,
@@ -12821,7 +13226,7 @@ function settleHostLeft(){
                   : (room.queue[room.qIndex] || "beast"),
                 rows:rows, hostLeft:true}, true);
   } else {
-    toast("房主离开了房间");
+    toast(room && room.share ? "大屏房主离开了房间" : "房主离开了房间");
     leaveRoom(true);
   }
 }
@@ -12846,6 +13251,7 @@ function stopRoundLocal(){
   if(typeof finishedLocal !== "undefined") finishedLocal = true;
   clearInterval(botTimer); clearTimeout(roundTimer);
   if(gameCleanup){ try{gameCleanup();}catch(e){} gameCleanup = null; }
+  if(typeof ctlStop === "function") ctlStop();
 }
 function hostAbortToLobby(){
   if(!isHost || !room) return;
@@ -12856,7 +13262,7 @@ function hostAbortToLobby(){
   broadcast({type:"toLobby", room:room, aborted:true});
   closeExitSheet();
   showScreen("lobby"); renderLobby();
-  addChatMsg({sys:true, text:"回到大厅，房主可以再选玩法"});
+  addChatMsg({sys:true, text:room.share ? "回到大厅，队长可以再选玩法" : "回到大厅，房主可以再选玩法"});
   toast("已回到大厅");
 }
 function closeExitSheet(){
@@ -12869,7 +13275,9 @@ function openExitSheet(){
   var abortBtn = $("btn-exit-abort"), leaveBtn = $("btn-exit-leave"), cancelBtn = $("btn-exit-cancel");
   abortBtn.classList.toggle("hidden", !(isHost && inGame));
   abortBtn.textContent = solo ? "结束本局，回大厅" : "结束本局，全员回大厅";
-  leaveBtn.textContent = solo ? "离开，回主页" : (isHost ? "离开房间（房间解散）" : "离开房间");
+  leaveBtn.textContent = solo ? "离开，回主页"
+    : isShareHost() ? "结束大屏房间（房间解散）"
+    : (isHost ? "离开房间（房间解散）" : "离开房间");
   cancelBtn.textContent = inGame ? "继续玩" : "取消";
   $("exit-title").textContent = inGame ? "退出这一局？" : "离开房间？";
   $("exit-note").textContent = inGame
@@ -12916,6 +13324,7 @@ function leaveRoom(silent){
   cleanupPeer();
   clearAllPauses();
   room = null; isHost = false; solo = false; currentGame = null;
+  syncShareClasses();
   stopRoundLocal();
   $("btn-exit").classList.add("hidden");
   $("guide-sheet").classList.add("hidden");
@@ -13009,12 +13418,20 @@ $("btn-random").addEventListener("click", function(){
   toast("🎲 随机抽到：" + gameById(preselectMode).name);
   $("btn-start").click();
 });
-$("btn-rematch").addEventListener("click", function(){
-  if(!isHost || !room) return;
+function rematchHost(){
+  if(!isHost || !room || !room.queue || !room.queue.length) return;
+  if(room.qIndex < room.queue.length - 1) return; /* final only */
   room.mode = randomGameId(room.queue[room.qIndex]);
   room.mapForceRandom = true;
   toast("🎲 随机抽到：" + gameById(room.mode).name);
-  $("btn-start").click();
+  if(room.share && !solo)
+    broadcast({type:"sys", text:"🎲 队长随机再来一局：" +
+               gameById(room.mode).name});
+  startMatchHost();
+}
+$("btn-rematch").addEventListener("click", function(){
+  if(!hostCanStartNext() || !room) return;
+  rematchHost();
 });
 $("join-code").addEventListener("input", function(e){
   var raw = e.target.value;
@@ -13090,6 +13507,1677 @@ $("btn-copy-code").addEventListener("click", function(){
     document.body.removeChild(ta);
   }
 });
+</script>
+<script>
+"use strict";
+/* ================================================================
+   屏幕共享模式 Wave 1 — phone controller pad.
+   The controller never runs GAME_IMPL/render: it shows a big
+   joystick + per-game action buttons and sends the exact same
+   {type:"input"} / {type:"act"} messages a normal guest sends.
+   Joystick vector is screen-space (x right, y down); the host
+   rotates it by the big-screen spectator camera yaw
+   (shareRotateInput). Exceptions: fish aim is already world-space
+   and horror sends its own look yaw, so those are not rotated.
+   Act strings / input fields mirror each game's guest code.
+   ================================================================ */
+var CTL_SCHEMA = {
+  beast:   {joy:true,  acts:[["roll","🌀 翻滚"],["jump","⬆️ 跳"],["punch","👊 重拳"],["grab","✋ 抓/举"]]},
+  race:    {joy:true,  acts:[["item","🎁 道具"],["push","🫸 推人"],["dive","🤿 扑/滚"],["jump","⬆️ 跳"],["respawn","↩️ 回检查点"]]},
+  turf:    {joy:true,  acts:[["roll","🌀 翻滚"],["push","🫸 推人"],["jump","⬆️ 跳"]]},
+  hide:    {joy:true,  acts:[["emote","💃 动作"],["punch","👊 出拳"]], holds:[["sp","🏃 疾跑（按住）"]]},
+  liar:    {joy:true,  acts:[["emote","💃 动作"],["push","🫸 推人"],["accuse","🫵 指认"]], holds:[["back","🚶 倒退走（按住）"]]},
+  crown:   {joy:true,  acts:[["item","🎁 道具"],["jump","⬆️ 跳"],["punch","👊 冲刺拳"]]},
+  rules:   {joy:true,  acts:[["emote","💃 动作"],["push","🫸 推人"],["jump","⬆️ 跳"]]},
+  horror:  {joy:true,  look:true, acts:[["interact","✋ 互动"]],
+            holds:[["run","🏃 奔跑（按住）"]], toggles:[["crouch","🧎 蹲下"],["torch","🔦 手电"]]},
+  fish:    {joy:true,  fish:true},
+  slap:    {joy:false, slap:true},
+  dodge:   {joy:false, acts:[["jump","⬆️ 跳跃","big"]], holds:[["duckAct","🧎 蹲下（按住）","big"]]},
+  elevator:{joy:false, acts:[["close","🚪 关门！","big"],["sabotage","💨 捣乱"]]},
+  bluff:{table:true}, gem:{table:true}, quest:{table:true},
+  athlete:{table:true}, stuck:{table:true}, kingdoms:{table:true}
+};
+var ctl = {gameId:null, snap:null, snapType:null, joyX:0, joyY:0, joyTouch:false,
+           holds:{}, toggles:{crouch:0, torch:1}, yaw:0, yawInit:false,
+           inputIv:null, statusIv:null, lastSend:0, slapRole:"",
+           fish:{aim:0, aimInit:false, pow:0, dir:1, charging:false, duel:0},
+           result:null, resultFinal:false, cdIv:null, snapAt:0,
+           wasActionable:false, tbl:null};
+function ctlMe(){
+  return room ? room.players.filter(function(p){ return p.id === myId; })[0] : null;
+}
+function ctlSnapMe(){
+  if(!ctl.snap) return null;
+  var list = ctl.snap.players || ctl.snap.fighters || ctl.snap.racers;
+  if(!list) return null;
+  var found = null;
+  list.forEach(function(pl){ if(pl.id === myId) found = pl; });
+  return found;
+}
+function ctlSend(msg){
+  if(hostConn && hostConn.open){ try{ hostConn.send(msg); }catch(e){} }
+}
+function ctlAct(act, extra){
+  var m = {type:"act", act:act};
+  if(extra) Object.keys(extra).forEach(function(k){ m[k] = extra[k]; });
+  ctlSend(m);
+  if(typeof buzz === "function") buzz(18);
+}
+function ctlJoyVec(){
+  if(ctl.joyTouch) return {x:ctl.joyX, y:ctl.joyY};
+  if(typeof motionOn !== "undefined" && motionOn){
+    /* tilt feeds the joystick, same scaling as partyMoveVec */
+    var x = Math.max(-1, Math.min(1, tiltGamma / 26));
+    var y = Math.max(-1, Math.min(1, (tiltBeta - 46) / 24));
+    if(Math.hypot(x, y) < 0.16) return {x:0, y:0};
+    return {x:x, y:y};
+  }
+  return {x:0, y:0};
+}
+function ctlSendInput(){
+  if(!ctl.gameId || !room || room.phase !== "playing") return;
+  var now = Date.now();
+  if(now - ctl.lastSend < 28) return;
+  ctl.lastSend = now;
+  var v = ctlJoyVec(), id = ctl.gameId, m = null;
+  if(id === "horror"){
+    m = {type:"input", mx:v.x, mz:-v.y, yaw:ctl.yaw,
+         run:ctl.holds.run ? 1 : 0, crouch:ctl.toggles.crouch,
+         torch:ctl.toggles.torch};
+  } else if(id === "fish"){
+    var me = ctlSnapMe();
+    var fighting = me && (me.state === "fight" || me.state === "duel");
+    m = {type:"input",
+         mx: ctl.fish.duel ? ctl.fish.duel : v.x,
+         mz: fighting ? 0 : v.y,
+         aim: ctl.fish.aim, pow: ctl.fish.pow,
+         charging: ctl.fish.charging ? 1 : 0};
+  } else if(id === "hide"){
+    m = {type:"input", mx:v.x, mz:v.y, sp:ctl.holds.sp ? 1 : 0};
+  } else if(id === "liar"){
+    m = {type:"input", mx:v.x, mz:v.y, back:ctl.holds.back ? 1 : 0};
+  } else if(CTL_SCHEMA[id] && CTL_SCHEMA[id].joy){
+    m = {type:"input", mx:v.x, mz:v.y};
+  }
+  if(m) ctlSend(m);
+}
+function ctlTick(){
+  /* fish aim/charge simulation mirrors the normal guest code */
+  if(ctl.gameId === "fish"){
+    var me = ctlSnapMe(), v = ctlJoyVec();
+    if(me && !ctl.fish.aimInit && typeof me.aim === "number"){
+      ctl.fish.aim = me.aim; ctl.fish.aimInit = true;
+    }
+    if(me && me.state === "free" && Math.hypot(v.x, v.y) >= 0.35){
+      var target = Math.atan2(v.x, v.y);
+      var d = target - ctl.fish.aim;
+      while(d > Math.PI) d -= Math.PI * 2;
+      while(d < -Math.PI) d += Math.PI * 2;
+      var maxTurn = 3.4 * 0.05;
+      ctl.fish.aim += Math.max(-maxTurn, Math.min(maxTurn, d));
+      if(typeof fishClampAim === "function")
+        ctl.fish.aim = fishClampAim(me.x, me.z, ctl.fish.aim);
+    }
+    if(ctl.fish.charging){
+      var ct = (typeof FISH !== "undefined" && FISH.CHARGE_T) || 1.45;
+      ctl.fish.pow += ctl.fish.dir * 0.05 / ct;
+      if(ctl.fish.pow >= 1){ ctl.fish.pow = 1; ctl.fish.dir = -1; }
+      if(ctl.fish.pow <= 0){ ctl.fish.pow = 0; ctl.fish.dir = 1; }
+      ctlRefreshStatus();
+    }
+  }
+  ctlSendInput();
+}
+function ctlBtn(label, cls){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "ctl-btn" + (cls ? " " + cls : "");
+  b.innerHTML = label;
+  b.dataset.lbl = label;
+  return b;
+}
+function ctlSetBtnLabel(b, label){
+  if(b && b.dataset.lbl !== label){ b.dataset.lbl = label; b.innerHTML = label; }
+}
+function ctlBindTap(b, fn){
+  b.addEventListener("pointerdown", function(e){
+    e.preventDefault(); b.classList.add("down"); fn();
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    b.addEventListener(ev, function(){ b.classList.remove("down"); });
+  });
+}
+function ctlBindHold(b, key, onDown, onUp){
+  b.addEventListener("pointerdown", function(e){
+    e.preventDefault(); b.classList.add("down");
+    ctl.holds[key] = true;
+    if(typeof buzz === "function") buzz(18);
+    if(onDown) onDown();
+    ctl.lastSend = 0; ctlSendInput();
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    b.addEventListener(ev, function(){
+      if(!ctl.holds[key]) return;
+      ctl.holds[key] = false; b.classList.remove("down");
+      if(onUp) onUp();
+      ctl.lastSend = 0; ctlSendInput();
+    });
+  });
+}
+function ctlBuildActs(){
+  var box = $("ctl-acts");
+  box.innerHTML = "";
+  var schema = CTL_SCHEMA[ctl.gameId] || {};
+  $("ctl-joy-wrap").style.display = schema.joy ? "" : "none";
+  box.classList.toggle("table-mode", !!schema.table);
+  $("screen-ctl").classList.toggle("table-mode", !!schema.table);
+  if(schema.table){
+    ctlBindTable();
+    ctl.tbl.key = "";
+    ctlTableRender(true);
+    return;
+  }
+  if(schema.slap){ ctlBuildSlapActs(); return; }
+  if(schema.fish){
+    var cast = ctlBtn("🎣 按住蓄力抛竿<small>松手抛出 · 摇杆选方向</small>", "big");
+    cast.id = "ctl-fish-cast";
+    cast.addEventListener("pointerdown", function(e){
+      e.preventDefault(); cast.classList.add("down");
+      ctl.fish.charging = true; ctl.fish.pow = 0; ctl.fish.dir = 1;
+      if(typeof buzz === "function") buzz(18);
+      ctl.lastSend = 0; ctlSendInput();
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){
+      cast.addEventListener(ev, function(){
+        if(!ctl.fish.charging) return;
+        ctl.fish.charging = false; cast.classList.remove("down");
+        ctlAct("cast", {aim:ctl.fish.aim, pow:ctl.fish.pow});
+        ctl.lastSend = 0; ctlSendInput();
+      });
+    });
+    box.appendChild(cast);
+    var rel = ctlBtn("🪝 收杆");
+    rel.id = "ctl-fish-release";
+    ctlBindTap(rel, function(){ ctlAct("release"); });
+    box.appendChild(rel);
+    [["◀ 拉线", -1], ["拉线 ▶", 1]].forEach(function(pair){
+      var b = ctlBtn(pair[0] + "<small>搏鱼时按住</small>");
+      ctlBindHold(b, "duel" + pair[1],
+        function(){ ctl.fish.duel = pair[1]; },
+        function(){ if(ctl.fish.duel === pair[1]) ctl.fish.duel = 0; });
+      box.appendChild(b);
+    });
+    return;
+  }
+  (schema.acts || []).forEach(function(a){
+    var b = ctlBtn(a[1], a[2] || "");
+    b.dataset.act = a[0];
+    ctlBindTap(b, function(){
+      var act = a[0];
+      /* beast: out of the arena the grab button throws bananas */
+      if(ctl.gameId === "beast" && act === "grab"){
+        var me = ctlSnapMe();
+        if(me && me.out) act = "banana";
+      }
+      /* hide ghost: punch act doubles as mark in the sim */
+      ctlAct(act);
+    });
+    box.appendChild(b);
+  });
+  (schema.holds || []).forEach(function(h){
+    var b = ctlBtn(h[1], h[2] || "");
+    b.dataset.hold = h[0];
+    if(h[0] === "duckAct"){
+      /* dodge: duck is an act pair, not an input field */
+      ctlBindHold(b, "duck",
+        function(){ ctlAct("duck"); },
+        function(){ ctlAct("duckUp"); });
+    } else {
+      ctlBindHold(b, h[0]);
+    }
+    box.appendChild(b);
+  });
+  (schema.toggles || []).forEach(function(t){
+    var b = ctlBtn(t[1] + (ctl.toggles[t[0]] ? "：开" : "：关"));
+    b.dataset.toggle = t[0];
+    ctlBindTap(b, function(){
+      ctl.toggles[t[0]] = ctl.toggles[t[0]] ? 0 : 1;
+      ctlSetBtnLabel(b, t[1] + (ctl.toggles[t[0]] ? "：开" : "：关"));
+      ctl.lastSend = 0; ctlSendInput();
+    });
+    box.appendChild(b);
+  });
+}
+function ctlBuildSlapActs(){
+  var box = $("ctl-acts");
+  box.innerHTML = "";
+  var role = ctl.slapRole || "spec";
+  var defs = role === "atk"
+    ? [["slapL","👋 左巴掌"],["feint","😏 假动作"],["slapR","右巴掌 👋"]]
+    : role === "def"
+    ? [["dodgeL","⬅ 向左躲"],["block","🛡️ 格挡反击"],["dodgeR","向右躲 ➡"]]
+    : [["cheer","📣 欢呼","big"]];
+  defs.forEach(function(a){
+    var b = ctlBtn(a[1], a[2] || "");
+    b.dataset.act = a[0];
+    ctlBindTap(b, function(){ ctlAct(a[0]); });
+    box.appendChild(b);
+  });
+}
+/* ================================================================
+   Wave 2 — tabletop/social controller panels.
+   The phone renders ONLY its own private info + choices, derived
+   from the per-player filtered snapshot the host already sends
+   (bluff/gem/quest/table SnapshotFor). Public board state needed
+   to choose (market, pool, candidates, seats) is shown compactly;
+   the big screen stays the public display. Act strings/payloads
+   mirror each game's guest UI exactly and are re-validated by
+   bluffHostAct/gemHostAct/questHostAct/tableHostAct host-side.
+   ================================================================ */
+/*CTL_TABLE_PURE_BEGIN*/
+/* pure helpers (no DOM) — extracted by Node tests */
+function ctlGemTakeValid(picks, bank){
+  if(!picks || !picks.length || !bank) return false;
+  var kinds = {};
+  picks.forEach(function(c){ kinds[c] = (kinds[c] || 0) + 1; });
+  if(Object.keys(kinds).length === 1)
+    return picks.length === 2 && bank[picks[0]] >= 4;
+  if(Object.keys(kinds).length !== picks.length) return false;
+  var available = 0;
+  for(var i = 0; i < 5; i++) if(bank[i] > 0) available++;
+  return picks.length === Math.min(3, available) &&
+    picks.every(function(c){ return bank[c] > 0; });
+}
+function ctlTableActionable(gameId, snap, myId){
+  if(!snap || snap.over) return false;
+  var me = null;
+  (snap.players || []).forEach(function(p){ if(p.id === myId) me = p; });
+  if(gameId === "bluff")
+    return (snap.phase === "play" && snap.turnId === myId &&
+            !!(me && me.alive)) ||
+           (snap.phase === "drink" && snap.loserId === myId);
+  if(gameId === "gem") return snap.turnId === myId;
+  if(gameId === "quest"){
+    if(snap.phase === "propose") return snap.leaderId === myId;
+    if(snap.phase === "vote") return snap.myVote === null ||
+                                      snap.myVote === undefined;
+    if(snap.phase === "mission")
+      return (snap.team || []).indexOf(myId) >= 0 &&
+             (snap.myMission === null || snap.myMission === undefined);
+    if(snap.phase === "assassin") return snap.myRole === "assassin";
+    return false;
+  }
+  if(gameId === "athlete"){
+    if(snap.phase === "draft" || snap.phase === "race" ||
+       snap.phase === "choose") return snap.turnId === myId;
+    if(snap.phase === "pick") return !snap.myPick;
+    if(snap.phase === "bet") return !snap.myBet;
+    return false;
+  }
+  if(gameId === "stuck"){
+    if(snap.phase === "freeWait")
+      return !!(snap.freeQ && snap.freeQ.pid !== myId);
+    return (snap.phase === "ask" || snap.phase === "answer") &&
+           snap.turnId === myId && !(me && me.doneState);
+  }
+  if(gameId === "kingdoms"){
+    if(snap.phase === "response")
+      return !!(snap.pending && snap.pending.targetId === myId);
+    return snap.phase === "play" && snap.turnId === myId &&
+           !(me && me.dead);
+  }
+  return false;
+}
+/*CTL_TABLE_PURE_END*/
+function ctlIsTable(){
+  return !!(CTL_SCHEMA[ctl.gameId] && CTL_SCHEMA[ctl.gameId].table);
+}
+function ctlTblReset(){
+  ctl.tbl = {key:"", bluffSel:{}, bluffHandKey:"", gemTokens:[],
+             gemCard:null, questTeam:[], questTarget:null,
+             stuckGuessMode:false, stuckGuessIdx:null, freeDraft:"",
+             kdCardUid:null, kdTargetId:null, capArm:false,
+             sentKey:"", sentAt:0};
+  ctl.wasActionable = false;
+}
+function ctlSnapName(id){
+  var found = null;
+  if(ctl.snap && ctl.snap.players)
+    ctl.snap.players.forEach(function(p){ if(p.id === id) found = p; });
+  if(found && found.name) return found.name;
+  var rp = room ? room.players.filter(function(p){
+    return p.id === id; })[0] : null;
+  return rp ? rp.name : "有人";
+}
+function ctlTimerSecs(){
+  var snap = ctl.snap;
+  if(!snap) return null;
+  var raw = ctl.gameId === "bluff" && snap.phase === "play"
+    ? snap.turnT
+    : (typeof snap.phaseT === "number" ? snap.phaseT
+       : typeof snap.turnT === "number" ? snap.turnT : null);
+  if(raw === null || raw === undefined) return null;
+  var age = ctl.snapAt ? (Date.now() - ctl.snapAt) / 1000 : 0;
+  return Math.max(0, Math.ceil(raw - age));
+}
+function ctlTableStatus(){
+  var snap = ctl.snap, id = ctl.gameId;
+  if(!snap) return "🪑 等大屏发牌…看大屏，手机上选";
+  var secs = ctlTimerSecs();
+  var timer = secs !== null && !snap.over ? " · ⏰" + secs + "秒" : "";
+  var turnName = ctlSnapName(snap.turnId);
+  var mine = ctlTableActionable(id, snap, myId);
+  if(snap.over) return "🏁 本局结束，看大屏结算";
+  if(id === "bluff"){
+    if(snap.phase === "deal") return "🃏 声称 " + snap.target +
+      "（★万能）· 看你的手牌" + timer;
+    if(snap.phase === "reveal") return "⚔️ 翻牌：" +
+      (snap.revealCards || []).join(" ") +
+      (snap.revealTruth ? " 全是真的！" : " 掺了假牌！");
+    if(snap.phase === "drink") return snap.loserId === myId
+      ? "🍺 轮到你挑一杯喝！" + timer
+      : "🍺 " + ctlSnapName(snap.loserId) + " 挑酒中，看大屏";
+    if(snap.phase === "suspense") return "😱 喝下去了…看大屏";
+    return mine ? (snap.forced ? "⚔️ 轮到你：必须质疑！" :
+                   "▶ 轮到你：扣牌或质疑") + timer
+                : "▶ 等" + turnName + "出牌 · 桌上 " +
+                  (snap.pile || 0) + " 张";
+  }
+  if(id === "gem")
+    return mine ? "▶ 轮到你：拿宝石 / 买卡 / 预留" + timer
+                : "▶ 等" + turnName + "行动 · 看大屏市场";
+  if(id === "quest"){
+    if(snap.phase === "reveal") return "🌙 记好你的身份，别声张" + timer;
+    if(snap.phase === "propose") return snap.leaderId === myId
+      ? "👑 轮到你组队：挑 " + snap.teamSizes[snap.questIdx] + " 人" + timer
+      : "👑 " + ctlSnapName(snap.leaderId) + " 组队中";
+    if(snap.phase === "vote") return mine
+      ? "🗳️ 轮到你投票（已投 " + snap.votesCast + "/" +
+        snap.players.length + "）" + timer
+      : "🗳️ 已投，等其他人 " + snap.votesCast + "/" +
+        snap.players.length;
+    if(snap.phase === "voteReveal") return "🗳️ 投票揭晓，看大屏";
+    if(snap.phase === "mission") return mine
+      ? "🌫️ 轮到你秘密投任务牌" + timer
+      : "🌫️ 任务执行中 " + snap.missionCast + "/" + snap.team.length;
+    if(snap.phase === "result") return snap.failCount === 0
+      ? "🎉 任务成功！" : "💥 任务失败，雾里有 " + snap.failCount +
+        " 张失败牌";
+    if(snap.phase === "assassin") return snap.myRole === "assassin"
+      ? "🗡️ 轮到你猜星语者" + timer : "🗡️ 刺客找星语者…看大屏";
+    return "🌙 看大屏";
+  }
+  if(id === "athlete"){
+    if(snap.phase === "draft") return mine
+      ? "🏅 轮到你选秀：点一名选手" + timer
+      : "🏅 等" + turnName + "选秀";
+    if(snap.phase === "pick") return mine
+      ? "🏁 秘密派 1 名选手上场（已派 " + snap.picksDone + "/" +
+        snap.players.length + "）" + timer
+      : "🏁 已派选手，等其他人 " + snap.picksDone + "/" +
+        snap.players.length;
+    if(snap.phase === "bet") return mine
+      ? "🎫 押冠军（已押 " + snap.betsDone + "/" +
+        snap.players.length + "）" + timer
+      : "🎫 已押注，等开跑 " + snap.betsDone + "/" +
+        snap.players.length;
+    if(snap.phase === "race") return mine
+      ? "🎲 轮到你掷骰！" + timer : "🎲 等" + turnName + "掷骰";
+    if(snap.phase === "choose") return mine
+      ? "🎲 选走法！" + timer : "🎲 " + turnName + "选走法中";
+    if(snap.phase === "raceEnd") return "🏁 本场结束，看大屏";
+    return "🏅 看大屏";
+  }
+  if(id === "stuck"){
+    if(snap.phase === "freeWait" && snap.freeQ)
+      return snap.freeQ.pid === myId
+        ? "🗣️ 等大家回答你的问题" + timer
+        : "🗣️ " + ctlSnapName(snap.freeQ.pid) +
+          " 提问，看他的额头举牌！" + timer;
+    if(snap.phase === "reveal") return "🎴 本轮揭晓，看大屏";
+    var me2 = ctlSnapMe();
+    if(me2 && me2.doneState) return me2.doneState === "correct"
+      ? "🎉 你本轮猜对了，看其他人继续" : "💥 你本轮已出局，看其他人继续";
+    return mine ? "▶ 轮到你：提问 / 扣牌 / 猜卡" + timer
+                : "▶ 等" + turnName + "行动 · 你可以先扣候选牌";
+  }
+  if(id === "kingdoms"){
+    if(snap.phase === "response" && snap.pending)
+      return snap.pending.targetId === myId
+        ? "⚔️ 你被斩了！出闪吗？" + timer
+        : "⚔️ " + ctlSnapName(snap.pending.targetId) + " 考虑出闪中";
+    return mine ? "▶ 轮到你出牌" + timer
+                : "▶ 等" + turnName + "行动 · 看大屏战况";
+  }
+  return "🪑 看大屏，手机上选";
+}
+function ctlTableAct(act, extra, btn){
+  /* mirror partySendAct anti-double-tap for tabletop acts */
+  var key = act + "|" + JSON.stringify(extra || {});
+  var now = Date.now();
+  if(key === ctl.tbl.sentKey && now - ctl.tbl.sentAt < 700) return false;
+  ctl.tbl.sentKey = key; ctl.tbl.sentAt = now;
+  if(btn) btn.disabled = true;
+  ctlAct(act, extra);
+  return true;
+}
+function ctlTBtn(label, attrs, cls, disabled){
+  return '<button type="button" class="ctl-tbtn' + (cls ? " " + cls : "") +
+    '" ' + attrs + (disabled ? " disabled" : "") + ">" + label + "</button>";
+}
+function ctlPlayersChips(snap, extraFn){
+  return '<div class="ctl-players">' + (snap.players || []).map(
+    function(p){
+      var turn = snap.turnId === p.id && !snap.over;
+      return '<span class="ctl-pchip' + (turn ? " turn" : "") + '">' +
+        (turn ? "▶ " : "") + esc(ctlSnapName(p.id)) +
+        (p.id === myId ? "（我）" : "") +
+        (extraFn ? extraFn(p) : "") + "</span>";
+    }).join("") + "</div>";
+}
+function ctlCaptainFooter(){
+  if(!isCaptain()) return "";
+  return '<button type="button" class="ctl-cap" data-ctl="capLobby">' +
+    (ctl.tbl.capArm ? "⚠️ 再点一次：结束本局，全员回大厅"
+                    : "👑 队长：结束本局回大厅") + "</button>";
+}
+/* ---------- bluff ---------- */
+function ctlBluffHTML(snap){
+  var me = ctlSnapMe();
+  var hand = snap.myHand || [];
+  var handKey = snap.round + "|" + hand.join(",");
+  if(handKey !== ctl.tbl.bluffHandKey){
+    if(ctl.tbl.bluffHandKey) ctl.tbl.bluffSel = {};
+    ctl.tbl.bluffHandKey = handKey;
+  }
+  var sel = Object.keys(ctl.tbl.bluffSel).filter(function(k){
+    return ctl.tbl.bluffSel[k]; }).map(Number);
+  var mine = snap.phase === "play" && snap.turnId === myId &&
+             me && me.alive;
+  var html = '<div class="ctl-sec priv"><h3>🃏 你的手牌（只有你看得见）· 声称全是 ' +
+    esc(snap.target) + '（★万能）</h3>';
+  if(!me || !me.alive) html += '<div class="ctl-note">💀 你已出局，看大屏继续吹牛…</div>';
+  else if(!hand.length) html += '<div class="ctl-note">手牌出完了！</div>';
+  else html += '<div class="ctl-grid">' + hand.map(function(c, i){
+    var truth = c === snap.target || c === "★";
+    return ctlTBtn(esc(c) + "<small>" + (truth ? "真牌" : "假牌") +
+      (ctl.tbl.bluffSel[i] ? " · 已选" : "") + "</small>",
+      'data-ctl="bluffCard" data-idx="' + i + '"',
+      ctl.tbl.bluffSel[i] ? "sel" : "", false);
+  }).join("") + "</div>";
+  html += '<div class="ctl-note">🥤 你的酒杯 ×' +
+    (me && me.cups ? me.cups.length : 0) +
+    '（其中 1 杯是毒酒）· 点选 1-3 张再扣上桌</div></div>';
+  var last = snap.lastPlay
+    ? ctlSnapName(snap.lastPlay.pid) + " 扣了 " + snap.lastPlay.count +
+      " 张" : "还没人出牌";
+  html += '<div class="ctl-sec"><h3>🍻 牌桌（看大屏）</h3>' +
+    ctlPlayersChips(snap, function(p){
+      return p.alive ? " 🃏×" + (p.handCount || 0) + " 🥤×" +
+        ((p.cups || []).length) : " 💀";
+    }) + '<div class="ctl-note">第 ' + snap.round + " 轮 · 桌上 " +
+    (snap.pile || 0) + " 张 · " + esc(last) +
+    (snap.phase === "reveal" && snap.revealCards
+      ? " · 翻牌 " + esc(snap.revealCards.join(" ")) : "") +
+    "</div></div>";
+  if(snap.phase === "drink" && snap.loserId === myId && me){
+    var icons = ["🍓", "🫐", "🍋", "🍏", "🍇", "🍊"];
+    html += '<div class="ctl-sec priv"><h3>🍺 挑一杯喝！' +
+      me.cups.length + ' 杯里有 1 杯毒酒</h3><div class="ctl-grid">' +
+      [0,1,2,3,4,5].map(function(c){
+        var left = me.cups.indexOf(c) >= 0;
+        return ctlTBtn(left ? icons[c] : "·",
+          'data-ctl="bluffDrink" data-cup="' + c + '"', "", !left);
+      }).join("") + "</div></div>";
+  } else {
+    html += '<div class="ctl-row">' +
+      ctlTBtn("🃏 扣牌上桌<small>" + (snap.forced && mine
+        ? "必须质疑，不能扣牌" : sel.length
+        ? "已选 " + sel.length + " 张，声称全是 " + esc(snap.target)
+        : "先点选 1-3 张手牌") + "</small>",
+        'data-ctl="bluffPlay"', "",
+        !mine || snap.forced || sel.length < 1 || sel.length > 3) +
+      ctlTBtn("🔔 拍铃质疑<small>" + (snap.lastPlay
+        ? "翻上家的牌！" : "等上家出牌") + "</small>",
+        'data-ctl="bluffChallenge"', "", !mine || !snap.lastPlay) +
+      "</div>";
+  }
+  return html;
+}
+/* ---------- gem ---------- */
+function ctlGemCardLabel(card, me){
+  var afford = me && typeof gemCanAfford === "function"
+    ? gemCanAfford({tokens: me.tokens, bonus: me.bonus}, card) : false;
+  var cost = card.cost.map(function(c, i){
+    return c ? '<span class="ctl-pip" style="background:' +
+      GEM.COLORS[i].css + '">' + c + "</span>" : "";
+  }).join("");
+  return GEM.COLORS[card.bonus].icon + " " + GEM.COLORS[card.bonus].name +
+    (card.prestige ? " ★" + card.prestige : "") +
+    '<span class="ctl-pips">' + cost + "</span><small>" +
+    (afford ? "✅ 买得起" : "还买不起") + "</small>";
+}
+function ctlGemHTML(snap){
+  var me = ctlSnapMe();
+  var mine = snap.turnId === myId && !snap.over;
+  var selCard = ctl.tbl.gemCard;
+  function cardSel(src, tier, idx){
+    return selCard && selCard.src === src && selCard.tier === tier &&
+           selCard.idx === idx;
+  }
+  var html = '<div class="ctl-sec priv"><h3>💎 你的工坊（★' +
+    (me ? me.prestige : 0) + "/" + (snap.target || 12) + "）</h3>";
+  if(me){
+    html += '<div class="ctl-players">' + GEM.COLORS.map(function(c, i){
+      return '<span class="ctl-pchip" style="background:' + c.css +
+        ';color:#fff">' + c.icon + " " + me.tokens[i] +
+        (me.bonus[i] ? " ·折" + me.bonus[i] : "") + "</span>";
+    }).join("") + '<span class="ctl-pchip" style="background:' +
+      GEM.GOLD.css + ';color:#fff">● 金币 ' + me.tokens[5] +
+      "</span></div>";
+  }
+  var reserved = snap.myReserved || [];
+  html += '<div class="ctl-note" style="margin-top:7px">📌 你的预留卡 ' +
+    reserved.length + "/3（只有你看得见）</div>";
+  if(reserved.length)
+    html += '<div class="ctl-grid" style="margin-top:7px">' +
+      reserved.map(function(card, idx){
+        return ctlTBtn(ctlGemCardLabel(card, me),
+          'data-ctl="gemCard" data-src="reserve" data-tier="' +
+          card.tier + '" data-idx="' + idx + '"',
+          cardSel("reserve", card.tier, idx) ? "sel" : "", false);
+      }).join("") + "</div>";
+  html += "</div>";
+  html += '<div class="ctl-sec"><h3>🏪 市场（点卡选中，再买/预留）</h3>';
+  [2,1,0].forEach(function(tier){
+    var row = (snap.market || [])[tier] || [];
+    html += '<div class="ctl-note">' + ["一级","二级","三级"][tier] +
+      " · 牌堆剩 " + ((snap.deckCounts || [])[tier] || 0) + '</div>' +
+      '<div class="ctl-grid" style="margin:6px 0 10px">' +
+      row.map(function(card, idx){
+        return ctlTBtn(ctlGemCardLabel(card, me),
+          'data-ctl="gemCard" data-src="market" data-tier="' + tier +
+          '" data-idx="' + idx + '"',
+          cardSel("market", tier, idx) ? "sel" : "", false);
+      }).join("") + "</div>";
+  });
+  if((snap.nobles || []).length)
+    html += '<div class="ctl-note">👑 贵客：' + snap.nobles.map(
+      function(nb){
+        return nb.req.map(function(c, i){
+          return c ? GEM.COLORS[i].name + "×" + c : "";
+        }).filter(Boolean).join(" ") + " → +3分";
+      }).join("；") + "</div>";
+  html += ctlPlayersChips(snap, function(p){
+    return " ★" + (p.prestige || 0) + " 🃏" + (p.cards || 0) +
+      (p.reserveCount ? " 📌" + p.reserveCount : "");
+  }) + "</div>";
+  html += '<div class="ctl-sec"><h3>🧺 拿宝石（3 色各 1，或同色 2 颗需库存≥4）</h3>' +
+    '<div class="ctl-grid">' + GEM.COLORS.map(function(c, i){
+      var picked = ctl.tbl.gemTokens.filter(function(x){
+        return x === i; }).length;
+      return ctlTBtn(c.icon + " " + c.name + "<small>库存 " +
+        snap.bank[i] + (picked ? " · 已装 ×" + picked : "") + "</small>",
+        'data-ctl="gemToken" data-color="' + i + '"',
+        picked ? "sel" : "", !mine || snap.bank[i] <= 0);
+    }).join("") + ctlTBtn("● 金币<small>库存 " + snap.bank[5] +
+      " · 靠预留获得</small>", "", "", true) + "</div></div>";
+  var selObj = null;
+  if(selCard)
+    selObj = selCard.src === "reserve"
+      ? reserved[selCard.idx]
+      : ((snap.market || [])[selCard.tier] || [])[selCard.idx];
+  var canBuy = !!(mine && selObj && me &&
+    typeof gemCanAfford === "function" &&
+    gemCanAfford({tokens: me.tokens, bonus: me.bonus}, selObj));
+  html += '<div class="ctl-row">' +
+    ctlTBtn("🧺 拿走宝石<small>" + (ctl.tbl.gemTokens.length
+      ? ctl.tbl.gemTokens.map(function(c){
+          return GEM.COLORS[c].name; }).join("、") : "先点宝石堆") +
+      "</small>", 'data-ctl="gemTake"', "",
+      !mine || !ctlGemTakeValid(ctl.tbl.gemTokens, snap.bank)) +
+    ctlTBtn("👛 买卡<small>" + (selObj
+      ? GEM.COLORS[selObj.bonus].name + "卡" +
+        (selObj.prestige ? " ★+" + selObj.prestige : "")
+      : "先点一张卡") + "</small>", 'data-ctl="gemBuy"', "", !canBuy) +
+    ctlTBtn("📌 预留<small>" + reserved.length + "/3 · +1金币</small>",
+      'data-ctl="gemReserve"', "",
+      !mine || !selCard || selCard.src !== "market" ||
+      reserved.length >= 3) + "</div>";
+  return html;
+}
+/* ---------- quest ---------- */
+function ctlQuestHTML(snap){
+  var role = (typeof QUEST !== "undefined" && QUEST.ROLES[snap.myRole]) ||
+             {icon:"🌙", name:"身份确认中"};
+  var evil = snap.myRole === "shadow" || snap.myRole === "assassin";
+  var knowNames = (snap.knowledge || []).map(function(id){
+    return ctlSnapName(id); }).join("、");
+  var note = snap.myRole === "seer"
+    ? "你知道暗影是谁：" + knowNames + "。带队避开他们，别暴露自己！"
+    : evil ? (knowNames ? "你的暗影同伴：" + knowNames +
+              "。混进队伍砸任务，装得像好人！"
+              : "混进队伍砸任务，装得像好人！" +
+                (snap.myRole === "assassin"
+                  ? "任务成功 3 次后你还能猜星语者翻盘。" : ""))
+    : "找出暗影，让干净的队伍出发。星语者混在你们中间。";
+  var html = '<div class="ctl-sec priv"><h3>' + role.icon +
+    " 你的身份：" + role.name + "（只有你看得见）</h3>" +
+    '<div class="ctl-note">' + esc(note) +
+    (snap.myVote !== null && snap.myVote !== undefined
+      ? "<br>🗳️ 你已投：" + (snap.myVote ? "同意" : "反对") : "") +
+    (snap.myMission !== null && snap.myMission !== undefined
+      ? "<br>🃏 你已投任务牌：" + (snap.myMission ? "成功" : "破坏")
+      : "") + "</div></div>";
+  var track = (snap.teamSizes || []).map(function(size, i){
+    var r = (snap.results || [])[i];
+    return (i === snap.questIdx && !snap.over ? "▶" : "") +
+      (r === undefined ? "🧭" : r ? "✅" : "💥") + size + "人";
+  }).join(" · ");
+  html += '<div class="ctl-sec"><h3>🌙 圆桌（看大屏）</h3>' +
+    ctlPlayersChips(snap, function(p){
+      var bits = "";
+      if(snap.leaderId === p.id && !snap.over) bits += " 👑队长";
+      if((snap.team || []).indexOf(p.id) >= 0 &&
+         snap.phase !== "propose" && snap.phase !== "reveal")
+        bits += " 🧭队伍";
+      if(snap.over && p.role && QUEST.ROLES[p.role])
+        bits += " " + QUEST.ROLES[p.role].icon + QUEST.ROLES[p.role].name;
+      else if(p.role === "assassin") bits += " 🗡️刺客";
+      if(snap.lastVotes && snap.lastVotes[p.id] !== undefined &&
+         ["voteReveal","mission","result"].indexOf(snap.phase) >= 0)
+        bits += snap.lastVotes[p.id] ? " 👍" : " 👎";
+      return bits;
+    }) + '<div class="ctl-note">任务 ' + track + " · 连续否决 " +
+    snap.rejects + "/5" +
+    ((snap.team || []).length && snap.phase !== "propose"
+      ? " · 队伍：" + snap.team.map(function(id){
+          return esc(ctlSnapName(id)); }).join("、") : "") +
+    "</div></div>";
+  if(snap.phase === "propose" && snap.leaderId === myId){
+    var need = snap.teamSizes[snap.questIdx];
+    html += '<div class="ctl-sec"><h3>👑 点选 ' + need +
+      ' 人出发（已选 ' + ctl.tbl.questTeam.length + "/" + need +
+      '）</h3><div class="ctl-grid">' + snap.players.map(function(p){
+        var sel = ctl.tbl.questTeam.indexOf(p.id) >= 0;
+        return ctlTBtn(esc(ctlSnapName(p.id)) +
+          (p.id === myId ? "（我）" : "") + "<small>" +
+          (sel ? "✅ 已上船" : "点我上船") + "</small>",
+          'data-ctl="questTeam" data-pid="' + esc(p.id) + '"',
+          sel ? "sel" : "", false);
+      }).join("") + "</div></div>" +
+      ctlTBtn("🛶 推船出发<small>船上 " + ctl.tbl.questTeam.length +
+        "/" + need + " 人</small>", 'data-ctl="questPropose"', "big",
+        ctl.tbl.questTeam.length !== need);
+  } else if(snap.phase === "vote"){
+    var voted = snap.myVote !== null && snap.myVote !== undefined;
+    html += '<div class="ctl-row">' +
+      ctlTBtn("⚪ 投同意石<small>让这队出发</small>",
+        'data-ctl="questVote" data-approve="1"', "", voted) +
+      ctlTBtn("⚫ 投反对石<small>换队长重新组队</small>",
+        'data-ctl="questVote" data-approve="0"', "", voted) + "</div>";
+  } else if(snap.phase === "mission" &&
+            (snap.team || []).indexOf(myId) >= 0 &&
+            (snap.myMission === null || snap.myMission === undefined)){
+    html += '<div class="ctl-row">' +
+      ctlTBtn("✅ 扣成功牌<small>秘密投出，没人知道</small>",
+        'data-ctl="questMission" data-success="1"', "", false) +
+      (evil ? ctlTBtn("💥 扣破坏牌<small>任务就砸了</small>",
+        'data-ctl="questMission" data-success="0"', "", false) : "") +
+      "</div>";
+  } else if(snap.phase === "assassin" && snap.myRole === "assassin"){
+    html += '<div class="ctl-sec"><h3>🗡️ 猜谁是星语者？</h3>' +
+      '<div class="ctl-grid">' + snap.players.filter(function(p){
+        return p.id !== myId; }).map(function(p){
+        var knownEvil = (snap.knowledge || []).indexOf(p.id) >= 0;
+        return ctlTBtn(esc(ctlSnapName(p.id)) + "<small>" +
+          (knownEvil ? "🌑 你的同伴" :
+           ctl.tbl.questTarget === p.id ? "🎯 已选中" : "点他选中") +
+          "</small>", 'data-ctl="questTarget" data-pid="' +
+          esc(p.id) + '"',
+          ctl.tbl.questTarget === p.id ? "sel" : "", knownEvil);
+      }).join("") + "</div></div>" +
+      ctlTBtn("🗡️ 匕首指认<small>" + (ctl.tbl.questTarget
+        ? "猜 " + esc(ctlSnapName(ctl.tbl.questTarget)) + " 是星语者"
+        : "先点一个人") + "</small>", 'data-ctl="questGuess"', "big",
+        !ctl.tbl.questTarget);
+  }
+  return html;
+}
+/* ---------- athlete ---------- */
+function ctlAthleteHTML(snap){
+  var me = ctlSnapMe();
+  var myTeam = me && me.teamCards ? me.teamCards : [];
+  var weather = snap.weather >= 0 && typeof ATHLETE_WEATHERS !== "undefined"
+    ? ATHLETE_WEATHERS[snap.weather] : null;
+  var html = '<div class="ctl-sec priv"><h3>🏅 你的队伍 · ' +
+    (me ? me.points || 0 : 0) + " 分" +
+    (me && me.gold ? " 🥇×" + me.gold : "") +
+    (me && me.silver ? " 🥈×" + me.silver : "") + "</h3>" +
+    '<div class="ctl-note">' + (myTeam.length ? myTeam.map(function(c){
+      var a = ATHLETES[c.type];
+      return a.icon + " " + a.name + (c.used ? "（用过）" : "");
+    }).join(" · ") : "还没选秀") +
+    (snap.myPick ? "<br>🏁 你已秘密派选手上场" : "") +
+    (snap.myBet ? "<br>🎫 你押了 " + esc(ctlSnapName(snap.myBet)) +
+      (snap.myBet === myId ? "（自己，押中 +2）" : "（押中 +3）") : "") +
+    (weather ? "<br>" + weather.icon + " 第" + snap.round + "场 " +
+      weather.name + "：" + weather.desc : "") + "</div></div>";
+  html += '<div class="ctl-sec"><h3>🏟️ 全桌（看大屏赛道）</h3>' +
+    ctlPlayersChips(snap, function(p){
+      var bits = " 🏅" + (p.points || 0);
+      if(p.runnerType >= 0 && ATHLETES[p.runnerType])
+        bits += " " + ATHLETES[p.runnerType].icon +
+          ATHLETES[p.runnerType].name;
+      if(["race","choose","raceEnd"].indexOf(snap.phase) >= 0)
+        bits += " 🏁" + (p.pos || 0) + "/30" +
+          (p.finished ? " 已冲线" : p.skip ? " 💨喘气" : "");
+      return bits;
+    }) + "</div>";
+  var mine = snap.turnId === myId && !snap.over;
+  if(snap.phase === "draft"){
+    html += '<div class="ctl-sec"><h3>🏅 选秀池' +
+      (mine ? "（轮到你，点一名加入队伍）" : "（等" +
+        esc(ctlSnapName(snap.turnId)) + "选）") +
+      '</h3><div class="ctl-grid">' + (snap.pool || []).map(function(c){
+        var a = ATHLETES[c.type];
+        return ctlTBtn(a.icon + " " + a.name + "<small>" +
+          esc(a.desc) + "</small>",
+          'data-ctl="athDraft" data-uid="' + c.uid + '"', "", !mine);
+      }).join("") + "</div></div>";
+  } else if(snap.phase === "pick"){
+    html += '<div class="ctl-sec"><h3>🏁 秘密派 1 名选手（派谁只有你知道）</h3>' +
+      '<div class="ctl-grid">' + myTeam.map(function(c){
+        var a = ATHLETES[c.type];
+        var picked = snap.myPick === c.uid;
+        return ctlTBtn(a.icon + " " + a.name + "<small>" +
+          (c.used ? "已出场过" : picked ? "✅ 上场！" : esc(a.desc)) +
+          "</small>", 'data-ctl="athPick" data-uid="' + c.uid + '"',
+          picked ? "sel" : "", c.used || !!snap.myPick);
+      }).join("") + "</div></div>";
+  } else if(snap.phase === "bet"){
+    html += '<div class="ctl-sec"><h3>🎫 押冠军（押别人 +3 · 押自己 +2）</h3>' +
+      '<div class="ctl-grid">' + snap.players.map(function(p){
+        var a = p.runnerType >= 0 ? ATHLETES[p.runnerType] : null;
+        var chosen = snap.myBet === p.id;
+        return ctlTBtn((a ? a.icon + " " + a.name : "🐾 选手") +
+          "<small>" + esc(ctlSnapName(p.id)) + " · " +
+          (chosen ? "✅ 已押" : p.id === myId ? "押自己 +2" : "押他 +3") +
+          "</small>", 'data-ctl="athBet" data-target="' + esc(p.id) + '"',
+          chosen ? "sel" : "", !!snap.myBet);
+      }).join("") + "</div></div>";
+  } else if(snap.phase === "race"){
+    html += ctlTBtn("🎲 掷两颗骰子<small>" + (mine
+      ? "选一颗稳走，或冲刺！" : "等" + esc(ctlSnapName(snap.turnId)) +
+        "掷") + "</small>", 'data-ctl="athRoll"', "big",
+      !mine || !!(me && me.finished));
+  } else if(snap.phase === "choose" && snap.pendingDice){
+    var dice = snap.pendingDice.dice;
+    if(mine && me){
+      var leader = 0, isLast = true;
+      snap.players.forEach(function(p){
+        if(!p.finished) leader = Math.max(leader, p.pos || 0);
+        if(!p.finished && (p.pos || 0) < (me.pos || 0)) isLast = false;
+      });
+      var ctx = {rolls: me.rolls || 0, pos: me.pos || 0, leader: leader,
+                 isLast: isLast, weather: snap.weather};
+      html += '<div class="ctl-sec"><h3>🎲 掷出 ' + dice[0] + " 和 " +
+        dice[1] + '，选走法</h3><div class="ctl-grid">' +
+        [dice[0], dice[1], dice[0] + dice[1]].map(function(v, i){
+          var calc = typeof athleteCalcMove === "function"
+            ? athleteCalcMove(me.runnerType, v, ctx) : {move: v};
+          var land = (me.pos || 0) + calc.move;
+          var landText = land >= 30 ? "🏁 冲线！"
+            : "→第" + land + "格" +
+              (typeof athleteTileIcon === "function"
+                ? athleteTileIcon(ATHLETE_TILES[land]) : "");
+          return ctlTBtn((i === 2 ? "🔥 冲刺 " : "🎲 稳走 ") + v +
+            "<small>" + landText + " · 走 " + calc.move + " 格" +
+            (i === 2 ? " · 下回合喘气" : "") + "</small>",
+            'data-ctl="athChoose" data-idx="' + i + '"', "", false);
+        }).join("") + "</div></div>";
+    } else {
+      html += '<div class="ctl-sec"><div class="ctl-note">🎲 ' +
+        esc(ctlSnapName(snap.turnId)) + " 掷出 " + dice[0] + " 和 " +
+        dice[1] + "，选走法中…</div></div>";
+    }
+  }
+  return html;
+}
+/* ---------- stuck ---------- */
+function ctlStuckHTML(snap){
+  var me = ctlSnapMe();
+  var eliminated = snap.myEliminated || [];
+  var candLeft = 24 - eliminated.length;
+  var mine = snap.turnId === myId && !snap.over &&
+             (snap.phase === "ask" || snap.phase === "answer") &&
+             !(me && me.doneState);
+  var canToggle = !snap.over && me && !me.doneState &&
+    ["ask","answer","freeWait"].indexOf(snap.phase) >= 0;
+  var myCard = me && me.secretPublic >= 0
+    ? STUCK_CARDS[me.secretPublic] : null;
+  var html = '<div class="ctl-sec priv"><h3>' +
+    (myCard ? myCard.icon + " 你的卡：" + esc(myCard.name) +
+              "（已揭晓）"
+            : "❓ 你的额头卡（你自己看不见，别人看大屏）") +
+    "</h3>" + '<div class="ctl-note">🤔 ' + (me ? me.points || 0 : 0) +
+    " 分 · 已问 " + (me ? me.asked || 0 : 0) + "/4 · 候选剩 " +
+    candLeft + " 张" +
+    (snap.lastQA ? "<br>上个问题：「" +
+      esc(typeof stuckQaText === "function"
+        ? stuckQaText(snap.lastQA) : snap.lastQA.text || "") + "」→ " +
+      (snap.lastQA.answer ? "✅ 是" : "❌ 不是") : "") +
+    "</div></div>";
+  html += '<div class="ctl-sec"><h3>👀 别人额头上的卡（点它扣掉你的候选）</h3>' +
+    '<div class="ctl-grid">' + snap.players.filter(function(p){
+      return p.id !== myId; }).map(function(p){
+      var card = p.secretPublic >= 0 ? STUCK_CARDS[p.secretPublic] : null;
+      var down = card && eliminated.indexOf(p.secretPublic) >= 0;
+      var asker = snap.phase === "freeWait" && snap.freeQ &&
+                  snap.freeQ.pid === p.id;
+      return ctlTBtn((card ? card.icon + " " + esc(card.name) : "❓") +
+        "<small>" + esc(ctlSnapName(p.id)) +
+        (asker ? " · 🗣️ 正在提问，看这张卡回答" : "") +
+        (p.doneState === "correct" ? " · ✅猜对" :
+         p.doneState ? " · 💥出局" : " · 问" + (p.asked || 0) + "/4") +
+        "</small>",
+        card ? 'data-ctl="stuckToggle" data-idx="' + p.secretPublic + '"'
+             : "",
+        (down ? "down " : "") + (asker ? "sel" : ""),
+        !card || !canToggle);
+    }).join("") + "</div></div>";
+  html += '<div class="ctl-sec"><h3>' +
+    (ctl.tbl.stuckGuessMode
+      ? "🎯 猜哪张？点一张选中，再确认（猜错出局！）"
+      : "🂠 我的候选板 · 点牌扣下排除（剩 " + candLeft + " 张）") +
+    '</h3><div class="ctl-grid cand">' + STUCK_CARDS.map(
+      function(card, idx){
+        var down = eliminated.indexOf(idx) >= 0;
+        return ctlTBtn(card.icon + "<small>" + esc(card.name) +
+          "</small>",
+          'data-ctl="' + (ctl.tbl.stuckGuessMode
+            ? "stuckGuessPick" : "stuckToggle") + '" data-idx="' + idx + '"',
+          (down ? "down " : "") +
+          (ctl.tbl.stuckGuessIdx === idx ? "sel" : ""),
+          ctl.tbl.stuckGuessMode ? !mine : !canToggle);
+      }).join("") + "</div>";
+  if((snap.qaLog || []).length)
+    html += '<div class="ctl-note" style="margin-top:7px">' +
+      snap.qaLog.slice(-3).map(function(e){
+        return esc(ctlSnapName(e.pid)) + "「" + esc(e.text) + "」" +
+          (e.answer ? "✅" : "❌");
+      }).join("<br>") + "</div>";
+  html += "</div>";
+  if(snap.phase === "freeWait" && snap.freeQ){
+    if(snap.freeQ.pid === myId)
+      html += ctlTBtn("🎤 收回话筒<small>取消提问，不扣次数</small>",
+        'data-ctl="stuckCancelFree"', "big", false);
+    else
+      html += '<div class="ctl-sec"><h3>🗣️ ' +
+        esc(ctlSnapName(snap.freeQ.pid)) + " 问：「" +
+        esc(snap.freeQ.text) + '」</h3><div class="ctl-row">' +
+        ctlTBtn("✅ 举「是」牌<small>看他的额头如实回答</small>",
+          'data-ctl="stuckAnswer" data-choice="yes"', "", false) +
+        ctlTBtn("❌ 举「不是」牌<small>看他的额头如实回答</small>",
+          'data-ctl="stuckAnswer" data-choice="no"', "", false) +
+        "</div></div>";
+  } else if(mine && snap.phase === "ask" && (me.asked || 0) < 4){
+    html += '<div class="ctl-sec"><h3>🤔 选一张问题牌，或自己问</h3>' +
+      '<div class="ctl-grid">' + STUCK_QUESTIONS.filter(function(q){
+        return (me.askedQ || []).indexOf(q.id) < 0;
+      }).map(function(q){
+        return ctlTBtn(esc(q.text),
+          'data-ctl="stuckAsk" data-qid="' + q.id + '"', "", false);
+      }).join("") + '</div><div class="ctl-free" style="margin-top:9px">' +
+      '<input id="ctl-stuck-free" type="text" maxlength="40" ' +
+      'placeholder="🗣️ 自己问：是水果吗？" autocomplete="off" ' +
+      'enterkeyhint="send" value="' + esc(ctl.tbl.freeDraft || "") + '">' +
+      ctlTBtn("🎤 喊出来", 'data-ctl="stuckFreeAsk"', "", false) +
+      "</div></div>";
+  }
+  if(mine){
+    html += '<div class="ctl-row">' +
+      ctlTBtn(ctl.tbl.stuckGuessMode ? "↩️ 不猜了" : "❓ 猜我的卡<small>猜错本轮出局</small>",
+        'data-ctl="stuckGuessMode"', "", false) +
+      (ctl.tbl.stuckGuessMode
+        ? ctlTBtn("🎯 确认猜" + (ctl.tbl.stuckGuessIdx !== null &&
+            STUCK_CARDS[ctl.tbl.stuckGuessIdx]
+            ? " " + STUCK_CARDS[ctl.tbl.stuckGuessIdx].icon + " " +
+              esc(STUCK_CARDS[ctl.tbl.stuckGuessIdx].name) : "…"),
+            'data-ctl="stuckGuess"', "",
+            ctl.tbl.stuckGuessIdx === null)
+        : ctlTBtn("🔔 拍铃结束<small>结束我的回合</small>",
+            'data-ctl="stuckPass"', "", false)) + "</div>";
+  }
+  return html;
+}
+/* ---------- kingdoms ---------- */
+function ctlKingdomsHTML(snap){
+  var me = ctlSnapMe();
+  var role = snap.myRole && typeof KINGDOM_ROLES !== "undefined"
+    ? KINGDOM_ROLES[snap.myRole] : null;
+  var hero = me && typeof KINGDOM_HEROES !== "undefined"
+    ? KINGDOM_HEROES[me.heroIdx] : null;
+  var hand = snap.myHand || [];
+  var selIdx = -1, selCard = null;
+  hand.forEach(function(c, i){
+    if(c.uid === ctl.tbl.kdCardUid){ selIdx = i; selCard = c; }
+  });
+  if(!selCard) ctl.tbl.kdCardUid = null;
+  var mine = snap.turnId === myId && snap.phase === "play" &&
+             !snap.over && !(me && me.dead);
+  var responding = snap.phase === "response" && snap.pending &&
+                   snap.pending.targetId === myId && !snap.over;
+  var alive = snap.players.filter(function(p){ return !p.dead; });
+  function distTo(p){
+    var ia = -1, ib = -1;
+    alive.forEach(function(o, i){
+      if(o.id === myId) ia = i;
+      if(o.id === p.id) ib = i;
+    });
+    if(ia < 0 || ib < 0) return 99;
+    var d = Math.abs(ia - ib);
+    return Math.min(d, alive.length - d);
+  }
+  var range = 1 + (me && me.weapon ? 2 : 0) +
+    (hero && hero.skill === "brave" ? 1 : 0);
+  var slashLimit = hero && hero.skill === "swift" ? 2 : 1;
+  var html = '<div class="ctl-sec priv"><h3>' +
+    (role ? role.icon + " 你的身份：" + role.name +
+            "（只有你看得见）" : "⚔️ 你的身份确认中") +
+    (hero ? " · " + hero.icon + " " + hero.name : "") + "</h3>" +
+    '<div class="ctl-note">' +
+    (role ? "🎯 " + esc(role.desc) + "<br>" : "") +
+    (hero ? "✨ " + esc(hero.desc) + "<br>" : "") +
+    "❤️ " + (me ? Math.max(0, me.hp || 0) : 0) + "/" +
+    (me ? me.maxHp || 4 : 4) +
+    (me && me.weapon ? " · 🔱长枪" : "") +
+    (me && me.armor ? " · 🪵木甲" : "") +
+    (me && me.wine ? " · 🍶烈酒（下一斩+1）" : "") +
+    " · 牌堆剩 " + (snap.deckCount || 0) + " 张" +
+    (snap.lastLog ? "<br>" + esc(snap.lastLog) : "") + "</div></div>";
+  html += '<div class="ctl-sec"><h3>🃏 你的手牌（点选一张）</h3>' +
+    (hand.length ? '<div class="ctl-grid">' + hand.map(function(c){
+      var def = KINGDOM_CARDS[c.type];
+      return ctlTBtn(def.icon + " " + def.name + "<small>" +
+        esc(def.desc) + "</small>",
+        'data-ctl="kdCard" data-uid="' + c.uid + '"',
+        ctl.tbl.kdCardUid === c.uid ? "sel" : "", false);
+    }).join("") + "</div>"
+    : '<div class="ctl-note">手牌空了</div>') + "</div>";
+  html += '<div class="ctl-sec"><h3>🎯 选目标（斩需在攻击距离内）</h3>' +
+    '<div class="ctl-grid">' + snap.players.filter(function(p){
+      return p.id !== myId; }).map(function(p){
+      var foeHero = KINGDOM_HEROES[p.heroIdx];
+      var d = distTo(p);
+      return ctlTBtn(esc(ctlSnapName(p.id)) + "<small>" +
+        (p.publicRole ? KINGDOM_ROLES[p.publicRole].icon + " " +
+          KINGDOM_ROLES[p.publicRole].name + " · " : "") +
+        foeHero.icon + foeHero.name + " · " +
+        (p.dead ? "☠️已阵亡" : "❤️" + Math.max(0, p.hp || 0) + "/" +
+          (p.maxHp || 4) + " · 🃏×" + (p.handCount || 0) +
+          (p.weapon ? " 🔱" : "") + (p.armor ? " 🪵" : "") +
+          " · 距离" + d + (d <= range ? "（斩得到）" : "（太远）")) +
+        "</small>", 'data-ctl="kdTarget" data-pid="' + esc(p.id) + '"',
+        ctl.tbl.kdTargetId === p.id ? "sel" : "", !!p.dead);
+    }).join("") + "</div>" +
+    ctlPlayersChips(snap, function(p){
+      return p.id === myId ? " ❤️" + Math.max(0, p.hp || 0) : "";
+    }) + "</div>";
+  if(responding){
+    var hasDodge = hand.some(function(c){ return c.type === "dodge"; });
+    html += '<div class="ctl-row">' +
+      ctlTBtn("🛡️ 举盾出闪<small>" + (hasDodge
+        ? "躲开这一斩" : "你没有闪") + "</small>",
+        'data-ctl="kdRespond" data-choice="dodge"', "", !hasDodge) +
+      ctlTBtn("💔 硬吃一斩<small>留着闪以后用</small>",
+        'data-ctl="kdRespond" data-choice="take"', "", false) + "</div>";
+  } else {
+    var target = null;
+    snap.players.forEach(function(p){
+      if(p.id === ctl.tbl.kdTargetId) target = p; });
+    var playOk = false, playNote = "先点一张手牌";
+    if(selCard){
+      var t = selCard.type;
+      if(t === "dodge") playNote = "闪只能被斩时用";
+      else if(t === "peach" && me && me.hp >= me.maxHp)
+        playNote = "体力已满";
+      else if(t === "wine" && me && me.wine) playNote = "已经喝过烈酒";
+      else if(t === "slash"){
+        if(me && (me.attacksUsed || 0) >= slashLimit)
+          playNote = "本回合斩已用完";
+        else if(!target) playNote = "先点一个目标";
+        else if(distTo(target) > range)
+          playNote = "目标太远（距离" + distTo(target) +
+                     " > 范围" + range + "）";
+        else { playOk = true; playNote = "斩 " + ctlSnapName(target.id); }
+      } else if(t === "dismantle"){
+        if(!target) playNote = "先点一个目标";
+        else if(!(target.handCount || target.weapon || target.armor))
+          playNote = "他没牌也没装备可拆";
+        else { playOk = true;
+               playNote = "拆 " + ctlSnapName(target.id) + " 的牌"; }
+      } else { playOk = true; playNote = KINGDOM_CARDS[t].name; }
+    }
+    html += '<div class="ctl-row">' +
+      ctlTBtn("🥁 敲鼓出牌<small>" + esc(playNote) + "</small>",
+        'data-ctl="kdPlay"', "", !mine || !playOk) +
+      ctlTBtn("🔔 鸣金收兵<small>结束回合 · 超手牌自动弃</small>",
+        'data-ctl="kdEndTurn"', "", !mine) + "</div>";
+  }
+  return html;
+}
+function ctlTableHTML(){
+  var snap = ctl.snap;
+  if(!snap)
+    return '<div class="ctl-table"><div class="ctl-sec">' +
+      '<div class="ctl-note">🪑 等大屏发牌…你的私密信息和选择会出现在这里，' +
+      '公共战况看大屏。</div></div>' + ctlCaptainFooter() + "</div>";
+  var body = "";
+  try{
+    if(ctl.gameId === "bluff") body = ctlBluffHTML(snap);
+    else if(ctl.gameId === "gem") body = ctlGemHTML(snap);
+    else if(ctl.gameId === "quest") body = ctlQuestHTML(snap);
+    else if(ctl.gameId === "athlete") body = ctlAthleteHTML(snap);
+    else if(ctl.gameId === "stuck") body = ctlStuckHTML(snap);
+    else if(ctl.gameId === "kingdoms") body = ctlKingdomsHTML(snap);
+  }catch(e){
+    body = '<div class="ctl-sec"><div class="ctl-note">' +
+      "🪑 手柄面板出了点小问题，看大屏，马上刷新…</div></div>";
+    ctl.tbl.key = ""; /* retry on next snapshot */
+  }
+  return '<div class="ctl-table">' + body + ctlCaptainFooter() + "</div>";
+}
+function ctlTableRender(force){
+  if(!ctlIsTable() || ctl.result) return;
+  if(!ctl.tbl) ctlTblReset();
+  var box = $("ctl-acts");
+  if(!box) return;
+  var snap = ctl.snap;
+  var slim = null;
+  if(snap){
+    slim = {};
+    Object.keys(snap).forEach(function(k){
+      if(["events","t","phaseT","turnT"].indexOf(k) < 0)
+        slim[k] = snap[k];
+    });
+  }
+  var key = ctl.gameId + "|" + JSON.stringify(slim) + "|" +
+    JSON.stringify([ctl.tbl.bluffSel, ctl.tbl.gemTokens,
+      ctl.tbl.gemCard, ctl.tbl.questTeam, ctl.tbl.questTarget,
+      ctl.tbl.stuckGuessMode, ctl.tbl.stuckGuessIdx,
+      ctl.tbl.kdCardUid, ctl.tbl.kdTargetId, ctl.tbl.capArm,
+      isCaptain() ? room.captainId : ""]);
+  if(!force && key === ctl.tbl.key) return;
+  /* preserve stuck free-text draft + focus across rerenders */
+  var oldInput = box.querySelector("#ctl-stuck-free");
+  var hadFocus = oldInput && document.activeElement === oldInput;
+  if(oldInput) ctl.tbl.freeDraft = oldInput.value;
+  ctl.tbl.key = key;
+  box.innerHTML = ctlTableHTML();
+  if(hadFocus){
+    var ni = box.querySelector("#ctl-stuck-free");
+    if(ni){
+      ni.focus();
+      try{ ni.setSelectionRange(ni.value.length, ni.value.length); }
+      catch(e){}
+    }
+  }
+}
+function ctlTableClick(e){
+  if(!ctlIsTable()) return;
+  var el = e.target.closest ? e.target.closest("[data-ctl]") : null;
+  if(!el || el.disabled) return;
+  var act = el.dataset.ctl, snap = ctl.snap;
+  if(typeof buzz === "function") buzz(15);
+  if(act === "capLobby"){
+    if(!ctl.tbl.capArm){ ctl.tbl.capArm = true; ctlTableRender(true); return; }
+    ctl.tbl.capArm = false;
+    sendCtl("backLobby");
+    return;
+  }
+  if(!snap) return;
+  var me = ctlSnapMe();
+  switch(act){
+    case "bluffCard": {
+      var idx = Number(el.dataset.idx);
+      if(ctl.tbl.bluffSel[idx]) delete ctl.tbl.bluffSel[idx];
+      else if(Object.keys(ctl.tbl.bluffSel).filter(function(k){
+                return ctl.tbl.bluffSel[k]; }).length >= 3){
+        if(typeof toast === "function") toast("一次最多出 3 张");
+        return;
+      } else ctl.tbl.bluffSel[idx] = true;
+      break;
+    }
+    case "bluffPlay": {
+      var cards = Object.keys(ctl.tbl.bluffSel).filter(function(k){
+        return ctl.tbl.bluffSel[k]; }).map(Number)
+        .sort(function(a, b){ return a - b; });
+      if(ctlTableAct("play", {cards: cards}, el))
+        ctl.tbl.bluffSel = {};
+      break;
+    }
+    case "bluffChallenge": ctlTableAct("challenge", {}, el); break;
+    case "bluffDrink":
+      ctlTableAct("drink", {cup: Number(el.dataset.cup)}, el); break;
+    case "gemCard": {
+      var pick = {src: el.dataset.src, tier: Number(el.dataset.tier),
+                  idx: Number(el.dataset.idx)};
+      var cur = ctl.tbl.gemCard;
+      if(cur && cur.src === pick.src && cur.tier === pick.tier &&
+         cur.idx === pick.idx && snap.turnId === myId){
+        var card = pick.src === "reserve"
+          ? (snap.myReserved || [])[pick.idx]
+          : ((snap.market || [])[pick.tier] || [])[pick.idx];
+        if(card && me && typeof gemCanAfford === "function" &&
+           gemCanAfford({tokens: me.tokens, bonus: me.bonus}, card)){
+          if(ctlTableAct("buy", pick, el)){
+            ctl.tbl.gemCard = null; ctl.tbl.gemTokens = [];
+          }
+        } else if(typeof toast === "function")
+          toast(pick.src === "market"
+            ? "宝石不够，点 📌 预留先把这张卡扣下"
+            : "宝石不够，先去拿宝石");
+        break;
+      }
+      ctl.tbl.gemCard = pick; ctl.tbl.gemTokens = [];
+      break;
+    }
+    case "gemToken": {
+      var c = Number(el.dataset.color);
+      var count = ctl.tbl.gemTokens.filter(function(x){
+        return x === c; }).length;
+      if(count >= 2 || (count === 1 && ctl.tbl.gemTokens.length > 1))
+        ctl.tbl.gemTokens = ctl.tbl.gemTokens.filter(function(x){
+          return x !== c; });
+      else if(ctl.tbl.gemTokens.length >= 3){
+        if(typeof toast === "function")
+          toast("篮子满了：点已选的宝石堆取消一颗");
+        return;
+      } else if(count === 1 && snap.bank[c] < 4){
+        if(typeof toast === "function")
+          toast("这堆库存 " + snap.bank[c] +
+                " 颗，拿 2 颗同色要库存 ≥4，换 3 颗不同色吧");
+        return;
+      } else if(count === 0 && ctl.tbl.gemTokens.length === 2 &&
+                ctl.tbl.gemTokens[0] === ctl.tbl.gemTokens[1]){
+        if(typeof toast === "function")
+          toast("已选 2 颗同色，点拿走，或点那堆取消");
+        return;
+      } else ctl.tbl.gemTokens.push(c);
+      ctl.tbl.gemCard = null;
+      break;
+    }
+    case "gemTake":
+      if(ctlTableAct("take", {picks: ctl.tbl.gemTokens.slice()}, el)){
+        ctl.tbl.gemTokens = []; ctl.tbl.gemCard = null;
+      }
+      break;
+    case "gemBuy":
+      if(ctl.tbl.gemCard &&
+         ctlTableAct("buy", ctl.tbl.gemCard, el)){
+        ctl.tbl.gemCard = null; ctl.tbl.gemTokens = [];
+      }
+      break;
+    case "gemReserve":
+      if(ctl.tbl.gemCard && ctlTableAct("reserve",
+          {tier: ctl.tbl.gemCard.tier, idx: ctl.tbl.gemCard.idx}, el)){
+        ctl.tbl.gemCard = null; ctl.tbl.gemTokens = [];
+      }
+      break;
+    case "questTeam": {
+      var pid = el.dataset.pid;
+      var at = ctl.tbl.questTeam.indexOf(pid);
+      if(at >= 0) ctl.tbl.questTeam.splice(at, 1);
+      else if(ctl.tbl.questTeam.length <
+              snap.teamSizes[snap.questIdx])
+        ctl.tbl.questTeam.push(pid);
+      else if(typeof toast === "function")
+        toast("队伍人数已满，先取消一个人");
+      break;
+    }
+    case "questPropose":
+      if(ctlTableAct("propose",
+          {team: ctl.tbl.questTeam.slice()}, el))
+        ctl.tbl.questTeam = [];
+      break;
+    case "questVote":
+      ctlTableAct("vote", {approve: el.dataset.approve === "1"}, el);
+      break;
+    case "questMission":
+      ctlTableAct("mission", {success: el.dataset.success === "1"}, el);
+      break;
+    case "questTarget": ctl.tbl.questTarget = el.dataset.pid; break;
+    case "questGuess":
+      if(ctl.tbl.questTarget)
+        ctlTableAct("guess", {target: ctl.tbl.questTarget}, el);
+      break;
+    case "athDraft":
+      ctlTableAct("draft", {uid: Number(el.dataset.uid)}, el); break;
+    case "athPick":
+      ctlTableAct("pick", {uid: Number(el.dataset.uid)}, el); break;
+    case "athBet":
+      ctlTableAct("bet", {targetId: el.dataset.target}, el); break;
+    case "athRoll": ctlTableAct("roll", {}, el); break;
+    case "athChoose":
+      ctlTableAct("choose", {idx: Number(el.dataset.idx)}, el); break;
+    case "stuckToggle":
+      ctlTableAct("toggle", {idx: Number(el.dataset.idx)}, el); break;
+    case "stuckAsk":
+      ctlTableAct("ask", {qid: el.dataset.qid}, el); break;
+    case "stuckFreeAsk": {
+      var input = $("ctl-stuck-free");
+      var text = input ? input.value.trim() : "";
+      if(text){
+        ctl.tbl.freeDraft = "";
+        ctlTableAct("freeAsk", {text: text}, el);
+      } else if(input) input.focus();
+      break;
+    }
+    case "stuckAnswer":
+      ctlTableAct("answerFree", {choice: el.dataset.choice}, el); break;
+    case "stuckCancelFree": ctlTableAct("cancelFree", {}, el); break;
+    case "stuckGuessMode":
+      ctl.tbl.stuckGuessMode = !ctl.tbl.stuckGuessMode;
+      ctl.tbl.stuckGuessIdx = null;
+      break;
+    case "stuckGuessPick":
+      ctl.tbl.stuckGuessIdx = Number(el.dataset.idx); break;
+    case "stuckGuess":
+      if(ctl.tbl.stuckGuessIdx !== null &&
+         ctlTableAct("guess", {idx: ctl.tbl.stuckGuessIdx}, el)){
+        ctl.tbl.stuckGuessMode = false;
+        ctl.tbl.stuckGuessIdx = null;
+      }
+      break;
+    case "stuckPass": ctlTableAct("pass", {}, el); break;
+    case "kdCard": {
+      var uid = Number(el.dataset.uid);
+      ctl.tbl.kdCardUid = ctl.tbl.kdCardUid === uid ? null : uid;
+      break;
+    }
+    case "kdTarget":
+      ctl.tbl.kdTargetId = ctl.tbl.kdTargetId === el.dataset.pid
+        ? null : el.dataset.pid;
+      break;
+    case "kdPlay": {
+      var hand = snap.myHand || [], idx2 = -1;
+      hand.forEach(function(card, i){
+        if(card.uid === ctl.tbl.kdCardUid) idx2 = i; });
+      if(idx2 >= 0 && ctlTableAct("play",
+          {cardIdx: idx2, targetId: ctl.tbl.kdTargetId || ""}, el)){
+        ctl.tbl.kdCardUid = null; ctl.tbl.kdTargetId = null;
+      }
+      break;
+    }
+    case "kdRespond":
+      ctlTableAct("respond", {choice: el.dataset.choice}, el); break;
+    case "kdEndTurn":
+      if(ctlTableAct("endTurn", {}, el)){
+        ctl.tbl.kdCardUid = null; ctl.tbl.kdTargetId = null;
+      }
+      break;
+    default: return;
+  }
+  ctlTableRender(true);
+}
+function ctlBindTable(){
+  var box = $("ctl-acts");
+  if(!box || box._ctlTableBound) return;
+  box._ctlTableBound = true;
+  box.addEventListener("click", ctlTableClick);
+  box.addEventListener("input", function(e){
+    if(e.target && e.target.id === "ctl-stuck-free")
+      ctl.tbl.freeDraft = e.target.value;
+  });
+  box.addEventListener("keydown", function(e){
+    if(e.target && e.target.id === "ctl-stuck-free" &&
+       e.key === "Enter"){
+      e.preventDefault();
+      var text = e.target.value.trim();
+      if(text){
+        ctl.tbl.freeDraft = "";
+        ctlTableAct("freeAsk", {text: text}, null);
+        ctlTableRender(true);
+      }
+    }
+  });
+}
+function ctlBindJoy(){
+  var joy = $("ctl-joy"), knob = $("ctl-knob");
+  if(joy._ctlBound) return;
+  joy._ctlBound = true;
+  var pid = null;
+  function setFromEvent(e){
+    var r = joy.getBoundingClientRect();
+    var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    var len = Math.hypot(dx, dy);
+    if(len > 1){ dx /= len; dy /= len; }
+    if(Math.hypot(dx, dy) < 0.13){ dx = 0; dy = 0; }
+    ctl.joyX = dx; ctl.joyY = dy;
+    knob.style.transform = "translate(calc(-50% + " + (dx * r.width * 0.29) +
+      "px), calc(-50% + " + (dy * r.height * 0.29) + "px))";
+    ctlSendInput();
+  }
+  joy.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    pid = e.pointerId; ctl.joyTouch = true;
+    try{ joy.setPointerCapture(pid); }catch(err){}
+    setFromEvent(e);
+  });
+  joy.addEventListener("pointermove", function(e){
+    if(pid === e.pointerId) setFromEvent(e);
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    joy.addEventListener(ev, function(e){
+      if(pid !== e.pointerId) return;
+      pid = null; ctl.joyTouch = false; ctl.joyX = 0; ctl.joyY = 0;
+      knob.style.transform = "translate(-50%,-50%)";
+      ctl.lastSend = 0; ctlSendInput();
+    });
+  });
+  /* horror drag-look: drag on the status/head area to turn */
+  var screen = $("screen-ctl"), lookPid = null, lookX = 0;
+  screen.addEventListener("pointerdown", function(e){
+    if(ctl.gameId !== "horror") return;
+    if(e.target.closest && e.target.closest("button,#ctl-joy")) return;
+    lookPid = e.pointerId; lookX = e.clientX;
+  });
+  screen.addEventListener("pointermove", function(e){
+    if(lookPid !== e.pointerId) return;
+    ctl.yaw -= (e.clientX - lookX) * 0.0052;
+    lookX = e.clientX;
+    ctlSendInput();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    screen.addEventListener(ev, function(e){
+      if(lookPid === e.pointerId) lookPid = null;
+    });
+  });
+}
+function ctlBeginRound(g, seed, mapId){
+  ctlStopInput();
+  ctl.gameId = g.id; ctl.snap = null; ctl.snapType = null;
+  ctl.joyX = 0; ctl.joyY = 0; ctl.joyTouch = false;
+  ctl.holds = {}; ctl.toggles = {crouch:0, torch:1};
+  ctl.yaw = 0; ctl.yawInit = false; ctl.slapRole = "";
+  ctl.fish = {aim:0, aimInit:false, pow:0, dir:1, charging:false, duel:0};
+  ctlTblReset();
+  ctl.snapAt = 0;
+  ctl.result = null;
+  playing = true;
+  if(typeof finishedLocal !== "undefined") finishedLocal = false;
+  careerRecorded = false;
+  $("ctl-result").classList.remove("show");
+  $("ctl-main").style.display = "";
+  ctlBindJoy();
+  ctlBuildActs();
+  showScreen("ctl");
+  ctlRefreshStatus();
+  /* shake parity with normal guests (beast mash / race item) */
+  shakeHandler = function(){
+    if(ctl.gameId === "beast"){
+      var me = ctlSnapMe();
+      ctlAct(me && (me.stunT > 0 || me.heldBy) ? "mash" : "shake");
+    } else if(ctl.gameId === "race"){
+      var r = ctlSnapMe();
+      if(r && r.item) ctlAct("item");
+    }
+  };
+  var n = 3;
+  $("ctl-status").textContent = g.name +
+    (CTL_SCHEMA[g.id] && CTL_SCHEMA[g.id].table
+      ? " · 私密信息在手机，战况看大屏！ " : " · 看大屏！ ") + n;
+  clearInterval(ctl.cdIv);
+  ctl.cdIv = setInterval(function(){
+    n--;
+    if(n > 0) $("ctl-status").textContent = g.name +
+      (CTL_SCHEMA[g.id] && CTL_SCHEMA[g.id].table
+        ? " · 私密信息在手机，战况看大屏！ " : " · 看大屏！ ") + n;
+    else{
+      clearInterval(ctl.cdIv); ctl.cdIv = null;
+      $("ctl-status").textContent = CTL_SCHEMA[ctl.gameId] &&
+        CTL_SCHEMA[ctl.gameId].table
+        ? "GO! 在手机上选，战况看大屏 🪑" : "GO! 看大屏操作 🎮";
+      if(typeof buzz === "function") buzz(60);
+    }
+  }, 850);
+  ctl.inputIv = setInterval(ctlTick, 50);       /* ~20Hz input */
+  ctl.statusIv = setInterval(ctlRefreshStatus, 300);
+  ctlSendInput();
+}
+function ctlStopInput(){
+  clearInterval(ctl.inputIv); ctl.inputIv = null;
+  clearInterval(ctl.statusIv); ctl.statusIv = null;
+  clearInterval(ctl.cdIv); ctl.cdIv = null;
+  ctl.holds = {}; ctl.joyTouch = false; ctl.joyX = 0; ctl.joyY = 0;
+  if(ctl.fish) ctl.fish.charging = false;
+}
+function ctlStop(){
+  ctlStopInput();
+  ctl.gameId = null; ctl.snap = null; ctl.result = null;
+  var box = $("ctl-acts");
+  if(box) box.classList.remove("table-mode");
+  $("screen-ctl").classList.remove("table-mode");
+  shakeHandler = null;
+}
+function ctlOnSnapshot(type, snap){
+  ctl.snapType = type; ctl.snap = snap; ctl.snapAt = Date.now();
+  if(ctlIsTable()){
+    var actionable = ctlTableActionable(ctl.gameId, snap, myId);
+    if(actionable && !ctl.wasActionable && !ctl.result &&
+       typeof buzz === "function") buzz(90);
+    ctl.wasActionable = actionable;
+    ctlTableRender(false);
+  }
+  if(ctl.gameId === "horror" && !ctl.yawInit){
+    var me = ctlSnapMe();
+    if(me && typeof me.yaw === "number"){ ctl.yaw = me.yaw; ctl.yawInit = true; }
+  }
+  if(ctl.gameId === "slap" && snap){
+    var role = snap.attackerId === myId ? "atk"
+             : snap.defenderId === myId ? "def" : "spec";
+    if(role !== ctl.slapRole){ ctl.slapRole = role; ctlBuildSlapActs(); }
+  }
+  ctlRefreshStatus();
+}
+function ctlOnRoomState(){
+  /* captain succession during game/result */
+  if(ctl.result) ctlBuildResultButtons();
+  if(ctlIsTable() && !ctl.result) ctlTableRender(true);
+  ctlRefreshStatus();
+}
+function ctlScoreLine(){
+  var me = ctlMe();
+  var v = liveValues[myId] || 0;
+  var rank = 1;
+  if(room) room.players.forEach(function(p){
+    if((liveValues[p.id] || 0) > v) rank++;
+  });
+  var disp = currentGame && typeof scoreDisplay === "function"
+    ? scoreDisplay(currentGame, v) : v;
+  return "第 " + rank + " 名 · " + disp +
+    (currentGame && currentGame.unit ? " " + currentGame.unit : "");
+}
+function ctlRefreshStatus(){
+  if(!isController() || !ctl.gameId) return;
+  var me = ctlMe(), g = currentGame;
+  if(me){
+    var dot = document.querySelector("#ctl-me .ctl-dot");
+    if(dot) dot.style.background = safeColor(me.color, 0);
+    $("ctl-me-name").textContent = me.name +
+      (isCaptain() ? " 👑队长" : "") + " · " + ctlScoreLine();
+  }
+  if(g) $("ctl-game").textContent = g.name + " · 📺看大屏";
+  if(ctl.result) return;
+  var snap = ctl.snap, sm = ctlSnapMe(), text = "";
+  switch(ctl.gameId){
+    case "beast":
+      text = sm ? (sm.out ? "已出局 · 扔香蕉捣乱 🍌"
+        : "❤️×" + (sm.lives != null ? sm.lives : "?") +
+          (sm.holding ? " · 举着人，转圈甩！" : "")) : "";
+      break;
+    case "race":
+      text = sm ? ("第 " + (sm.rank || "?") + " 名" +
+        (sm.finished ? " · 已冲线 🏁" : "") +
+        (sm.item && typeof RACE_ITEMS !== "undefined" && RACE_ITEMS[sm.item]
+          ? " · 道具 " + RACE_ITEMS[sm.item].icon + RACE_ITEMS[sm.item].name : "")) : "";
+      break;
+    case "turf":
+      text = sm ? ("🚩 " + (sm.count || 0) + " 格 · 第 " + (sm.rank || "?") + " 名") : "";
+      break;
+    case "fish":
+      text = ctl.fish.charging
+        ? "蓄力 " + Math.round(ctl.fish.pow * 100) + "%…松手抛竿！"
+        : sm ? ("🎣 " + (sm.fishCount || 0) + " 条 · " + (sm.score || 0) + " 分" +
+            (sm.state === "fight" || sm.state === "duel" ? " · 搏鱼中，拉线！" : "")) : "";
+      break;
+    case "hide":
+      text = snap ? ("❤️×" + (snap.myHearts != null ? snap.myHearts : "?") +
+        " · ⭐" + (snap.myStars || 0) +
+        (snap.myGhost ? " · 👻幽灵：标记真人" :
+         snap.myTell ? " · ⚠️" + snap.myTell :
+         snap.myPulse > 0.55 ? " · 💓心跳很强，附近有真人！" : "")) : "";
+      break;
+    case "liar":
+      text = snap ? (snap.myRole === "sab"
+        ? "🎭 你是捣蛋鬼！" + (snap.myTask ? "任务：" + snap.myTask : "") +
+          " · 指认剩 " + (snap.myAccuseLeft != null ? snap.myAccuseLeft : "?")
+        : "🎪 你是好演员 · 指认剩 " +
+          (snap.myAccuseLeft != null ? snap.myAccuseLeft : "?")) : "";
+      break;
+    case "crown":
+      text = sm ? (sm.worn ? "👑 皇冠在你头上，快跑！"
+        : sm.item && typeof CROWN_ITEMS !== "undefined" && CROWN_ITEMS[sm.item]
+          ? "道具 " + CROWN_ITEMS[sm.item].icon + CROWN_ITEMS[sm.item].name : "") : "";
+      break;
+    case "rules":
+      text = sm ? ("⭐" + (sm.stars || 0) +
+        (sm.carried ? " · 抱着" + (sm.carriedGold ? "金" : "") + "星星" : "")) : "";
+      break;
+    case "horror":
+      text = snap ? ("⭐" + ((snap.myStars || []).length) +
+        (snap.myPrompt ? " · " + snap.myPrompt : " · 拖动屏幕上方转头")) : "";
+      break;
+    case "slap":
+      text = snap ? (ctl.slapRole === "atk" ? "👋 你是攻击方，看大屏选左右手！"
+        : ctl.slapRole === "def" ? "🛡️ 你是防守方，看大屏躲/格挡！"
+        : "📣 观战中，点欢呼加油") : "";
+      break;
+    case "elevator":
+      text = snap ? ("🛗 " + (snap.floor || "?") + " 楼" +
+        (sm ? " · 🐾" + (sm.rescued || 0) + " · " + (sm.score || 0) + " 分" : "") +
+        (snap.phase === "stop" ? " · 门开了，看大屏！" : " · 下降中…")) : "";
+      break;
+    case "dodge":
+      text = sm ? ("❤️×" + (sm.hearts != null ? sm.hearts : "?") +
+        " · " + (sm.score || 0) + " 分") : "";
+      break;
+    default:
+      if(CTL_SCHEMA[ctl.gameId] && CTL_SCHEMA[ctl.gameId].table)
+        text = ctlTableStatus();
+  }
+  if(text && !ctl.cdIv) $("ctl-status").textContent = text;
+  ctlRefreshButtons(sm, snap);
+}
+function ctlRefreshButtons(sm, snap){
+  var box = $("ctl-acts");
+  if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-act]"), function(b){
+    var act = b.dataset.act;
+    if(ctl.gameId === "beast" && act === "grab")
+      ctlSetBtnLabel(b, sm && sm.out ? "🍌 扔香蕉" : "✋ 抓/举");
+    if(ctl.gameId === "race" && act === "item")
+      ctlSetBtnLabel(b, sm && sm.finished ? "🍌 扔香蕉"
+        : sm && sm.item && typeof RACE_ITEMS !== "undefined" && RACE_ITEMS[sm.item]
+          ? RACE_ITEMS[sm.item].icon + " " + RACE_ITEMS[sm.item].name
+          : "🎁 道具（空）");
+    if(ctl.gameId === "crown" && act === "item")
+      ctlSetBtnLabel(b, sm && sm.item && typeof CROWN_ITEMS !== "undefined" && CROWN_ITEMS[sm.item]
+        ? CROWN_ITEMS[sm.item].icon + " " + CROWN_ITEMS[sm.item].name
+        : "🎁 道具（空）");
+    if(ctl.gameId === "liar" && act === "accuse" && snap)
+      ctlSetBtnLabel(b, "🫵 指认<small>剩 " +
+        (snap.myAccuseLeft != null ? snap.myAccuseLeft : "?") + " 次</small>");
+    if(ctl.gameId === "hide" && act === "punch")
+      ctlSetBtnLabel(b, snap && snap.myGhost ? "🏷️ 标记" : "👊 出拳");
+    if(ctl.gameId === "horror" && act === "interact")
+      ctlSetBtnLabel(b, snap && snap.myPrompt
+        ? "✋ " + esc(snap.myPrompt) : "✋ 互动");
+    if(ctl.gameId === "elevator" && act === "close"){
+      ctlSetBtnLabel(b, sm && sm.closed ? "🚪 已关门"
+        : sm && sm.sitOut ? "🔧 维修中"
+        : snap && snap.phase !== "stop" ? "🛗 下降中…" : "🚪 关门！");
+      b.disabled = !!(sm && (sm.closed || sm.sitOut)) ||
+        !!(snap && snap.phase !== "stop");
+    }
+    if(ctl.gameId === "elevator" && act === "sabotage"){
+      ctlSetBtnLabel(b, "💨 捣乱<small>剩 " +
+        (sm && sm.sabotageLeft != null ? sm.sabotageLeft : "?") + " 次</small>");
+      b.disabled = !(sm && sm.closed && (sm.sabotageLeft || 0) > 0);
+    }
+    if(ctl.gameId === "slap")
+      b.disabled = !!(snap && snap.phase !== "fight" && act !== "cheer");
+  });
+}
+function ctlShowResult(results, isFinal){
+  ctlStopInput();
+  ctl.result = results; ctl.resultFinal = !!isFinal;
+  playing = false;
+  var mine = null;
+  results.rows.forEach(function(r){ if(r.id === myId) mine = r; });
+  var g = gameById(results.game);
+  $("ctl-acts").classList.remove("table-mode");
+  $("screen-ctl").classList.remove("table-mode");
+  $("ctl-main").style.display = "none";
+  $("ctl-result").classList.add("show");
+  $("ctl-status").textContent = g.name + " · 结算（看大屏领奖台）";
+  $("ctl-result-rank").textContent = mine
+    ? (mine.ranked === false ? "🤖 陪练" : "第 " + (mine.rank || "?") + " 名")
+    : "结算";
+  $("ctl-result-score").textContent = mine
+    ? "本局 +" + fmtPts(mine.points || 0) + " 分 · 总分 " + fmtPts(mine.total || 0)
+    : "";
+  $("ctl-result-rows").innerHTML = results.rows.map(function(r){
+    return (r.ranked === false ? "🤖" : (r.rank || "")) + " " + esc(r.name) +
+      (r.id === myId ? "（我）" : "") + " · " + fmtPts(r.total || 0) + " 分";
+  }).join("<br>");
+  ctlBuildResultButtons();
+  showScreen("ctl");
+  ctlRefreshStatus();
+  if(mine && mine.rank === 1 && typeof buzz === "function") buzz(120);
+}
+function ctlBuildResultButtons(){
+  var box = $("ctl-cap-btns");
+  if(!box || !ctl.result) return;
+  box.innerHTML = "";
+  var wait = $("ctl-result-wait");
+  if(isCaptain()){
+    wait.textContent = "";
+    if(ctl.resultFinal){
+      var rematch = ctlBtn("🎲 随机再来一局（队长）");
+      ctlBindTap(rematch, function(){ sendCtl("rematch"); });
+      box.appendChild(rematch);
+      var backF = ctlBtn("🏠 回大厅（队长）");
+      ctlBindTap(backF, function(){ sendCtl("backLobby"); });
+      box.appendChild(backF);
+    } else {
+      var next = ctlBtn("▶️ 下一局（队长）");
+      ctlBindTap(next, function(){ sendCtl("next"); });
+      box.appendChild(next);
+      var back = ctlBtn("↩️ 回大厅（队长）");
+      ctlBindTap(back, function(){ sendCtl("backLobby"); });
+      box.appendChild(back);
+    }
+  } else {
+    var cap = room && room.captainId ? playerById(room.captainId) : null;
+    wait.textContent = cap
+      ? "👑 等队长 " + cap.name + " 继续…"
+      : "等大屏继续…";
+  }
+}
 </script>
 <script>
 "use strict";
@@ -16062,6 +18150,11 @@ function buildQueue(matchLen){
   return queue;
 }
 $("btn-start").addEventListener("click", function(){
+  if(isCaptain()){ sendCtl("start"); return; }
+  if(!hostCanStartNext() || !room || room.players.length < 2) return;
+  startMatchHost();
+});
+function startMatchHost(){
   if(!isHost || !room || room.players.length < 2) return;
   /* every new match starts from zero; career stats live elsewhere */
   room.players.forEach(function(p){
@@ -16073,7 +18166,7 @@ $("btn-start").addEventListener("click", function(){
     ? buildQueue(room.matchLen || "std") : [room.mode];
   room.qIndex = 0;
   startRoundHost();
-});
+}
 function startRoundHost(){
   var gameId = room.queue[room.qIndex];
   var seed = Math.floor(Math.random()*1e9);
@@ -16115,6 +18208,7 @@ function startRoundHost(){
   broadcast({type:"roundStart", game:gameId, seed:seed, queue:room.queue,
              qIndex:room.qIndex, mode:room.mode, players:room.players,
              catchStarId:room.catchStarId, mapId:mapId, mapPick:mapPick,
+             share:!!room.share, captainId:room.captainId || null,
              ver:MAP_SYS_VER});
   beginRound(gameId, seed, mapId);
   var g = gameById(gameId);
@@ -16348,10 +18442,15 @@ function endRoundHost(){
   room.phase = "result";
   var isFinal = room.qIndex >= room.queue.length - 1;
   var results = {game:g.id, rows:rows, finalDouble:finalDouble};
-  broadcast({type:"roundEnd", results:results, players:room.players, isFinal:isFinal});
+  broadcast({type:"roundEnd", results:results, players:room.players, isFinal:isFinal,
+             share:!!room.share, captainId:room.captainId || null});
   showResult(results, isFinal);
 }
 $("btn-next").addEventListener("click", function(){
+  if(!hostCanStartNext() || !room) return;
+  nextRoundHost();
+});
+function nextRoundHost(){
   if(!isHost || !room) return;
   if(room.qIndex < room.queue.length - 1){
     room.qIndex++;
@@ -16360,16 +18459,21 @@ $("btn-next").addEventListener("click", function(){
     room.phase = "lobby";
     broadcast({type:"toLobby", room:room});
     showScreen("lobby"); renderLobby();
-    addChatMsg({sys:true, text:"回到大厅，房主可以再选玩法"});
+    addChatMsg({sys:true, text:room.share ? "回到大厅，队长可以再选玩法" : "回到大厅，房主可以再选玩法"});
   }
-});
+}
 $("btn-back-lobby").addEventListener("click", hostAbortToLobby);
 $("btn-reset-score").addEventListener("click", function(){
+  if(isCaptain()){ sendCtl("resetScore"); return; }
+  if(!canControl() || !isHost) return;
+  resetScoreHost();
+});
+function resetScoreHost(){
   if(!isHost || !room) return;
   room.players.forEach(function(p){ p.score = 0; });
   renderLobby(); broadcastState();
   toast("总分已清零，重新计分");
-});
+}
 $("btn-leave-result").addEventListener("click", openExitSheet);
 
 /* ---------------- round (every client) ---------------- */
@@ -16461,6 +18565,13 @@ function beginRound(gameId, seed, mapId){
     : null;
   var curMapDef = currentMapId ? mapDef(gameId, currentMapId) : null;
   liveValues = {}; room.players.forEach(function(p){ liveValues[p.id] = 0; });
+  syncShareClasses();
+  if(isController()){
+    /* phone controller: no game render, just the control pad */
+    if(typeof ctlBeginRound === "function") ctlBeginRound(g, seed, currentMapId);
+    return;
+  }
+  if(isShareHost()) shareCamYaw = Math.PI;
   setGameArt($("game-img"), g);
   document.documentElement.style.setProperty("--game-color", g.color || "#ffd93d");
   lastRankChip = "";
@@ -16479,7 +18590,7 @@ function beginRound(gameId, seed, mapId){
     + (catchPlayer ? "⭐ " + catchPlayer.name +
         " 追赶中：本局名次分额外 +2（夺冠 +3）！ " : "");
   $("game-desc").textContent = roundNote + (GAME_TIPS[g.id] || "");
-  $("score-label").textContent = "我的成绩";
+  $("score-label").textContent = isShareHost() ? "📺 领先者" : "我的成绩";
   $("score-unit").textContent =
     ["slap","fish","liar","elevator","dodge","gem","rules","crown"]
       .indexOf(g.id) >= 0 ? g.unit : "";
@@ -16583,6 +18694,7 @@ function scoreDisplay(g, v){
   return v;
 }
 function setScore(v){
+  if(isShareHost()){ renderStandings(); broadcastLive(); return; }
   var prev = currentScore;
   currentScore = Math.max(0, Math.round(v));
   var el = $("my-score");
@@ -16618,6 +18730,17 @@ function renderStandings(){
   });
   var gapGames = ["slap","turf","fish","liar","elevator","dodge","gem",
                   "rules","crown"];
+  if(isShareHost() && sorted.length){
+    var lead = sorted[0], leadVal = liveValues[lead.id] || 0;
+    $("score-label").textContent = "📺 领先者";
+    $("my-score").textContent = scoreDisplay(currentGame, leadVal);
+    var leadChip = "👑 " + lead.name + " 领先";
+    if(leadChip !== lastRankChip){
+      lastRankChip = leadChip;
+      $("rank-chip").textContent = leadChip;
+      $("rank-chip").classList.toggle("leading", leadVal > 0);
+    }
+  }
   var chip = myRank === 1 && myVal > 0 ? "👑 第 1 名"
     : myRank === 1 ? "第 1 名"
     : "第 " + myRank + " 名" + (currentGame &&
@@ -16626,7 +18749,7 @@ function renderStandings(){
         scoreNumeric(currentGame, myVal)
       ? " · 差 " + (scoreNumeric(currentGame, liveValues[sorted[0].id] || 0) -
                     scoreNumeric(currentGame, myVal)) : "");
-  if(chip !== lastRankChip){
+  if(!isShareHost() && chip !== lastRankChip){
     lastRankChip = chip;
     $("rank-chip").textContent = chip;
     $("rank-chip").classList.toggle("leading", myRank === 1 && myVal > 0);
@@ -16732,6 +18855,16 @@ function runGame(g, seed, mapId){
   GAME_IMPL[g.id](seed, mapId || currentMapId);
 }
 function finishLocal(){
+  if(isController()) return;   /* controller never collects/sends a final */
+  if(isShareHost()){
+    /* big screen: stop local timers but keep the stage up for the
+       roundEnd broadcast; never collectFinal for the host */
+    if(finishedLocal) return;
+    finishedLocal = true; playing = false;
+    clearInterval(timerIv); clearInterval(liveIv);
+    shakeHandler = null;
+    return;
+  }
   if(finishedLocal) return;
   finishedLocal = true; playing = false;
   clearInterval(timerIv); clearInterval(liveIv);
@@ -16808,11 +18941,17 @@ function showResult(results, isFinal){
   if(gameCleanup){ try{gameCleanup();}catch(e){} gameCleanup = null; }
   clearInterval(countdownIv); countdownIv = null;
   $("countdown").classList.add("hidden");
+  syncShareClasses();
+  if(isController()){
+    if(!results.hostLeft) recordCareer(results);
+    if(typeof ctlShowResult === "function") ctlShowResult(results, isFinal);
+    return;
+  }
   var g = gameById(results.game);
   setGameArt($("result-img"), g);
   if(results.hostLeft){
     $("result-title").textContent = "最终排名";
-    $("result-sub").textContent = "房主掉线了，按当前总分结算——派对之王诞生！";
+    $("result-sub").textContent = (room.share ? "大屏房主掉线了" : "房主掉线了") + "，按当前总分结算——派对之王诞生！";
   } else if(isFinal && room.queue.length > 1){
     $("result-title").textContent = "最终排名";
     $("result-sub").textContent = room.queue.length + " 款打完，总分最高的就是派对之王！" +
@@ -16895,11 +19034,18 @@ function showResult(results, isFinal){
             (r.catchBonus ? "<br>（含⭐追赶+"+r.catchBonus+"）" : ""))+'</span></div>';
   }).join("");
   $("btn-next").textContent = isFinal ? "回大厅（新对局重新计分）" : "下一局：" + gameById(room.queue[room.qIndex+1]).name;
-  $("btn-next").classList.toggle("hidden", !isHost);
-  $("btn-back-lobby").classList.toggle("hidden", !isHost || isFinal);
+  $("btn-next").classList.toggle("hidden", !hostCanStartNext());
+  $("btn-back-lobby").classList.toggle("hidden", !hostCanStartNext() || isFinal);
   $("btn-leave-result").classList.toggle("hidden", isHost);
-  $("btn-rematch").classList.toggle("hidden", !(isHost && isFinal));
-  $("result-wait").classList.toggle("hidden", isHost);
+  $("btn-rematch").classList.toggle("hidden", !(hostCanStartNext() && isFinal));
+  var waitEl = $("result-wait");
+  if(isShareHost() && room.captainId){
+    waitEl.textContent = "👑 等队长在手机上继续…（大屏只负责显示）";
+    waitEl.classList.remove("hidden");
+  } else {
+    waitEl.textContent = "等房主继续…可以打开右下角聊天聊两句，想走点左上角「退出」。";
+    waitEl.classList.toggle("hidden", isHost);
+  }
   showScreen("result");
   if(!results.hostLeft) recordCareer(results);
   var myRank = 0;
@@ -21882,7 +24028,7 @@ function beastMyFighter(state){
   if(!state) return null;
   for(var i = 0; i < state.fighters.length; i++)
     if(state.fighters[i].id === myId) return state.fighters[i];
-  return null;
+  return isShareHost() ? shareSpectatorFrom(state.fighters) : null;
 }
 
 </script>
@@ -25276,7 +27422,8 @@ function raceMyRacer(state){
   if(!state) return null;
   for(var i = 0; i < state.racers.length; i++)
     if(state.racers[i].id === myId) return state.racers[i];
-  return null;
+  /* share host: follow camera/HUD track the captain */
+  return isShareHost() ? shareSpectatorFrom(state.racers) : null;
 }
 
 /* ---------------- race events: banner, sfx, particles ---------------- */
@@ -26647,6 +28794,9 @@ GAME_IMPL.race = function(seed, mapId){
       }
       if(me && me.finished && !ui.reducedMotion)
         ui.camYaw += dt * 0.32;   /* celebration orbit */
+      /* controllers steer relative to the big-screen follow camera;
+         freeze yaw once captain finished so others keep their frame */
+      if(isShareHost() && me && !me.finished) shareCamYaw = ui.camYaw;
       raceSyncScene(ui, state, now / 1000, dt);
       statusTimer -= dt;
       if(statusTimer <= 0){
@@ -27353,7 +29503,7 @@ function turfMyPlayer(state){
   if(!state) return null;
   for(var i = 0; i < state.players.length; i++)
     if(state.players[i].id === myId) return state.players[i];
-  return null;
+  return isShareHost() ? shareSpectatorFrom(state.players) : null;
 }
 
 /* ---------------- events: banner, sfx, particles ---------------- */
@@ -27624,6 +29774,7 @@ function turfDrawLabel(view, pl, isMe){
   view.labelTex.needsUpdate = true;
 }
 function turfSyncScene(ui, state, tNow, dt){
+  if(isShareHost()) shareCamYaw = ui.camYaw;
   /* tiles: recolour on change, pop up, sparkle near me */
   var me = turfMyPlayer(state);
   if(state.tiles){
@@ -29030,7 +31181,7 @@ function fishMyPlayer(state){
   if(!state) return null;
   for(var i = 0; i < state.players.length; i++)
     if(state.players[i].id === myId) return state.players[i];
-  return null;
+  return isShareHost() ? shareSpectatorFrom(state.players) : null;
 }
 function fishStateSpot(state, id){
   if(!state || id === null || id === undefined) return null;
@@ -34034,6 +36185,7 @@ function hideCreateScene(stage, mapId){
   };
 }
 function hideSyncScene(ui, state, tNow, dt){
+  if(isShareHost()) shareCamYaw = ui.camYaw;
   var lookColor = state.look || 0;
   var seen = {};
   var me = null;
@@ -34447,11 +36599,14 @@ GAME_IMPL.hide = function(seed, mapId){
     if(ui.hudEl){
       var hearts = state.myGhost ? "💀"
         : (state.myHearts >= 2 ? "❤️❤️" : (state.myHearts === 1 ? "❤️🖤" : "🖤🖤"));
-      ui.hudEl.textContent = hearts + " " + (state.myScore || 0) +
-        "分 👊" + (state.myHits || 0) + " ⭐" + (state.myStars || 0) +
-        " 👥" + state.aliveCount + "/" + state.totalPlayers +
-        (state.shrinkR ? " 🔴" : "") +
-        " ⏰" + beastFmtTime(timeLeft);
+      ui.hudEl.textContent = isShareHost()
+        ? "📺 大屏观战 👥" + state.aliveCount + "/" + state.totalPlayers +
+          (state.shrinkR ? " 🔴" : "") + " ⏰" + beastFmtTime(timeLeft)
+        : hearts + " " + (state.myScore || 0) +
+          "分 👊" + (state.myHits || 0) + " ⭐" + (state.myStars || 0) +
+          " 👥" + state.aliveCount + "/" + state.totalPlayers +
+          (state.shrinkR ? " 🔴" : "") +
+          " ⏰" + beastFmtTime(timeLeft);
     }
     var punchBtn = $("hide-punch-btn");
     if(punchBtn){
@@ -34485,6 +36640,8 @@ GAME_IMPL.hide = function(seed, mapId){
       statusEl.textContent = "💃 跳舞事件：按「动作」键一起跳，不跳的更像真人";
     } else if(state.eventKind === "arrow" && state.eventT > 0){
       statusEl.textContent = "🧭 箭头事件：朝大箭头方向跑，跑错/反应慢的露馅了";
+    } else if(isShareHost()){
+      statusEl.textContent = "📺 大屏观战：真人藏在路人里，盯住动作不自然的熊猫！";
     } else if(state.myBlend){
       statusEl.textContent = "🌿 已融入藏身区：猎手视距大减、心跳衰减；疾跑/出拳/动作会立刻破绽";
     } else if(state.myZone === "track"){
@@ -35024,7 +37181,9 @@ function partyMyPlayer(state){
   if(!state || !state.players) return null;
   for(var i = 0; i < state.players.length; i++)
     if(state.players[i].id === myId) return state.players[i];
-  return null;
+  /* share host: camera/HUD follow the captain; private per-player
+     snapshot fields stay empty/default because host pid is no player */
+  return isShareHost() ? shareSpectatorFrom(state.players) : null;
 }
 /* host/guest frame loop shared by the party games.
    cfg: {getSim, step(sim,dt), hostState(sim), guestState(),
@@ -35418,6 +37577,7 @@ function partyPosePlayer(ui, pl, tNow, dt, labelY){
   return view;
 }
 function partyOverviewCam(ui, me, dt, dist, height, bias){
+  if(isShareHost()) shareCamYaw = ui.camYaw;
   var aspect = ui.cssW / Math.max(1, ui.cssH);
   var portrait = aspect < 0.95;
   var d = portrait ? dist * 1.18 : dist;
@@ -40114,6 +42274,8 @@ GAME_IMPL.liar = function(seed, mapId){
         "，任务「" + liarTaskDef(state.reveal.taskId, mapId).name +
         "」" + (state.reveal.caughtBy ? "被抓获！"
           : state.reveal.success ? "完成了！" : "没完成");
+    } else if(isShareHost()){
+      statusEl.textContent = "📺 大屏观战：谁是破坏者？看谁倒着走、发呆、贴边…";
     } else if(state.myRole === "sab"){
       statusEl.textContent = "🎭 偷偷做任务，混在人群里收集星星打掩护！";
     } else if(me.stunT > 0){
@@ -49901,7 +52063,7 @@ function questSnapshotFor(sim, pid){
       ? sim.mission[pid] : null,
     failCount: sim.phase === "result" || sim.over
       ? sim.failCount : null,
-    myRole: me ? me.role : "knight",
+    myRole: me ? me.role : "", /* share-host spectator: no role */
     knowledge: knowledge,
     assassinGuessId: sim.over ? sim.assassinGuessId : null,
     players: sim.players.map(function(pl){
@@ -52424,6 +54586,11 @@ function tablePlayerExtras(sim, pl, pid){
      (pl.id !== pid || pl.doneState || sim.phase === "reveal" ||
       sim.over))
     secretPublic = pl.secretIdx;
+  /* share host pid is not a player, so the rule above would expose
+     every secret on the big screen; only public reveals stay */
+  if(sim.kind === "stuck" && typeof isShareHost === "function" &&
+     isShareHost() && !pl.doneState && sim.phase !== "reveal" && !sim.over)
+    secretPublic = -1;
   var publicRole = "";
   if(sim.kind === "kingdoms" &&
      (pl.role === "lord" || pl.dead || sim.over))
@@ -57752,6 +59919,10 @@ function horDrawMap(ui, state, me, myPos, tNow){
 function horSyncScene(ui, state, tNow, dt){
   if(!state || !state.players) return;
   var me = partyMyPlayer(state);
+  if(isShareHost() && me && typeof me.yaw === "number"){
+    ui.camYaw = beastAngLerp(ui.camYaw, me.yaw, Math.min(1, dt * 6));
+    shareCamYaw = ui.camYaw;
+  }
   var myPos = ui.myPos || (ui.myPos = {x:0, y:0, z:16.8});
   if(me){
     if(isHost){
@@ -58393,6 +60564,9 @@ GAME_IMPL.horror = function(seed, mapId){
         (state.myReveal > 0
           ? "<br>" + revealLabel + "：熊现形剩 " +
             Math.ceil(state.myReveal) + " 秒，到期消失" : "");
+      if(isShareHost())
+        ui.taskEl.innerHTML = "📺 跟随队长视角 · ⭐ <b>星星 " +
+          me.stars + "/" + HOR.STARS + "</b> " + dots;
     }
     if(ui.interactBtn){
       var prompt = state.myPrompt || "";
@@ -58411,7 +60585,9 @@ GAME_IMPL.horror = function(seed, mapId){
     currentScore = liveValues[myId] || 0;
     $("my-score").textContent = me.escaped ? "🏃逃出"
       : "⭐" + me.stars + "/" + HOR.STARS;
-    if(state.over){
+    if(isShareHost() && !state.over){
+      statusEl.textContent = "📺 大屏跟随队长视角，其他人看小地图队友点找星星逃出去！";
+    } else if(state.over){
       statusEl.textContent = state.winnerId === myId
         ? "🏆 你第一个逃出老宅！"
         : "结算啦：按星星数量排名";
