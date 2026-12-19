@@ -9548,7 +9548,7 @@ var GAME_MAPS = {
     {id:"robotlab", name:"机器人实验室", icon:"🤖", diff:"标准", desc:"偏移动/速度规则", c:["#9adcf5","#3867d6"]},
     {id:"magicshop", name:"魔法工坊", icon:"🔮", diff:"标准", desc:"偏变身规则", c:["#b388ff","#7c3aed"]},
     {id:"treasure", name:"海盗宝藏库", icon:"💰", diff:"刺激", desc:"偏抢分/翻倍规则", c:["#ffd93d","#d99a06"]},
-    {id:"chaos", name:"混沌次元", icon:"🌀", diff:"刺激", desc:"全规则池，投票翻倍", c:["#ff6b9d","#5b2ea6"]}
+    {id:"chaos", name:"混沌次元", icon:"🌀", diff:"刺激", desc:"双法则同时生效！投票翻倍", c:["#ff6b9d","#5b2ea6"]}
   ],
   dodge: [
     {id:"neon", name:"霓虹竞技场", icon:"🌆", diff:"轻松", desc:"标准弹幕，无掩体", c:["#7ce7ff","#7c5cff"]},
@@ -9954,6 +9954,7 @@ var fsOrientation = (window.innerWidth >= 1024 && window.innerWidth > window.inn
 var pseudoHintShown = false;
 var resultIsFinal = false;   /* showResult sets this before showScreen */
 var rotateHintTimer = 0;
+var orientManualChoice = null; /* 本次会话手动选的方向，进游戏不再重置 */
 function isPhoneLike(){
   return !!(window.matchMedia &&
     (matchMedia("(pointer:coarse)").matches ||
@@ -9966,7 +9967,8 @@ function defaultOrientationFor(name){
 }
 function applyDefaultOrientation(name){
   if(!isPhoneLike()) return;
-  fsOrientation = defaultOrientationFor(name);
+  fsOrientation = (orientManualChoice && (name === "game" || name === "result"))
+    ? orientManualChoice : defaultOrientationFor(name);
   updateOrientButton();
   if(fsActive()) lockOrientation();
   else if(name === "game") enterGameFullscreen(true);
@@ -9995,6 +9997,7 @@ function updateRotateHint(){
       ? '<span class="rotate-phone">📱</span> 把手机横过来玩'
       : '<span class="rotate-phone">📱</span> 把手机竖起来';
     chip.classList.remove("hidden");
+    rotateHintTimer = setTimeout(function(){ chip.classList.add("hidden"); }, 4500);
   }, 700);
 }
 function updateOrientButton(){
@@ -10145,6 +10148,7 @@ $("btn-fullscreen").addEventListener("click", function(){
 });
 $("btn-orient").addEventListener("click", function(){
   fsOrientation = fsOrientation === "landscape" ? "portrait" : "landscape";
+  orientManualChoice = fsOrientation;
   updateOrientButton();
   if(fsActive()){
     if(lockOrientation()){
@@ -10767,9 +10771,11 @@ function renderAiBox(){
   box.innerHTML = '<div class="ai-box"><h3>🤖 AI 补位（全部 ' + GAMES.length + ' 关都能补）</h3>'
     + '<div class="ai-row"><span class="ai-label">AI 数量</span><span class="seg">' + countBtns + '</span></div>'
     + '<div class="ai-row"><span class="ai-label">AI 难度</span><span class="seg">' + lvBtns + '</span></div>'
-    + '<div class="ai-row"><span class="ai-label">🧸 鬼难度</span><span class="seg">' + horBtns + '</span></div>'
-    + '<p class="ai-note">🧸 鬼难度只影响《逃离老宅》：简单鬼慢、感知弱；恐怖鬼快、耳聪目明、抓得更准，还会优先追星星最多的人。'
-    + (isHost ? "开局前选好，全员同步。" : "房主已选：" + horDiffLabel() + "。") + '</p>'
+    + ((room.mode === "horror" || room.mode === "all")
+      ? '<div class="ai-row"><span class="ai-label">🧸 鬼难度</span><span class="seg">' + horBtns + '</span></div>'
+        + '<p class="ai-note">🧸 鬼难度只影响《逃离老宅》：简单鬼慢、感知弱；恐怖鬼快、耳聪目明、抓得更准，还会优先追星星最多的人。'
+        + (isHost ? "开局前选好，全员同步。" : "房主已选：" + horDiffLabel() + "。") + '</p>'
+      : "")
     + '<p class="ai-note">' + (isHost
         ? "AI 会和真人同台竞技（选大冒险时也会参加其他关卡），但有 2 名以上真人时 AI 只是陪练：成绩展示、不占名次分，真人之间单独排名（单人练习时 AI 正常排名）。房间最多 6 人含 AI，朋友要进来先把 AI 减下来。"
         : "房主设置：AI " + cur + " 个 · " + aiLevelLabel() + "难度，会和大家同台玩全部 " + GAMES.length + " 关。")
@@ -10873,8 +10879,8 @@ function renderLobby(){
     + (room.mode==="all"
         ? '<div class="ai-row" style="margin:8px 2px"><span class="ai-label">局长</span><span class="seg">'+lenBtns+'</span></div>'
         : "")
-    + boardHTML(room.mode, !isHost, true, room.matchLen || "std")
-    + mapPickerHTML();
+    + mapPickerHTML()
+    + boardHTML(room.mode, !isHost, true, room.matchLen || "std");
   $("mode-area").innerHTML = mh;
   if(isHost){
     Array.prototype.forEach.call($("mode-area").querySelectorAll("[data-mode],[data-game]"),function(el){
@@ -16782,7 +16788,7 @@ var BEAST_MAP_DEFS = {
     sky: ["vec3(0.35,0.62,0.92)", "vec3(0.70,0.88,0.99)",
           "vec3(0.98,1.0,1.0)"],
     fog: 0xd6f2fd, sea: 0xeaf7ff, rim: 0x7ce7ff},
-  volcano: {shrinkAt: 90, shrinkEnd: 215, bounceCentre: true,
+  volcano: {shrinkAt: 35, shrinkEnd: 150, bounceCentre: true,
     sky: ["vec3(0.30,0.10,0.16)", "vec3(0.72,0.30,0.22)",
           "vec3(0.99,0.62,0.35)"],
     fog: 0x8c4a3a, sea: 0xd63a00, rim: 0xff8c42},
@@ -16912,7 +16918,7 @@ function beastInitSim(seed, mapId){
   };
   if(mDef.extraProps){
     for(var epi = 0; epi < mDef.extraProps; epi++)
-      beastSim.props.push(beastNewProp("barrel" + epi, "crate",
+      beastSim.props.push(beastNewProp("barrel" + epi, "barrel",
         (epi % 2 ? -1 : 1) * (4.5 + epi), (epi - 1.5) * 4.2));
   }
   beastSim.fighters.forEach(function(f){ f.portalCd = 0; });
@@ -17634,7 +17640,7 @@ function beastStep(sim, dt){
   }
   if(!sim.warnedShrink && sim.t >= shrinkAt){
     sim.warnedShrink = true;
-    beastEmit(sim, "banner", 0, 3, 0, "⚠️ 擂台开始缩小了！", "#ffc312");
+    beastEmit(sim, "banner", 0, 3, 0, sim.mapId === "volcano" ? "🌋 火山擂台开始缩小了！中央弹跳垫小心！" : "⚠️ 擂台开始缩小了！", "#ffc312");
   }
   if(!sim.warned1 && sim.t >= 240){
     sim.warned1 = true;
@@ -17799,7 +17805,7 @@ function beastStep(sim, dt){
                       : (ent ? 4.1 : 5.7)) * Math.max(mLen, 0.001);
       var accel = (f.grounded ? 46 : 33) * (f.thrownT > 0 ? 0.55 : 1)
         * (carryingFighter ? 0.5 : (ent ? 0.75 : 1))
-        * (mapDefNow.slippery && f.grounded ? 0.30 : 1);
+        * (mapDefNow.slippery && f.grounded ? 0.48 : 1);
       if(f.rollT > 0){
         /* roll velocity already set above */
       } else if(mLen > 0.05){
@@ -17814,7 +17820,7 @@ function beastStep(sim, dt){
           f.vx += dvx * s; f.vz += dvz * s;
         }
       } else if(f.grounded && f.rollT <= 0){
-        var dec = (mapDefNow.slippery ? 6.5 : 42) * dt;
+        var dec = (mapDefNow.slippery ? 11 : 42) * dt;
         var sp = Math.sqrt(f.vx * f.vx + f.vz * f.vz);
         if(sp <= dec){ f.vx = 0; f.vz = 0; }
         else { f.vx -= f.vx / sp * dec; f.vz -= f.vz / sp * dec; }
@@ -17843,7 +17849,7 @@ function beastStep(sim, dt){
       }
     } else if(f.grounded){
       /* limp body flops to a stop so it can be picked up */
-      var slideDec = (mapDefNow.slippery ? 5 : 26) * dt;
+      var slideDec = (mapDefNow.slippery ? 9 : 26) * dt;
       var ssp = Math.sqrt(f.vx * f.vx + f.vz * f.vz);
       if(ssp <= slideDec){ f.vx = 0; f.vz = 0; }
       else { f.vx -= f.vx / ssp * slideDec; f.vz -= f.vz / ssp * slideDec; }
@@ -17885,10 +17891,10 @@ function beastStep(sim, dt){
     if(mapDefNow.snowEdge && f.grounded && !f.out){
       if(Math.abs(f.x) > sim.halfX - 1.25)
         f.vx -= Math.sign(f.x) * Math.max(0, f.vx * Math.sign(f.x)) *
-          Math.min(1, dt * 3.2);
+          Math.min(1, dt * 6.5);
       if(Math.abs(f.z) > sim.halfZ - 1.25)
         f.vz -= Math.sign(f.z) * Math.max(0, f.vz * Math.sign(f.z)) *
-          Math.min(1, dt * 3.2);
+          Math.min(1, dt * 6.5);
     }
     /* 火山中央弹跳垫 */
     if(mapDefNow.bounceCentre && f.grounded && !f.out &&
@@ -17981,7 +17987,7 @@ function beastStep(sim, dt){
       if(pr.thrownT > 0 && pr.thrownBy && pr.thrownBy !== f.id && speed > 6.4){
         var thrower = beastFighterById(sim, pr.thrownBy);
         if(f.rollT > 0){ pr.thrownT = 0; return; }
-        beastDamage(sim, f, pr.kind === "crate" ? 25 : 18,
+        beastDamage(sim, f, pr.kind === "ball" ? 18 : 25,
                     pr.vx * 0.62, 3.4, pr.vz * 0.62, thrower);
         beastEmit(sim, "punch", f.x, f.y + 0.3, f.z, "", f.color);
         pr.thrownT = 0;
@@ -18341,7 +18347,16 @@ function beastCanvasTex(w, h, draw){
   tex.anisotropy = 4;
   return tex;
 }
-function beastMatTexture(){
+function beastMatTexture(mapId){
+  var pal = {ice:["#aee9ff","#7cc4e8","#ffffff"],volcano:["#3a1a14","#5e2a1c","#ff8c42"],pirate:["#b57a3e","#8a5a2e","#ffd32a"],sky:["#a8d8f8","#7cc4e8","#ff6b9d"]}[mapId];
+  if(pal) return beastCanvasTex(512, 640, function(ctx,w,h){
+    ctx.fillStyle = pal[0]; ctx.fillRect(0,0,w,h);
+    for(var y=0;y<10;y++)for(var x=0;x<8;x++){ if((x+y)%2===0){ctx.fillStyle=pal[1];ctx.globalAlpha=.55;ctx.fillRect(x*64,y*64,64,64);ctx.globalAlpha=1;} }
+    ctx.strokeStyle=pal[2];ctx.lineWidth=10;ctx.strokeRect(18,18,w-36,h-36);
+    ctx.beginPath();ctx.arc(w/2,h/2,96,0,7);ctx.stroke();
+    ctx.fillStyle=pal[2];ctx.font="900 72px sans-serif";ctx.textAlign="center";
+    ctx.fillText(mapId==="volcano"?"🌋":mapId==="ice"?"🧊":mapId==="pirate"?"🏴‍☠️":"☁️",w/2,h/2+24);
+  });
   return beastCanvasTex(512, 640, function(ctx, w, h){
     ctx.fillStyle = "#5fbf4d"; ctx.fillRect(0, 0, w, h);
     for(var y = 0; y < 10; y++) for(var x = 0; x < 8; x++){
@@ -19088,7 +19103,20 @@ function beastDrawLabel(view, f, isMe){
 }
 function beastBuildPropMesh(pr){
   var group = new THREE.Group();
-  if(pr.kind === "crate"){
+  if(pr.kind === "barrel"){
+    var barrel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.46, 0.95, 14),
+      new THREE.MeshStandardMaterial({map: beastWoodTexture(), roughness: 0.8}));
+    barrel.castShadow = true;
+    group.add(barrel);
+    [-0.32, 0.32].forEach(function(by){
+      var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.045, 8, 20),
+        new THREE.MeshStandardMaterial({color: 0x3a4a6b, roughness: 0.5}));
+      hoop.rotation.x = Math.PI / 2; hoop.position.y = by;
+      group.add(hoop);
+    });
+    beastAddOutline(group, 0.04);
+  } else if(pr.kind === "crate"){
     var crate = new THREE.Mesh(
       beastRoundedBox(0.92, 0.92, 0.92),
       new THREE.MeshStandardMaterial({map: beastWoodTexture(), roughness: 0.8}));
@@ -19318,7 +19346,7 @@ function beastCreateScene(stage, opts){
   scene.add(arena);
   var matTop = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
-    new THREE.MeshStandardMaterial({map: opts.matTexture || beastMatTexture(), roughness: 0.72}));
+    new THREE.MeshStandardMaterial({map: opts.matTexture || beastMatTexture(opts.mapId), roughness: 0.72}));
   matTop.rotation.x = -Math.PI / 2;
   matTop.position.y = 0.012;
   matTop.receiveShadow = true;
@@ -19408,7 +19436,7 @@ function beastCreateScene(stage, opts){
     beastIslandBoxes(fakeSim).forEach(function(b){
       var iw = b.maxX - b.minX, id2 = b.maxZ - b.minZ;
       var isle = new THREE.Mesh(beastRoundedBox(iw, BEAST.PLAT_T, id2),
-        new THREE.MeshStandardMaterial({color: 0xbfe6f7, roughness: 0.8}));
+        new THREE.MeshStandardMaterial({color: 0x7cc4e8, roughness: 0.8}));
       isle.position.set((b.minX + b.maxX) / 2,
         b.maxY - BEAST.PLAT_T / 2, (b.minZ + b.maxZ) / 2);
       isle.receiveShadow = true;
@@ -19429,6 +19457,12 @@ function beastCreateScene(stage, opts){
           emissive: 0x12c2b8, emissiveIntensity: 0.9}));
       ring.position.set(po.x, 1.35, po.z);
       islandGroup.add(ring);
+      var arrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.95, 4),
+        new THREE.MeshBasicMaterial({color: 0xff6b9d}));
+      arrow.position.set(po.x, 2.85, po.z);
+      arrow.rotation.x = po.tz > po.z ? Math.PI / 2 : -Math.PI / 2;
+      islandGroup.add(arrow);
+      portalMeshes.push(arrow);
       portalMeshes.push(ring);
     });
     scene.add(islandGroup);
@@ -21193,9 +21227,9 @@ var RACE_MAP_DEFS = {
     sky: ["vec3(0.45,0.30,0.92)", "vec3(0.85,0.55,0.98)", "vec3(1.0,0.88,0.95)"],
     fog: 0xf2c9f7, sea: 0xffd9f2},
   snow: {gravMul: 1,
-    pal: [0xffffff, 0xd6f2fd, 0xbfe6f7, 0xeaf7ff, 0xc9eefb, 0xf2fbff, 0xa8d8f8, 0xffffff],
+    pal: [0x7cc4e8, 0xa8d8f8, 0x5aa8dd, 0xc9eefb, 0x3867d6, 0xbfe6f7, 0x54c8f0, 0x8ac2ff],
     sky: ["vec3(0.35,0.62,0.92)", "vec3(0.70,0.88,0.99)", "vec3(0.98,1.0,1.0)"],
-    fog: 0xd6f2fd, sea: 0xffffff},
+    fog: 0xd6f2fd, sea: 0xd6f2fd},
   rainbow: {gravMul: 0.92,
     pal: [0xff4757, 0xff9f1a, 0xffd32a, 0x2ed573, 0x12c2b8, 0x3867d6, 0xa55eea, 0xff6b9d],
     sky: ["vec3(0.25,0.45,0.98)", "vec3(0.65,0.75,1.0)", "vec3(1.0,0.85,0.95)"],
@@ -21454,7 +21488,7 @@ function raceBuildCourse(mapId){
   /* --- compress the whole course to ~836m so a clean run takes
          about 2 minutes at the higher run speed; widths, heights
          and obstacle sizes stay, only the length shrinks --- */
-  var SC = 0.50;
+  var SC = 0.42;
   plats.forEach(function(p){
     p.s0 *= SC; p.s1 *= SC;
     if(p.move){
@@ -21494,6 +21528,7 @@ function raceBuildCourse(mapId){
       color: PAL[plats.length % PAL.length], move: null, phase: 0});
   }
   if(mapId === "choco"){
+    addStrip(0, 18, 27, 8.5, "mud");
     /* 巧克力河: 大面积泥沼减速带横贯赛道 */
     [70, 150, 240, 330, 420, 540, 630, 720].forEach(function(sPos){
       addStrip(0, sPos, sPos + 9, 8.5, "mud");
@@ -21503,6 +21538,7 @@ function raceBuildCourse(mapId){
         pl.kind = "mud";
     });
   } else if(mapId === "jelly"){
+    addStrip(0, 18, 21.2, 4.6, "bounce");
     /* 果冻弹跳谷: 弹跳垫遍布, 踩上就飞 (配合低重力) */
     [70, 150, 230, 330, 430, 530, 640, 745].forEach(
       function(sPos){ addStrip(0, sPos, sPos + 3.2, 4.6, "bounce"); });
@@ -21510,6 +21546,7 @@ function raceBuildCourse(mapId){
       if(pl.kind === "crumble") pl.kind = "bounce";
     });
   } else if(mapId === "snow"){
+    addStrip(0, 18, 30, 9, "ice");
     /* 冰淇淋雪山: 大面积冰面, 打滑惯性拉满 */
     plats.forEach(function(pl){
       if(pl.kind === "normal" && pl.w > 7 &&
@@ -21519,6 +21556,8 @@ function raceBuildCourse(mapId){
     });
     sweepers.forEach(function(sw){ sw.speed *= 0.92; });
   } else if(mapId === "rainbow"){
+    addStrip(0, 18, 27, 3.6, "speed");
+    addStrip(-2.2, 34, 41, 2.9, "crumble");
     /* 彩虹天空赛道: 全程变窄 + 崩塌砖/激光门/加速带加密 */
     plats.forEach(function(pl){
       if(pl.w > 3.4) pl.w = Math.max(3.6, pl.w * 0.82);
@@ -21627,7 +21666,7 @@ function raceLaserState(lz, t){
 /* ---------------- host simulation ---------------- */
 function raceNewRacer(p, i, rng){
   var aiLv = (room && room.aiLevel) || "normal";
-  var skill = aiLv === "easy" ? 0.64 : (aiLv === "hard" ? 0.94 : 0.78);
+  var skill = aiLv === "easy" ? 0.72 : (aiLv === "hard" ? 0.98 : 0.87);
   return {
     id: p.id, name: p.name, color: p.color, bot: !!p.bot, slot: i,
     x: (i - (room.players.length - 1) / 2) * 3.1, y: RACE.STAND_Y + 0.05, z: -4,
@@ -22641,7 +22680,7 @@ function raceStep(sim, dt){
       if(tgt2 && !tgt2.gone && !tgt2.finished){
         var tdx = tgt2.x - d.x, tdz = tgt2.z - d.z;
         var td = Math.sqrt(tdx * tdx + tdz * tdz) || 1;
-        var steer = Math.min(1, dt * 3.2);
+        var steer = Math.min(1, dt * 6.5);
         d.vx += (tdx / td * 17 - d.vx) * steer;
         d.vz += (tdz / td * 17 - d.vz) * steer;
         d.y += ((tgt2.y - 0.1) - d.y) * Math.min(1, dt * 5);
@@ -28353,7 +28392,16 @@ function hideMapDefOf(mapId){
   return HIDE_MAP_DEFS[mapId] || HIDE_MAP_DEFS.zoo;
 }
 function hideObstacles(){
-  return HIDE_OBSTACLES.concat(hideMapDefOf(hideMapId).extras);
+  /* 基础障碍按地图取舍: 喷泉只有动物园广场; 摊位不在沙滩/校园;
+     长椅不在市集/沙滩; 木箱只在广场/市集 */
+  var base = HIDE_OBSTACLES.filter(function(ob, i){
+    if(i === 0) return hideMapId === "zoo";
+    if(i >= 1 && i <= 4) return ["zoo","market","night"].indexOf(hideMapId) >= 0;
+    if(i >= 11 && i <= 14) return ["zoo","school","night"].indexOf(hideMapId) >= 0;
+    if(i >= 15 && i <= 16) return ["zoo","market"].indexOf(hideMapId) >= 0;
+    return true;
+  });
+  return base.concat(hideMapDefOf(hideMapId).extras);
 }
 function hidePois(){
   var extra = hideMapDefOf(hideMapId).extras.map(function(ob){
@@ -29599,8 +29647,8 @@ function hideStep(sim, dt){
       if(b.gone || b.ghost) continue;
       var dx = b.x - a.x, dz = b.z - a.z;
       var d2 = dx * dx + dz * dz;
-      if(d2 > 0.0001 && d2 < 0.72 * 0.72){
-        var d = Math.sqrt(d2), push = (0.72 - d) / 2;
+      if(d2 > 0.0001 && d2 < 1.05 * 1.05){
+        var d = Math.sqrt(d2), push = (1.05 - d) / 2;
         var nx = dx / d, nz = dz / d;
         a.x -= nx * push; a.z -= nz * push;
         b.x += nx * push; b.z += nz * push;
@@ -29709,7 +29757,7 @@ function hidePhysics(sim, ch, dt, celebrating){
   if(ch.speedNow > 0.3) ch.walk += ch.speedNow * dt * 1.65;
   if(!celebrating && ch.stunT <= 0 && !ch.ghost){
     if(ch.speedNow > HIDE.WALK * 1.18) hideTell(sim, ch, dt * 8);
-    else if(ch.stillT > 4.5) hideTell(sim, ch, dt * 6);
+    else if(ch.stillT > 9) hideTell(sim, ch, dt * 1.5);
   }
   /* lazy-player suspicion: standing still or walking at one
      uniform speed in one direction for too long makes a player
@@ -29719,10 +29767,11 @@ function hidePhysics(sim, ch, dt, celebrating){
     var speedDelta = Math.abs(ch.speedNow - (ch.lastSpeed || 0));
     if(ch.speedNow < 0.4){
       ch.uniformT = 0;
-      if(ch.stillT > 2.6 && sim.eventKind !== "freeze" &&
+      /* 站着装路人是正当玩法: 只有站太久(>10s)才慢慢涨, 上限40不冒汗 */
+      if(ch.stillT > 10 && sim.eventKind !== "freeze" &&
          sim.eventKind !== "dance")
-        ch.suspicion = Math.min(100, ch.suspicion + dt * 18);
-      else ch.suspicion = Math.max(0, ch.suspicion - dt * 7);
+        ch.suspicion = Math.min(40, ch.suspicion + dt * 3);
+      else ch.suspicion = Math.max(0, ch.suspicion - dt * 9);
     } else {
       var dirDot = ch.dirX * (ch.lastDirX || 0) +
         ch.dirZ * (ch.lastDirZ || 0);
@@ -29836,6 +29885,7 @@ function hideSnapshotFor(sim, playerId){
     myScore: me ? hideScore(me) : 0,
     myPulse: beastRound2(hidePulseFor(sim, me)),
     mySuspicion: me ? Math.round(me.suspicion || 0) : 0,
+    mySpeed: me ? beastRound2(me.speedNow || 0) : 0,
     myGhost: me && me.ghost ? 1 : 0,
     myPunchCd: me ? beastRound2(Math.max(0, me.punchCd)) : 0,
     myStun: me ? beastRound2(Math.max(0, me.stunT)) : 0,
@@ -30388,7 +30438,8 @@ function hideCreateScene(stage, mapId){
     arch.castShadow = true;
   });
 
-  /* fountain */
+  /* fountain (zoo plaza only) */
+  if(hideMapId === "zoo"){
   var stoneMat = hideMat(0xdfe6f2, 0.7);
   cyl(2.95, 3.15, 0.75, stoneMat, 0, 0.37, 0, scene, 28);
   var water = cyl(2.62, 2.62, 0.16,
@@ -30404,11 +30455,12 @@ function hideCreateScene(stage, mapId){
       opacity: 0.34, side: THREE.DoubleSide, depthWrite: false}));
   spray.position.y = 1.75;
   scene.add(spray);
+  }
 
   /* market stalls with striped awnings and goods */
   var stallCols = [["#ff6b9d", "#ffffff"], ["#12c2b8", "#ffffff"],
                    ["#ffc312", "#ffffff"], ["#9b59d0", "#ffffff"]];
-  [[-11, -7.6], [11, -7.6], [-11, 7.6], [11, 7.6]].forEach(function(pos, i){
+  (["zoo","market","night"].indexOf(hideMapId) >= 0 ? [[-11, -7.6], [11, -7.6], [-11, 7.6], [11, 7.6]] : []).forEach(function(pos, i){
     var g = new THREE.Group();
     g.position.set(pos[0], 0, pos[1]);
     g.rotation.y = pos[1] < 0 ? 0 : Math.PI;
@@ -30447,7 +30499,7 @@ function hideCreateScene(stage, mapId){
         pos[1] + Math.sin(a) * 1.1);
     }
   });
-  [[-4.6, 4.1], [4.6, 4.1], [-4.6, -4.1], [4.6, -4.1]].forEach(function(pos){
+  (["zoo","school","night"].indexOf(hideMapId) >= 0 ? [[-4.6, 4.1], [4.6, 4.1], [-4.6, -4.1], [4.6, -4.1]] : []).forEach(function(pos){
     box(2.3, 0.16, 0.85, hideMat(0xc98d54, 0.85), pos[0], 0.52, pos[1]);
     box(2.3, 0.7, 0.14, hideMat(0xc98d54, 0.85), pos[0], 0.95,
       pos[1] + (pos[1] > 0 ? 0.42 : -0.42));
@@ -30455,7 +30507,7 @@ function hideCreateScene(stage, mapId){
       box(0.16, 0.52, 0.7, hideMat(0x5b4632, 0.9), pos[0] + off, 0.26, pos[1]);
     });
   });
-  [[-8.6, 0.6], [8.6, -0.6]].forEach(function(pos){
+  (["zoo","market"].indexOf(hideMapId) >= 0 ? [[-8.6, 0.6], [8.6, -0.6]] : []).forEach(function(pos){
     var crate = box(1.65, 1.65, 1.65,
       new THREE.MeshStandardMaterial({map: beastWoodTexture(), roughness: 0.85}),
       pos[0], 0.83, pos[1]);
@@ -30501,6 +30553,26 @@ function hideCreateScene(stage, mapId){
   danceRing.rotation.x = Math.PI / 2;
   danceRing.position.set(0, 0.06, 7.1);
   scene.add(danceRing);
+  if(hideMapId === "beach"){
+    var sea = new THREE.Mesh(new THREE.PlaneGeometry(90, 26),
+      new THREE.MeshStandardMaterial({color:0x1e9ec9, roughness:0.25, transparent:true, opacity:0.92}));
+    sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.5, -HIDE.HZ - 14);
+    scene.add(sea);
+    var foam = box(HIDE.HX * 2 + 8, 0.12, 1.1, hideMat(0xffffff, 0.5), 0, -0.42, -HIDE.HZ - 1.6);
+    foam.castShadow = false;
+  }
+  if(hideMapId === "school"){
+    var track = new THREE.Mesh(new THREE.RingGeometry(7.6, 10.4, 44),
+      new THREE.MeshStandardMaterial({color:0xc95a4a, roughness:0.9, side:THREE.DoubleSide}));
+    track.rotation.x = -Math.PI / 2; track.position.y = 0.03; track.scale.set(1.35, 1, 1);
+    scene.add(track);
+    [[-19,-13],[19,-13],[0,-17]].forEach(function(bp){
+      box(11, 6.5, 5, hideMat(0xf2d8a8, 0.85), bp[0], 3.25, bp[1]);
+      box(11.6, 0.7, 5.6, hideMat(0xc95a4a, 0.8), bp[0], 6.8, bp[1]);
+      for(var wi = -2; wi <= 2; wi++)
+        box(1.3, 1.5, 0.15, hideMat(0x7ac8e8, 0.4), bp[0] + wi * 2, 3.8, bp[1] + 2.55);
+    });
+  }
   /* 地图专属障碍道具 (与碰撞列表一一对应) */
   mDef.extras.forEach(function(ob, i){
     if(ob.prop === "stall"){
@@ -31091,10 +31163,12 @@ GAME_IMPL.hide = function(seed, mapId){
       statusEl.textContent = "💫 短晕中！头顶 ❗ 暴露时所有人都看得见你";
     } else if(state.myExposed){
       statusEl.textContent = "❗ 你暴露了！快混进人群，变速转弯装路人";
-    } else if((state.mySuspicion || 0) > 45){
+    } else if((state.mySuspicion || 0) > 45 && (state.mySpeed || 0) > 0.4){
       statusEl.textContent = "💦 你冒汗闪烁了！立刻变速、转弯或停顿，别再匀速直走";
-    } else if((state.mySuspicion || 0) > 28){
+    } else if((state.mySuspicion || 0) > 28 && (state.mySpeed || 0) > 0.4){
       statusEl.textContent = "⚠️ 你走得太规律了，快变速转弯装路人，不然要冒汗";
+    } else if((state.mySpeed || 0) <= 0.4){
+      statusEl.textContent = "🧍 站着装路人中…破绽在下降，盯住可疑的熊猫";
     } else if((state.myPulse || 0) > 0.72){
       statusEl.textContent = "💓💓 真人就在身边！看准最可疑的，贴身出拳试探";
     } else if(state.star){
@@ -31756,7 +31830,7 @@ function partyPlayerBase(p, i, rng){
     rollT: 0, hp: 100, heldBy: null, holdingKind: null,
     gone: false, input: {mx: 0, mz: 0}, acts: [],
     ai: {tx: 0, tz: 0, thinkT: rng() * 0.3, actT: 0.6 + rng(),
-         skill: aiLv === "easy" ? 0.61 : (aiLv === "hard" ? 0.95 : 0.77),
+         skill: aiLv === "easy" ? 0.55 : (aiLv === "hard" ? 0.88 : 0.68),
          noise: aiLv === "easy" ? 3.8 : (aiLv === "hard" ? 1.0 : 2.5)}
   };
 }
@@ -32247,6 +32321,15 @@ function rulesDrawCards(sim){
     return r.id !== sim.rule && r.id !== sim.rule2;
   }).map(function(r){ return r.id; });
   var cards = [];
+  /* 保证主题感: 前2张从本图加权类别抽, 第3张全池 */
+  var themed = pool.filter(function(id){
+    return rulesCardWeight(sim.mapId, id) > 1; });
+  while(cards.length < 2 && themed.length){
+    var pickT = themed[Math.floor(sim.rng() * themed.length)];
+    cards.push(pickT);
+    themed.splice(themed.indexOf(pickT), 1);
+    pool.splice(pool.indexOf(pickT), 1);
+  }
   while(cards.length < 3 && pool.length){
     var total = 0;
     pool.forEach(function(id){ total += rulesCardWeight(sim.mapId, id); });
@@ -32258,6 +32341,10 @@ function rulesDrawCards(sim){
     }
     cards.push(pool[idx]);
     pool.splice(idx, 1);
+  }
+  for(var si = cards.length - 1; si > 0; si--){
+    var sj = Math.floor(sim.rng() * (si + 1));
+    var stmp = cards[si]; cards[si] = cards[sj]; cards[sj] = stmp;
   }
   return cards;
 }
@@ -32386,7 +32473,8 @@ function rulesApplyRule(sim, ruleId, ruleId2){
   if(def){
     partyEmit(sim, "rule", 0, 3.4, 0,
               def.icon + " 新法则生效：" + def.name + "！" + def.desc +
-              (def2 ? " ＋ " + def2.icon + def2.name + "（双法则！）" : ""),
+              (def2 ? " ＋ " + def2.icon + def2.name + "：" + def2.desc +
+                      "（双法则同时生效！）" : ""),
               "#7c5cff", "");
   }
 }
@@ -32782,7 +32870,8 @@ function rulesSnapshot(sim){
     voteIn: sim.phase === "vote"
       ? beastRound2(Math.max(0, sim.voteEndsAt - sim.t)) : 0,
     nextVoteIn: sim.phase === "play"
-      ? beastRound2(Math.max(0, sim.nextVoteAt - sim.t)) : 0,
+      ? (sim.nextVoteAt > 900 ? 999
+         : beastRound2(Math.max(0, sim.nextVoteAt - sim.t))) : 0,
     crownId: sim.crownId, arenaR: params.arenaR, flip: params.flip,
     players: sim.players.map(function(pl){
       return partySnapPlayer(pl, {
@@ -33209,9 +33298,10 @@ GAME_IMPL.rules = function(seed, mapId){
       chip.textContent = state.phase === "vote"
         ? "🗳️ 投票中 " + Math.ceil(state.voteIn) + " 秒：踩按钮选法则！"
         : def ? def.icon + " 当前法则：" + def.name +
-                (defB ? " ＋ " + defB.icon + defB.name + "（双法则！）"
+                (defB ? " ＋ " + defB.icon + defB.name + "（" + defB.desc + "）"
                       : "（" + def.desc + "）") +
-                "· 下次投票 " + Math.ceil(state.nextVoteIn) + " 秒"
+                (state.nextVoteIn > 90 ? " · 最后一轮法则！"
+                  : " · 下次投票 " + Math.ceil(state.nextVoteIn) + " 秒")
         : "🎲 当前法则：正常世界 · " + Math.ceil(state.nextVoteIn) +
           " 秒后第一次投票";
     }
@@ -33232,6 +33322,7 @@ GAME_IMPL.rules = function(seed, mapId){
               padColors[i] + '"><div class="pc-icon">' + d.icon +
               '</div><div class="pc-name">' + d.name +
               '</div><div class="pc-desc">' + d.desc +
+              (rulesCardWeight(state.mapId, id) > 1 ? ' ⭐本图主题' : '') +
               '</div><div class="pc-votes" style="background:' +
               padColors[i] + '">' + votes + ' 票</div></div>';
           }).join("");
@@ -33255,8 +33346,10 @@ GAME_IMPL.rules = function(seed, mapId){
       statusEl.textContent = "💫 被推晕了，马上爬起来抢星星！";
     } else {
       var def2 = rulesDef(state.rule);
+      var def3 = rulesDef(state.rule2);
       statusEl.textContent = def2
-        ? def2.icon + " " + def2.name + "生效中：" + def2.desc +
+        ? def2.icon + " " + def2.name + "：" + def2.desc +
+          (def3 ? " ＋ " + def3.icon + def3.name + "：" + def3.desc : "") +
           "，抢星星！"
         : "抢星星、推人下岛，等第一次法则投票！";
     }
@@ -33444,7 +33537,7 @@ function liarStartRound(sim){
     pl.stunT = 0;
     pl.ai.suspect = {};
     pl.ai.taskBurstT = 0;
-    pl.hatCd = 0; pl.ropeT = 0; pl.ropeScoreT = 0; pl.onRope = false;
+    pl.hatCd = 0; pl.hatScore = 0; pl.ropeT = 0; pl.ropeScoreT = 0; pl.onRope = false;
   });
   var candidates = sim.players.filter(function(pl){
     return !pl.gone && pl.id !== sim.prevSabId;
@@ -33461,7 +33554,11 @@ function liarStartRound(sim){
   sim.prevTaskId = task.id;
   sim.taskDoneAnnounced = false;
   partyEmit(sim, "round", 0, 3.2, 0,
-            "🎪 第 " + sim.round + " 轮开始！破坏者就藏在你们中间…",
+            "🎪 第 " + sim.round + " 轮开始！破坏者就藏在你们中间…" +
+            (mDef.animals ? " 🐰小动物满场跑，摸到 +4 分！" : "") +
+            (mDef.hats ? " 🎩踩魔术帽传送 +2 分（每轮上限10）！" : "") +
+            (mDef.rope ? " 🤸沿中间钢丝走攒平衡分，掉下晕眩！" : "") +
+            (mDef.spotlight ? " 🔦聚光灯下破绽放大，灯外更安全！" : ""),
             "#ff6b9d", "");
 }
 function liarInitSim(seed, mapId){
@@ -33922,10 +34019,10 @@ function liarStep(sim, dt){
           var dest = others[Math.floor(sim.rng() * others.length)];
           pl.x = dest.x; pl.z = dest.z; pl.y = LIAR.STAND_Y + 1.2;
           pl.vx = 0; pl.vz = 0; pl.vy = 2;
-          pl.hatCd = 2.2; dest.cd = 2.2;
-          pl.score += 2;
+          pl.hatCd = 9; dest.cd = 9; hat.cd = 9;
+          if((pl.hatScore || 0) < 10){ pl.score += 2; pl.hatScore = (pl.hatScore || 0) + 2; }
           partyEmit(sim, "star", dest.x, 2.0, dest.z,
-                    "🎩 " + pl.name + " 魔术传送 +2 分！",
+                    "🎩 " + pl.name + " 魔术传送" + ((pl.hatScore || 0) <= 10 ? " +2 分！" : "（本轮帽子分已满）"),
                     pl.color, pl.id);
           break;
         }
@@ -33979,8 +34076,8 @@ function liarStep(sim, dt){
       var fl = Math.sqrt(fleeX * fleeX + fleeZ * fleeZ);
       if(fl > 0.01){
         an.yaw = Math.atan2(fleeX, fleeZ);
-        an.x += fleeX / fl * 4.6 * dt;
-        an.z += fleeZ / fl * 4.6 * dt;
+        an.x += fleeX / fl * 3.7 * dt;
+        an.z += fleeZ / fl * 3.7 * dt;
       } else {
         an.x += Math.sin(an.yaw) * 2.2 * dt;
         an.z += Math.cos(an.yaw) * 2.2 * dt;
@@ -33996,7 +34093,7 @@ function liarStep(sim, dt){
           var pl2 = sim.players[ai2];
           if(pl2.gone || pl2.stunT > 0) continue;
           var dx2 = pl2.x - an.x, dz2 = pl2.z - an.z;
-          if(dx2 * dx2 + dz2 * dz2 < 1.05 * 1.05){
+          if(dx2 * dx2 + dz2 * dz2 < 1.3 * 1.3){
             an.cd = 5;
             pl2.score += 4;
             partyEmit(sim, "star", an.x, 1.6, an.z,
@@ -34103,6 +34200,8 @@ function liarSnapshotFor(sim, playerId){
                      progress: me ? liarProgress(me, sim.taskId) : 0}
                   : null,
     myAccuseLeft: me ? me.accuseLeft : 0,
+    myRope: me ? (me.onRope ? 1 : 0) : 0,
+    myRopeT: me ? beastRound2(me.ropeScoreT || 0) : 0,
     players: sim.players.map(function(pl){
       return partySnapPlayer(pl, {
         score: pl.score, starsRound: pl.starsRound,
@@ -34575,7 +34674,8 @@ GAME_IMPL.liar = function(seed, mapId){
           esc(state.myTask.icon || "") + " " + esc(state.myTask.desc || "") +
           "（" + Math.min(num(state.myTask.progress), num(state.myTask.target)) +
           "/" + num(state.myTask.target) + "）" +
-          (done ? " ✅ 已完成，演得自然点！" : " 别被指认！");
+          (done ? " ✅ 已完成（结算 +35），演得自然点！"
+                : " 完成结算 +35，被抓保留进度分，别被指认！");
         roleEl.classList.add("sab");
       } else {
         roleEl.innerHTML = "🌟 <b>你是好演员</b>：收集星星，观察谁倒着走、发呆、跟人、贴边…贴近按指认（剩 " +
@@ -34597,6 +34697,15 @@ GAME_IMPL.liar = function(seed, mapId){
         "，任务「" + liarTaskDef(state.reveal.taskId).name + "」" +
         (state.reveal.caughtBy ? "被抓获！"
           : state.reveal.success ? "完成了！" : "没完成");
+    } else if(state.myRope){
+      statusEl.textContent = "🤸 你在钢丝上！保持移动攒平衡分（每2秒 +3），掉下去会晕眩 · 进度 " +
+        Math.min(100, Math.round((state.myRopeT || 0) / 2 * 100)) + "%";
+    } else if(state.spotlight){
+      var sdx = me.x - state.spotlight.x, sdz = me.z - state.spotlight.z;
+      var inSpot = sdx * sdx + sdz * sdz < state.spotlight.r * state.spotlight.r;
+      statusEl.textContent = inSpot
+        ? "🔦 你在聚光灯下！破绽放大 2.1 倍，快离开光圈或装得自然点"
+        : "🌙 你在灯外，怀疑积累变慢…收集星星，盯紧灯下的人";
     } else if(state.myRole === "sab"){
       statusEl.textContent = "🎭 偷偷做任务，混在人群里收集星星打掩护！";
     } else if(me.stunT > 0){
@@ -34715,7 +34824,7 @@ var CROWN_MAP_DEFS = {
                 {x: 6.9, z: 6.9, r: 2.75, top: 2.4},
                 {x: 0, z: 0, r: 3.6, top: 4.2}],
     sky: ["vec3(0.30,0.55,0.95)", "vec3(0.62,0.82,0.99)", "vec3(1.0,0.90,0.75)"],
-    fog: [0xcfe9fb, 75, 175], ground: ["#a8d8f8", "#eaf7ff"], rim: 0xffffff,
+    fog: [0xcfe9fb, 75, 175], ground: ["#5aa8dd", "#a8d8f8"], rim: 0xff6b9d,
     side: 0x8ab8dd, sea: 0xf2fbff}
 };
 function crownMapDefOf(mapId){
@@ -35121,6 +35230,14 @@ function crownStep(sim, dt){
                 "#ffc312", "");
     }
   });
+  if(sim.mapId === "ice" && sim.holes.length){
+    var holePhaseNow = crownHolePhase(sim, sim.holes[0]);
+    if(holePhaseNow === "warn" && sim._holeWarnCycle !== Math.floor((sim.t + sim.holes[0].off) / 14)){
+      sim._holeWarnCycle = Math.floor((sim.t + sim.holes[0].off) / 14);
+      partyEmit(sim, "banner", sim.holes[0].x, 2.6, sim.holes[0].z,
+                "🧊 冰面出现裂纹！2 秒后碎开，别站在裂纹上！", "#7ce7ff", "");
+    }
+  }
   sim.itemTimer -= dt;
   if(sim.itemTimer <= 0){
     sim.itemTimer = CROWN.ITEM_EVERY;
@@ -35173,7 +35290,8 @@ function crownStep(sim, dt){
       (pl.smokeT > 0 ? 1.12 : 1) *
       (isHolder && pl.graceT > 0 ? 1.14 : 1) *
       (finalPhase ? 1.15 : 1) *
-      (!isHolder && leaderWorn - pl.worn > 20 ? 1.09 : 1);
+      (!isHolder && leaderWorn - pl.worn > 20 ? 1.09 : 1) *
+      (sim.mapId === "ice" ? (isHolder ? 0.9 : 1.12) : 1);
     if(pl.bot){
       /* partyMoveStep 会再乘 ai.skill，这里补偿到接近真人速度，
          追赶者略快、戴冠 AI 略慢，保证单人练习也追得上 */
@@ -35202,7 +35320,7 @@ function crownStep(sim, dt){
     });
     /* 船身摇晃: 周期横滑力, 站着也会被晃走 */
     if(mapDefNow.rect && pl.grounded && pl.stunT <= 0)
-      pl.vx += Math.sin(sim.t * 0.7) * 2.6 * dt;
+      pl.vx += Math.sin(sim.t * 0.7) * 4.2 * dt;
     /* arena edge + obstacles */
     crownClampBounds(sim, pl, 0.6);
     mapDefNow.obs.forEach(function(ob){
@@ -37897,7 +38015,7 @@ function dodgeBuildSchedule(rng, mapId){
       extra = 0.92;
       sameRun = 1; lastType = flip(type);
     } else {
-      if(mDef.laser && t > 18 && pick === "normal" && rng() < 0.34)
+      if(mDef.laser && t > 10 && pick === "normal" && rng() < 0.45)
         pick = "laser";
       push(t, type, pick);
       sameRun = type === lastType ? sameRun + 1 : 1;
@@ -38056,7 +38174,7 @@ function dodgeResolveObs(sim, pl, obs){
     var milestone = pl.streak % 10 === 0;
     if(milestone) pts += 20;
     pl.score += pts;
-    partyEmit(sim, milestone ? "combo" : (perfect ? "perfect" : "pass"),
+    partyEmit(sim, milestone || blocked ? "combo" : (perfect ? "perfect" : "pass"),
               pl.x, pl.y + 1.1, pl.z,
               milestone ? "🔥 " + pl.name + " 连躲 " + pl.streak + " 个！"
               : blocked ? "🛡️ " + pl.name + " 躲在掩体后挡下了！"
@@ -38105,6 +38223,25 @@ function dodgeStep(sim, dt){
     return;
   }
   sim.t += dt;
+  if(dodgeMapDefOf(sim.mapId).storm){
+    var stormCycle = Math.floor((sim.t - 17) / 24);
+    if(sim.t >= 17 && ((sim.t - 17) % 24) < 1 && sim._stormWarn !== stormCycle){
+      sim._stormWarn = stormCycle;
+      partyEmit(sim, "phase", 0, 3.4, 0,
+                "🏜️ 沙尘暴要来了！3 秒后箭头提示会被遮住，靠眼睛看障碍！",
+                "#d99a06", "");
+    }
+    if(dodgeStormAt(sim.mapId, sim.t) && sim._stormOn !== stormCycle){
+      sim._stormOn = stormCycle;
+      partyEmit(sim, "phase", 0, 3.4, 0,
+                "🌪️ 沙尘暴来了！提示被遮住，小心！", "#d99a06", "");
+    }
+  }
+  if(dodgeMapDefOf(sim.mapId).laser && !sim._laserWarn && sim.t > 8){
+    sim._laserWarn = true;
+    partyEmit(sim, "phase", 0, 3.4, 0,
+              "🚀 激光门要出现了！蹲下钻过，或跳得够高跃过！", "#ff4757", "");
+  }
   var phase = dodgePhase(sim.t);
   if(phase !== sim.phase){
     sim.phase = phase;
@@ -39052,6 +39189,17 @@ GAME_IMPL.dodge = function(seed, mapId){
       statusEl.textContent = next
         ? (next.type === "low" ? "⬆️ 下一个是低障碍：跳！" : "⬇️ 下一个是高障碍：蹲下！")
         : "障碍来啦，盯紧右边大门！";
+    } else if(nextObs && nextObs.cover && nextObs.at - state.t < 3){
+      statusEl.textContent = "🛡️ 掩体来了：蹲在树/石柱后面，障碍会被挡下 +5！";
+    } else if(nextObs && nextObs.kind === "laser" && nextObs.at - state.t < 3){
+      statusEl.textContent = "🚀 激光门：蹲下钻过，或跳得够高跃过！";
+    } else if(dodgeStormAt(ui.mapId, state.t)){
+      statusEl.textContent = "🌪️ 沙尘暴中！箭头提示被遮住，靠眼睛看障碍！";
+    } else if(dodgeMapDefOf(ui.mapId).current){
+      var cur = Math.sin(state.t * 0.55);
+      statusEl.textContent = cur > 0.25 ? "🌊 水流上涌 ↑ 跳跃更飘，提前起跳！"
+        : cur < -0.25 ? "🌊 水流下沉 ↓ 跳跃更沉，晚一点跳！"
+        : "🌊 水流平稳…泡泡弹大而慢，判定更宽松";
     } else if(kindTip){
       statusEl.textContent = kindTip;
     } else if(me.streak >= 8){
@@ -48281,38 +48429,38 @@ var HOR_MAP_DEFS = {
     wall: ["#6e4a52", "#5f3e46"], wall2: ["#4e5468", "#42485c"],
     floor: ["#5e4630", "#523c28"], lamp: 0xff8c5a, lightning: [16, 22]},
   school: {n: 13, loopP: 0.27, propCap: 62, ghostMul: 1.08,
-    kinds: ["wardrobe","desk","locker","table","shelf","desk",
-            "wardrobe","locker","crate","desk","wardrobe","shelf"],
+    kinds: ["blackboard","desk","locker","desk","blackboard","desk",
+            "wardrobe","locker","desk","blackboard","wardrobe","desk"],
     colors: [0x4a5a72,0x8a6a42,0x3e5a6e,0x6b4a2e,0x4c3822,0x7a5a34,
              0x54381f,0x46627a,0x54402a,0x8a6a42,0x5e3d22,0x453320],
     fog: 0.040, fogColor: 0x0a0d14, torchDist: 26, torchI: 95,
-    wall: ["#5a6e7a", "#4a5e6a"], wall2: ["#6e7a5a", "#5e6a4a"],
-    floor: ["#4a4238", "#3e382e"], lamp: 0xbfe6ff, lightning: [16, 22]},
+    wall: ["#7a9a8a", "#5e7a6a"], wall2: ["#8a7a4a", "#6e5e36"],
+    floor: ["#6e5a3a", "#54422a"], lamp: 0xbfe6ff, lightning: [16, 22]},
   tomb: {n: 15, loopP: 0.16, propCap: 58, ghostMul: 1.04,
-    kinds: ["altar","chest","crate","mannequin","shelf","altar",
-            "wardrobe","chest","barrel","mannequin","wardrobe","crate"],
+    kinds: ["coffin","altar","coffin","mannequin","coffin","altar",
+            "wardrobe","chest","coffin","mannequin","wardrobe","coffin"],
     colors: [0x6e5a3a,0x8a6a2e,0x5d4128,0xa89a8c,0x4c3822,0x7a6238,
              0x54381f,0x9e7a34,0x54402a,0xb8a89a,0x5e3d22,0x453320],
     fog: 0.052, fogColor: 0x0d0a06, torchDist: 19, torchI: 80,
-    wall: ["#6e5f4a", "#5f5140"], wall2: ["#57504a", "#4a443e"],
-    floor: ["#4a3e30", "#3e3428"], lamp: 0xffa03c, lightning: [22, 26]},
+    wall: ["#5a5a62", "#42424a"], wall2: ["#4a4a52", "#36363e"],
+    floor: ["#3a3a40", "#2c2c32"], lamp: 0xffa03c, lightning: [22, 26]},
   hospital: {n: 13, loopP: 0.30, propCap: 64, ghostMul: 1.05,
     vanish: true,
-    kinds: ["wardrobe","bed","tub","locker","table","bed",
-            "wardrobe","mannequin","crate","bed","wardrobe","shelf"],
+    kinds: ["wheelchair","bed","panel","locker","bed","wheelchair",
+            "wardrobe","bed","panel","bed","wardrobe","wheelchair"],
     colors: [0x5a6e72,0xb8c4c4,0x9ab8ba,0x46627a,0x6b7a7e,0xa8bab8,
              0x54381f,0xa89a8c,0x54402a,0xb8c4c4,0x5e3d22,0x453320],
     fog: 0.046, fogColor: 0x0a1214, torchDist: 24, torchI: 92,
-    wall: ["#5a6e6a", "#4a5e5a"], wall2: ["#6e7a7a", "#5e6a6a"],
-    floor: ["#3e4a4a", "#343e3e"], lamp: 0x9ef2e8, lightning: [14, 20]},
+    wall: ["#a8c8c0", "#7aa8a0"], wall2: ["#c8d8d4", "#9ab8b2"],
+    floor: ["#5e7a76", "#46605c"], lamp: 0x9ef2e8, lightning: [14, 20]},
   forest: {n: 14, loopP: 0.24, propCap: 56, ghostMul: 1.06,
-    kinds: ["wardrobe","crate","barrel","shelf","table","sofa",
-            "wardrobe","bed","crate","mannequin","wardrobe","stove"],
+    kinds: ["tree","crate","tree","stove","tree","sofa",
+            "wardrobe","tree","crate","tree","wardrobe","stove"],
     colors: [0x3e4a32,0x5d4128,0x4a3a26,0x4c3822,0x6b4a2e,0x44543a,
              0x54381f,0x4a5a72,0x54402a,0xa89a8c,0x5e3d22,0x3a3226],
     fog: 0.062, fogColor: 0x060d0a, torchDist: 20, torchI: 88,
-    wall: ["#4a5a48", "#3e4e3c"], wall2: ["#3c4a3e", "#323e34"],
-    floor: ["#3a3428", "#302a20"], lamp: 0xffc98a, lightning: [8, 12]}
+    wall: ["#3a4a32", "#2c3a26"], wall2: ["#2e3e2a", "#22301e"],
+    floor: ["#2e2a1c", "#221e14"], lamp: 0xffc98a, lightning: [8, 12]}
 };
 function horMapDefOf(mapId){
   return HOR_MAP_DEFS[mapId] || HOR_MAP_DEFS.mansion;
@@ -48462,7 +48610,7 @@ function horGenMaze(seed, mapId){
   var placed = 0;
   cellOrder.forEach(function(cell){
     if(placed >= mDef.propCap || spawnCells[cell]) return;
-    if(rng() < 0.45) return;
+    if(rng() < 0.22) return;
     var cc = horCellCenter(cell);
     /* pick a side with a wall so the prop hugs it, corridor stays wide */
     var sides = [];
@@ -48562,10 +48710,10 @@ function horSpawnYaw(maze, cell){
   return bestYaw;
 }
 function horCellDist(maze, from){
-  var dist = {}, queue = [from];
+  var dist = {}, queue = [from], qHead = 0;
   dist[from] = 0;
-  while(queue.length){
-    var cur = queue.shift();
+  while(qHead < queue.length){
+    var cur = queue[qHead++];
     Object.keys(maze.open[cur]).forEach(function(nb){
       nb = Number(nb);
       if(dist[nb] === undefined){
@@ -48577,10 +48725,10 @@ function horCellDist(maze, from){
 }
 function horPathCells(maze, from, to){
   if(from === to) return [to];
-  var prev = {}, seen = {}, queue = [from];
+  var prev = {}, seen = {}, queue = [from], qHead = 0;
   seen[from] = 1;
-  while(queue.length){
-    var cur = queue.shift();
+  while(qHead < queue.length){
+    var cur = queue[qHead++];
     if(cur === to) break;
     Object.keys(maze.open[cur]).forEach(function(nb){
       nb = Number(nb);
@@ -48759,7 +48907,7 @@ function horInitSim(seed, mapId){
        Slower legs + pauses + not-always-nearest stars put a normal
        AI at ~2min to collect, ~2.5-3min to escape (6min cap stays).
        Fleeing still sprints (see horStepAi), so it can shake the bear. */
-    pl.aiSkill = aiLv === "easy" ? 0.64 : (aiLv === "hard" ? 0.9 : 0.78);
+    pl.aiSkill = aiLv === "easy" ? 0.52 : (aiLv === "hard" ? 0.8 : 0.66);
     pl.aiPauseT = 1.6 + rng() * 2.2;   /* hesitates at spawn */
     pl.aiLastStars = 0; pl.aiPickFor = -1; pl.aiPickIdx = 0;
     /* own stars: spread over the maze, away from spawn */
@@ -48787,8 +48935,8 @@ function horInitSim(seed, mapId){
     pl.starList = picked.map(function(cell){
       var c = horCellCenter(cell);
       return {cell:cell, taken:false,
-              x: c.x + (rng() - 0.5) * 1.7,
-              z: c.z + (rng() - 0.5) * 1.7};
+              x: c.x + (rng() - 0.5) * 1.1,
+              z: c.z + (rng() - 0.5) * 1.1};
     });
     return pl;
   });
@@ -48796,8 +48944,9 @@ function horInitSim(seed, mapId){
   ["radar","radar","radar","radar","eye","eye","eye"]
   .forEach(function(kind, i){
     var cell = 0, guard = 0;
+    var spawnDist = horCellDist(maze, spawnCells[0]);
     do{ cell = Math.floor(rng() * horN() * horN()); guard++; }
-    while(guard < 40 && horCellDist(maze, spawnCells[0])[cell] < 3);
+    while(guard < 40 && spawnDist[cell] < 3);
     var c = horCellCenter(cell);
     items.push({id:i, kind:kind, cell:cell, x:c.x, z:c.z,
                 state:"world", respawnT:0, ttl:75 + rng() * 45});
@@ -49123,7 +49272,7 @@ function horStepAi(sim, pl, dt){
   if(pl.stars > (pl.aiLastStars || 0)){
     pl.aiLastStars = pl.stars;
     if(pl.stars < HOR.STARS)
-      pl.aiPauseT = (1.4 + sim.rng() * 1.7) * (0.78 / pl.aiSkill);
+      pl.aiPauseT = (2.2 + sim.rng() * 2.4) * (0.66 / pl.aiSkill);
   }
   if(pl.aiPauseT > 0 && !chased && gDist > 7.5 && !pl.door){
     pl.aiPauseT -= dt;
@@ -49479,7 +49628,7 @@ function horSnapshotFor(sim, pid){
     ghost: {x:horR2(sim.ghost.x), y:0,
       z:horR2(sim.ghost.z), yaw:horR2(sim.ghost.yaw),
       state:sim.ghost.state, jaw:horR2(sim.ghost.jaw),
-      vanished: sim.ghost.vanished > 0 ? 1 : 0,
+      vanished: sim.ghost.vanished > 0 ? Math.ceil(sim.ghost.vanished) : 0,
       walk:horR2(sim.ghost.walk || 0)},
     myStars: me ? me.starList.filter(function(st){ return !st.taken; })
       .map(function(st){ return {x:horR2(st.x), z:horR2(st.z)}; }) : [],
@@ -49943,6 +50092,41 @@ function horBuildProp(parent, p, idx){
     g.userData.tvScreen = screen;
     return g;
   }
+  if(kind === "blackboard"){
+    horBox(g, 0, 1.45, 0, 1.9, 1.15, 0.1, horMat(0x1e3a2e));
+    horBox(g, 0, 1.45, 0.06, 1.7, 0.95, 0.03, horMat(0x2e5a44));
+    horBox(g, -0.4, 1.6, 0.09, 0.7, 0.06, 0.02, pale);
+    horBox(g, 0.3, 1.35, 0.09, 0.9, 0.06, 0.02, pale);
+    horBox(g, 0, 0.82, 0.08, 1.9, 0.08, 0.18, dark);
+    return g;
+  }
+  if(kind === "coffin"){
+    horBox(g, 0, 0.42, 0, 0.95, 0.72, 2.0, mat);
+    horBox(g, 0, 0.82, -0.35, 1.05, 0.14, 1.1, dark);
+    horBox(g, 0, 0.82, 0.62, 0.78, 0.14, 0.75, dark);
+    horBox(g, 0, 0.92, -0.35, 0.12, 0.06, 0.55, horMat(0xc9a24a,0.4));
+    horBox(g, 0, 0.92, -0.45, 0.4, 0.06, 0.12, horMat(0xc9a24a,0.4));
+    return g;
+  }
+  if(kind === "wheelchair"){
+    horBox(g, 0, 0.55, 0, 0.72, 0.12, 0.72, mat);
+    horBox(g, 0, 1.0, -0.36, 0.72, 0.85, 0.1, mat);
+    [-0.42,0.42].forEach(function(wx){
+      var wh = horCyl(g, wx, 0.42, -0.08, 0.42, 0.42, 0.07, dark, 18);
+      wh.rotation.z = Math.PI / 2;
+      var sm = horCyl(g, wx, 0.16, 0.42, 0.16, 0.16, 0.06, dark, 12);
+      sm.rotation.z = Math.PI / 2;
+    });
+    horBox(g, 0, 0.22, 0.48, 0.6, 0.06, 0.3, dark);
+    return g;
+  }
+  if(kind === "tree"){
+    horCyl(g, 0, 0.8, 0, 0.16, 0.24, 1.6, horMat(0x3a2a1a), 8);
+    horSph(g, 0, 2.05, 0, 0.85, horMat(0x1e4028), 1, 1.25, 1);
+    horSph(g, -0.45, 1.65, 0.15, 0.55, horMat(0x2a5234), 1, 1.1, 1);
+    horSph(g, 0.45, 1.75, -0.1, 0.6, horMat(0x24482e), 1, 1.15, 1);
+    return g;
+  }
   /* generic box prop: counter fridge washer sink bench */
   horBox(g, 0, h / 2, 0, w, h, d, mat);
   horBox(g, 0, h + 0.03, 0, w + 0.06, 0.07, d + 0.06, dark);
@@ -50292,7 +50476,7 @@ function horDrawMap(ui, state, me, myPos, tNow){
   (state.items || []).forEach(function(it){
     ctx.fillStyle = it.kind === "eye" ? "#e08cff" : "#4dd8ff";
     ctx.beginPath();
-    ctx.arc(mx(it.x), mz(it.z), 3.4, 0, 7);
+    ctx.arc(mx(it.x), mz(it.z), 4.6, 0, 7);
     ctx.fill();
     if(it.ttl && it.ttl <= 10){
       ctx.strokeStyle = "rgba(255,255,255," +
@@ -50306,7 +50490,7 @@ function horDrawMap(ui, state, me, myPos, tNow){
   (state.myStars || []).forEach(function(st){
     ctx.fillStyle = "#ffd93d";
     ctx.beginPath();
-    ctx.arc(mx(st.x), mz(st.z), 3.6, 0, 7);
+    ctx.arc(mx(st.x), mz(st.z), 5, 0, 7);
     ctx.fill();
     ctx.strokeStyle = "rgba(255,217,61,.5)";
     ctx.beginPath();
@@ -50330,7 +50514,7 @@ function horDrawMap(ui, state, me, myPos, tNow){
     var rp = roomPlayers[pl.id] || {};
     ctx.fillStyle = rp.color || "#9ad1ff";
     ctx.beginPath();
-    ctx.arc(mx(pl.x), mz(pl.z), 3.2, 0, 7);
+    ctx.arc(mx(pl.x), mz(pl.z), 4.6, 0, 7);
     ctx.fill();
   });
   /* ghost: only while revealed (catch / radar / eye) */
@@ -50951,7 +51135,9 @@ GAME_IMPL.horror = function(seed, mapId){
         (state.myReveal > 0
           ? " · " + revealLabel + "剩" +
             Math.ceil(state.myReveal) + "秒" : "") +
-        (me.caught ? " · 😱×" + me.caught : "");
+        (me.caught ? " · 😱×" + me.caught : "") +
+        (state.ghost && state.ghost.vanished > 0
+          ? " · 👻熊消失中 " + state.ghost.vanished + "秒" : "");
     if(ui.taskEl){
       var dots = "";
       for(var di = 0; di < HOR.STARS; di++)
@@ -51642,6 +51828,43 @@ GAME_IMPL.horror = function(seed, mapId){
   .map-grid{grid-template-columns:repeat(6,1fr)}
   .map-card{min-height:84px}.map-desc{display:none}}
 @media(prefers-reduced-motion:reduce){.map-card{transition:none}}
+</style>
+
+<style id="fix-global-hud-20261219">
+/* 试跑修复 batch1: 横幅下移不压标题、结算/HUD防重叠、选图可见 */
+#rotate-chip{top:calc(104px + env(safe-area-inset-top,0px));font-size:13.5px;padding:7px 15px;opacity:.96}
+@media(orientation:landscape) and (max-height:700px){#rotate-chip{top:calc(86px + env(safe-area-inset-top,0px))}}
+#screen-result{padding-bottom:118px}
+#screen-result .panel{padding-bottom:96px}
+body[data-screen="result"] #chat-fab{bottom:calc(104px + var(--sb,0px));z-index:60}
+#screen-lobby{padding-bottom:112px}
+.map-picker{scroll-margin-top:76px;margin-bottom:14px;background:rgba(255,253,244,.92);border:3px solid var(--line,#24304d);border-radius:18px;padding:10px;box-shadow:0 4px 0 rgba(36,48,77,.25)}
+body.in-game .score-line{max-width:calc(100vw - 16px);overflow:hidden}
+body.in-game .score-line>*{min-width:0}
+body.in-game #timer-text{white-space:nowrap}
+body.in-game .standings .sname,body.in-game .stand-row .sname{max-width:76px;overflow:visible;text-overflow:clip;white-space:nowrap}
+.slot .pname{overflow:visible;text-overflow:clip;white-space:normal;word-break:break-all}
+#player-slots{max-width:100%;overflow:hidden}
+.slot{min-width:0;box-sizing:border-box}
+@media(orientation:portrait){
+ body.in-game #chat-fab{right:calc(8px + var(--sr,0px));bottom:calc(150px + var(--sb,0px))}
+ body.in-game .beast-actions,body.in-game .hor-actions{z-index:30}
+ #crown-map{width:92px!important;height:92px!important;opacity:.92}
+ .game-head{padding-right:150px;box-sizing:border-box}
+}
+@media(max-width:560px){
+ body.in-game .beast-joy{width:92px;height:92px}
+ .result-row .rname{white-space:normal;overflow:visible}
+}
+.confetti{pointer-events:none;z-index:5}
+#screen-result .result-row,#screen-result .podium{position:relative;z-index:6}
+</style>
+<style id="fix-horror-20261219">
+body.in-game:has(.hor-stage) .timer-bar,body.in-game:has(.hor-stage) .score-line{display:none!important}
+</style>
+<style id="fix-dodge-race-20261219">
+#dodge-banner{left:50%!important;transform:translateX(-50%);max-width:min(92vw,560px);white-space:normal;text-align:center;box-sizing:border-box}
+.beast-banner{max-width:min(92vw,560px);white-space:normal;text-align:center;box-sizing:border-box}
 </style>
 </body>
 </html>
