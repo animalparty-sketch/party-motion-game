@@ -493,7 +493,8 @@ function calibMirrorHTML(gameId){return'<div class="calib-mirror" aria-hidden="t
    these renderers only read snapshot state; props mirror colliders/progress. */
 var P3_GAMES={mgolf:1,mlight:1,mhammer:1,msort:1,mship:1,mtri:1,mpick:1,marm:1};
 function p3Col(c,d){try{return new THREE.Color(c||d)}catch(e){return new THREE.Color(d)}}
-/* Round8 perf: rhythm workstation + animal vertex-colour merge (dynamic props tagged p3dyn, sub-group static parts merged inside animated roots).
+/* Round9 perf: dynamic-group static children VC-merged (sort plank/baskets/items, castle windows InstancedMesh, hammer bench, ship hull/pad/puffs, pick cart/pick/speckles).
+   Round8 perf: rhythm workstation + animal vertex-colour merge (dynamic props tagged p3dyn, sub-group static parts merged inside animated roots).
    Round7 perf: shared materials/geometries + static-scenery merge.
    Draw calls were 335-647/stage at only 26-56k triangles, so calls,
    not triangles, are the phone bottleneck. Merging bakes static meshes
@@ -609,7 +610,8 @@ function p3Lamp(p,x,z,h,c){
   var bulb=p3Sph(g,.24,c||0xffd93d,0,(h||1.7)+.18,0);bulb.castShadow=false;
   bulb.material=new THREE.MeshStandardMaterial({color:c||0xffd93d,roughness:.4,emissive:c||0xffd93d,emissiveIntensity:1.1});
   p3Cone(g,.42,.4,0x6a4a9e,0,(h||1.7)+.52,0,10);
-  var halo=p3Disc(g,.75,c||0xffd93d,0,.06,0);halo.material=halo.material.clone();halo.material.transparent=true;halo.material.opacity=.28;
+  var halo=p3Mesh(g,new THREE.TorusGeometry(.58,.07,6,24),p3Mat(c||0xffd93d,.6),0,.07,0);
+  halo.rotation.x=Math.PI/2;halo.castShadow=false;
   return g;
 }
 function p3Tree(p,x,z,s,pink){
@@ -631,6 +633,16 @@ function p3Star(p,x,y,z,s,c){
   var m=new THREE.MeshStandardMaterial({color:c||0xffd93d,roughness:.35,emissive:c||0xffd93d,emissiveIntensity:.55,flatShading:true});
   var a=p3Mesh(g,new THREE.OctahedronGeometry(.42),m,0,0,0);a.scale.y=1.5;
   return g;
+}
+/* background star field: ONE InstancedMesh instead of 46-90 star meshes */
+function p3StarField(sc,n,fn,color){
+  var geo=p3Geo('starfield',function(){var gg=new THREE.OctahedronGeometry(.42);gg.scale(1,1.5,1);return gg});
+  var inst=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:color,toneMapped:false}),n);
+  inst.castShadow=false;inst.receiveShadow=false;
+  var m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sv=new THREE.Vector3();
+  for(var i=0;i<n;i++){var d=fn(i);e.set(0,d[3]||0,0);q.setFromEuler(e);
+    v.set(d[0],d[1],d[2]);sv.setScalar(d[4]||.32);m.compose(v,q,sv);inst.setMatrixAt(i,m);}
+  inst.instanceMatrix.needsUpdate=true;sc.add(inst);return inst;
 }
 /* chunky code-built animal, species by index: 0 panda 1 rabbit 2 fox 3 penguin 4 cat 5 shiba */
 var P3_SPECIES=[
@@ -806,7 +818,7 @@ function p3BuildGolf(sc){
 function p3BuildCastle(sc){
   sc.background=new THREE.Color(0x3a3f7a);sc.fog=new THREE.Fog(0x3a3f7a,38,70);
   var isl=p3Island(sc,0x8282d8,0x44448c,11.5,6.2);
-  for(var i=0;i<46;i++){var star=p3Star(sc,-16+(i*7.3)%32,5+(i*3.7)%8,-12-(i%5),.32,0xfff3b0);star.rotation.y=i;}
+  p3StarField(sc,46,function(i){return[-16+(i*7.3)%32,5+(i*3.7)%8,-12-(i%5),i,.32]},0xfff3b0);
   var moon=p3Sph(sc,1.5,0xfff3b0,12.5,8,-13);moon.castShadow=false;
   p3Tree(isl,-10,-4,1);p3Tree(isl,10.2,-4.2,1.1,true);
   /* foreground: clean plaza, only small stepping stones + path (r3: no fence/rings) */
@@ -829,6 +841,9 @@ function p3BuildCastle(sc){
     var bed=p3Disc(isl,.85,0x5a5ab0,bp[0],.06,bp[1]);bed.scale.set(1.35,.8,1);
     p3Sph(isl,.16,0xff9ec4,bp[0]-.4,.22,bp[1]).scale.y=.7;
     p3Sph(isl,.14,0xffd93d,bp[0]+.35,.2,bp[1]+.25).scale.y=.7;});
+  var fring=p3Mesh(isl,new THREE.TorusGeometry(1.65,.09,8,36),p3Mat(0x7be0ff,.5),0,.09,4.35);
+  fring.rotation.x=Math.PI/2;fring.castShadow=false;
+  [[-3.4,4.9],[3.4,4.9]].forEach(function(bp){p3Bush(isl,bp[0],bp[1],.7,0x3a7a8c);});
   [[-8.6,1.9],[8.7,1.8],[-10.4,-1.4],[10.5,-1.2]].forEach(function(bp){
     p3Bush(isl,bp[0],bp[1],.85,0x3a7a8c);});
   var units=[];
@@ -842,12 +857,22 @@ function p3BuildCastle(sc){
         p3Cone(g,.85,1.25,0x6a4a9e,dx,4.7,-.6,12);});
       p3Cone(g,1.9,1.5,0x7a55b0,0,4.15,-.6,4).rotation.y=Math.PI/4;
       p3Box(g,.85,1.35,.18,0x4a3220,0,.68,.25);
-      var wins=[],winMeshes=[];
+      /* 24 windows as ONE InstancedMesh (was 24 draw calls/player);
+         instance colour = lit/unlit, updated only when lit count changes */
+      var winInst=new THREE.InstancedMesh(p3Geo('winbox',function(){return new THREE.BoxGeometry(.3,.42,.08)}),
+        new THREE.MeshBasicMaterial({toneMapped:false}),24);
+      winInst.castShadow=false;winInst.receiveShadow=false;
+      var _m4=new THREE.Matrix4(),_wi=0;
       for(var r=0;r<4;r++)for(var cix=0;cix<6;cix++){
-        var wm=new THREE.MeshStandardMaterial({color:0x2b3350,roughness:.4,emissive:0xffc93c,emissiveIntensity:0});
-        var win=p3Mesh(g,new THREE.BoxGeometry(.3,.42,.08),wm,-1.05+cix*.42,1.25+r*.72,.23);
-        win.castShadow=false;wins.push(wm);winMeshes.push(win);
-      }
+        _m4.makeTranslation(-1.05+cix*.42,1.25+r*.72,.23);
+        winInst.setMatrixAt(_wi,_m4);winInst.setColorAt(_wi,new THREE.Color(0x2b3350));_wi++;}
+      winInst.instanceMatrix.needsUpdate=true;
+      if(winInst.instanceColor)winInst.instanceColor.needsUpdate=true;
+      g.add(winInst);
+      /* player-colour pennant on the keep roof: identity reads in a row of castles */
+      p3Cyl(g,.035,.035,.85,0xffffff,0,5.15,-.6,6);
+      var penn=p3Cone(g,.3,.85,p3Col(pl.color,0xffd93d),.42,5.42,-.6,4);
+      penn.rotation.z=-Math.PI/2;penn.scale.z=.22;penn.castShadow=false;
       /* generator crank wheel in front — crank angle mirrors state */
       var crank=new THREE.Group();crank.position.set(0,.95,1.75);g.add(crank);
       var wheel=p3Mesh(crank,new THREE.TorusGeometry(.72,.11,8,24),p3Mat(0xffb020,.5),0,0,0);
@@ -856,14 +881,16 @@ function p3BuildCastle(sc){
       var ch=p3Animal(g,p3SpeciesOf(pl,slot),pl.color);ch.position.set(1.85,0,1.55);ch.scale.setScalar(1.08);ch.rotation.y=-.5;
       var wand=p3Cyl(ch,.035,.035,.95,0x8a5a30,.6,1.15,.25,6);wand.rotation.z=-.8;
       p3Star(ch,.95,1.62,.25,.55);
-      try{p3MergeVC(crank);p3MergeStatic(g,winMeshes.concat([crank,ch]))}catch(e){}
-      units.push({g:g,wins:wins,crank:crank,ch:ch});
+      try{p3MergeVC(crank);p3MergeVC(g,[winInst,crank,ch])}catch(e){}
+      units.push({g:g,winInst:winInst,litPrev:-1,crank:crank,ch:ch});
     }
     players.forEach(function(pl,slot){
       var o=units[slot];if(!o)return;
       o.g.position.set(xs[slot]*.92,0,.55);o.g.scale.setScalar(p3Fit(players.length,.94));
       var lit=pl.lit==null?Math.round((pl.power||0)/100*24):pl.lit;
-      o.wins.forEach(function(wm,i){wm.emissiveIntensity=i<lit?1.6:0;wm.color.setHex(i<lit?0xffd93d:0x2b3350);});
+      if(lit!==o.litPrev){o.litPrev=lit;
+        for(var wi2=0;wi2<24;wi2++)o.winInst.setColorAt(wi2,new THREE.Color(wi2<lit?0xffd93d:0x2b3350));
+        if(o.winInst.instanceColor)o.winInst.instanceColor.needsUpdate=true;}
       o.crank.rotation.z=-(pl.crank||0);
       o.ch.position.y=Math.abs(Math.sin(t*3+slot*2))*.1;
       o.ch.rotation.z=(pl.heat||0)>80?Math.sin(t*22)*.06:0;
@@ -901,6 +928,9 @@ function p3BuildHammer(sc){
     [-.88,.88].forEach(function(dx){var leg=p3Box(isl,.16,.88,.6,0x7a4a1f,sx+dx,.42,4.3);leg.rotation.z=dx>0?-.25:.25;});
     p3Box(isl,1.75,.16,.56,0xc98a4b,sx,1.03,4.3);});
   [-6.8,-2.3,2.3,6.8].forEach(function(cx,ci){p3Box(isl,.95,.42,.65,ci%2?0xff8fab:0x38b6d8,cx,.21,4.85);p3Box(isl,1.0,.13,.7,0xffffff,cx,.48,4.85);});
+  [-5.2,0,5.2].forEach(function(rx,ri){var rug=p3Disc(isl,1,ri%2?0xff8fab:0x7be0ff,rx,.055,4.55);
+    rug.scale.set(1.9,.72,1);rug.castShadow=false;
+    var rugIn=p3Disc(isl,1,0xfff3d8,rx,.07,4.55);rugIn.scale.set(1.45,.5,1);rugIn.castShadow=false;});
   var units=[];
   return{update:function(state,t){
     var players=state.players||[],xs=p3Slots(players.length);
@@ -911,14 +941,15 @@ function p3BuildHammer(sc){
       p3Box(g,3.52,.22,.1,p3Col(pl.color,0xffb020),0,1.05,1.45).castShadow=false;
       var plank=p3Box(g,3.35,.4,1.6,0xe8b878,0,1.42,.4);
       for(var ln=0;ln<3;ln++)p3Box(g,3.36,.05,.09,0xb07a3e,0,1.63,-.12+ln*.52).castShadow=false;
-      var nails=[];
-      for(var ni=0;ni<8;ni++){
-        var ng=new THREE.Group();ng.position.set(-1.47+ni*.42,1.62,.4);g.add(ng);
-        var shaft=p3Cyl(ng,.12,.05,1.3,0xdfe7f2,0,.65,0,10);
-        var head=p3Cyl(ng,.31,.31,.18,0xffb020,0,1.36,0,14);
-        p3Cyl(ng,.16,.16,.09,0xfff3b0,0,1.49,0,12);
-        nails.push(ng);
-      }
+      /* nails: one InstancedMesh/player (was 8 merged meshes), matrix per nail */
+      var nailTpl=new THREE.Group();
+      p3Cyl(nailTpl,.12,.05,1.3,0xdfe7f2,0,.65,0,10);
+      p3Cyl(nailTpl,.31,.31,.18,0xffb020,0,1.36,0,14);
+      p3Cyl(nailTpl,.16,.16,.09,0xfff3b0,0,1.49,0,12);
+      try{p3MergeVC(nailTpl)}catch(e){}
+      var nailGeo=nailTpl.children[0].geometry;
+      var nails=new THREE.InstancedMesh(nailGeo,P3_VCMAT,8);
+      nails.castShadow=true;nails.receiveShadow=true;g.add(nails);
       /* glowing ring + bobbing arrow mark the current nail */
       var ring=p3Mesh(g,new THREE.TorusGeometry(.42,.09,8,24),
         new THREE.MeshStandardMaterial({color:0xffd93d,roughness:.35,emissive:0xffb020,emissiveIntensity:1.5}),
@@ -940,19 +971,20 @@ function p3BuildHammer(sc){
       p3Cyl(hammer,.07,.08,1.25,0x9a6a45,0,.55,0,8);
       p3Box(hammer,.85,.42,.42,0x5a6478,0,1.25,0);
       p3Box(hammer,.9,.16,.46,0xffb020,0,1.02,0);
-      try{nails.forEach(function(ng){p3MergeVC(ng)});p3MergeVC(hammer);p3MergeStatic(g,nails.concat([ch,hammer,ring,arrow]))}catch(e){}
+      try{p3MergeVC(hammer);p3MergeVC(g,[nails,ch,hammer,ring,arrow])}catch(e){}
       units.push({g:g,nails:nails,ch:ch,hammer:hammer,ring:ring,arrow:arrow});
     }
     players.forEach(function(pl,slot){
       var o=units[slot];if(!o)return;
       o.g.position.set(xs[slot]*.92,0,.85);o.g.scale.setScalar(p3Fit(players.length,1));
-      var nails=pl.nails||[];
-      o.nails.forEach(function(ng,ni){
-        var depth=p3Clamp(nails[ni]||0,0,1);
-        ng.position.y=1.62-depth*1.15;
-        ng.rotation.z=(ni===(pl.cur||0)&&pl.bent)?.42:0;
-        ng.visible=true;
-      });
+      var nailDepths=pl.nails||[],_nm=new THREE.Matrix4(),_nq=new THREE.Quaternion(),
+        _ne=new THREE.Euler(),_nv=new THREE.Vector3(),_ns=new THREE.Vector3(1,1,1);
+      for(var ni=0;ni<8;ni++){
+        var depth=p3Clamp(nailDepths[ni]||0,0,1);
+        _ne.set(0,0,(ni===(pl.cur||0)&&pl.bent)?.42:0);_nq.setFromEuler(_ne);
+        _nv.set(-1.47+ni*.42,1.62-depth*1.15,.4);
+        _nm.compose(_nv,_nq,_ns);o.nails.setMatrixAt(ni,_nm);}
+      o.nails.instanceMatrix.needsUpdate=true;
       var curX=-1.47+(pl.cur||0)*.42;
       o.ring.position.x=curX;
       o.ring.scale.setScalar(1+Math.sin(t*6+slot)*.16);
@@ -972,7 +1004,7 @@ function p3BuildSort(sc){
   var isl=p3Island(sc,0x57c8e8,0x2b7a9e,11.5,6.4);
   p3Cloud(sc,-12,6,-9,1.4);p3Cloud(sc,12,7,-10,1.6);p3Cloud(sc,0,8.5,-13,1.2);
   /* spiral slide behind */
-  var slide=new THREE.Group();slide.position.set(0,-.3,-4.7);slide.scale.setScalar(.56);isl.add(slide);
+  var slide=new THREE.Group();slide.position.set(0,-.55,-4.7);slide.scale.setScalar(.5);isl.add(slide);
   p3Cyl(slide,.32,.42,6.4,0x7c5cff,0,3.2,0,10);
   for(var i=0;i<=34;i++){var a=i/34*Math.PI*4.2,r=2.5-i/34*1.1;
     var seg=p3Box(slide,1.15,.16,.72,i%2?0xff8fab:0xffd93d,Math.cos(a)*r,6.1-i/34*5.2,Math.sin(a)*r);
@@ -995,7 +1027,7 @@ function p3BuildSort(sc){
     sr.rotation.x=Math.PI/2;sr.castShadow=false;
     [[-.5,.25],[.15,.5],[.55,.2]].forEach(function(dp){
       var drop=p3Sph(isl,.13,0xbfeaff,sp[0]+dp[0],.28+dp[1]*.5,sp[1]);drop.scale.y=1.6;drop.castShadow=false;});});
-  [[-9.6,4.9,0xff4757],[9.6,4.9,0xffb020]].forEach(function(bt){
+  [[-8.5,4.75,0xff4757],[8.5,4.75,0xffb020]].forEach(function(bt){
     var boat=new THREE.Group();boat.position.set(bt[0],.12,bt[1]);boat.rotation.y=bt[0]<0?.5:-.5;isl.add(boat);
     var hull=p3Box(boat,1.9,.42,.85,bt[2],0,.2,0);hull.scale.z=1;
     p3Cone(boat,.42,.8,bt[2],1.15,.2,0,4).rotation.z=-Math.PI/2;
@@ -1035,14 +1067,18 @@ function p3BuildSort(sc){
       var items=[];
       for(var ii=0;ii<6;ii++){
         var it=new THREE.Group();it.scale.setScalar(1.4);g.add(it);
-        var fish=p3Sph(it,.34,0x38b6ff,0,0,0);fish.scale.set(1.45,.75,.55);
-        p3Cone(it,.26,.5,0x1e90d6,-.55,0,0,4).rotation.z=Math.PI/2;
-        p3Sph(it,.07,0x1d2433,.3,.1,.17);
+        var fish=new THREE.Group();it.add(fish);
+        var fishBody=p3Sph(fish,.34,0x38b6ff,0,0,0);fishBody.scale.set(1.45,.75,.55);
+        p3Cone(fish,.26,.5,0x1e90d6,-.55,0,0,4).rotation.z=Math.PI/2;
+        p3Sph(fish,.07,0x1d2433,.3,.1,.17);
         var octo=new THREE.Group();it.add(octo);
         p3Sph(octo,.36,0xff6b9d,0,.08,0);
         for(var lg=0;lg<5;lg++){var leg=p3Cyl(octo,.07,.09,.42,0xff8fab,-.28+lg*.14,-.32,0,6);leg.rotation.z=(lg-2)*.22;}
         items.push({g:it,fish:fish,octo:octo});
       }
+      try{p3MergeVC(plankG);p3MergeVC(bl);p3MergeVC(br);
+        items.forEach(function(it2){p3MergeVC(it2.fish);p3MergeVC(it2.octo)});
+        p3MergeVC(g,[plankG,bl,br,ch].concat(items.map(function(it2){return it2.g})))}catch(e){}
       units.push({g:g,plank:plankG,ch:ch,items:items,bl:bl,br:br});
     }
     players.forEach(function(pl,slot){
@@ -1071,7 +1107,7 @@ function p3BuildSort(sc){
 function p3BuildShip(sc){
   sc.background=new THREE.Color(0x2b2a6e);sc.fog=new THREE.Fog(0x2b2a6e,40,78);
   var isl=p3Island(sc,0x4a4496,0x2a2560,11.5,6.2);
-  for(var i=0;i<90;i++){var s=p3Star(sc,-16+(i*5.9)%32,-.4+(i*4.3)%2.6,-12-(i%5),.3,0xffffff);s.rotation.y=i*1.3;}
+  p3StarField(sc,90,function(i){return[-16+(i*5.9)%32,-.4+(i*4.3)%2.6,-12-(i%5),i*1.3,.3]},0xffffff);
   /* planet frame: ringed planet + moon + teal planet fill the corners */
   var planet=p3Sph(sc,1.25,0xff8fab,8.4,.1,-10.5);planet.castShadow=false;
   var ring=p3Mesh(sc,new THREE.TorusGeometry(2.1,.2,8,36),p3Mat(0xffe3ec,.6),8.4,.1,-10.5);
@@ -1081,9 +1117,11 @@ function p3BuildShip(sc){
   var moon=p3Sph(sc,.5,0xf5ead0,-6.8,1.1,-11);moon.castShadow=false;
   p3Sph(sc,.12,0xd8c8a8,-7.0,1.3,-10.5).castShadow=false;
   /* asteroid belt across the back */
+  var belt=new THREE.Group();sc.add(belt);
   for(var ai=0;ai<11;ai++){var ax=-10+ai*2.0,ay=.55+Math.sin(ai*1.7)*.4;
-    var ast=p3Mesh(sc,new THREE.IcosahedronGeometry(.34+(ai%3)*.13,0),p3Mat(ai%2?0x9a86b8:0x7a6a9a,.95),ax,ay,-9.5-(ai%3));
+    var ast=p3Mesh(belt,new THREE.IcosahedronGeometry(.34+(ai%3)*.13,0),p3Mat(ai%2?0x9a86b8:0x7a6a9a,.95),ax,ay,-9.5-(ai%3));
     ast.rotation.set(ai,ai*2,0);ast.castShadow=false;}
+  try{p3MergeVC(belt,null,false)}catch(e){}
   /* launch base dressing: runway strip, edge lights, tower, fuel tanks */
   var runway=p3Box(isl,21,.1,3.4,0x35306e,0,.08,-.2);runway.castShadow=false;
   for(var li=0;li<13;li++){[-1.85,1.45].forEach(function(lz){
@@ -1098,12 +1136,15 @@ function p3BuildShip(sc){
     p3Sph(isl,.62,tk[2],tk[0],2.1,tk[1]).scale.y=.55;});
   p3Tree(isl,-9.2,4.2,.75);p3Tree(isl,9.4,4.3,.8,true);
   [-7.6,-3.9,0,3.9,7.6].forEach(function(cx,ci){p3Box(isl,.9,.42,.62,ci%2?0xffb020:0x38b6d8,cx,.21,4.8);var bl=p3Sph(isl,.14,ci%2?0xffd93d:0x7be0ff,cx,.52,4.8);bl.castShadow=false;});
+  for(var cvi=0;cvi<7;cvi++){var chev=p3Cone(isl,.42,.9,cvi%2?0xffd93d:0x7be0ff,-8.4+cvi*2.8,.14,3.35,4);
+    chev.rotation.x=-Math.PI/2;chev.scale.z=.28;chev.castShadow=false;}
   var units=[],ents=[];
   function makeEnt(kind){
     var g=new THREE.Group();
     if(kind==='star')p3Star(g,0,0,0,1.15);
     else{var rock=p3Mesh(g,new THREE.IcosahedronGeometry(.62,0),p3Mat(0x8a7a68,.95),0,0,0);
-      p3Mesh(g,new THREE.IcosahedronGeometry(.34,0),p3Mat(0xa89478,.95),.42,.3,.2);}
+      p3Mesh(g,new THREE.IcosahedronGeometry(.34,0),p3Mat(0xa89478,.95),.42,.3,.2);
+      try{p3MergeVC(g)}catch(e){}}
     isl.add(g);return g;
   }
   return{update:function(state,t){
@@ -1126,11 +1167,13 @@ function p3BuildShip(sc){
       var flame=p3Cone(ship,.46,1.75,0xff8c1a,0,-1.62,0,12);flame.rotation.x=Math.PI;
       var flameIn=p3Cone(ship,.26,1.25,0xfff3b0,0,-1.45,0,10);flameIn.rotation.x=Math.PI;
       /* exhaust smoke puffs at pad, grow with thrust */
-      var puffs=[];
-      for(var pi=0;pi<3;pi++){var pf=p3Sph(g,.36,0xe8ecff,(pi-1)*.85,.34,.95+Math.abs(pi-1)*.25);
-        pf.scale.y=.55;pf.castShadow=false;puffs.push(pf);}
+      var puffG=new THREE.Group();g.add(puffG);
+      for(var pi=0;pi<3;pi++){var pf=p3Sph(puffG,.36,0xe8ecff,(pi-1)*.85,.34,.95+Math.abs(pi-1)*.25);
+        pf.scale.y=.55;pf.castShadow=false;}
       var ch=p3Animal(g,p3SpeciesOf(pl,slot),pl.color);ch.position.set(1.7,0,2.15);ch.scale.setScalar(1.25);ch.rotation.y=-.6;
-      units.push({g:g,ship:ship,flame:flame,flameIn:flameIn,ch:ch,puffs:puffs});
+            try{p3Dyn(flame);p3Dyn(flameIn);p3MergeVC(ship);p3MergeVC(puffG,null,false);
+        p3MergeVC(g,[ship,ch,puffG])}catch(e){}
+      units.push({g:g,ship:ship,flame:flame,flameIn:flameIn,ch:ch,puffG:puffG});
     }
     players.forEach(function(pl,slot){
       var o=units[slot];if(!o)return;
@@ -1143,9 +1186,8 @@ function p3BuildShip(sc){
       var thrust=(pl.boost?1.75:1)+Math.max(0,pl.sy||0)*.55;
       o.flame.scale.set(Math.min(1.35,thrust),thrust*(0.9+Math.sin(t*18+slot)*.2),Math.min(1.35,thrust));
       o.flameIn.scale.copy(o.flame.scale);
-      o.puffs.forEach(function(pf,pi){
-        var ps=(pl.boost?1.5:0.85)+Math.sin(t*6+slot+pi*2)*.16;
-        pf.scale.set(ps,ps*.55,ps);});
+      var ps=(pl.boost?1.5:0.85)+Math.sin(t*6+slot)*.16;
+      o.puffG.scale.set(ps,ps,ps);
       o.ship.visible=!(pl.invuln&&Math.floor(t*10)%2===0);
       o.ch.position.y=Math.abs(Math.sin(t*3+slot*2))*.09;
       p3Express(o.ch,pl.boost?'celebrate':p3MoodFor(pl,players),t+slot);
@@ -1342,30 +1384,46 @@ function p3BuildPick(sc){
     var players=state.players||[],xs=p3Slots(players.length);
     while(units.length<players.length){
       var slot=units.length,pl=players[slot],g=new THREE.Group();isl.add(g);
-      var rock=p3Mesh(g,new THREE.IcosahedronGeometry(1.55,0),p3Mat(0xa08a72,.95),0,1.25,-.7);
+      var rock=p3Mesh(g,new THREE.IcosahedronGeometry(1.55,0),p3Mat(0xb59a78,.95),0,1.25,-.7);
       rock.scale.set(1.15,1,.85);
       var rock2=p3Mesh(g,new THREE.IcosahedronGeometry(.85,0),p3Mat(0xb8a184,.95),1.15,.72,-.4);
       /* teal/gold mineral speckles embedded in the rock */
       [[-.8,1.9,.45,0x17e0c8],[.55,2.15,.3,0xffc21a],[.95,1.25,.55,0x17e0c8],[-.35,.85,.75,0xffc21a]].forEach(function(spk){
-        var s=p3Star(g,spk[0],spk[1],spk[2],.5,spk[3]);s.rotation.y=slot;});
-      var gems=[];
-      for(var gi=0;gi<5;gi++){var gem=p3Star(g,-.9+gi*.45,1.0+(gi%3)*.55,.62,.62,gi%2?0x7be0ff:0xff8fab);gems.push(gem);}
-      var cracks=[];
-      for(var ci=0;ci<4;ci++){var crack=p3Box(g,.09,1.5,.06,0x2b2438,-.75+ci*.5,1.3,.68);crack.rotation.z=(ci-1.5)*.35;crack.visible=false;cracks.push(crack);}
+        var s=p3Star(g,spk[0],spk[1],spk[2],.5,spk[3]);s.rotation.y=slot;
+        s.children[0].material=p3Mat(spk[3],.5);}); /* non-emissive -> VC-merged below */
+      /* rock gems + cracks: InstancedMesh count = visible count */
+      var gemGeo=p3Geo('gemstar',function(){var gg=new THREE.OctahedronGeometry(.26);gg.scale(1,1.5,1);return gg});
+      var gems=new THREE.InstancedMesh(gemGeo,new THREE.MeshBasicMaterial({toneMapped:false}),5);
+      gems.castShadow=false;g.add(gems);
+      var _gm=new THREE.Matrix4();
+      for(var gi=0;gi<5;gi++){_gm.makeTranslation(-.9+gi*.45,1.0+(gi%3)*.55,.62);
+        gems.setMatrixAt(gi,_gm);gems.setColorAt(gi,new THREE.Color(gi%2?0x7be0ff:0xff8fab));}
+      gems.instanceMatrix.needsUpdate=true;if(gems.instanceColor)gems.instanceColor.needsUpdate=true;
+      var cracks=new THREE.InstancedMesh(p3Geo('crackbox',function(){return new THREE.BoxGeometry(.09,1.5,.06)}),
+        p3Mat(0x2b2438,.9),4);
+      cracks.castShadow=false;g.add(cracks);
+      var _cq=new THREE.Quaternion(),_ce=new THREE.Euler(),_cv=new THREE.Vector3(),_cs=new THREE.Vector3(1,1,1);
+      for(var ci=0;ci<4;ci++){_ce.set(0,0,(ci-1.5)*.35);_cq.setFromEuler(_ce);
+        _cv.set(-.75+ci*.5,1.3,.68);_gm.compose(_cv,_cq,_cs);cracks.setMatrixAt(ci,_gm);}
+      cracks.instanceMatrix.needsUpdate=true;cracks.count=0;
       var cart=new THREE.Group();cart.position.set(-2.25,.62,3.2);g.add(cart);
       p3Box(cart,1.35,.75,1.05,0x8a5a2a,0,.25,0);
       p3Box(cart,1.45,.16,1.15,0x2fbfae,0,.66,0);
       [-.45,.45].forEach(function(dx){[-.5,.5].forEach(function(dz){
         var wh=p3Cyl(cart,.23,.23,.13,0x3a4356,dx,-.3,dz,12);wh.rotation.x=Math.PI/2;});});
       /* gem pile in cart = collected progress, grows with pl.gems */
-      var pile=[];
-      for(var pj=0;pj<7;pj++){var pg=p3Star(cart,-.42+(pj%3)*.42,.82+Math.floor(pj/3)*.34,(pj%2?.22:-.22),.62,
-        [0x17e0c8,0xffc21a,0xff8fab][pj%3]);pg.visible=false;pile.push(pg);}
+      var pile=new THREE.InstancedMesh(gemGeo,new THREE.MeshBasicMaterial({toneMapped:false}),7);
+      pile.castShadow=false;cart.add(pile);
+      for(var pj=0;pj<7;pj++){_gm.makeTranslation(-.42+(pj%3)*.42,.82+Math.floor(pj/3)*.34,(pj%2?.22:-.22));
+        pile.setMatrixAt(pj,_gm);pile.setColorAt(pj,new THREE.Color([0x17e0c8,0xffc21a,0xff8fab][pj%3]));}
+      pile.instanceMatrix.needsUpdate=true;if(pile.instanceColor)pile.instanceColor.needsUpdate=true;pile.count=0;
       var ch=p3Animal(g,p3SpeciesOf(pl,slot),pl.color);ch.position.set(.9,0,1.85);ch.scale.setScalar(1.2);ch.rotation.y=.65;
       var pick=new THREE.Group();pick.position.set(.62,1.35,.1);ch.add(pick);
       p3Cyl(pick,.07,.08,1.35,0x9a6a45,0,.6,0,8);
       var blade=p3Mesh(pick,new THREE.TorusGeometry(.62,.09,6,14,Math.PI),p3Mat(0xb8c4d4,.45),0,1.3,0);
       blade.rotation.z=0;
+      try{p3MergeVC(cart);p3MergeVC(pick);
+        p3MergeVC(g,[rock,ch,pick,cart,gems,cracks])}catch(e){}
       units.push({g:g,rock:rock,gems:gems,cracks:cracks,ch:ch,pick:pick,cart:cart,pile:pile});
     }
     players.forEach(function(pl,slot){
@@ -1373,15 +1431,17 @@ function p3BuildPick(sc){
       o.g.position.set(xs[slot]*.92,0,.7);o.g.scale.setScalar(p3Fit(players.length,1));
       var hp=p3Clamp(pl.hpFrac==null?1:pl.hpFrac,0,1);
       o.rock.scale.set(1.15*(0.72+hp*.28),0.72+hp*.28,.85);
-      o.cracks.forEach(function(crack,ci){crack.visible=hp<1-ci*.22;});
-      o.gems.forEach(function(gem,gi){gem.visible=gi<Math.ceil((1-hp)*5)||!!pl.gem;gem.rotation.y=t*2+gi;});
+      var crackN=0;for(var ci2=0;ci2<4;ci2++)if(hp<1-ci2*.22)crackN++;
+      o.cracks.count=crackN;
+      o.gems.count=pl.gem?5:Math.min(5,Math.ceil((1-hp)*5));
+      o.gems.scale.setScalar(1+Math.sin(t*3+slot)*.08);
       var swing=pl.swing||0,charge=pl.charge||0;
       o.pick.rotation.x=-.3-charge*1.2+swing*2.0;
       o.ch.rotation.x=swing*.3-charge*.1;
       o.ch.position.y=Math.abs(Math.sin(t*2.8+slot))*.06;
       p3Express(o.ch,pl.gem?'celebrate':(charge>.45?'focus':p3MoodFor(pl,players)),t+slot);
       o.cart.position.y=.62;
-      o.pile.forEach(function(pg,pj){pg.visible=pj<Math.min(7,pl.gems||0);pg.rotation.y=t*1.6+pj;});
+      o.pile.count=Math.min(7,pl.gems||0);o.pile.rotation.y=Math.sin(t*1.6+slot)*.12;
     });
   }};
 }
