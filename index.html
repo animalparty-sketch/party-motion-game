@@ -493,7 +493,8 @@ function calibMirrorHTML(gameId){return'<div class="calib-mirror" aria-hidden="t
    these renderers only read snapshot state; props mirror colliders/progress. */
 var P3_GAMES={mgolf:1,mlight:1,mhammer:1,msort:1,mship:1,mtri:1,mpick:1,marm:1};
 function p3Col(c,d){try{return new THREE.Color(c||d)}catch(e){return new THREE.Color(d)}}
-/* Round7 perf: shared materials/geometries + static-scenery merge.
+/* Round8 perf: rhythm workstation + animal vertex-colour merge (dynamic props tagged p3dyn, sub-group static parts merged inside animated roots).
+   Round7 perf: shared materials/geometries + static-scenery merge.
    Draw calls were 335-647/stage at only 26-56k triangles, so calls,
    not triangles, are the phone bottleneck. Merging bakes static meshes
    sharing a material into one geometry per top-level stage group
@@ -545,12 +546,13 @@ function p3MergeStatic(root,exclude){
 }
 /* vertex-colour merge: multi-colour static prop -> 1 draw call */
 var P3_VCMAT=null;
-function p3MergeVC(root,exclude){
+function p3Dyn(o){if(o)o.userData.p3dyn=1;return o}
+function p3MergeVC(root,exclude,castOverride){
   if(!root)return 0;root.updateMatrixWorld(true);
   var ex=exclude||[],items=[];
   root.traverse(function(o){if(!o.isMesh)return;
-    for(var n=o;n;n=n.parent)if(ex.indexOf(n)>=0||n.userData.p3dyn)return;
-    if(o.material&&!Array.isArray(o.material)&&!o.material.transparent)items.push(o);});
+    for(var n=o;n&&n!==root;n=n.parent)if(ex.indexOf(n)>=0||n.userData.p3dyn)return;
+    if(o.material&&!Array.isArray(o.material)&&!o.material.transparent&&!(o.material.emissive&&o.material.emissive.getHex()!==0&&o.material.emissiveIntensity>0.01)&&!o.material.vertexColors)items.push(o);});
   if(items.length<2)return 0;
   var pos=[],nor=[],col=[],inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),cast=false;
   items.forEach(function(o){cast=cast||o.castShadow;
@@ -565,7 +567,7 @@ function p3MergeVC(root,exclude){
   merged.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
   merged.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   if(!P3_VCMAT)P3_VCMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,flatShading:true});
-  var mesh=new THREE.Mesh(merged,P3_VCMAT);mesh.castShadow=cast;mesh.receiveShadow=true;
+  var mesh=new THREE.Mesh(merged,P3_VCMAT);mesh.castShadow=castOverride==null?cast:castOverride;mesh.receiveShadow=true;
   items.forEach(function(o){if(o.parent)o.parent.remove(o)});
   root.add(mesh);return items.length;
 }
@@ -673,7 +675,7 @@ function p3Animal(parent,idx,colorHex){
   scarf.rotation.x=Math.PI/2.25;
   g.userData.arms=[g.getObjectByName('arm-1'),g.getObjectByName('arm1')];
   g.userData.mouth=mouth;g.userData.brows=brows;g.userData.eyes=eyes;
-  try{p3MergeStatic(g,[face,g.userData.arms[0],g.userData.arms[1]])}catch(e){}
+  try{p3MergeVC(g,[face,g.userData.arms[0],g.userData.arms[1]])}catch(e){}
   return g;
 }
 function p3SpeciesOf(pl,slot){
@@ -1670,9 +1672,9 @@ function p3Kitchen(sc,sky,wall){
     p3Sph(isl,.11,0xffd93d,-7.6+i*3.8,3.8,-4.25);}
   p3Box(isl,17,.28,1.0,0xffffff,0,2.62,-4.4);
   for(var j=0;j<8;j++){p3Cyl(isl,.26,.3,.62,[0xff6b9d,0xffb020,0x2ed573,0x38b6d8][j%4],-7.4+j*2.1,3.07,-4.4,10);}
-  [-8,-4,0,4,8].forEach(function(x){p3Cyl(isl,.05,.05,1.5,0x3a4356,x,5.0,-1.9,6);
-    p3Cone(isl,.88,.85,0xffd93d,x,4.05,-1.9,14);
-    var bulb=p3Sph(isl,.27,0xfff3b0,x,3.72,-1.9);bulb.castShadow=false;
+  [-8,-4,0,4,8].forEach(function(x){p3Cyl(isl,.05,.05,1.1,0x3a4356,x,5.25,-3.3,6);
+    p3Cone(isl,.58,.6,0xffd93d,x,4.55,-3.3,14);
+    var bulb=p3Sph(isl,.2,0xfff3b0,x,4.3,-3.3);bulb.castShadow=false;
     bulb.material=new THREE.MeshStandardMaterial({color:0xfff3b0,roughness:.4,emissive:0xffd93d,emissiveIntensity:.9});});
   /* long counter pushed forward so the foreground island shrinks */
   p3Box(isl,19.5,1.05,3.4,0xffffff,0,.52,-.15);
@@ -1705,7 +1707,7 @@ function p3KitchenUnits(sc,sky,wall,buildStation){
     var players=state.players||[],xs=p3Slots(players.length),beat=p3BeatPulse(state);
     while(units.length<players.length){
       var slot=units.length,pl=players[slot],g=new THREE.Group();g.position.y=1.22;isl.add(g);
-      var st=buildStation(g,pl,slot);
+      var st=buildStation(g,pl,slot);try{p3MergeVC(g,null,false)}catch(e){}
       var ch=p3Animal(isl,p3SpeciesOf(pl,slot),pl.color);
       ch.scale.setScalar(1.36);ch.rotation.y=.55;
       units.push({g:g,st:st,ch:ch});
@@ -1751,6 +1753,7 @@ function p3BuildSoup(sc){
     [-1,1].forEach(function(sd){var hd=p3Mesh(pot,new THREE.TorusGeometry(.3,.07,6,14),p3Mat(0x3a4356,.5),sd*.88,.72,0);hd.rotation.y=Math.PI/2;});
     var steam=[];
     for(var s2=0;s2<3;s2++){var puff=p3Sph(pot,.24,0xffffff,-.35+s2*.35,1.45,0);puff.castShadow=false;steam.push(puff);}
+    [veg,knife,pot,soup].forEach(p3Dyn);slices.forEach(p3Dyn);bubbles.forEach(p3Dyn);splash.forEach(p3Dyn);steam.forEach(p3Dyn);try{p3MergeVC(pot,null,false);p3MergeVC(knife,null,false)}catch(e){}
     return{update:function(p,t,beat,judge){
       p3JudgeRingTick(ring,judge);
       knife.rotation.z=-.15-judge*1.05-beat*.18;
@@ -1761,7 +1764,7 @@ function p3BuildSoup(sc){
       splash.forEach(function(drop,spi2){drop.visible=judge>.05;
         drop.position.y=1.25+judge*.75+Math.sin(spi2*2.2)*.12;drop.scale.setScalar(.6+judge);});
       var fill=p3Clamp((p.prog||0)/24,0,1);
-      soup.position.y=.45+fill*.57;soup.scale.setScalar(.55+fill*.45);
+      soup.position.y=.62+fill*.4;soup.scale.setScalar(.72+fill*.28);
       slices.forEach(function(sl,i){sl.visible=i<1+Math.round(fill*3);});
       steam.forEach(function(puff,i){puff.position.y=1.4+((t*.55+i*.33)%1)*.9;
         puff.scale.setScalar(.45+((t*.55+i*.33)%1)*.5);});
@@ -1789,9 +1792,11 @@ function p3BuildParfait(sc){
     p3Cyl(spoon,.06,.07,1.15,0xff8fab,0,-.42,0,8);
     var bowl=p3Sph(spoon,.3,0xe8eef7,0,.3,0);bowl.scale.set(.82,1.12,.34);
     var bowlIn=p3Sph(spoon,.21,0xffc2da,0,.32,.07);bowlIn.scale.set(.8,1.1,.3);bowlIn.castShadow=false;
-    var fruit=p3Sph(g,.33,0xff4757,-1.02,2.08,.5);
-    p3Sph(g,.1,0xffffff,-1.14,2.24,.72).castShadow=false;
-    p3Cone(g,.16,.4,0x2ed573,-1.02,2.48,.5,8);
+    var fruit=new THREE.Group();fruit.position.set(-1.02,2.08,.5);g.add(fruit);
+    p3Sph(fruit,.33,0xff4757,0,0,0);
+    p3Sph(fruit,.1,0xffffff,-.12,.16,.22).castShadow=false;
+    p3Cone(fruit,.16,.4,0x2ed573,0,.4,0,8);
+    [glass,spoon,fruit,cherry].forEach(p3Dyn);layers.forEach(p3Dyn);try{p3MergeVC(glass,null,false);p3MergeVC(spoon,null,false)}catch(e){}
     return{update:function(p,t,beat,judge){
       p3JudgeRingTick(ring,judge);
       glass.scale.setScalar(1+judge*.1);
@@ -1832,12 +1837,13 @@ function p3BuildWhisk(sc){
     p3Sph(whisk,.13,0xffd93d,0,1.32,0);
     for(var w=0;w<4;w++){var loop=p3Mesh(whisk,new THREE.TorusGeometry(.44,.065,6,18),p3Mat(0xdfe7f2,.35),0,-.28,0);
       loop.rotation.y=w*Math.PI/4;loop.scale.y=1.35;}
+    [bowlG,whisk,cream].forEach(p3Dyn);sparkles.forEach(p3Dyn);try{p3MergeVC(bowlG,null,false);p3MergeVC(whisk,null,false)}catch(e){}
     return{update:function(p,t,beat,judge){
       p3JudgeRingTick(ring,judge);
       var c=p3Clamp(p.cream==null?(p.prog||0)/20:p.cream,0,1);
       cream.scale.set((.55+c*.5)*(1+judge*.12),(.25+c*1.05)*(1+judge*.1),(.55+c*.5)*(1+judge*.12));
       peak.visible=c>.45;topCherry.visible=c>.45;
-      sparkles.forEach(function(sk3,ski2){sk3.visible=judge>.05;sk3.rotation.y=t*5+ski2;sk3.scale.setScalar(.5+judge*.7);});
+      sparkles.forEach(function(sk3,ski2){sk3.visible=judge>.05;sk3.rotation.y=t*5+ski2;sk3.scale.setScalar(.32+judge*.38);});
       var stir=p.stir||0;
       whisk.position.x=.55+Math.cos(t*5.2)*(.25+stir*.3);
       whisk.position.z=.2+Math.sin(t*5.2)*(.25+stir*.3);
@@ -1853,7 +1859,7 @@ function p3BuildButter(sc){
     p3Box(toast,1.9,1.55,.34,0xe8a54b,0,.78,0);
     var top=p3Cyl(toast,.95,.95,.34,0xe8a54b,0,1.55,0,18);top.rotation.x=Math.PI/2;top.scale.y=1;
     p3Box(toast,1.62,1.3,.06,0xffe3ae,0,.8,.19);
-    var spread=p3Box(toast,1.55,1.22,.05,0xffd93d,0,.8,.24);spread.castShadow=false;spread.material=spread.material.clone();
+    var spread=p3Box(toast,1.55,1.22,.05,0xffb81a,0,.8,.24);spread.castShadow=false;spread.material=spread.material.clone();
     var pat=p3Box(toast,.55,.3,.3,0xffe14d,-.25,1.02,.42);pat.rotation.y=.45;
     var dish=new THREE.Group();dish.position.set(1.5,.1,.35);g.add(dish);
     p3Cyl(dish,.68,.76,.16,0x7be0ff,0,.08,0,16);
@@ -1863,11 +1869,12 @@ function p3BuildButter(sc){
     p3Box(knife,1.2,.3,.07,0xdfe7f2,-.2,0,0);
     p3Cyl(knife,.09,.1,.68,0x7a4a1f,.68,.02,0,8).rotation.z=Math.PI/2;
     var blob=p3Box(knife,.42,.2,.16,0xffd93d,-.62,-.2,0);
+    [spread,knife].forEach(p3Dyn);try{p3MergeVC(knife,null,false)}catch(e){}
     return{update:function(p,t,beat,judge){
       var cov=p3Clamp(p.sliceCov==null?(p.prog||0)/24:p.sliceCov,0,1);
       spread.scale.x=Math.max(.06,cov);
       spread.position.x=-.78+cov*.78;
-      spread.material.opacity=.35+cov*.65;spread.material.transparent=true;
+      spread.material.opacity=.6+cov*.4;spread.material.transparent=true;
       var dir=Math.sin(t*3.1)>0?1:-1;
       knife.position.x=-.25+dir*(0.25+beat*.65);
       knife.rotation.z=dir*.22-judge*.3;
@@ -1904,6 +1911,7 @@ function p3BuildPancake(sc){
     p3Cyl(plate,.85,.95,.16,0xffffff,0,.08,0,20);
     for(var i=0;i<3;i++)p3Cyl(plate,.62,.66,.2,0xf2c46b,0,.28+i*.21,0,18);
     p3Sph(plate,.2,0xff2e4d,0,1.05,0);
+    [flame,pan,cake].forEach(p3Dyn);flames.forEach(p3Dyn);try{p3MergeVC(pan,null,false)}catch(e){}
     return{update:function(p,t,beat,judge,state){
       var flip=judge>0?Math.sin((1-judge)*Math.PI):0;
       cake.position.y=.36+flip*.8;
@@ -1924,14 +1932,15 @@ function p3BuildSkewer(sc){
     p3Box(grill,2.65,.72,1.85,0x3a4356,0,.44,0);
     p3Box(grill,2.68,.3,.12,p3Col(pl.color,0xff7a3c),0,.34,.94).castShadow=false;
     p3Box(grill,2.5,.1,1.7,0x1d2433,0,.82,0).castShadow=false;
-    var flames=[];
-    for(var fli=0;fli<5;fli++){var fl=p3Cone(grill,.17,.62,fli%2?0xffb020:0xff7a3c,-1+fli*.5,.98,.72,8);
-      fl.castShadow=false;fl.material=new THREE.MeshStandardMaterial({color:fli%2?0xffb020:0xff7a3c,roughness:.4,
-        emissive:0xff5c1a,emissiveIntensity:1.1});flames.push(fl);}
+    var flameG=new THREE.Group();flameG.position.set(0,.98,.72);grill.add(flameG);p3Dyn(flameG);
+    for(var fli=0;fli<5;fli++){var fl=p3Cone(flameG,.17,.62,fli%2?0xffb020:0xff7a3c,-1+fli*.5,0,0,8);
+      fl.castShadow=false;}
+    try{p3MergeVC(flameG,null,false)}catch(e){}
     for(var i=0;i<7;i++)p3Box(grill,.09,.08,1.72,0xd8e2f0,-1.08+i*.36,.9,0).castShadow=false;
-    var coals=[];
-    for(var cix=0;cix<6;cix++){var coal=p3Sph(grill,.16,cix%2?0xff7a3c:0xffb020,-1+cix*.4,.86,(cix%2?.42:-.42));
-      coal.castShadow=false;coal.scale.y=.6;coals.push(coal);}
+    var coalG=new THREE.Group();coalG.position.y=.86;grill.add(coalG);p3Dyn(coalG);
+    for(var cix=0;cix<6;cix++){var coal=p3Sph(coalG,.16,cix%2?0xff7a3c:0xffb020,-1+cix*.4,0,(cix%2?.42:-.42));
+      coal.castShadow=false;coal.scale.y=.6;}
+    try{p3MergeVC(coalG,null,false)}catch(e){}
     var skewers=[];
     for(var sk=0;sk<3;sk++){
       var sg=new THREE.Group();sg.position.set(0,1.22,-.58+sk*.58);grill.add(sg);
@@ -1948,16 +1957,17 @@ function p3BuildSkewer(sc){
     }
     var smoke=[];
     for(var s2=0;s2<2;s2++){var puff=p3Sph(grill,.17,0xffffff,-.55+s2*1.1,1.95,-.2);puff.castShadow=false;smoke.push(puff);}
+    smoke.forEach(p3Dyn);skewers.forEach(function(sk,si){p3Dyn(sk.g);if(si>=2)sk.foods.forEach(p3Dyn);try{p3MergeVC(sk.g,null,false)}catch(e){}});
     return{update:function(p,t,beat,judge){
       p3JudgeRingTick(ring,judge);
       var loaded=p.loaded==null?3:p.loaded;
       skewers.forEach(function(sk,si){
         sk.g.rotation.x=Math.sin(t*2+si)*.14+judge*.5;
         sk.g.position.y=1.22+judge*.3;
-        sk.foods.forEach(function(food,fi){food.visible=si<2||fi<loaded;});
+        if(si>=2)sk.foods.forEach(function(food,fi){food.visible=fi<loaded;});
       });
-      flames.forEach(function(fl,fli2){fl.scale.set(1,.75+beat*.6+judge*.7+Math.sin(t*14+fli2*2.3)*.2,1);});
-      coals.forEach(function(coal,i){coal.scale.setScalar(.85+beat*.4+judge*.35+Math.sin(t*9+i*2)*.12);});
+      flameG.scale.set(1,.8+beat*.55+judge*.65+Math.sin(t*14)*.15,1);
+      coalG.scale.setScalar(.9+beat*.3+judge*.25+Math.sin(t*9)*.08);
       smoke.forEach(function(puff,i){var ph=(t*.5+i*.33)%1;
         puff.position.y=1.9+ph*.9;puff.scale.setScalar((.4+ph*.45)*(1+judge*.4));});
     }};
