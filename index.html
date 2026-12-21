@@ -493,13 +493,89 @@ function calibMirrorHTML(gameId){return'<div class="calib-mirror" aria-hidden="t
    these renderers only read snapshot state; props mirror colliders/progress. */
 var P3_GAMES={mgolf:1,mlight:1,mhammer:1,msort:1,mship:1,mtri:1,mpick:1,marm:1};
 function p3Col(c,d){try{return new THREE.Color(c||d)}catch(e){return new THREE.Color(d)}}
-function p3Mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.85:r,metalness:0,flatShading:true})}
+/* Round7 perf: shared materials/geometries + static-scenery merge.
+   Draw calls were 335-647/stage at only 26-56k triangles, so calls,
+   not triangles, are the phone bottleneck. Merging bakes static meshes
+   sharing a material into one geometry per top-level stage group
+   (preserving e.g. golf island tilt); dynamic props are excluded. */
+var P3_MATCACHE={};
+function p3Mat(c,r){r=r==null?.85:r;var k=(c&&c.isColor?c.getHex():c)+'|'+r;
+  return P3_MATCACHE[k]||(P3_MATCACHE[k]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0,flatShading:true}))}
+var P3_GEOCACHE={};
+function p3Geo(k,make){return P3_GEOCACHE[k]||(P3_GEOCACHE[k]=make())}
+function p3MatKey(m){return [m.type,m.color?m.color.getHex():0,m.roughness,m.metalness,
+  m.emissive?m.emissive.getHex():0,m.emissiveIntensity,m.flatShading?1:0,m.side].join('|')}
+function p3MergeStatic(root,exclude){
+  if(!root||typeof THREE==='undefined')return 0;
+  root.updateMatrixWorld(true);
+  var ex=exclude||[],groups={},order=[];
+  function excluded(o){for(var n=o;n;n=n.parent)if(ex.indexOf(n)>=0||n.userData.p3dyn)return true;return false}
+  root.traverse(function(o){
+    if(!o.isMesh||o===root||excluded(o))return;
+    var m=o.material;if(!m||Array.isArray(m)||m.transparent||!o.geometry||!o.geometry.attributes.position)return;
+    var anc=o;while(anc.parent&&anc.parent!==root)anc=anc.parent;
+    if(anc===o)anc=o.parent||root;
+    var k=anc.uuid+'|'+p3MatKey(m)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0);
+    if(!groups[k]){groups[k]={anc:anc,mat:m,cast:o.castShadow,recv:o.receiveShadow,items:[]};order.push(k)}
+    groups[k].items.push(o);
+  });
+  var removed=0;
+  order.forEach(function(k){
+    var gr=groups[k];if(gr.items.length<2)return;
+    var pos=[],nor=[],uv=[],inv=new THREE.Matrix4().copy(gr.anc.matrixWorld).invert();
+    gr.items.forEach(function(o){
+      var geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+      geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+      var pa=geo.attributes.position,na=geo.attributes.normal,ua=geo.attributes.uv;
+      for(var i=0;i<pa.count;i++){pos.push(pa.getX(i),pa.getY(i),pa.getZ(i));
+        if(na)nor.push(na.getX(i),na.getY(i),na.getZ(i));else nor.push(0,1,0);
+        if(ua)uv.push(ua.getX(i),ua.getY(i));else uv.push(0,0);}
+      geo.dispose();
+    });
+    var merged=new THREE.BufferGeometry();
+    merged.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    merged.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    merged.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    var mesh=new THREE.Mesh(merged,gr.mat);
+    mesh.castShadow=gr.cast;mesh.receiveShadow=gr.recv;mesh.userData.p3merged=gr.items.length;
+    gr.items.forEach(function(o){if(o.parent)o.parent.remove(o);removed++});
+    gr.anc.add(mesh);
+  });
+  return removed;
+}
+/* vertex-colour merge: multi-colour static prop -> 1 draw call */
+var P3_VCMAT=null;
+function p3MergeVC(root,exclude){
+  if(!root)return 0;root.updateMatrixWorld(true);
+  var ex=exclude||[],items=[];
+  root.traverse(function(o){if(!o.isMesh)return;
+    for(var n=o;n;n=n.parent)if(ex.indexOf(n)>=0||n.userData.p3dyn)return;
+    if(o.material&&!Array.isArray(o.material)&&!o.material.transparent)items.push(o);});
+  if(items.length<2)return 0;
+  var pos=[],nor=[],col=[],inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),cast=false;
+  items.forEach(function(o){cast=cast||o.castShadow;
+    var geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+    geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    var pa=geo.attributes.position,na=geo.attributes.normal,c=o.material.color||new THREE.Color(0xffffff);
+    for(var i=0;i<pa.count;i++){pos.push(pa.getX(i),pa.getY(i),pa.getZ(i));
+      nor.push(na?na.getX(i):0,na?na.getY(i):1,na?na.getZ(i):0);col.push(c.r,c.g,c.b);}
+    geo.dispose();});
+  var merged=new THREE.BufferGeometry();
+  merged.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  merged.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  merged.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  if(!P3_VCMAT)P3_VCMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,flatShading:true});
+  var mesh=new THREE.Mesh(merged,P3_VCMAT);mesh.castShadow=cast;mesh.receiveShadow=true;
+  items.forEach(function(o){if(o.parent)o.parent.remove(o)});
+  root.add(mesh);return items.length;
+}
+
 function p3Mesh(parent,geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);try{geo.computeBoundingBox();var bb=geo.boundingBox,sz=Math.max(bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z);m.castShadow=sz>.42;}catch(e){m.castShadow=true;}m.receiveShadow=true;parent.add(m);return m}
-function p3Box(p,w,h,d,c,x,y,z,r){return p3Mesh(p,new THREE.BoxGeometry(w,h,d),p3Mat(c,r),x,y,z)}
-function p3Cyl(p,rt,rb,h,c,x,y,z,seg){return p3Mesh(p,new THREE.CylinderGeometry(rt,rb,h,seg||10),p3Mat(c),x,y,z)}
-function p3Sph(p,r,c,x,y,z){return p3Mesh(p,new THREE.SphereGeometry(r,12,9),p3Mat(c,.7),x,y,z)}
-function p3Cone(p,r,h,c,x,y,z,seg){return p3Mesh(p,new THREE.ConeGeometry(r,h,seg||10),p3Mat(c),x,y,z)}
-function p3Disc(p,r,c,x,y,z){var m=p3Mesh(p,new THREE.CircleGeometry(r,20),p3Mat(c,.95),x,y,z);m.rotation.x=-Math.PI/2;m.castShadow=false;return m}
+function p3Box(p,w,h,d,c,x,y,z,r){return p3Mesh(p,p3Geo('b'+w+','+h+','+d,function(){return new THREE.BoxGeometry(w,h,d)}),p3Mat(c,r),x,y,z)}
+function p3Cyl(p,rt,rb,h,c,x,y,z,seg){seg=seg||10;return p3Mesh(p,p3Geo('c'+rt+','+rb+','+h+','+seg,function(){return new THREE.CylinderGeometry(rt,rb,h,seg)}),p3Mat(c),x,y,z)}
+function p3Sph(p,r,c,x,y,z){return p3Mesh(p,p3Geo('s'+r,function(){return new THREE.SphereGeometry(r,12,9)}),p3Mat(c,.7),x,y,z)}
+function p3Cone(p,r,h,c,x,y,z,seg){seg=seg||10;return p3Mesh(p,p3Geo('k'+r+','+h+','+seg,function(){return new THREE.ConeGeometry(r,h,seg)}),p3Mat(c),x,y,z)}
+function p3Disc(p,r,c,x,y,z){var m=p3Mesh(p,p3Geo('d'+r,function(){return new THREE.CircleGeometry(r,20)}),p3Mat(c,.95),x,y,z);m.rotation.x=-Math.PI/2;m.castShadow=false;return m}
 /* floating island diorama: grass slab + rocky underside + rim */
 function p3Island(p,top,side,rx,rz){
   var g=new THREE.Group();p.add(g);
@@ -531,7 +607,7 @@ function p3Lamp(p,x,z,h,c){
   var bulb=p3Sph(g,.24,c||0xffd93d,0,(h||1.7)+.18,0);bulb.castShadow=false;
   bulb.material=new THREE.MeshStandardMaterial({color:c||0xffd93d,roughness:.4,emissive:c||0xffd93d,emissiveIntensity:1.1});
   p3Cone(g,.42,.4,0x6a4a9e,0,(h||1.7)+.52,0,10);
-  var halo=p3Disc(g,.75,c||0xffd93d,0,.06,0);halo.material.transparent=true;halo.material.opacity=.28;
+  var halo=p3Disc(g,.75,c||0xffd93d,0,.06,0);halo.material=halo.material.clone();halo.material.transparent=true;halo.material.opacity=.28;
   return g;
 }
 function p3Tree(p,x,z,s,pink){
@@ -597,6 +673,7 @@ function p3Animal(parent,idx,colorHex){
   scarf.rotation.x=Math.PI/2.25;
   g.userData.arms=[g.getObjectByName('arm-1'),g.getObjectByName('arm1')];
   g.userData.mouth=mouth;g.userData.brows=brows;g.userData.eyes=eyes;
+  try{p3MergeStatic(g,[face,g.userData.arms[0],g.userData.arms[1]])}catch(e){}
   return g;
 }
 function p3SpeciesOf(pl,slot){
@@ -763,11 +840,11 @@ function p3BuildCastle(sc){
         p3Cone(g,.85,1.25,0x6a4a9e,dx,4.7,-.6,12);});
       p3Cone(g,1.9,1.5,0x7a55b0,0,4.15,-.6,4).rotation.y=Math.PI/4;
       p3Box(g,.85,1.35,.18,0x4a3220,0,.68,.25);
-      var wins=[];
+      var wins=[],winMeshes=[];
       for(var r=0;r<4;r++)for(var cix=0;cix<6;cix++){
         var wm=new THREE.MeshStandardMaterial({color:0x2b3350,roughness:.4,emissive:0xffc93c,emissiveIntensity:0});
         var win=p3Mesh(g,new THREE.BoxGeometry(.3,.42,.08),wm,-1.05+cix*.42,1.25+r*.72,.23);
-        win.castShadow=false;wins.push(wm);
+        win.castShadow=false;wins.push(wm);winMeshes.push(win);
       }
       /* generator crank wheel in front — crank angle mirrors state */
       var crank=new THREE.Group();crank.position.set(0,.95,1.75);g.add(crank);
@@ -777,6 +854,7 @@ function p3BuildCastle(sc){
       var ch=p3Animal(g,p3SpeciesOf(pl,slot),pl.color);ch.position.set(1.85,0,1.55);ch.scale.setScalar(1.08);ch.rotation.y=-.5;
       var wand=p3Cyl(ch,.035,.035,.95,0x8a5a30,.6,1.15,.25,6);wand.rotation.z=-.8;
       p3Star(ch,.95,1.62,.25,.55);
+      try{p3MergeVC(crank);p3MergeStatic(g,winMeshes.concat([crank,ch]))}catch(e){}
       units.push({g:g,wins:wins,crank:crank,ch:ch});
     }
     players.forEach(function(pl,slot){
@@ -860,6 +938,7 @@ function p3BuildHammer(sc){
       p3Cyl(hammer,.07,.08,1.25,0x9a6a45,0,.55,0,8);
       p3Box(hammer,.85,.42,.42,0x5a6478,0,1.25,0);
       p3Box(hammer,.9,.16,.46,0xffb020,0,1.02,0);
+      try{nails.forEach(function(ng){p3MergeVC(ng)});p3MergeVC(hammer);p3MergeStatic(g,nails.concat([ch,hammer,ring,arrow]))}catch(e){}
       units.push({g:g,nails:nails,ch:ch,hammer:hammer,ring:ring,arrow:arrow});
     }
     players.forEach(function(pl,slot){
@@ -1196,6 +1275,7 @@ function p3BuildTri(sc){
         drop.scale.y=1.5;drop.castShadow=false;}
       var sring=p3Mesh(splash,new THREE.TorusGeometry(.95,.09,8,26),p3Mat(0xffffff,.7),0,.02,0);
       sring.rotation.x=Math.PI/2;sring.castShadow=false;
+      try{[bike,splash,cap,helmet,runKit,dust].forEach(function(sg){p3MergeStatic(sg,[crank])})}catch(e){}
       units.push({g:g,ch:ch,bike:bike,splash:splash,cap:cap,helmet:helmet,runKit:runKit,crank:crank,dust:dust});
     }
     players.forEach(function(pl,slot){
@@ -1523,6 +1603,7 @@ function p3Ensure(ui,gameId){
   scene.add(sun);
   var fill=new THREE.DirectionalLight(0xbfe6ff,.5);fill.position.set(-11,8,-9);scene.add(fill);
   var built=P3_BUILDERS[gameId](scene);try{p3Density(scene,gameId)}catch(e){}
+  try{p3MergeStatic(scene)}catch(e){}
   ui._p3={gameId:gameId,wrap:wrap,canvas:renderer.domElement,renderer:renderer,
     scene:scene,camera:camera,update:built.update,hud:hud,hudKey:'',born:performance.now()/1000,fx:null,vs:null,lastScore:null,lastMl:null,lastBeat:-1,fxAt:0,fxKind:''};
   if(typeof registerRenderer==='function'){try{registerRenderer(renderer)}catch(e){}}
@@ -1772,7 +1853,7 @@ function p3BuildButter(sc){
     p3Box(toast,1.9,1.55,.34,0xe8a54b,0,.78,0);
     var top=p3Cyl(toast,.95,.95,.34,0xe8a54b,0,1.55,0,18);top.rotation.x=Math.PI/2;top.scale.y=1;
     p3Box(toast,1.62,1.3,.06,0xffe3ae,0,.8,.19);
-    var spread=p3Box(toast,1.55,1.22,.05,0xffd93d,0,.8,.24);spread.castShadow=false;
+    var spread=p3Box(toast,1.55,1.22,.05,0xffd93d,0,.8,.24);spread.castShadow=false;spread.material=spread.material.clone();
     var pat=p3Box(toast,.55,.3,.3,0xffe14d,-.25,1.02,.42);pat.rotation.y=.45;
     var dish=new THREE.Group();dish.position.set(1.5,.1,.35);g.add(dish);
     p3Cyl(dish,.68,.76,.16,0x7be0ff,0,.08,0,16);
