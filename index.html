@@ -9841,5 +9841,58 @@ body.in-game .beast-status{max-width:min(36vw,480px)!important;padding:3px 12px!
     padding:3px 8px!important;}
 }
 </style>
+<style id="hud-pilot-ruler2">
+/* ===== HUD pilot: #2 ruling round 2 (incremental on batch01+ruler) =====
+   big-text caps = ruler caps x1.3. share-host scales by screen
+   height (dvh proportions), not fixed big type. Total HUD incl.
+   topbar system buttons <=12% at 844x390 and 740x360 (modelled). */
+body.big-text{
+  --cap-title:36.4px; /* 28 x1.3 */
+  --cap-score:41.6px; /* 32 x1.3 */
+  --cap-count:83.2px; /* 64 x1.3, still <=18dvh below */
+  --fs-title:min(calc(clamp(18px,5.2vmin,28px)*1.18),36.4px);
+  --fs-score:min(calc(clamp(18px,5vmin,28px)*1.18),41.6px);
+  --fs-count:min(calc(clamp(40px,14vmin,64px)*1.18),83.2px,18dvh);
+}
+body.share-host{
+  /* proportion of screen height: title 3.4dvh, timer 3.8dvh,
+     hud 2.2dvh, count 12dvh (<=18dvh ruler), each with sane caps */
+  --fs-title:clamp(20px,3.4dvh,44px);
+  --fs-score:clamp(20px,3.8dvh,48px);
+  --fs-hud:clamp(14px,2.2dvh,26px);
+  --fs-strong:clamp(16px,2.6dvh,30px);
+  --fs-count:min(12dvh,96px,18dvh);
+}
+/* topbar <=48px: icon-only 40x40 system buttons */
+#btn-exit,#btn-orient,#btn-fullscreen,#btn-sound{
+  width:40px!important;height:40px!important;min-height:40px!important;
+  padding:0!important;overflow:hidden!important;
+  font-size:18px!important;line-height:40px!important;text-align:center!important;
+  top:calc(var(--safe-t) + 4px)!important;}
+/* merged score capsule: one chip, tighter */
+body.in-game .race-hud,body.in-game .beast-hud{
+  padding:3px 8px!important;max-width:18vw!important;}
+/* names 12px */
+body.in-game .stand-row,body.in-game .stand-row .name{
+  font-size:12px!important;line-height:1.25!important;}
+body.in-game .standings{width:min(104px,14vw)!important;padding:5px 7px!important;}
+body.in-game .party-role,body.in-game .party-rule-chip,body.in-game .slap-role{
+  padding:3px 8px!important;max-width:18vw!important;}
+/* bottom zone <=56px */
+body.in-game .beast-status{
+  max-height:56px!important;padding:3px 10px!important;
+  bottom:calc(var(--safe-b) + 4px)!important;}
+body.in-game .beast-joy{width:80px!important;height:80px!important;
+  bottom:calc(var(--safe-b) + 4px)!important;left:calc(var(--safe-l) + 6px)!important;}
+body.in-game .beast-btn{width:48px!important;height:48px!important;}
+@media (max-height:500px){
+  body.in-game .standings{width:min(84px,12vw)!important;padding:4px 6px!important;}
+  body.in-game .race-hud,body.in-game .beast-hud{max-width:16vw!important;}
+  body.in-game .party-role,body.in-game .party-rule-chip{max-width:16vw!important;}
+  body.in-game .beast-status{max-width:30vw!important;}
+  body.in-game .beast-joy{width:68px!important;height:68px!important;}
+  body.in-game .beast-btn{width:42px!important;height:42px!important;}
+}
+</style>
 </body>
 </html>
