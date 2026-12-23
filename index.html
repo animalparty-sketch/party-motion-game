@@ -9794,5 +9794,52 @@ body.in-game .crown-arrow{font-size:var(--fs-strong)!important;line-height:1!imp
   body.in-game .party-role,body.in-game .party-rule-chip{max-width:44vw!important;}
 }
 </style>
+<style id="hud-ruler-fix">
+/* ===== HUD ruler fix (incremental on batch01, #2 formal scale) =====
+   Persistent text panels <=8% target / <=10% hard; total incl. bottom
+   controls <=12%; centre keep-clear 60%w x 50%h; title<=28, timer<=32,
+   count<=64 and <=18dvh. Mode multipliers are capped AT the ruler here;
+   uncapped multiplied values are reported for #2 confirmation, not applied. */
+:root{
+  --cap-title:28px; --cap-score:32px; --cap-count:64px;
+  --fs-title:min(calc(clamp(18px,5.2vmin,28px)*var(--hud-scale)),28px);
+  --fs-score:min(calc(clamp(18px,5vmin,28px)*var(--hud-scale)),32px);
+  --fs-count:min(calc(clamp(40px,14vmin,64px)*var(--hud-scale)),64px,18dvh);
+  --joy-size:clamp(88px,26vmin,116px);
+  --act-btn:clamp(52px,15vmin,68px);
+}
+body.big-text,body.share-host{--cap-title:28px;--cap-score:32px;--cap-count:64px;}
+
+/* centre 60%x50% keep-clear: persistent text stays in edge bands.
+   standings: left band (<=16vw). hud chip: top band. role: top-right band.
+   status: bottom band. banner: top band (transient). */
+body.in-game .standings{width:min(112px,16vw)!important;padding:6px 8px!important;}
+body.in-game .stand-row{line-height:1.3!important;padding:1px 0!important;gap:4px!important;}
+body.in-game .stand-row .avatar{width:18px!important;height:18px!important;}
+body.in-game .race-hud,body.in-game .beast-hud{
+  left:calc(var(--safe-l) + min(124px,17.5vw))!important;max-width:24vw!important;
+  font-size:var(--fs-hud)!important;padding:4px 10px!important;}
+body.in-game .party-role,body.in-game .party-rule-chip,body.in-game .slap-role{
+  max-width:24vw!important;padding:4px 10px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  max-height:calc(1.35em + 10px)!important;}
+body.in-game .beast-status{max-width:min(36vw,480px)!important;padding:3px 12px!important;}
+@media (max-height:500px){
+  /* short landscape: compact panels so crown fits 8%/10%/12% ruler;
+     all 6 standings rows kept (avatar+name+value), just tighter. */
+  body.in-game .standings{width:min(92px,13vw)!important;padding:4px 6px!important;
+    max-height:none!important;overflow:visible!important;}
+  body.in-game .stand-row{padding:0!important;}
+  body.in-game .stand-row .avatar{width:16px!important;height:16px!important;}
+  body.in-game .race-hud,body.in-game .beast-hud{
+    left:calc(var(--safe-l) + min(104px,14vw))!important;max-width:21vw!important;
+    padding:3px 8px!important;}
+  body.in-game .beast-status{max-width:32vw!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+    max-height:calc(1.35em + 8px)!important;}
+  body.in-game .party-role,body.in-game .party-rule-chip{max-width:21vw!important;
+    padding:3px 8px!important;}
+}
+</style>
 </body>
 </html>
