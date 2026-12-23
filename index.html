@@ -9651,5 +9651,148 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 })();
 </script>
 <!-- ====== /Stage 3 ====== -->
+<style id="hud-token-batch01">
+/* ===== HUD token batch 0+1 (base f229902) =====
+   Batch 0: tokens + shared shell. Batch 1: arena 8
+   (crown, beast, slap, race, turf, hide, dodge, horror).
+   Layout/scale/layer only; no gameplay, sync, or art-style changes.
+   Exceptions (labelled, not default):
+   - countdown: full-screen pre-game overlay, content capped below.
+   - slap-count: transient centre number, existing timing <=~1s.
+   - minimaps (crown/turf/hor): scene-progress props, size-capped below.
+   - race-progress/turf-bar: scene progress, height-capped, width is the point. */
+:root{
+  --hud-scale:1;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --hud-edge:clamp(8px,2vmin,16px);
+  --hud-gap:clamp(6px,1.6vmin,12px);
+  --hud-pad:clamp(6px,1.8vmin,14px);
+  /* final caps (after mode multiplier) */
+  --cap-micro:14px; --cap-hud:17px; --cap-strong:20px; --cap-title:30px;
+  --cap-banner:22px; --cap-score:28px; --cap-big:64px; --cap-count:96px;
+  --fs-micro:min(calc(clamp(11px,2.9vmin,14px)*var(--hud-scale)),var(--cap-micro));
+  --fs-hud:min(calc(clamp(12.5px,3.5vmin,17px)*var(--hud-scale)),var(--cap-hud));
+  --fs-strong:min(calc(clamp(14px,4vmin,20px)*var(--hud-scale)),var(--cap-strong));
+  --fs-title:min(calc(clamp(18px,5.2vmin,30px)*var(--hud-scale)),var(--cap-title));
+  --fs-banner:min(calc(clamp(14px,4.2vmin,22px)*var(--hud-scale)),var(--cap-banner));
+  --fs-score:min(calc(clamp(18px,5vmin,28px)*var(--hud-scale)),var(--cap-score));
+  --fs-big:min(calc(clamp(28px,10vmin,64px)*var(--hud-scale)),var(--cap-big));
+  --fs-count:min(calc(clamp(40px,14vmin,96px)*var(--hud-scale)),var(--cap-count));
+  --btn-h:clamp(40px,11vmin,52px);
+  --joy-size:clamp(96px,30vmin,128px);
+  --act-btn:clamp(56px,17vmin,76px);
+  --map-size:clamp(72px,24vmin,132px);
+  --z-world:10; --z-hud:20; --z-banner:30; --z-controls:40;
+  --z-toast:50; --z-countdown:60; --z-modal:70; --z-topbar:80;
+}
+body.big-text{--hud-scale:1.18;
+  --cap-micro:17px;--cap-hud:20px;--cap-strong:24px;--cap-title:36px;
+  --cap-banner:26px;--cap-score:33px;--cap-big:76px;--cap-count:114px;}
+body.share-host{--hud-scale:1.4;
+  --cap-micro:20px;--cap-hud:24px;--cap-strong:28px;--cap-title:42px;
+  --cap-banner:31px;--cap-score:39px;--cap-big:96px;--cap-count:140px;}
+body.big-controls{--btn-h:clamp(48px,13vmin,62px);} /* buttons only, not font */
+@media (max-height:500px){:root{--cap-title:27px;--cap-big:58px;--cap-count:84px;}
+  body.share-host{--cap-title:38px;--cap-big:86px;--cap-count:126px;}}
+
+/* ---- Batch 0: shared shell ---- */
+#btn-exit,#btn-orient,#btn-fullscreen,#btn-sound{
+  font-size:var(--fs-hud)!important;min-height:var(--btn-h)!important;
+  top:calc(var(--safe-t) + var(--hud-edge))!important;z-index:var(--z-topbar)!important;}
+#btn-exit{left:calc(var(--safe-l) + var(--hud-edge))!important;}
+#game-name{font-size:var(--fs-title)!important;line-height:1.15!important;}
+.score-line .big{font-size:var(--fs-score)!important;line-height:1.1!important;}
+body.in-game .standings{
+  top:calc(var(--safe-t) + var(--btn-h) + var(--hud-edge) + var(--hud-gap))!important;
+  left:calc(var(--safe-l) + var(--hud-edge))!important;
+  width:min(140px,18vw)!important;z-index:var(--z-hud)!important;
+  font-size:var(--fs-micro)!important;pointer-events:none!important;}
+body.in-game .stand-row{font-size:var(--fs-micro)!important;line-height:1.35!important;}
+#toast{
+  top:calc(var(--safe-t) + var(--btn-h) + var(--hud-edge) + 44px)!important;
+  max-width:min(44vw,520px)!important;font-size:var(--fs-hud)!important;
+  line-height:1.35!important;z-index:var(--z-toast)!important;pointer-events:none!important;}
+.countdown{z-index:var(--z-countdown)!important;
+  padding:calc(var(--safe-t) + 12px) calc(var(--safe-r) + 16px)
+          calc(var(--safe-b) + 12px) calc(var(--safe-l) + 16px)!important;}
+.countdown .game-art{width:clamp(56px,18vmin,104px)!important;
+  height:clamp(56px,18vmin,104px)!important;font-size:var(--fs-big)!important;}
+.countdown .cname{font-size:var(--fs-title)!important;line-height:1.15!important;}
+.countdown .ctip{font-size:var(--fs-hud)!important;max-width:min(52vw,520px)!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.countdown .cnum{font-size:var(--fs-count)!important;line-height:1.05!important;}
+.countdown .cdesc{font-size:var(--fs-hud)!important;line-height:1.45!important;
+  max-height:calc(3*1.45em + 20px)!important;overflow-y:auto!important;
+  max-width:min(56vw,560px)!important;}
+.countdown .cskip{font-size:var(--fs-micro)!important;min-height:40px!important;}
+
+/* ---- Batch 1: arena 8 ---- */
+body.in-game .beast-banner{
+  top:calc(var(--safe-t) + var(--hud-edge))!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;max-width:min(46vw,560px)!important;
+  font-size:var(--fs-banner)!important;line-height:1.3!important;
+  max-height:calc(2*1.3em + 14px)!important;overflow:hidden!important;
+  padding:6px 14px!important;z-index:var(--z-banner)!important;pointer-events:none!important;}
+body.in-game .race-hud,body.in-game .beast-hud{
+  top:calc(var(--safe-t) + var(--btn-h) + var(--hud-edge) + var(--hud-gap))!important;
+  left:calc(var(--safe-l) + min(148px,19vw))!important;max-width:30vw!important;
+  font-size:var(--fs-strong)!important;line-height:1.3!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  z-index:var(--z-hud)!important;pointer-events:none!important;}
+body.in-game .party-role,body.in-game .party-rule-chip,body.in-game .slap-role{
+  top:calc(var(--safe-t) + var(--btn-h) + var(--hud-edge) + var(--hud-gap))!important;
+  left:auto!important;right:calc(var(--safe-r) + var(--hud-edge))!important;transform:none!important;
+  max-width:32vw!important;font-size:var(--fs-hud)!important;line-height:1.35!important;
+  max-height:calc(2*1.35em + 14px)!important;overflow:hidden!important;
+  z-index:var(--z-banner)!important;pointer-events:none!important;}
+body.in-game .beast-status{
+  bottom:calc(var(--safe-b) + var(--hud-edge))!important;
+  max-width:min(46vw,540px)!important;font-size:var(--fs-hud)!important;
+  line-height:1.35!important;max-height:calc(2*1.35em)!important;overflow:hidden!important;
+  z-index:var(--z-hud)!important;pointer-events:none!important;}
+body.in-game .race-progress,body.in-game .turf-bar{
+  top:calc(var(--safe-t) + var(--btn-h) + var(--hud-edge) + 44px)!important;
+  left:calc(var(--safe-l) + min(156px,20vw))!important;
+  right:calc(var(--safe-r) + 64px)!important;height:clamp(12px,4vmin,18px)!important;
+  z-index:var(--z-hud)!important;pointer-events:none!important;}
+body.in-game .beast-joy{
+  width:var(--joy-size)!important;height:var(--joy-size)!important;
+  left:calc(var(--safe-l) + var(--hud-edge))!important;
+  bottom:calc(var(--safe-b) + var(--hud-edge))!important;z-index:var(--z-controls)!important;}
+body.in-game .beast-btn{
+  width:var(--act-btn)!important;height:var(--act-btn)!important;
+  font-size:var(--fs-hud)!important;z-index:var(--z-controls)!important;}
+body.in-game .slap-count{font-size:var(--fs-count)!important;z-index:var(--z-banner)!important;
+  pointer-events:none!important;}
+body.in-game .hor-task{font-size:var(--fs-hud)!important;line-height:1.35!important;
+  max-width:36vw!important;z-index:var(--z-hud)!important;pointer-events:none!important;}
+/* minimap exception: scene-progress prop, capped size, top-right below topbar */
+body.in-game .beast-stage canvas.hor-map,body.in-game .beast-stage canvas.turf-map{
+  width:var(--map-size)!important;height:var(--map-size)!important;
+  top:calc(var(--safe-t) + var(--btn-h) + var(--hud-edge) + 44px)!important;
+  right:calc(var(--safe-r) + var(--hud-edge))!important;
+  z-index:var(--z-world)!important;pointer-events:none!important;}
+body.in-game .crown-nav{
+  top:calc(var(--safe-t) + var(--btn-h) + var(--hud-edge) + 44px)!important;
+  right:calc(var(--safe-r) + var(--hud-edge))!important;
+  z-index:var(--z-world)!important;pointer-events:none!important;}
+body.in-game .crown-map{width:var(--map-size)!important;height:var(--map-size)!important;}
+body.in-game .crown-arrow{font-size:var(--fs-strong)!important;line-height:1!important;}
+@media (max-height:500px){
+  /* short landscape: keep modelled text-HUD area within the 12% cap */
+  body.in-game .standings{width:min(118px,17vw)!important;
+    max-height:calc(4*1.35em + 16px)!important;overflow:hidden!important;}
+  body.in-game .party-role,body.in-game .party-rule-chip{max-width:28vw!important;}
+  body.in-game .beast-status{max-width:40vw!important;}
+}
+@media (max-width:560px){
+  body.in-game .beast-banner{max-width:52vw!important;}
+  body.in-game .standings{width:min(118px,30vw)!important;}
+  body.in-game .party-role,body.in-game .party-rule-chip{max-width:44vw!important;}
+}
+</style>
 </body>
 </html>
