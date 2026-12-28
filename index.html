@@ -3417,17 +3417,56 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   overflow:hidden;
 }
 
-/* ---- 2D SVG Fallback Stage (visible ONLY when WebGL fails or ?nowebgl=1) ---- */
+/* ---- 2D SVG Fallback Stage ----
+   Hidden by default: it must NEVER be the first paint. It is shown only
+   after WebGL retries are exhausted (pm-3d-fallback) or ?nowebgl=1.
+   Until the first 3D frame renders, pm-3d-loading shows the mask below
+   instead of flashing the old 2D lobby. */
 #pm-stage-viewport{
   position:fixed;
   inset:0;
   z-index:4;
   overflow:hidden;
   pointer-events:none;
+  display:none;
+}
+#pm-shell.pm-3d-fallback #pm-stage-viewport{
+  display:block;
 }
 #pm-shell.pm-3d-active #pm-stage-viewport{
   display:none;
 }
+/* Loading mask: covers stage+overlay (z 20 < bottom 22 < HUD 26 < drawer 40)
+   so HUD/bottom stay usable while the 3D lobby builds/retries. */
+#pm-3d-loading{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 78% 12%,rgba(255,253,220,.92) 0 42px,rgba(255,244,186,.52) 105px,rgba(255,236,168,.18) 210px,transparent 350px),
+    linear-gradient(180deg,#1f8ef5 0%,#49b8ff 30%,#86dbff 58%,#c6f0ff 82%,#eefbe8 100%);
+  color:#173a5e;
+  font-weight:900;
+  text-align:center;
+  padding:24px;
+}
+#pm-shell.pm-3d-loading #pm-3d-loading{display:flex;}
+#pm-shell.pm-3d-loading #pm-overlay{visibility:hidden;}
+#pm-3d-loading .pm-load-spin{
+  width:52px;height:52px;border-radius:50%;
+  border:6px solid rgba(255,255,255,.55);
+  border-top-color:#fff;
+  animation:pmLoadSpin .8s linear infinite;
+}
+@keyframes pmLoadSpin{to{transform:rotate(360deg)}}
+#pm-3d-loading-text{font-size:17px;letter-spacing:.4px;text-shadow:0 1px 0 rgba(255,255,255,.6);}
+#pm-3d-loading-sub{font-size:13px;font-weight:800;opacity:.75;}
 #pm-shell.pm-ready #pm-stage{
   transition:transform .26s cubic-bezier(.22,.85,.32,1);
 }
@@ -4608,7 +4647,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
 </style>
 
-<div id="pm-shell" data-layout="portrait" data-mode="home" data-readonly="0" aria-label="动物派对冒险地图">
+<div id="pm-shell" class="pm-3d-loading" data-layout="portrait" data-mode="home" data-readonly="0" aria-label="动物派对冒险地图">
   <div class="pm-cloud c1" aria-hidden="true"></div>
   <div class="pm-cloud c2" aria-hidden="true"></div>
   <div class="pm-cloud c3" aria-hidden="true"></div>
@@ -4650,6 +4689,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     </button>
 
     <div id="pm-animals-layer"></div>
+  </div>
+
+  <!-- Loading mask: shown from first paint until first 3D frame (or final 2D fallback) -->
+  <div id="pm-3d-loading" role="status" aria-live="polite">
+    <div class="pm-load-spin" aria-hidden="true"></div>
+    <div id="pm-3d-loading-text">大厅加载中…</div>
+    <div id="pm-3d-loading-sub">正在准备 3D 岛屿</div>
   </div>
 
   <!-- Top HUD: Home=[Name,Trophy,Gear] | Room=[RoomCodeCapsule,Chat,Gear,Leave] -->
@@ -5319,6 +5365,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     camTargetCx: 0,
     camTargetCy: 0,
     builtLayout: null,
+    /* 3D init retry state: transient WebGL/Three failures retry with
+       degraded settings under the loading mask; 2D is final-only. */
+    retryCount: 0,
+    retryTimer: 0,
+    initGen: 0,
+    initPendingAt: 0,
+    ready: false,
     /* Perf telemetry */
     renderCount: 0,
     lastFrameMs: 0,
@@ -8111,29 +8164,87 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     updateCameraFraming(false);
   }
 
+  var PM_3D_RETRY_DELAYS = [800, 2000, 4000];
+  function setLobbyLoading(on, subText){
+    if (on) {
+      shell.classList.add("pm-3d-loading");
+      shell.classList.remove("pm-3d-fallback");
+      var sub = $("pm-3d-loading-sub");
+      if (sub && subText) sub.textContent = subText;
+    } else {
+      shell.classList.remove("pm-3d-loading");
+    }
+  }
+  function showFallbackFinal(reason){
+    m3d.failed = true;
+    m3d._failReason = reason;
+    m3d.mode = "fallback";
+    m3d.ready = false;
+    if (m3d.retryTimer) { clearTimeout(m3d.retryTimer); m3d.retryTimer = 0; }
+    disposeMap3D(true);
+    shell.classList.remove("pm-3d-active");
+    shell.classList.add("pm-3d-fallback");
+    setLobbyLoading(false);
+    renderFallbackSVG(currentLayout);
+    syncOverlayPositions();
+    if (reason && window.console && console.warn) {
+      console.warn("[pm-shell] 3D fallback -> 2D (final):", reason);
+    }
+  }
+
   function initMap3D(){
-    if (forceNoWebGL || m3d.failed || m3d.active || m3d.initPending) return;
+    if (m3d.active) return;
+    if (forceNoWebGL) { showFallbackFinal("nowebgl"); return; }
+    if (m3d.failed) return;
     if (!isShellScreen()) return;
+    if (m3d.initPending) {
+      /* Stale pending (Three script hung / callback lost): invalidate the
+         old generation and start fresh instead of masking forever. */
+      if (Date.now() - (m3d.initPendingAt || 0) < 10000) return;
+      m3d.initGen++;
+      m3d.initPending = false;
+    }
     if (typeof ensureThreeLib !== "function") {
       activateFallback2D("ensureThreeLib missing");
       return;
     }
+    setLobbyLoading(true, m3d.retryCount > 0
+      ? ("正在重试 3D 大厅（第 " + m3d.retryCount + " 次）…")
+      : "正在准备 3D 岛屿");
     m3d.initPending = true;
+    m3d.initPendingAt = Date.now();
+    var gen = ++m3d.initGen;
+    /* Watchdog: a hung Three parse must not leave the mask up forever. */
+    setTimeout(function(){
+      if (gen !== m3d.initGen || !m3d.initPending || m3d.active) return;
+      if (!isShellScreen()) return; /* stale-pending check retries on return */
+      m3d.initGen++;
+      m3d.initPending = false;
+      activateFallback2D("threejs load timeout");
+    }, 10000);
     ensureThreeLib(function(ok){
+      if (gen !== m3d.initGen) return; /* superseded by watchdog/retry */
       m3d.initPending = false;
       if (!ok || typeof THREE === "undefined") {
         activateFallback2D("threejs load failed");
         return;
       }
       if (!isShellScreen() || m3d.active) return;
+      var renderer = null;
       try {
         var host = $("pm-3d-host");
         if (!host) { activateFallback2D("no host"); return; }
 
-        var opts = {antialias: true, alpha: true, powerPreference: "high-performance"};
-        var renderer = new THREE.WebGLRenderer(opts);
+        /* Degrade on retry: transient context/GPU pressure failures often
+           succeed without MSAA / high-performance / big shadow maps. */
+        var attempt = m3d.retryCount;
+        var opts = attempt === 0
+          ? {antialias: true, alpha: true, powerPreference: "high-performance"}
+          : {antialias: false, alpha: true, powerPreference: "default",
+             failIfMajorPerformanceCaveat: false};
+        renderer = new THREE.WebGLRenderer(opts);
         /* P1: PCFSoft 2048 grounded soft shadows (smart manual update avoids re-baking identical idle frames) */
-        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.enabled = attempt < 3;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.shadowMap.autoUpdate = false;
         renderer.shadowMap.needsUpdate = true;
@@ -8163,8 +8274,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var sun = new THREE.DirectionalLight(0xfff2d9, 2.2);
         sun.position.set(14, 24, 18);
         sun.castShadow = true;
-        sun.shadow.mapSize.width = 2048;
-        sun.shadow.mapSize.height = 2048;
+        var shadowSize = attempt === 0 ? 2048 : 1024;
+        sun.shadow.mapSize.width = shadowSize;
+        sun.shadow.mapSize.height = shadowSize;
         sun.shadow.camera.near = 4;
         sun.shadow.camera.far = 70;
         sun.shadow.camera.left = -16.5;
@@ -8199,38 +8311,75 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         buildWorldForLayout(currentLayout);
         resize3D();
         updateCameraFraming(true);
+        /* Prove a real frame before revealing: mask stays up until this
+           render succeeds, so the old 2D lobby is never shown in between. */
+        renderer.render(scene, camera);
         syncOverlayPositions();
         bumpActive(1800);
+        m3d.ready = true;
+        m3d.retryCount = 0;
+        m3d._ctxLostCount = 0;
+        shell.classList.remove("pm-3d-fallback");
+        setLobbyLoading(false);
 
         m3d.lastTs = performance.now();
         m3d.lastRenderTs = 0;
         loop3D(m3d.lastTs);
       } catch(err) {
+        /* Don't leak a half-built context: leaked contexts are a common
+           cause of the next WebGLRenderer creation failing too. */
+        if (renderer && m3d.renderer !== renderer) {
+          try { renderer.dispose(); } catch(e){}
+          try { if (renderer.forceContextLoss) renderer.forceContextLoss(); } catch(e){}
+          if (renderer.domElement && renderer.domElement.parentNode) {
+            renderer.domElement.parentNode.removeChild(renderer.domElement);
+          }
+        }
         activateFallback2D(String(err && err.message || err));
       }
     });
   }
 
   function activateFallback2D(reason){
-    /* Genuine context loss: fall back this visit, allow ONE rebuild on the
-       next return to the shell; a second consecutive loss latches failed
-       until the next enter/exit cycle (see syncHomeActive). A successful
-       render resets the streak (see loop3D). Load/host failures latch. */
+    /* Transient failures (context loss, GPU pressure, Three parse hiccup)
+       retry under the loading mask with degraded settings; the old 2D
+       lobby appears ONLY after the retry budget is exhausted, or for
+       explicit manual/?nowebgl=1. Leaving+returning resets the budget
+       (see syncHomeActive), so 2D is never latched for the whole session. */
     m3d._failReason = reason;
-    if (reason === "webglcontextlost") {
-      m3d._ctxLostCount = (m3d._ctxLostCount || 0) + 1;
-      m3d.failed = m3d._ctxLostCount > 1;
-    } else {
-      m3d.failed = true;
-    }
-    m3d.mode = "fallback";
+    m3d.ready = false;
     disposeMap3D(true);
     shell.classList.remove("pm-3d-active");
-    renderFallbackSVG(currentLayout);
-    syncOverlayPositions();
-    if (reason && window.console && console.warn) {
-      console.warn("[pm-shell] 3D fallback -> 2D:", reason);
+    if (reason === "manual" || reason === "nowebgl") {
+      showFallbackFinal(reason);
+      return;
     }
+    if (!isShellScreen()) {
+      /* Failed while in a game: don't build/show anything now; the next
+         return to the shell starts a fresh init (failed stays false). */
+      m3d.failed = false;
+      m3d.mode = "disposed";
+      return;
+    }
+    if (m3d.retryCount >= PM_3D_RETRY_DELAYS.length) {
+      showFallbackFinal(reason);
+      return;
+    }
+    var delay = PM_3D_RETRY_DELAYS[m3d.retryCount];
+    m3d.retryCount++;
+    m3d.failed = false;
+    m3d.mode = "retry";
+    setLobbyLoading(true, "3D 大厅没起来，正在重试（第 " + m3d.retryCount + " 次）…");
+    if (reason && window.console && console.warn) {
+      console.warn("[pm-shell] 3D init failed, retry " + m3d.retryCount + " in " + delay + "ms:", reason);
+    }
+    if (m3d.retryTimer) clearTimeout(m3d.retryTimer);
+    m3d.retryTimer = setTimeout(function(){
+      m3d.retryTimer = 0;
+      if (m3d.active || m3d.failed) return;
+      if (!isShellScreen()) return; /* syncHomeActive inits on return */
+      initMap3D();
+    }, delay);
   }
 
   function disposeMap3D(keepFailed){
@@ -8287,6 +8436,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     m3d.waterfallMat = null;
     m3d.active = false;
     m3d.paused = false;
+    m3d.ready = false;
     m3d.disposed = true;
     m3d.builtLayout = null;
     if (!keepFailed) m3d.mode = "disposed";
@@ -8316,13 +8466,26 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     m3d.paused = false;
     var host = $("pm-3d-host");
     if (host) host.style.display = "";
-    /* Orientation may have flipped while paused (fitStage skips rebuild then);
-       rebuild once for the current layout instead of on every resize event. */
-    if (m3d.builtLayout && typeof currentLayout !== "undefined" &&
-        m3d.builtLayout !== currentLayout) buildWorldForLayout(currentLayout);
-    resize3D();
-    if (m3d.renderer && m3d.renderer.shadowMap)
-      m3d.renderer.shadowMap.needsUpdate = true;
+    try {
+      /* Orientation may have flipped while paused (fitStage skips rebuild then);
+         rebuild once for the current layout instead of on every resize event. */
+      if (m3d.builtLayout && typeof currentLayout !== "undefined" &&
+          m3d.builtLayout !== currentLayout) buildWorldForLayout(currentLayout);
+      resize3D();
+      if (m3d.renderer && m3d.renderer.shadowMap)
+        m3d.renderer.shadowMap.needsUpdate = true;
+      /* Retained canvas already holds the last 3D frame; one fresh render
+         proves the context is really back before we call it ready. */
+      if (m3d.renderer && m3d.scene && m3d.camera) {
+        m3d.renderer.render(m3d.scene, m3d.camera);
+      }
+    } catch(err) {
+      activateFallback2D(String(err && err.message || err));
+      return false;
+    }
+    m3d.ready = true;
+    shell.classList.remove("pm-3d-fallback");
+    setLobbyLoading(false);
     m3d.lastTs = performance.now();
     m3d.lastRenderTs = 0;
     bumpActive(1000);
@@ -8862,6 +9025,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       if (m3d.active && m3d.paused) {
         resumeMap3D();
       } else if (!m3d.active && !m3d.failed) {
+        /* Mask first, init second: never reveal the 2D stage in between.
+           (Final-fallback visits keep pm-3d-fallback and skip this.) */
+        setLobbyLoading(true);
         initMap3D();
       }
       if (inRoom) {
@@ -8881,12 +9047,15 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       /* Lobby keep-alive: pause+hide, do NOT dispose/forceContextLoss.
          disposeStageRenderers already skips the _pmShell lobby renderer. */
       if (m3d.active) pauseMap3D();
-      /* Leaving the shell starts a new enter/exit cycle: if a context-loss
-         rebuild already failed and latched, allow one fresh attempt on the
-         next return instead of staying on 2D forever. */
-      if (m3d.failed && m3d._failReason === "webglcontextlost") {
+      /* Leaving the shell starts a new enter/exit cycle: reset the retry
+         budget for EVERY failure kind (not just context loss) so the next
+         return tries 3D again instead of staying on the old 2D lobby. */
+      if (m3d.retryTimer) { clearTimeout(m3d.retryTimer); m3d.retryTimer = 0; }
+      if (!forceNoWebGL && m3d._failReason !== "manual") {
         m3d.failed = false;
+        m3d.retryCount = 0;
         m3d._ctxLostCount = 0;
+        shell.classList.remove("pm-3d-fallback");
       }
     }
   }
@@ -9029,6 +9198,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   if (window.MutationObserver) {
     new MutationObserver(syncHomeActive).observe(document.body, {attributes:true, attributeFilter:["data-screen"]});
   }
+  window.addEventListener("pageshow", function(e){
+    /* BFCache restore can resurrect a stale 2D/mask state with a dead
+       WebGL context; re-run the shell sync so it retries/resumes. */
+    if (e && e.persisted && isShellScreen()) syncHomeActive();
+  });
   window.addEventListener("resize", fitStage, {passive:true});
   window.addEventListener("orientationchange", function(){ setTimeout(fitStage, 80); }, {passive:true});
   window.addEventListener("pointerdown", function(){ bumpActive(900); }, {passive:true});
@@ -9652,7 +9826,19 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       if (m3d.active) { updateCameraFraming(true); applyAnimalTargets(true); syncOverlayPositions(); }
     },
     forceFallback2D: function(){ activateFallback2D("manual"); },
-    dispose3D: function(){ disposeMap3D(false); },
+    dispose3D: function(){
+      disposeMap3D(false);
+      m3d.failed = false; m3d.retryCount = 0; m3d._failReason = null;
+      shell.classList.remove("pm-3d-fallback");
+      setLobbyLoading(true);
+      initMap3D();
+    },
+    retry3D: function(){
+      m3d.failed = false; m3d.retryCount = 0; m3d._failReason = null;
+      shell.classList.remove("pm-3d-fallback");
+      setLobbyLoading(true);
+      initMap3D();
+    },
     getState: function(){
       return {
         layout: currentLayout,
@@ -9663,6 +9849,12 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         focusMode: focusMode,
         tipDismissed: tipDismissed,
         is3D: m3d.active,
+        ready: m3d.ready,
+        failed: m3d.failed,
+        retryCount: m3d.retryCount,
+        failReason: m3d._failReason || null,
+        loading: shell.classList.contains("pm-3d-loading"),
+        fallback2D: shell.classList.contains("pm-3d-fallback"),
         disposed: m3d.disposed,
         preselectMode: (typeof preselectMode !== "undefined") ? preselectMode : null
       };
