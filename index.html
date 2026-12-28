@@ -6346,11 +6346,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
   /* ---- 6 Collectible Designer-Toy Chibi Plush 3D Animals (P4: Big Head, Glossy Black Eyes, Blush, Blink) ---- */
   function addFaceEyesAndBlush(head, eyeX, eyeY, eyeZ, eyeR, blushColor, blushX, blushY){
-    var eGeo = new THREE.SphereGeometry(eyeR * 1.12, 14, 14);
+    var eGeo = new THREE.SphereGeometry(eyeR * 1.12, 24, 20);
     var eMat = matStd(0x111520, 0.08, 0.05);
-    var irisGeo = new THREE.SphereGeometry(eyeR * 0.66, 10, 8);
+    var irisGeo = new THREE.SphereGeometry(eyeR * 0.66, 18, 14);
     var irisMat = new THREE.MeshBasicMaterial({color: 0x3b4d7a, transparent: true, opacity: 0.42});
-    var hiGeo = new THREE.SphereGeometry(eyeR * 0.40, 9, 8);
+    var hiGeo = new THREE.SphereGeometry(eyeR * 0.40, 14, 12);
     var hiMat = new THREE.MeshBasicMaterial({color: 0xffffff});
     var hi2Geo = new THREE.SphereGeometry(eyeR * 0.21, 8, 7);
     var blushHex = blushColor != null ? ("#" + blushColor.toString(16).padStart(6, "0")) : "#ff7aa8";
@@ -6374,10 +6374,27 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       var hi2 = new THREE.Mesh(hi2Geo, hiMat);
       hi2.position.set(-side * 0.018, -eyeR * 0.25, eyeR * 0.68);
       eyePiv.add(hi2);
+      /* Fine detail: amber iris ring, 3 eyelash flicks, soft lower lid */
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(eyeR * 0.62, eyeR * 0.10, 8, 22),
+        new THREE.MeshBasicMaterial({color: 0x8a5a2b, transparent: true, opacity: 0.55}));
+      ring.position.set(0, -eyeR * 0.10, eyeR * 0.60);
+      ring.scale.set(1, 1.12, 0.5);
+      eyePiv.add(ring);
+      for (var li = 0; li < 3; li++) {
+        var lash = new THREE.Mesh(new THREE.ConeGeometry(eyeR * 0.13, eyeR * 0.52, 6), browMat);
+        lash.position.set(side * eyeR * (0.55 + li * 0.34), eyeR * (0.98 - li * 0.20), eyeR * 0.42);
+        lash.rotation.z = side * (-0.85 + li * 0.38);
+        eyePiv.add(lash);
+      }
+      var lid = new THREE.Mesh(new THREE.TorusGeometry(eyeR * 0.86, eyeR * 0.07, 6, 18, Math.PI * 0.8),
+        matStd(0xd98a9a, 0.6));
+      lid.position.set(0, -eyeR * 0.18, eyeR * 0.52);
+      lid.rotation.z = Math.PI * 1.1;
+      eyePiv.add(lid);
       head.add(eyePiv);
       eyePivots.push(eyePiv);
       /* Subtle curved happy eyebrow */
-      var brow = new THREE.Mesh(new THREE.TorusGeometry(eyeR * 0.68, 0.012, 6, 10, Math.PI * 0.62), browMat);
+      var brow = new THREE.Mesh(new THREE.TorusGeometry(eyeR * 0.68, 0.013, 8, 18, Math.PI * 0.62), browMat);
       brow.position.set(side * eyeX, eyeY + eyeR * 1.24, eyeZ - 0.02);
       brow.rotation.z = Math.PI * 0.19 - side * 0.12;
       head.add(brow);
@@ -6394,14 +6411,22 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   }
 
   function makeNoseAndSmile(head, y, z, noseCol){
-    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), matGloss(noseCol || 0x26262e, 0.18, 0.05, 0.92));
+    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.056, 20, 16), matGloss(noseCol || 0x26262e, 0.18, 0.05, 0.92));
     nose.scale.set(1.28, 0.80, 0.92);
     nose.position.set(0, y, z);
     head.add(nose);
+    var nShine = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8),
+      new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.85}));
+    nShine.scale.set(1.4, 0.7, 0.5);
+    nShine.position.set(-0.022, y + 0.020, z + 0.042);
+    head.add(nShine);
+    var phil = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.038, 6), matStd(0x8a5a52, 0.6));
+    phil.position.set(0, y - 0.052, z + 0.006);
+    head.add(phil);
     /* Classic cute W-smile using twin small arcs */
     var smileMat = matStd(0x4a2c2a, 0.55);
     [-1, 1].forEach(function(s){
-      var arc = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.015, 7, 12, Math.PI * 0.88), smileMat);
+      var arc = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.015, 10, 20, Math.PI * 0.88), smileMat);
       arc.rotation.z = Math.PI + s * 0.12;
       arc.position.set(s * 0.040, y - 0.046, z - 0.016);
       head.add(arc);
@@ -6432,7 +6457,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
     function addFeet(colMat, wideWeb, padHex){
       [-0.17, 0.17].forEach(function(fx){
-        var ft = new THREE.Mesh(new THREE.SphereGeometry(wideWeb ? 0.155 : 0.148, 14, 12), colMat);
+        var ft = new THREE.Mesh(new THREE.SphereGeometry(wideWeb ? 0.155 : 0.148, 22, 18), colMat);
         ft.scale.set(wideWeb ? 1.15 : 0.98, wideWeb ? 0.52 : 0.72, wideWeb ? 1.42 : 1.18);
         ft.position.set(fx, 0.11, wideWeb ? 0.12 : 0.08);
         bodyGrp.add(ft);
@@ -6446,18 +6471,18 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     }
     function addStubbyArms(colMat, len){
       var l = len || 0.28;
-      var a1 = new THREE.Mesh(new THREE.SphereGeometry(0.126, 14, 12), colMat);
+      var a1 = new THREE.Mesh(new THREE.SphereGeometry(0.126, 22, 18), colMat);
       a1.scale.set(0.95, l / 0.18, 0.94);
       a1.position.set(-0.04, -0.09, 0);
       armL.add(a1);
-      var a2 = new THREE.Mesh(new THREE.SphereGeometry(0.126, 14, 12), colMat);
+      var a2 = new THREE.Mesh(new THREE.SphereGeometry(0.126, 22, 18), colMat);
       a2.scale.set(0.95, l / 0.18, 0.94);
       a2.position.set(0.04, -0.09, 0);
       armR.add(a2);
     }
     function addScarf(colHex, charmHex){
       var scMat = matGloss(colHex, 0.42, 0.04, 0.38);
-      var scarf = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.076, 12, 26), scMat);
+      var scarf = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.076, 18, 40), scMat);
       scarf.rotation.x = Math.PI / 2;
       scarf.position.set(0, 0.60, 0.02);
       bodyGrp.add(scarf);
@@ -6471,33 +6496,33 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       fringe.rotation.z = -0.25;
       bodyGrp.add(fringe);
       if (charmHex != null) {
-        var charm = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 10), matGloss(charmHex, 0.18, 0.72, 0.85));
+        var charm = new THREE.Mesh(new THREE.SphereGeometry(0.078, 20, 16), matGloss(charmHex, 0.18, 0.72, 0.85));
         charm.position.set(0, 0.55, 0.33);
         bodyGrp.add(charm);
       }
     }
 
     if (animalId === "panda") {
-      var torso = new THREE.Mesh(new THREE.SphereGeometry(0.365, 20, 18), whiteMat);
+      var torso = new THREE.Mesh(new THREE.SphereGeometry(0.365, 32, 24), whiteMat);
       torso.scale.set(1.07, 1.0, 0.97);
       torso.position.y = 0.36;
       bodyGrp.add(torso);
-      var band = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.115, 12, 24), darkMat);
+      var band = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.115, 18, 36), darkMat);
       band.rotation.x = Math.PI / 2;
       band.position.y = 0.54;
       bodyGrp.add(band);
       addFeet(darkMat, false, 0xffb3c6);
       addStubbyArms(darkMat, 0.27);
-      var tail = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), darkMat);
+      var tail = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 16), darkMat);
       tail.position.set(0, 0.24, -0.34);
       bodyGrp.add(tail);
       addScarf(0xff4d6d, 0xffd43b);
 
-      var hMesh = new THREE.Mesh(new THREE.SphereGeometry(0.425, 24, 20), whiteMat);
+      var hMesh = new THREE.Mesh(new THREE.SphereGeometry(0.425, 40, 30), whiteMat);
       hMesh.scale.set(1.13, 0.98, 0.98);
       head.add(hMesh);
       [-0.34, 0.34].forEach(function(ex){
-        var ear = new THREE.Mesh(new THREE.SphereGeometry(0.168, 14, 12), darkMat);
+        var ear = new THREE.Mesh(new THREE.SphereGeometry(0.168, 22, 18), darkMat);
         ear.scale.set(1.0, 1.0, 0.72);
         ear.position.set(ex, 0.32, -0.02);
         head.add(ear);
@@ -6506,12 +6531,12 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.16, 6), matStd(0x2ea043, 0.6));
       stem.position.set(0, 0.46, 0.04); head.add(stem);
       [-1, 1].forEach(function(ls){
-        var lf = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), matGloss(0x52cc4e, 0.36, 0.0, 0.45));
+        var lf = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), matGloss(0x52cc4e, 0.36, 0.0, 0.45));
         lf.scale.set(1.45, 0.48, 0.72); lf.rotation.z = ls * 0.48;
         lf.position.set(ls * 0.08, 0.54, 0.04); head.add(lf);
       });
       [-1, 1].forEach(function(side){
-        var patch = new THREE.Mesh(new THREE.SphereGeometry(0.146, 14, 12), darkMat);
+        var patch = new THREE.Mesh(new THREE.SphereGeometry(0.146, 22, 18), darkMat);
         patch.scale.set(0.96, 1.18, 0.36);
         patch.rotation.z = side * -0.34;
         patch.position.set(side * 0.165, 0.02, 0.345);
@@ -6521,39 +6546,39 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       makeNoseAndSmile(head, -0.065, 0.425, 0x22252e);
 
     } else if (animalId === "rabbit") {
-      var torsoR = new THREE.Mesh(new THREE.SphereGeometry(0.325, 20, 18), creamMat);
+      var torsoR = new THREE.Mesh(new THREE.SphereGeometry(0.325, 32, 24), creamMat);
       torsoR.scale.set(1.0, 1.06, 0.95);
       torsoR.position.y = 0.36;
       bodyGrp.add(torsoR);
-      var bellyR = new THREE.Mesh(new THREE.SphereGeometry(0.235, 14, 12), whiteMat);
+      var bellyR = new THREE.Mesh(new THREE.SphereGeometry(0.235, 22, 18), whiteMat);
       bellyR.scale.set(1.0, 1.1, 0.45);
       bellyR.position.set(0, 0.34, 0.245);
       bodyGrp.add(bellyR);
       addFeet(whiteMat, false, 0xffb3c6);
       addStubbyArms(whiteMat, 0.24);
-      var cotton = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), whiteMat);
+      var cotton = new THREE.Mesh(new THREE.SphereGeometry(0.15, 22, 18), whiteMat);
       cotton.position.set(0, 0.25, -0.32);
       bodyGrp.add(cotton);
       addScarf(0xff7aa8, null);
       /* Cute pink ribbon bow on rabbit scarf */
       [-1, 1].forEach(function(bs){
-        var wing = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), matGloss(0xff5c8a, 0.36, 0.0, 0.5));
+        var wing = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), matGloss(0xff5c8a, 0.36, 0.0, 0.5));
         wing.scale.set(1.15, 0.72, 0.55); wing.rotation.z = bs * 0.28;
         wing.position.set(bs * 0.09, 0.56, 0.33); bodyGrp.add(wing);
       });
 
-      var hMeshR = new THREE.Mesh(new THREE.SphereGeometry(0.395, 24, 20), whiteMat);
+      var hMeshR = new THREE.Mesh(new THREE.SphereGeometry(0.395, 40, 30), whiteMat);
       hMeshR.scale.set(1.09, 0.98, 0.98);
       head.add(hMeshR);
       [[-0.17, 0.14], [0.17, -0.26]].forEach(function(ep){
         var eGrp = new THREE.Group();
         eGrp.position.set(ep[0], 0.26, -0.02);
         eGrp.rotation.z = ep[1];
-        var outer = new THREE.Mesh(new THREE.SphereGeometry(0.118, 14, 14), whiteMat);
+        var outer = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 22), whiteMat);
         outer.scale.set(0.86, 2.75, 0.60);
         outer.position.y = 0.29;
         eGrp.add(outer);
-        var inner = new THREE.Mesh(new THREE.SphereGeometry(0.074, 12, 12), pinkMat);
+        var inner = new THREE.Mesh(new THREE.SphereGeometry(0.074, 20, 20), pinkMat);
         inner.scale.set(0.82, 2.45, 0.36);
         inner.position.set(0, 0.28, 0.048);
         eGrp.add(inner);
@@ -6576,11 +6601,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     } else if (animalId === "fox") {
       var orangeMat = matGloss(0xf57e2a, 0.50, 0.02, 0.28);
       var tipDark = matGloss(0x4a2a18, 0.55, 0.02, 0.25);
-      var torsoF = new THREE.Mesh(new THREE.SphereGeometry(0.335, 20, 18), orangeMat);
+      var torsoF = new THREE.Mesh(new THREE.SphereGeometry(0.335, 32, 24), orangeMat);
       torsoF.scale.set(1.0, 1.04, 0.94);
       torsoF.position.y = 0.36;
       bodyGrp.add(torsoF);
-      var bellyF = new THREE.Mesh(new THREE.SphereGeometry(0.245, 14, 12), whiteMat);
+      var bellyF = new THREE.Mesh(new THREE.SphereGeometry(0.245, 22, 18), whiteMat);
       bellyF.scale.set(0.95, 1.05, 0.45);
       bellyF.position.set(0, 0.34, 0.255);
       bodyGrp.add(bellyF);
@@ -6591,26 +6616,26 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       fTailGrp.position.set(0, 0.24, -0.28);
       fTailGrp.rotation.x = 0.65;
       fTailGrp.rotation.z = 0.35;
-      var fTail = new THREE.Mesh(new THREE.SphereGeometry(0.195, 14, 12), orangeMat);
+      var fTail = new THREE.Mesh(new THREE.SphereGeometry(0.195, 22, 18), orangeMat);
       fTail.scale.set(0.92, 1.92, 0.88);
       fTail.position.y = 0.19;
       fTailGrp.add(fTail);
-      var fTip = new THREE.Mesh(new THREE.SphereGeometry(0.148, 12, 10), whiteMat);
+      var fTip = new THREE.Mesh(new THREE.SphereGeometry(0.148, 20, 16), whiteMat);
       fTip.scale.set(0.95, 1.18, 0.94);
       fTip.position.y = 0.44;
       fTailGrp.add(fTip);
       bodyGrp.add(fTailGrp);
 
-      var hMeshF = new THREE.Mesh(new THREE.SphereGeometry(0.395, 24, 20), orangeMat);
+      var hMeshF = new THREE.Mesh(new THREE.SphereGeometry(0.395, 40, 30), orangeMat);
       hMeshF.scale.set(1.16, 0.95, 0.96);
       head.add(hMeshF);
       [-0.24, 0.24].forEach(function(cx){
-        var ch = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), whiteMat);
+        var ch = new THREE.Mesh(new THREE.SphereGeometry(0.205, 22, 18), whiteMat);
         ch.scale.set(1.28, 0.72, 0.68);
         ch.position.set(cx, -0.10, 0.225);
         head.add(ch);
       });
-      var muzF = new THREE.Mesh(new THREE.SphereGeometry(0.148, 12, 10), whiteMat);
+      var muzF = new THREE.Mesh(new THREE.SphereGeometry(0.148, 20, 16), whiteMat);
       muzF.scale.set(1.1, 0.78, 1.0);
       muzF.position.set(0, -0.09, 0.325);
       head.add(muzF);
@@ -6618,7 +6643,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var eGrp = new THREE.Group();
         eGrp.position.set(ex, 0.25, -0.01);
         eGrp.rotation.z = ex < 0 ? 0.32 : -0.32;
-        var eOut = new THREE.Mesh(new THREE.ConeGeometry(0.148, 0.39, 14), orangeMat);
+        var eOut = new THREE.Mesh(new THREE.ConeGeometry(0.148, 0.39, 24), orangeMat);
         eOut.position.y = 0.16;
         eGrp.add(eOut);
         var eIn = new THREE.Mesh(new THREE.ConeGeometry(0.088, 0.25, 12), creamMat);
@@ -6630,7 +6655,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         head.add(eGrp);
       });
       /* Cute tiny explorer leaf feather tucked by ear */
-      var feather = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), matGloss(0x2ee0c4, 0.3, 0.0, 0.55));
+      var feather = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), matGloss(0x2ee0c4, 0.3, 0.0, 0.55));
       feather.scale.set(0.65, 1.65, 0.4); feather.position.set(0.19, 0.36, 0.12); feather.rotation.z = -0.35;
       head.add(feather);
       addFaceEyesAndBlush(head, 0.16, 0.04, 0.36, 0.062, 0xff9a7a, 0.27, -0.06);
@@ -6639,11 +6664,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     } else if (animalId === "penguin") {
       var navyMat = matGloss(0x2a5282, 0.40, 0.06, 0.42);
       var beakMat = matGloss(0xffa91a, 0.24, 0.05, 0.80);
-      var torsoP = new THREE.Mesh(new THREE.SphereGeometry(0.385, 22, 20), navyMat);
+      var torsoP = new THREE.Mesh(new THREE.SphereGeometry(0.385, 34, 26), navyMat);
       torsoP.scale.set(1.05, 1.15, 0.97);
       torsoP.position.y = 0.45;
       bodyGrp.add(torsoP);
-      var bellyP = new THREE.Mesh(new THREE.SphereGeometry(0.295, 16, 14), whiteMat);
+      var bellyP = new THREE.Mesh(new THREE.SphereGeometry(0.295, 24, 20), whiteMat);
       bellyP.scale.set(0.96, 1.18, 0.46);
       bellyP.position.set(0, 0.43, 0.285);
       bodyGrp.add(bellyP);
@@ -6656,12 +6681,12 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       pTail.rotation.x = -Math.PI * 0.6; pTail.position.set(0, 0.20, -0.37);
       bodyGrp.add(pTail);
 
-      var hMeshP = new THREE.Mesh(new THREE.SphereGeometry(0.375, 24, 20), navyMat);
+      var hMeshP = new THREE.Mesh(new THREE.SphereGeometry(0.375, 40, 30), navyMat);
       hMeshP.scale.set(1.07, 0.98, 0.98);
       head.position.set(0, 0.90, 0.03);
       head.add(hMeshP);
       [-0.10, 0.10].forEach(function(fx){
-        var fm = new THREE.Mesh(new THREE.SphereGeometry(0.188, 14, 12), whiteMat);
+        var fm = new THREE.Mesh(new THREE.SphereGeometry(0.188, 22, 18), whiteMat);
         fm.scale.set(0.96, 1.02, 0.52);
         fm.position.set(fx, -0.02, 0.265);
         head.add(fm);
@@ -6678,7 +6703,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       var brim = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.045, 10, 20), whiteMat);
       brim.rotation.x = Math.PI / 2; brim.position.set(0.02, 0.26, -0.01); brim.rotation.y = -0.16;
       head.add(brim);
-      var pom = new THREE.Mesh(new THREE.SphereGeometry(0.088, 12, 10), whiteMat);
+      var pom = new THREE.Mesh(new THREE.SphereGeometry(0.088, 20, 16), whiteMat);
       pom.position.set(0.08, 0.50, -0.03);
       head.add(pom);
       addFaceEyesAndBlush(head, 0.145, 0.05, 0.35, 0.060, 0xff9ec2, 0.23, -0.05);
@@ -6686,11 +6711,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     } else if (animalId === "cat") {
       var catMat = matGloss(0xffd7a8, 0.52, 0.02, 0.26);
       var stripeMat = matStd(0xc48349, 0.64);
-      var torsoC = new THREE.Mesh(new THREE.SphereGeometry(0.325, 20, 18), catMat);
+      var torsoC = new THREE.Mesh(new THREE.SphereGeometry(0.325, 32, 24), catMat);
       torsoC.scale.set(1.0, 1.04, 0.94);
       torsoC.position.y = 0.35;
       bodyGrp.add(torsoC);
-      var bellyC = new THREE.Mesh(new THREE.SphereGeometry(0.235, 14, 12), whiteMat);
+      var bellyC = new THREE.Mesh(new THREE.SphereGeometry(0.235, 22, 18), whiteMat);
       bellyC.scale.set(0.96, 1.05, 0.45);
       bellyC.position.set(0, 0.33, 0.245);
       bodyGrp.add(bellyC);
@@ -6701,12 +6726,12 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       cTail.rotation.z = -0.5;
       cTail.position.set(0, 0.39, -0.34);
       bodyGrp.add(cTail);
-      var cTailTip = new THREE.Mesh(new THREE.SphereGeometry(0.066, 10, 8), stripeMat);
+      var cTailTip = new THREE.Mesh(new THREE.SphereGeometry(0.066, 16, 12), stripeMat);
       cTailTip.position.set(0, 0.59, -0.32);
       bodyGrp.add(cTailTip);
       addScarf(0xe04278, 0xffd43b);
 
-      var hMeshC = new THREE.Mesh(new THREE.SphereGeometry(0.395, 24, 20), catMat);
+      var hMeshC = new THREE.Mesh(new THREE.SphereGeometry(0.395, 40, 30), catMat);
       hMeshC.scale.set(1.13, 0.96, 0.96);
       head.add(hMeshC);
       [-0.08, 0, 0.08].forEach(function(sx, si){
@@ -6719,7 +6744,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var eGrp = new THREE.Group();
         eGrp.position.set(ex, 0.24, 0);
         eGrp.rotation.z = ex < 0 ? 0.28 : -0.28;
-        var eOut = new THREE.Mesh(new THREE.ConeGeometry(0.148, 0.32, 14), catMat);
+        var eOut = new THREE.Mesh(new THREE.ConeGeometry(0.148, 0.32, 24), catMat);
         eOut.position.y = 0.135;
         eGrp.add(eOut);
         var eIn = new THREE.Mesh(new THREE.ConeGeometry(0.090, 0.21, 10), pinkMat);
@@ -6728,7 +6753,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         head.add(eGrp);
       });
       /* Cute red strawberry hair clip by right ear! */
-      var berry = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), matGloss(0xff4757, 0.24, 0.0, 0.78));
+      var berry = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12), matGloss(0xff4757, 0.24, 0.0, 0.78));
       berry.scale.set(1.0, 1.15, 0.85); berry.position.set(0.22, 0.28, 0.22); head.add(berry);
       var bLeaf = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.05, 5), matStd(0x2ecc71, 0.6));
       bLeaf.rotation.x = Math.PI; bLeaf.position.set(0.22, 0.35, 0.22); head.add(bLeaf);
@@ -6749,11 +6774,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
     } else {
       var shibaMat = matGloss(0xe9a446, 0.50, 0.02, 0.28);
-      var torsoS = new THREE.Mesh(new THREE.SphereGeometry(0.355, 20, 18), shibaMat);
+      var torsoS = new THREE.Mesh(new THREE.SphereGeometry(0.355, 32, 24), shibaMat);
       torsoS.scale.set(1.05, 1.02, 0.96);
       torsoS.position.y = 0.36;
       bodyGrp.add(torsoS);
-      var bellyS = new THREE.Mesh(new THREE.SphereGeometry(0.265, 14, 12), whiteMat);
+      var bellyS = new THREE.Mesh(new THREE.SphereGeometry(0.265, 22, 18), whiteMat);
       bellyS.scale.set(0.98, 1.06, 0.48);
       bellyS.position.set(0, 0.34, 0.265);
       bodyGrp.add(bellyS);
@@ -6765,25 +6790,25 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       sTail.rotation.y = Math.PI / 2;
       sTail.position.set(0, 0.43, -0.34);
       bodyGrp.add(sTail);
-      var sTip = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), whiteMat);
+      var sTip = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), whiteMat);
       sTip.position.set(0, 0.57, -0.33);
       bodyGrp.add(sTip);
 
-      var hMeshS = new THREE.Mesh(new THREE.SphereGeometry(0.415, 24, 20), shibaMat);
+      var hMeshS = new THREE.Mesh(new THREE.SphereGeometry(0.415, 40, 30), shibaMat);
       hMeshS.scale.set(1.15, 0.96, 0.98);
       head.add(hMeshS);
       [-0.20, 0.20].forEach(function(cx){
-        var ch = new THREE.Mesh(new THREE.SphereGeometry(0.215, 14, 12), whiteMat);
+        var ch = new THREE.Mesh(new THREE.SphereGeometry(0.215, 22, 18), whiteMat);
         ch.scale.set(1.20, 0.78, 0.72);
         ch.position.set(cx, -0.10, 0.245);
         head.add(ch);
       });
-      var muzS = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), whiteMat);
+      var muzS = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 16), whiteMat);
       muzS.scale.set(1.08, 0.76, 1.0);
       muzS.position.set(0, -0.09, 0.355);
       head.add(muzS);
       [-0.14, 0.14].forEach(function(bx){
-        var brow = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), whiteMat);
+        var brow = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 12), whiteMat);
         brow.scale.set(1.28, 0.85, 0.55);
         brow.position.set(bx, 0.165, 0.345);
         head.add(brow);
@@ -6792,7 +6817,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var eGrp = new THREE.Group();
         eGrp.position.set(ex, 0.26, 0);
         eGrp.rotation.z = ex < 0 ? 0.26 : -0.26;
-        var eOut = new THREE.Mesh(new THREE.ConeGeometry(0.148, 0.32, 14), shibaMat);
+        var eOut = new THREE.Mesh(new THREE.ConeGeometry(0.148, 0.32, 24), shibaMat);
         eOut.position.y = 0.145;
         eGrp.add(eOut);
         var eIn = new THREE.Mesh(new THREE.ConeGeometry(0.090, 0.20, 10), creamMat);
@@ -6802,7 +6827,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       });
       addFaceEyesAndBlush(head, 0.155, 0.04, 0.38, 0.062, 0xff9ec2, 0.28, -0.06);
       makeNoseAndSmile(head, -0.055, 0.445, 0x1e1b18);
-      var tongue = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), matGloss(0xff6b81, 0.25, 0.0, 0.72));
+      var tongue = new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 12), matGloss(0xff6b81, 0.25, 0.0, 0.72));
       tongue.scale.set(1.0, 1.38, 0.52);
       tongue.position.set(0, -0.14, 0.405);
       head.add(tongue);
@@ -6814,7 +6839,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
        thinner than ~0.04 world units. */
     (function addSharedOutfit(){
       function ball(r, hex, x, y, z, sx, sy, sz, parent){
-        var m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), matGloss(hex, 0.42, 0.03, 0.42));
+        var m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), matGloss(hex, 0.42, 0.03, 0.42));
         m.scale.set(sx || 1, sy || 1, sz || 1);
         m.position.set(x, y, z);
         (parent || bodyGrp).add(m);
@@ -6850,7 +6875,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       if (animalId === "panda") {
         /* 竹林大侠: green vest, gold belt, bamboo tube on the back */
         vest(0x2ea043, 0xffd43b);
-        var tube = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.52, 12), matGloss(0x69db7c, 0.4, 0.02, 0.45));
+        var tube = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.52, 24), matGloss(0x69db7c, 0.4, 0.02, 0.45));
         tube.position.set(0.30, 0.58, -0.24);
         tube.rotation.z = -0.5;
         bodyGrp.add(tube);
@@ -6859,7 +6884,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       } else if (animalId === "rabbit") {
         /* 胡萝卜邮差: pink overalls, giant carrot backpack */
         overalls(0xff8fab, 0xfff2dc);
-        var carrot = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.52, 14), matGloss(0xff922b, 0.38, 0.02, 0.5));
+        var carrot = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.52, 24), matGloss(0xff922b, 0.38, 0.02, 0.5));
         carrot.rotation.x = Math.PI;
         carrot.rotation.z = 0.45;
         carrot.position.set(0.32, 0.52, -0.22);
@@ -6904,6 +6929,141 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         head.add(band2);
         ball(0.05, 0xfffdf8, 0, 0.24, 0.40, 1.25, 0.8, 0.5, head);
         panel(0.07, 0.20, 0xe84118, 0.38, 0.02, -0.18, -0.4).rotation.z = 0.35;
+      }
+    })();
+
+
+    /* ---- Fine detail layer: stitching, fur tufts, paw toes, emblems ----
+       Shared geometries/materials keep draw cost bounded; every piece is
+       >=0.02 units so it still reads on a phone, nothing covers the face. */
+    (function addFineDetail(){
+      var matCache = {};
+      function M(hex, rough, metal){
+        var k = hex + "/" + (rough || 0.45) + "/" + (metal || 0.03);
+        if (!matCache[k]) matCache[k] = matGloss(hex, rough || 0.45, metal || 0.03, 0.5);
+        return matCache[k];
+      }
+      var dotGeo = new THREE.SphereGeometry(0.016, 10, 8);
+      var stitchGeo = beastRoundedBox(0.034, 0.011, 0.012, 0.005);
+      var tuftGeo = new THREE.ConeGeometry(0.045, 0.13, 10);
+      function put(geo, hex, x, y, z, parent, sx, sy, sz, rz, rx){
+        var m = new THREE.Mesh(geo, M(hex));
+        m.position.set(x, y, z);
+        m.scale.set(sx || 1, sy || 1, sz || 1);
+        if (rz) m.rotation.z = rz;
+        if (rx) m.rotation.x = rx;
+        (parent || bodyGrp).add(m);
+        return m;
+      }
+      function ball(r, hex, x, y, z, parent, sx, sy, sz){
+        return put(new THREE.SphereGeometry(r, 18, 14), hex, x, y, z, parent, sx, sy, sz);
+      }
+      /* chest fur tuft + wrist cuffs + toe separations (all animals) */
+      put(tuftGeo, 0xfffdf8, 0, 0.565, 0.30, bodyGrp, 1.15, 1, 0.55, 0, 2.85);
+      [-1, 1].forEach(function(sd){
+        var cuff = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.026, 10, 22), M(0xfff2dc, 0.55));
+        cuff.position.set(sd * 0.045, -0.20, 0.01);
+        cuff.rotation.x = Math.PI / 2.4;
+        (sd < 0 ? armL : armR).add(cuff);
+        for (var ti = -1; ti <= 1; ti++)
+          put(dotGeo, 0x8a6a58, sd * 0.17 + ti * 0.055, 0.155, 0.225, bodyGrp, 0.55, 1.5, 0.4);
+        /* cheek fur spikes */
+        put(tuftGeo, animalId === "fox" || animalId === "shiba" ? 0xfffdf8 : 0xfff2dc,
+            sd * 0.40, -0.14, 0.10, head, 0.9, 1.05, 0.55, sd * -1.85);
+      });
+      /* vest / overall stitching down both front edges */
+      var stitchHex = animalId === "rabbit" || animalId === "cat" ? 0xffffff : 0xffe9a8;
+      [-1, 1].forEach(function(sd){
+        for (var si = 0; si < 5; si++)
+          put(stitchGeo, stitchHex, sd * 0.085, 0.52 - si * 0.075, 0.385, bodyGrp, 1, 1, 1, sd * 0.35);
+      });
+
+      if (animalId === "panda") {
+        /* frog-button knots, bamboo tube segment rings + diagonal strap */
+        [0.47, 0.36].forEach(function(by){
+          ball(0.030, 0xffd43b, -0.045, by, 0.395); ball(0.030, 0xffd43b, 0.045, by, 0.395);
+          put(stitchGeo, 0xffd43b, 0, by, 0.40, bodyGrp, 1.6, 1.4, 1);
+        });
+        [-0.16, 0, 0.16].forEach(function(off){
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.014, 8, 24), M(0x2ea043, 0.5));
+          ring.position.set(0.30 - Math.sin(0.5) * off, 0.58 + Math.cos(0.5) * off, -0.24);
+          ring.rotation.set(Math.PI / 2, 0, -0.5);
+          bodyGrp.add(ring);
+        });
+        put(beastRoundedBox(0.07, 0.62, 0.03, 0.012), 0x8a5a2b, 0, 0.42, 0.345, bodyGrp, 1, 1, 1, 0.72);
+        [-0.34, 0.34].forEach(function(ex){ ball(0.075, 0xffb3c6, ex, 0.32, 0.055, head, 1, 1, 0.35); });
+      } else if (animalId === "rabbit") {
+        /* buck teeth, envelope in pocket, carrot grooves, ear vein */
+        put(beastRoundedBox(0.055, 0.07, 0.03, 0.01), 0xffffff, 0, -0.155, 0.375, head);
+        put(stitchGeo, 0xd8c3a5, 0, -0.155, 0.392, head, 0.35, 4.2, 0.5);
+        var env = put(beastRoundedBox(0.15, 0.105, 0.025, 0.01), 0xffffff, 0.02, 0.335, 0.385, bodyGrp, 1, 1, 1, -0.14);
+        put(dotGeo, 0xff5c8a, 0.075, 0.365, 0.40, bodyGrp, 1.5, 1.5, 0.5);
+        [-0.12, 0.02, 0.16].forEach(function(off){
+          var gr = new THREE.Mesh(new THREE.TorusGeometry(0.105 - Math.abs(off) * 0.22, 0.011, 8, 22), M(0xe8590c, 0.5));
+          gr.position.set(0.32 + Math.sin(0.45) * off, 0.52 - Math.cos(0.45) * off, -0.22);
+          gr.rotation.set(Math.PI / 2, 0, 0.45);
+          bodyGrp.add(gr);
+        });
+        [-0.17, 0.17].forEach(function(ex){
+          put(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6), 0xff8fab, ex, 0.55, 0.085, head, 1, 1, 1, ex < 0 ? 0.14 : -0.26);
+        });
+      } else if (animalId === "fox") {
+        /* chest compass, pocket flaps, goggle strap, tail bands */
+        var comp = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.018, 10, 26), M(0xffd43b, 0.25, 0.65));
+        comp.position.set(0, 0.44, 0.40); bodyGrp.add(comp);
+        ball(0.048, 0xfff8e6, 0, 0.44, 0.395, bodyGrp, 1, 1, 0.4);
+        put(new THREE.ConeGeometry(0.016, 0.075, 8), 0xe84118, 0.014, 0.455, 0.42, bodyGrp, 1, 1, 0.5, -0.7);
+        [-1, 1].forEach(function(sd){
+          put(beastRoundedBox(0.13, 0.045, 0.035, 0.012), 0x087f5b, sd * 0.19, 0.335, 0.345, bodyGrp, 1, 1, 1, 0);
+          ball(0.020, 0xffd43b, sd * 0.19, 0.335, 0.37);
+        });
+        var strap = new THREE.Mesh(new THREE.TorusGeometry(0.415, 0.030, 10, 36), M(0x8a5a2b, 0.55));
+        strap.rotation.x = Math.PI / 2 - 0.30; strap.scale.set(1.10, 0.96, 1);
+        strap.position.set(0, 0.27, 0); head.add(strap);
+        [0.30, 0.42].forEach(function(ty){
+          var tb = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.020, 8, 24), M(0xd95f16, 0.55));
+          tb.position.set(-0.10, ty, -0.40); tb.rotation.x = 0.65; bodyGrp.add(tb);
+        });
+      } else if (animalId === "penguin") {
+        /* gold epaulettes, lower beak + nostrils, anchor emblem, cuff stripes */
+        [-1, 1].forEach(function(sd){
+          ball(0.085, 0xffd43b, sd * 0.345, 0.585, 0.03, bodyGrp, 1.25, 0.45, 1.0);
+          for (var fi = 0; fi < 3; fi++)
+            put(dotGeo, 0xf59f00, sd * (0.30 + fi * 0.045), 0.545, 0.10, bodyGrp, 0.6, 2.0, 0.6);
+          ball(0.013, 0x8a5a00, sd * 0.035, -0.028, 0.465, head, 1, 0.7, 0.5);
+        });
+        ball(0.075, 0xffc94d, 0, -0.115, 0.40, head, 1.25, 0.55, 0.9);
+        var anch = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.014, 8, 22), M(0x4dabf7, 0.3, 0.4));
+        anch.position.set(0, 0.30, 0.415); bodyGrp.add(anch);
+        put(new THREE.CylinderGeometry(0.011, 0.011, 0.11, 8), 0x4dabf7, 0, 0.235, 0.415);
+        put(stitchGeo, 0x4dabf7, 0, 0.205, 0.415, bodyGrp, 2.2, 1.6, 1);
+      } else if (animalId === "cat") {
+        /* apron lace scallops, strawberry seeds, muzzle freckle dots, tail rings */
+        for (var li2 = 0; li2 < 6; li2++)
+          ball(0.026, 0xffffff, -0.125 + li2 * 0.05, 0.225, 0.385, bodyGrp, 1, 0.8, 0.55);
+        [[-0.02, 0.315], [0.02, 0.315], [0, 0.285], [-0.018, 0.265], [0.018, 0.265]].forEach(function(sp){
+          put(dotGeo, 0xffe3ec, sp[0], sp[1], 0.432, bodyGrp, 0.55, 0.8, 0.35);
+        });
+        [-1, 1].forEach(function(sd){
+          [[0.13, -0.045], [0.17, -0.075], [0.125, -0.10]].forEach(function(fp){
+            put(dotGeo, 0xc48349, sd * fp[0], fp[1], 0.365, head, 0.5, 0.5, 0.3);
+          });
+          put(tuftGeo, 0xffd7a8, sd * 0.27, 0.42, 0.02, head, 0.65, 0.9, 0.45, sd * -0.25);
+        });
+        [0.44, 0.52].forEach(function(ty){
+          var tr = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.016, 8, 20), M(0xc48349, 0.6));
+          tr.position.set(0, ty, -0.355); tr.rotation.y = Math.PI / 2; bodyGrp.add(tr);
+        });
+      } else {
+        /* shiba: happi white collar V, coin hole, hachimaki ribbon tails */
+        [-1, 1].forEach(function(sd){
+          put(beastRoundedBox(0.055, 0.34, 0.03, 0.012), 0xfffdf8, sd * 0.075, 0.43, 0.375, bodyGrp, 1, 1, 1, sd * -0.30);
+          put(beastRoundedBox(0.075, 0.24, 0.025, 0.01), 0xe84118, sd * 0.16, 0.10, -0.34, bodyGrp, 1, 1, 1, sd * 0.28);
+          ball(0.045, 0xfffdf8, sd * 0.20, -0.015, -0.34, bodyGrp, 1, 0.7, 0.5);
+        });
+        ball(0.020, 0x8a5a00, 0, 0.545, 0.405, bodyGrp, 1, 1, 0.5);
+        put(stitchGeo, 0xc2255c, 0, 0.50, 0.42, bodyGrp, 0.5, 2.6, 0.6);
+        put(stitchGeo, 0xc2255c, 0, 0.50, 0.42, bodyGrp, 1.7, 0.9, 0.6);
       }
     })();
 
