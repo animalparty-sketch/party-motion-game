@@ -6386,6 +6386,19 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         lash.rotation.z = side * (-0.85 + li * 0.38);
         eyePiv.add(lash);
       }
+      /* Finest eye detail: 4-point star catchlight + upper eyelid crease */
+      var starMat = new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.92});
+      var starV = new THREE.Mesh(new THREE.BoxGeometry(eyeR * 0.10, eyeR * 0.52, eyeR * 0.05), starMat);
+      starV.position.set(side * 0.015, eyeR * 0.36, eyeR * 0.72);
+      eyePiv.add(starV);
+      var starH = new THREE.Mesh(new THREE.BoxGeometry(eyeR * 0.52, eyeR * 0.10, eyeR * 0.05), starMat);
+      starH.position.set(side * 0.015, eyeR * 0.36, eyeR * 0.72);
+      eyePiv.add(starH);
+      var crease = new THREE.Mesh(new THREE.TorusGeometry(eyeR * 0.92, eyeR * 0.055, 6, 20, Math.PI * 0.72),
+        matStd(0xc47a8a, 0.6));
+      crease.position.set(0, eyeR * 0.30, eyeR * 0.46);
+      crease.rotation.z = Math.PI * 0.14;
+      eyePiv.add(crease);
       var lid = new THREE.Mesh(new THREE.TorusGeometry(eyeR * 0.86, eyeR * 0.07, 6, 18, Math.PI * 0.8),
         matStd(0xd98a9a, 0.6));
       lid.position.set(0, -eyeR * 0.18, eyeR * 0.52);
@@ -6420,6 +6433,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     nShine.scale.set(1.4, 0.7, 0.5);
     nShine.position.set(-0.022, y + 0.020, z + 0.042);
     head.add(nShine);
+    [-1, 1].forEach(function(ns){
+      var nostril = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8),
+        matStd(0x3a2426, 0.5));
+      nostril.scale.set(1, 0.75, 0.45);
+      nostril.position.set(ns * 0.026, y - 0.014, z + 0.046);
+      head.add(nostril);
+    });
     var phil = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.038, 6), matStd(0x8a5a52, 0.6));
     phil.position.set(0, y - 0.052, z + 0.006);
     head.add(phil);
@@ -6431,6 +6451,176 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       arc.position.set(s * 0.040, y - 0.046, z - 0.016);
       head.add(arc);
     });
+  }
+
+  /* ---- Tripo GLB characters (optimized external .glb, lazy-loaded) ----
+   * Minimal loader for Tripo-style exports: static meshes, PBR textures,
+   * quantized attributes. No GLTFLoader/meshopt decoder needed because the
+   * shipped .glb is pre-optimized (simplify + 1024 WebP textures + quantize).
+   * Falls back silently to the procedural character if fetch/parse fails. */
+  var __glbCache = {};
+  function loadGLBCharacter(url, targetHeight){
+    if (__glbCache[url]) return __glbCache[url];
+    __glbCache[url] = fetch(url).then(function(r){
+      if (!r.ok) throw new Error("glb http " + r.status);
+      return r.arrayBuffer();
+    }).then(function(buf){
+      var dv = new DataView(buf);
+      if (dv.getUint32(0, true) !== 0x46546C67) throw new Error("not glb");
+      var off = 12, json = null, bin = null;
+      while (off < buf.byteLength) {
+        var len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true);
+        if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, len)));
+        else if (type === 0x004E4942) bin = new Uint8Array(buf, off + 8, len);
+        off += 8 + len;
+      }
+      if (!json || !bin) throw new Error("glb chunks");
+      var compSize = {5120:1, 5121:1, 5122:2, 5123:2, 5125:4, 5126:4};
+      var compRead = {
+        5120: function(v,o){ return v.getInt8(o); },
+        5121: function(v,o){ return v.getUint8(o); },
+        5122: function(v,o){ return v.getInt16(o, true); },
+        5123: function(v,o){ return v.getUint16(o, true); },
+        5125: function(v,o){ return v.getUint32(o, true); },
+        5126: function(v,o){ return v.getFloat32(o, true); }
+      };
+      var typeCount = {SCALAR:1, VEC2:2, VEC3:3, VEC4:4};
+      function readAccessor(idx){
+        var acc = json.accessors[idx];
+        var bv = json.bufferViews[acc.bufferView];
+        var n = typeCount[acc.type], cs = compSize[acc.componentType];
+        var stride = bv.byteStride || n * cs;
+        var base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+        var view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+        var out = new Float32Array(acc.count * n);
+        var denom = acc.componentType === 5120 ? 127 : acc.componentType === 5121 ? 255 :
+                    acc.componentType === 5122 ? 32767 : acc.componentType === 5123 ? 65535 : 0;
+        for (var i = 0; i < acc.count; i++) {
+          for (var c = 0; c < n; c++) {
+            var val = compRead[acc.componentType](view, base + i * stride + c * cs);
+            if (acc.normalized && denom) val = Math.max(val / denom, -1);
+            out[i * n + c] = val;
+          }
+        }
+        return out;
+      }
+      function readIndex(idx){
+        var acc = json.accessors[idx];
+        var bv = json.bufferViews[acc.bufferView];
+        var cs = compSize[acc.componentType];
+        var base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+        var view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+        var out = acc.count > 65535 || acc.componentType === 5125 ? new Uint32Array(acc.count) : new Uint16Array(acc.count);
+        for (var i = 0; i < acc.count; i++) out[i] = compRead[acc.componentType](view, base + i * cs);
+        return out;
+      }
+      function loadTexture(texIdx, srgb){
+        if (texIdx == null || !json.textures || !json.textures[texIdx]) return Promise.resolve(null);
+        var tex = json.textures[texIdx];
+        var src = tex.source;
+        if (src == null && tex.extensions && tex.extensions.EXT_texture_webp) src = tex.extensions.EXT_texture_webp.source;
+        var img = json.images[src];
+        var bv = json.bufferViews[img.bufferView];
+        var bytes = bin.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength);
+        var blob = new Blob([bytes], {type: img.mimeType || "image/png"});
+        var url2 = URL.createObjectURL(blob);
+        return new Promise(function(resolve){
+          var im = new Image();
+          im.onload = function(){
+            var t = new THREE.Texture(im);
+            t.flipY = false;
+            t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            t.anisotropy = 4;
+            if (srgb && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+            t.needsUpdate = true;
+            resolve(t);
+          };
+          im.onerror = function(){ resolve(null); };
+          im.src = url2;
+        });
+      }
+      function buildMaterial(matDef){
+        matDef = matDef || {};
+        var pbr = matDef.pbrMetallicRoughness || {};
+        var jobs = [
+          loadTexture(pbr.baseColorTexture && pbr.baseColorTexture.index, true),
+          loadTexture(matDef.normalTexture && matDef.normalTexture.index, false),
+          loadTexture(pbr.metallicRoughnessTexture && pbr.metallicRoughnessTexture.index, false)
+        ];
+        return Promise.all(jobs).then(function(texs){
+          var m = new THREE.MeshStandardMaterial({
+            map: texs[0] || null,
+            normalMap: texs[1] || null,
+            roughnessMap: texs[2] || null,
+            metalnessMap: texs[2] || null,
+            roughness: texs[2] ? 1 : (pbr.roughnessFactor != null ? pbr.roughnessFactor : 0.85),
+            metalness: texs[2] ? 1 : (pbr.metallicFactor != null ? pbr.metallicFactor : 0)
+          });
+          if (pbr.baseColorFactor) m.color.setRGB(pbr.baseColorFactor[0], pbr.baseColorFactor[1], pbr.baseColorFactor[2]);
+          if (matDef.doubleSided) m.side = THREE.DoubleSide;
+          return m;
+        });
+      }
+      var matJobs = (json.materials || [{}]).map(buildMaterial);
+      return Promise.all(matJobs).then(function(materials){
+        function buildNode(nodeIdx){
+          var def = json.nodes[nodeIdx];
+          var grp = new THREE.Group();
+          if (def.matrix) {
+            var mtx = new THREE.Matrix4(); mtx.fromArray(def.matrix);
+            mtx.decompose(grp.position, grp.quaternion, grp.scale);
+          } else {
+            if (def.translation) grp.position.fromArray(def.translation);
+            if (def.rotation) grp.quaternion.fromArray(def.rotation);
+            if (def.scale) grp.scale.fromArray(def.scale);
+          }
+          if (def.mesh != null) {
+            json.meshes[def.mesh].primitives.forEach(function(prim){
+              var geo = new THREE.BufferGeometry();
+              geo.setAttribute("position", new THREE.BufferAttribute(readAccessor(prim.attributes.POSITION), 3));
+              if (prim.attributes.NORMAL != null) geo.setAttribute("normal", new THREE.BufferAttribute(readAccessor(prim.attributes.NORMAL), 3));
+              if (prim.attributes.TANGENT != null) geo.setAttribute("tangent", new THREE.BufferAttribute(readAccessor(prim.attributes.TANGENT), 4));
+              if (prim.attributes.TEXCOORD_0 != null) geo.setAttribute("uv", new THREE.BufferAttribute(readAccessor(prim.attributes.TEXCOORD_0), 2));
+              if (prim.indices != null) geo.setIndex(new THREE.BufferAttribute(readIndex(prim.indices), 1));
+              if (prim.attributes.NORMAL == null) geo.computeVertexNormals();
+              var mesh = new THREE.Mesh(geo, materials[prim.material || 0]);
+              mesh.castShadow = true; mesh.receiveShadow = true;
+              mesh.userData.__glbShared = true;
+              grp.add(mesh);
+            });
+          }
+          (def.children || []).forEach(function(ch){ grp.add(buildNode(ch)); });
+          return grp;
+        }
+        var root = new THREE.Group();
+        var sceneDef = json.scenes[json.scene || 0];
+        sceneDef.nodes.forEach(function(n){ root.add(buildNode(n)); });
+        /* Normalize: center x/z on origin, feet at y=0, height = targetHeight */
+        var box = new THREE.Box3().setFromObject(root);
+        var size = box.getSize(new THREE.Vector3());
+        var center = box.getCenter(new THREE.Vector3());
+        var s = targetHeight / Math.max(size.y, 0.0001);
+        var wrap = new THREE.Group();
+        root.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+        root.scale.setScalar(s);
+        wrap.add(root);
+        wrap.userData.__glbShared = true;
+        return wrap;
+      });
+    });
+    __glbCache[url].catch(function(){ delete __glbCache[url]; });
+    return __glbCache[url];
+  }
+  /* Swap a procedural character's body for its GLB model when available.
+   * Keeps view.group so lobby bob/breathing animation still applies. */
+  function attachGLBCharacter(view, url, targetHeight){
+    if (!view || !view.group) return;
+    loadGLBCharacter(url, targetHeight).then(function(glb){
+      if (!view.group.parent && !view.root.parent) { /* still attach; may be re-added */ }
+      view.group.children.slice().forEach(function(ch){ ch.visible = false; });
+      view.group.add(glb);
+      view.glb = glb;
+    }).catch(function(){ /* keep procedural fallback */ });
   }
 
   function buildCuteAnimal3D(animalId){
@@ -6503,7 +6693,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     }
 
     if (animalId === "panda") {
-      var torso = new THREE.Mesh(new THREE.SphereGeometry(0.365, 32, 24), whiteMat);
+      var torso = new THREE.Mesh(new THREE.SphereGeometry(0.365, 40, 30), whiteMat);
       torso.scale.set(1.07, 1.0, 0.97);
       torso.position.y = 0.36;
       bodyGrp.add(torso);
@@ -6518,7 +6708,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       bodyGrp.add(tail);
       addScarf(0xff4d6d, 0xffd43b);
 
-      var hMesh = new THREE.Mesh(new THREE.SphereGeometry(0.425, 40, 30), whiteMat);
+      var hMesh = new THREE.Mesh(new THREE.SphereGeometry(0.425, 48, 36), whiteMat);
       hMesh.scale.set(1.13, 0.98, 0.98);
       head.add(hMesh);
       [-0.34, 0.34].forEach(function(ex){
@@ -6546,7 +6736,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       makeNoseAndSmile(head, -0.065, 0.425, 0x22252e);
 
     } else if (animalId === "rabbit") {
-      var torsoR = new THREE.Mesh(new THREE.SphereGeometry(0.325, 32, 24), creamMat);
+      var torsoR = new THREE.Mesh(new THREE.SphereGeometry(0.325, 40, 30), creamMat);
       torsoR.scale.set(1.0, 1.06, 0.95);
       torsoR.position.y = 0.36;
       bodyGrp.add(torsoR);
@@ -6567,7 +6757,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         wing.position.set(bs * 0.09, 0.56, 0.33); bodyGrp.add(wing);
       });
 
-      var hMeshR = new THREE.Mesh(new THREE.SphereGeometry(0.395, 40, 30), whiteMat);
+      var hMeshR = new THREE.Mesh(new THREE.SphereGeometry(0.395, 48, 36), whiteMat);
       hMeshR.scale.set(1.09, 0.98, 0.98);
       head.add(hMeshR);
       [[-0.17, 0.14], [0.17, -0.26]].forEach(function(ep){
@@ -6601,7 +6791,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     } else if (animalId === "fox") {
       var orangeMat = matGloss(0xf57e2a, 0.50, 0.02, 0.28);
       var tipDark = matGloss(0x4a2a18, 0.55, 0.02, 0.25);
-      var torsoF = new THREE.Mesh(new THREE.SphereGeometry(0.335, 32, 24), orangeMat);
+      var torsoF = new THREE.Mesh(new THREE.SphereGeometry(0.335, 40, 30), orangeMat);
       torsoF.scale.set(1.0, 1.04, 0.94);
       torsoF.position.y = 0.36;
       bodyGrp.add(torsoF);
@@ -6626,7 +6816,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       fTailGrp.add(fTip);
       bodyGrp.add(fTailGrp);
 
-      var hMeshF = new THREE.Mesh(new THREE.SphereGeometry(0.395, 40, 30), orangeMat);
+      var hMeshF = new THREE.Mesh(new THREE.SphereGeometry(0.395, 48, 36), orangeMat);
       hMeshF.scale.set(1.16, 0.95, 0.96);
       head.add(hMeshF);
       [-0.24, 0.24].forEach(function(cx){
@@ -6664,7 +6854,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     } else if (animalId === "penguin") {
       var navyMat = matGloss(0x2a5282, 0.40, 0.06, 0.42);
       var beakMat = matGloss(0xffa91a, 0.24, 0.05, 0.80);
-      var torsoP = new THREE.Mesh(new THREE.SphereGeometry(0.385, 34, 26), navyMat);
+      var torsoP = new THREE.Mesh(new THREE.SphereGeometry(0.385, 42, 32), navyMat);
       torsoP.scale.set(1.05, 1.15, 0.97);
       torsoP.position.y = 0.45;
       bodyGrp.add(torsoP);
@@ -6681,7 +6871,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       pTail.rotation.x = -Math.PI * 0.6; pTail.position.set(0, 0.20, -0.37);
       bodyGrp.add(pTail);
 
-      var hMeshP = new THREE.Mesh(new THREE.SphereGeometry(0.375, 40, 30), navyMat);
+      var hMeshP = new THREE.Mesh(new THREE.SphereGeometry(0.375, 48, 36), navyMat);
       hMeshP.scale.set(1.07, 0.98, 0.98);
       head.position.set(0, 0.90, 0.03);
       head.add(hMeshP);
@@ -6711,7 +6901,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     } else if (animalId === "cat") {
       var catMat = matGloss(0xffd7a8, 0.52, 0.02, 0.26);
       var stripeMat = matStd(0xc48349, 0.64);
-      var torsoC = new THREE.Mesh(new THREE.SphereGeometry(0.325, 32, 24), catMat);
+      var torsoC = new THREE.Mesh(new THREE.SphereGeometry(0.325, 40, 30), catMat);
       torsoC.scale.set(1.0, 1.04, 0.94);
       torsoC.position.y = 0.35;
       bodyGrp.add(torsoC);
@@ -6731,7 +6921,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       bodyGrp.add(cTailTip);
       addScarf(0xe04278, 0xffd43b);
 
-      var hMeshC = new THREE.Mesh(new THREE.SphereGeometry(0.395, 40, 30), catMat);
+      var hMeshC = new THREE.Mesh(new THREE.SphereGeometry(0.395, 48, 36), catMat);
       hMeshC.scale.set(1.13, 0.96, 0.96);
       head.add(hMeshC);
       [-0.08, 0, 0.08].forEach(function(sx, si){
@@ -6774,7 +6964,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
     } else {
       var shibaMat = matGloss(0xe9a446, 0.50, 0.02, 0.28);
-      var torsoS = new THREE.Mesh(new THREE.SphereGeometry(0.355, 32, 24), shibaMat);
+      var torsoS = new THREE.Mesh(new THREE.SphereGeometry(0.355, 40, 30), shibaMat);
       torsoS.scale.set(1.05, 1.02, 0.96);
       torsoS.position.y = 0.36;
       bodyGrp.add(torsoS);
@@ -6794,7 +6984,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       sTip.position.set(0, 0.57, -0.33);
       bodyGrp.add(sTip);
 
-      var hMeshS = new THREE.Mesh(new THREE.SphereGeometry(0.415, 40, 30), shibaMat);
+      var hMeshS = new THREE.Mesh(new THREE.SphereGeometry(0.415, 48, 36), shibaMat);
       hMeshS.scale.set(1.15, 0.96, 0.98);
       head.add(hMeshS);
       [-0.20, 0.20].forEach(function(cx){
@@ -7064,6 +7254,289 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         ball(0.020, 0x8a5a00, 0, 0.545, 0.405, bodyGrp, 1, 1, 0.5);
         put(stitchGeo, 0xc2255c, 0, 0.50, 0.42, bodyGrp, 0.5, 2.6, 0.6);
         put(stitchGeo, 0xc2255c, 0, 0.50, 0.42, bodyGrp, 1.7, 0.9, 0.6);
+      }
+    })();
+
+
+    /* ---- Finest detail layer: instanced fur/stitch/bead micro-detail,
+       curve piping, procedural fur micro-texture ----
+       Hundreds of micro pieces per character, but repeated pieces are
+       InstancedMesh buckets (one draw call per geometry+colour+parent)
+       and every piece is shadow-exempt, so detail goes up without the
+       lobby frame rate going down. Nothing covers eyes/nose/mouth. */
+    (function addFinestDetail(){
+      var UP = new THREE.Vector3(0, 1, 0);
+      var geos = {
+        tuft: new THREE.ConeGeometry(0.034, 0.12, 9),
+        stitch: beastRoundedBox(0.036, 0.012, 0.014, 0.005),
+        dot: new THREE.SphereGeometry(0.017, 12, 10),
+        bead: new THREE.SphereGeometry(0.024, 14, 12),
+        leaf: new THREE.SphereGeometry(0.05, 14, 10)
+      };
+      var matCache = {};
+      function M(hex, rough, metal){
+        var k = hex + "/" + (rough || 0.5) + "/" + (metal || 0.03);
+        if (!matCache[k]) matCache[k] = matGloss(hex, rough || 0.5, metal || 0.03, 0.45);
+        return matCache[k];
+      }
+      var buckets = {};
+      function addMatrix(kind, hex, parent, matrix){
+        var key = parent.uuid + "|" + kind + "|" + hex;
+        if (!buckets[key]) buckets[key] = {geo: geos[kind], hex: hex, parent: parent, list: []};
+        buckets[key].list.push(matrix);
+      }
+      /* piece whose +Y axis points along dir (fur tufts, leaves) */
+      function pushDir(kind, hex, parent, x, y, z, dir, sx, sy, sz){
+        var q = new THREE.Quaternion().setFromUnitVectors(UP,
+          new THREE.Vector3(dir[0], dir[1], dir[2]).normalize());
+        addMatrix(kind, hex, parent, new THREE.Matrix4().compose(
+          new THREE.Vector3(x, y, z), q,
+          new THREE.Vector3(sx || 1, sy || 1, sz || 1)));
+      }
+      /* piece rotated in the screen plane (stitches, dots, beads) */
+      function pushRz(kind, hex, parent, x, y, z, rz, sx, sy, sz){
+        var q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rz || 0));
+        addMatrix(kind, hex, parent, new THREE.Matrix4().compose(
+          new THREE.Vector3(x, y, z), q,
+          new THREE.Vector3(sx || 1, sy || 1, sz || 1)));
+      }
+      /* arc of fur tufts fanning out along an ellipse (jaw, chest, tail) */
+      function arcTufts(parent, cx, cy, cz, rx, ry, count, aMax, hex, s, zTilt){
+        for (var i = 0; i < count; i++) {
+          var a = count === 1 ? 0 : -aMax + (2 * aMax * i) / (count - 1);
+          pushDir("tuft", hex, parent,
+            cx + Math.sin(a) * rx, cy - Math.cos(a) * ry, cz,
+            [Math.sin(a) * 0.95, -Math.cos(a), zTilt == null ? 0.30 : zTilt],
+            s || 1, s || 1, (s || 1) * 0.62);
+        }
+      }
+      /* smooth curve piping / cord / seam (few per character) */
+      function pipe(pts, hex, r, parent, rough, metal){
+        var v = pts.map(function(p){ return new THREE.Vector3(p[0], p[1], p[2]); });
+        var mesh = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v), 30, r || 0.009, 6, false),
+          M(hex, rough, metal));
+        mesh.userData.__noShadow = true;
+        (parent || bodyGrp).add(mesh);
+        return mesh;
+      }
+      function stitchRect(cx, cy, cz, w, h, hex, parent){
+        var nx = Math.max(2, Math.round(w / 0.045)), ny = Math.max(2, Math.round(h / 0.045)), i, t;
+        for (i = 0; i <= nx; i++) {
+          t = -w / 2 + (w * i) / nx;
+          pushRz("stitch", hex, parent || bodyGrp, cx + t, cy + h / 2, cz, 0, 0.85, 1, 1);
+          pushRz("stitch", hex, parent || bodyGrp, cx + t, cy - h / 2, cz, 0, 0.85, 1, 1);
+        }
+        for (i = 1; i < ny; i++) {
+          t = -h / 2 + (h * i) / ny;
+          pushRz("stitch", hex, parent || bodyGrp, cx - w / 2, cy + t, cz, Math.PI / 2, 0.85, 1, 1);
+          pushRz("stitch", hex, parent || bodyGrp, cx + w / 2, cy + t, cz, Math.PI / 2, 0.85, 1, 1);
+        }
+      }
+
+      var furHex = animalId === "cat" ? 0xffe9c9 : 0xfffdf8;
+      var trimHex = {panda:0xffd43b, rabbit:0xffffff, fox:0x8a5a2b,
+                     penguin:0xffd43b, cat:0xffffff, shiba:0xfffdf8}[animalId] || 0xffffff;
+      var accentHex = {panda:0x2ea043, rabbit:0xff5c8a, fox:0x0ca678,
+                       penguin:0xe84118, cat:0xe04278, shiba:0xe84118}[animalId] || 0xffd43b;
+
+      /* ---- shared: layered fur silhouette ---- */
+      arcTufts(head, 0, 0.05, 0.14, 0.405, 0.345, 11, 1.08, furHex, 1.05);       /* jaw / chin */
+      arcTufts(head, 0, 0.10, 0.02, 0.435, 0.36, 9, 1.25, furHex, 0.9, 0.05);     /* cheek ruff back layer */
+      [-1, 1].forEach(function(sd){
+        for (var ci = 0; ci < 4; ci++)                                            /* cheek layers */
+          pushDir("tuft", furHex, head, sd * (0.40 - ci * 0.018), 0.02 - ci * 0.085, 0.16,
+            [sd * 1.0, -0.55 - ci * 0.22, 0.35], 0.95, 1.1, 0.6);
+      });
+      if (animalId !== "penguin")                                                 /* cowlick */
+        [-0.075, 0, 0.075].forEach(function(cx, ci){
+          pushDir("tuft", animalId === "fox" ? 0xf57e2a : animalId === "shiba" ? 0xe9a446 :
+                  animalId === "cat" ? 0xffd7a8 : furHex,
+            head, cx + (animalId === "panda" ? 0.10 : 0), 0.385, 0.10,
+            [cx * 6, 1, 0.35], 0.8, 1.05 - Math.abs(ci - 1) * 0.22, 0.55);
+        });
+      arcTufts(bodyGrp, 0, 0.60, 0.26, 0.20, 0.13, 7, 0.95, furHex, 0.85);        /* chest bib */
+      arcTufts(bodyGrp, 0, 0.20, 0.24, 0.30, 0.10, 9, 1.0, furHex, 0.7);          /* belly hem fur */
+
+      /* ---- shared: garment micro-detail ---- */
+      [-1, 1].forEach(function(sd){
+        for (var si = 0; si < 8; si++)                                            /* dense front stitching */
+          pushRz("stitch", trimHex, bodyGrp, sd * 0.088, 0.545 - si * 0.043, 0.392, sd * 0.35, 0.9, 1, 1);
+        pipe([[sd * 0.062, 0.565, 0.372], [sd * 0.098, 0.43, 0.392],
+              [sd * 0.088, 0.29, 0.378], [sd * 0.048, 0.205, 0.338]], trimHex, 0.0085); /* front piping */
+        for (var bi = 0; bi < 8; bi++) {                                          /* cuff bead ring */
+          var ba = (bi / 8) * Math.PI * 2;
+          pushRz("bead", 0xfff2dc, sd < 0 ? armL : armR,
+            Math.cos(ba) * 0.108, -0.205 + Math.sin(ba) * 0.018, Math.sin(ba) * 0.108, 0, 0.62, 0.62, 0.62);
+        }
+        [-0.05, 0, 0.05].forEach(function(tx){                                    /* toe beans / toe lines */
+          if (animalId === "penguin")
+            pushRz("stitch", 0xc77400, bodyGrp, sd * 0.17 + tx, 0.135, 0.285, Math.PI / 2, 0.8, 1, 1);
+          else
+            pushRz("dot", animalId === "panda" || animalId === "fox" ? 0xffc9d6 : 0xffa6c4,
+              bodyGrp, sd * 0.17 + tx, 0.125, 0.252, 0, 0.95, 1.25, 0.45);
+        });
+      });
+      stitchRect(0, 0.27, 0.398, 0.15, 0.11, trimHex);                            /* pocket stitching */
+      for (var hi = -6; hi <= 6; hi++) {                                          /* hem bead lace */
+        var hx = hi * 0.052;
+        pushRz("bead", hi % 2 ? trimHex : accentHex, bodyGrp,
+          hx, 0.152 - Math.abs(hi) * 0.004, 0.345 - hx * hx * 0.62, 0, 0.72, 0.72, 0.72);
+      }
+      pipe([[-0.30, 0.20, 0.20], [-0.18, 0.165, 0.315], [0, 0.155, 0.355],
+            [0.18, 0.165, 0.315], [0.30, 0.20, 0.20]], accentHex, 0.009);        /* hem piping */
+      for (var fi = 0; fi < 5; fi++)                                              /* scarf fringe */
+        pushRz("stitch", 0xfff2dc, bodyGrp, 0.125 + fi * 0.024, 0.345, 0.29, Math.PI / 2 - 0.25, 0.9, 1.5, 1);
+
+      /* ---- per-animal signature micro-detail ---- */
+      if (animalId === "panda") {
+        [-0.34, 0.34].forEach(function(ex){                                       /* ear fluff */
+          for (var ei = 0; ei < 7; ei++) {
+            var ea = (ei / 7) * Math.PI * 2;
+            pushDir("tuft", 0xfffdf8, head, ex + Math.cos(ea) * 0.085, 0.32 + Math.sin(ea) * 0.085, 0.075,
+              [Math.cos(ea), Math.sin(ea), 0.7], 0.55, 0.7, 0.5);
+          }
+        });
+        pipe([[0.30, 0.82, -0.16], [0.40, 0.92, -0.14], [0.52, 0.94, -0.16]], 0x2ea043, 0.010); /* bamboo leaf stem */
+        [-1, 1].forEach(function(sd){
+          pushDir("leaf", 0x52cc4e, bodyGrp, 0.44 + sd * 0.07, 0.90, -0.15, [sd * 1.2, 0.55, 0.3], 1.5, 0.45, 0.7);
+          pushRz("stitch", 0x1e7a34, bodyGrp, 0.44 + sd * 0.07, 0.90, -0.115, sd * 0.42, 1.7, 0.8, 0.6); /* leaf vein */
+        });
+        [0.47, 0.36].forEach(function(by){                                        /* frog knot loops */
+          var loop = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.010, 8, 20), M(0xffd43b, 0.3, 0.5));
+          loop.position.set(0, by, 0.405); loop.userData.__noShadow = true; bodyGrp.add(loop);
+        });
+        arcTufts(bodyGrp, 0, 0.30, -0.36, 0.10, 0.09, 7, 1.2, 0x282d3a, 0.8, -0.6); /* tail fluff */
+      } else if (animalId === "rabbit") {
+        [[-0.17, 0.14], [0.17, -0.26]].forEach(function(ep){                      /* inner-ear fur */
+          for (var ei = 0; ei < 6; ei++) {
+            var t = ei / 5;
+            pushDir("tuft", ei % 2 ? 0xffffff : 0xffc9d9, head,
+              ep[0] - Math.sin(ep[1]) * (0.34 + t * 0.34), 0.52 + Math.cos(ep[1]) * (0.10 + t * 0.34), 0.075,
+              [-Math.sin(ep[1]), Math.cos(ep[1]), 0.55], 0.5, 0.75, 0.45);
+          }
+        });
+        [-1, 1].forEach(function(sd){                                             /* whisker root dots */
+          [[0.16, -0.03], [0.19, -0.07], [0.155, -0.105]].forEach(function(wp){
+            pushRz("dot", 0xd98aa5, head, sd * wp[0], wp[1], 0.345, 0, 0.45, 0.45, 0.3);
+          });
+        });
+        stitchRect(0.02, 0.335, 0.402, 0.13, 0.09, 0xff8fab);                     /* envelope flap stitch */
+        pipe([[0.20, 0.78, -0.14], [0.16, 0.94, -0.12], [0.10, 1.04, -0.14]], 0x2ea043, 0.009); /* carrot greens stem */
+        [-1, 0, 1].forEach(function(sd){
+          pushDir("leaf", sd ? 0x52cc4e : 0x2ea043, bodyGrp, 0.22 + sd * 0.075, 0.92, -0.15,
+            [sd * 0.9, 1, 0.25], 0.65, 1.7, 0.55);
+        });
+        arcTufts(bodyGrp, 0, 0.32, -0.38, 0.13, 0.12, 9, 1.25, 0xffffff, 0.95, -0.65); /* cotton tail */
+      } else if (animalId === "fox") {
+        [-1, 1].forEach(function(sd){
+          for (var ei = 0; ei < 5; ei++)                                          /* ear edge fur */
+            pushDir("tuft", 0xf57e2a, head, sd * (0.30 + ei * 0.012), 0.34 + ei * 0.075, 0.03,
+              [sd * 0.9, 0.75, 0.3], 0.6, 0.85, 0.5);
+          pushRz("dot", 0xffffff, head, sd * 0.14, 0.335, 0.415, 0, 0.7, 0.7, 0.35); /* goggle glint */
+        });
+        for (var ti = 0; ti < 12; ti++) {                                         /* compass tick marks */
+          var ta = (ti / 12) * Math.PI * 2;
+          pushRz("stitch", 0x8a5a2b, bodyGrp, Math.cos(ta) * 0.050, 0.44 + Math.sin(ta) * 0.050, 0.422,
+            ta + Math.PI / 2, ti % 3 ? 0.45 : 0.7, 0.8, 0.6);
+        }
+        stitchRect(-0.36, 0.30, 0.205, 0.15, 0.12, 0xffe9a8);                     /* satchel stitching */
+        pipe([[-0.44, 0.38, 0.16], [-0.36, 0.43, 0.20], [-0.28, 0.38, 0.16]], 0x8a5a2b, 0.010); /* satchel flap cord */
+        arcTufts(bodyGrp, -0.10, 0.52, -0.42, 0.15, 0.13, 9, 1.2, 0xffffff, 1.0, -0.6); /* tail tip fluff */
+        arcTufts(bodyGrp, -0.06, 0.34, -0.40, 0.16, 0.12, 7, 1.15, 0xf57e2a, 0.9, -0.6);
+      } else if (animalId === "penguin") {
+        for (var ri = 0; ri < 4; ri++)                                           /* belly feather scallops */
+          for (var rj = -2; rj <= 2; rj++)
+            pushRz("dot", 0xdbe7f5, bodyGrp, rj * 0.075 + (ri % 2) * 0.037,
+              0.52 - ri * 0.085, 0.405 - Math.abs(rj) * 0.018, 0, 1.15, 0.55, 0.35);
+        [-1, 1].forEach(function(sd){                                             /* flipper feather lines */
+          for (var li = 0; li < 4; li++)
+            pushRz("stitch", 0x7fb2e0, sd < 0 ? armL : armR,
+              sd * 0.055, -0.10 - li * 0.055, 0.085, Math.PI / 2 + sd * 0.3, 0.85, 1, 1);
+        });
+        [0.30, 0.345, 0.39].forEach(function(by, bi){                             /* beanie knit rows */
+          var row = new THREE.Mesh(new THREE.TorusGeometry(0.235 - bi * 0.028, 0.011, 8, 30), M(0x2f7fc4, 0.6));
+          row.rotation.x = Math.PI / 2 - 0.10; row.rotation.z = -0.16;
+          row.position.set(0.015 - bi * 0.008, by, -0.015);
+          row.userData.__noShadow = true; head.add(row);
+        });
+        arcTufts(head, 0.08, 0.56, -0.03, 0.075, 0.06, 8, 1.25, 0xffffff, 0.7, 0.2); /* pom fluff */
+        pipe([[-0.16, 0.60, 0.30], [0, 0.635, 0.345], [0.16, 0.60, 0.30]], 0xffd43b, 0.009, bodyGrp, 0.3, 0.5); /* collar braid */
+      } else if (animalId === "cat") {
+        [-1, 1].forEach(function(sd){
+          for (var ci = 0; ci < 3; ci++)                                          /* cheek stripes */
+            pushRz("stitch", 0xc48349, head, sd * 0.335, 0.06 - ci * 0.07, 0.235,
+              sd * (0.5 - ci * 0.28), 1.5, 1.6, 1);
+          for (var ei = 0; ei < 4; ei++)                                          /* ear edge fur */
+            pushDir("tuft", 0xffd7a8, head, sd * (0.315 + ei * 0.010), 0.32 + ei * 0.06, 0.03,
+              [sd * 0.9, 0.8, 0.3], 0.55, 0.8, 0.5);
+        });
+        stitchRect(0, 0.32, 0.415, 0.20, 0.14, 0xff8fab);                         /* apron stitching */
+        pipe([[-0.20, 0.46, 0.28], [-0.30, 0.40, 0.16], [-0.34, 0.32, 0.02]], 0xe04278, 0.009); /* apron tie */
+        pipe([[0.20, 0.46, 0.28], [0.30, 0.40, 0.16], [0.34, 0.32, 0.02]], 0xe04278, 0.009);
+        arcTufts(bodyGrp, 0, 0.66, -0.34, 0.085, 0.075, 7, 1.2, 0xc48349, 0.8, -0.55); /* tail tip */
+      } else { /* shiba */
+        [-1, 1].forEach(function(sd){
+          for (var ei = 0; ei < 4; ei++)
+            pushDir("tuft", 0xe9a446, head, sd * (0.325 + ei * 0.010), 0.33 + ei * 0.06, 0.03,
+              [sd * 0.9, 0.8, 0.3], 0.55, 0.8, 0.5);
+          pushRz("dot", 0x8a5a2b, head, sd * 0.14, 0.185, 0.392, 0, 0.55, 0.55, 0.35); /* brow dot */
+        });
+        for (var wi = -5; wi <= 5; wi++)                                          /* happi hem wave dots */
+          pushRz("dot", 0xfffdf8, bodyGrp, wi * 0.055,
+            0.205 + (Math.abs(wi) % 2) * 0.028, 0.352 - wi * wi * 0.0022, 0, 0.8, 0.8, 0.45);
+        for (var ki = 0; ki < 8; ki++) {                                          /* coin engraving ticks */
+          var ka = (ki / 8) * Math.PI * 2;
+          pushRz("stitch", 0x8a5a00, bodyGrp, Math.cos(ka) * 0.038, 0.50 + Math.sin(ka) * 0.048, 0.418,
+            ka + Math.PI / 2, 0.4, 0.7, 0.5);
+        }
+        pipe([[-0.34, 0.16, -0.30], [-0.20, 0.06, -0.38], [0, 0.03, -0.40],
+              [0.20, 0.06, -0.38], [0.34, 0.16, -0.30]], 0xe84118, 0.010);       /* hachimaki tails cord */
+        arcTufts(bodyGrp, 0, 0.62, -0.35, 0.11, 0.09, 8, 1.25, 0xfffdf8, 0.9, -0.6); /* curled tail fluff */
+        pushRz("stitch", 0xd94f6a, head, 0, -0.145, 0.435, Math.PI / 2, 0.7, 1.4, 0.6); /* tongue centre line */
+      }
+
+      /* ---- flush instanced buckets ---- */
+      Object.keys(buckets).forEach(function(key){
+        var b = buckets[key];
+        var inst = new THREE.InstancedMesh(b.geo, M(b.hex), b.list.length);
+        b.list.forEach(function(m, idx){ inst.setMatrixAt(idx, m); });
+        inst.instanceMatrix.needsUpdate = true;
+        inst.frustumCulled = false; /* instances spread beyond geometry bounds */
+        inst.userData.__noShadow = true;
+        b.parent.add(inst);
+      });
+
+      /* ---- procedural fur / knit micro-texture on every standard material ---- */
+      if (typeof getCachedTex === "function") {
+        var furTex = getCachedTex("char-fur-micro", 256, 256, function(ctx, w, h){
+          ctx.fillStyle = "rgb(196,196,196)"; ctx.fillRect(0, 0, w, h);
+          var seed = 1234567;
+          function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+          for (var i = 0; i < 5200; i++) {                                        /* fur strokes */
+            var g = 150 + Math.floor(rnd() * 82);
+            ctx.strokeStyle = "rgba(" + g + "," + g + "," + g + ",0.55)";
+            ctx.lineWidth = 1;
+            var x = rnd() * w, y = rnd() * h, len = 5 + rnd() * 9, lean = (rnd() - 0.5) * 4;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + lean, y + len); ctx.stroke();
+          }
+          ctx.strokeStyle = "rgba(160,160,160,0.20)";                             /* faint knit rows */
+          for (var ry = 0; ry < h; ry += 6) {
+            ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(w, ry); ctx.stroke();
+          }
+        }, 6, 4);
+        if ("NoColorSpace" in THREE) furTex.colorSpace = THREE.NoColorSpace;
+        root.traverse(function(o){
+          if (!o.isMesh || !o.material || !o.material.isMeshStandardMaterial) return;
+          var mt = o.material;
+          if (mt.userData.__furTex || mt.metalness > 0.30 || mt.roughness < 0.22) return;
+          mt.bumpMap = furTex;
+          mt.bumpScale = 0.16;
+          mt.roughnessMap = furTex;
+          mt.roughness = Math.min(1, mt.roughness / 0.78); /* texel ~0.78 avg */
+          mt.userData.__furTex = true;
+          mt.needsUpdate = true;
+        });
       }
     })();
 
@@ -8413,6 +8886,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var wrapper = new THREE.Group();
         var view = buildCuteAnimal3D(a.id);
         wrapper.add(view.root);
+        if (a.id === "panda") attachGLBCharacter(view, "panda-warrior.glb", 1.55);
 
         var shadow = makeBlobShadow(0.60, 0.52, 0.32);
         shadow.userData.__noShadow = true;
