@@ -4687,6 +4687,89 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 .pm-seg-row .pm-sub-btn{flex:1 1 0;height:36px;font-size:12.5px;padding:0 6px;}
 .pm-seg-row .pm-sub-btn.is-active{background:#ffd43b;border-color:#c98a00;color:#3c2300;}
 
+/* ---- Art layout (一号美术): lobby = island + thin top bar + one main button.
+   Landmarks icon-only, drawer grouped large rows, no info layer over stage. ---- */
+.pm-cloud{display:none !important;}
+#pm-hud{padding:calc(var(--pm-sat) + 6px) calc(var(--pm-sar) + 10px) 2px calc(var(--pm-sal) + 10px);}
+#pm-shell .pm-pill{height:36px;min-height:36px;padding:0 11px;font-size:13px;}
+#pm-shell .pm-pill.pm-icon-btn{width:36px;min-width:36px;font-size:16px;}
+#pm-name-pill{max-width:min(42vw,168px);}
+#pm-name-text{max-width:92px;}
+#pm-name-edit{display:none;}
+#pm-name-avatar{width:24px;height:24px;flex-basis:24px;font-size:15px;}
+#pm-shell[data-mode="home"] .pm-animal .pm-an-name{display:none !important;}
+#pm-room-status{display:none !important;}
+#pm-dice .pm-dice-label{display:none !important;}
+/* Landmark: small round icon badge only; building + icon identify the zone */
+#pm-shell .pm-lm-plate{width:36px;height:36px;padding:0;border-radius:50%;
+  justify-content:center;font-size:19px;line-height:1;gap:0;}
+#pm-shell .pm-lm.is-active .pm-lm-plate{transform:translate(-50%,-54%) scale(1.18);}
+/* Bottom: no white panel; one big orange main button, grey-blue secondaries */
+#pm-shell .pm-bottom-inner{background:transparent !important;border:none !important;
+  box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+#pm-shell[data-layout="portrait"] .pm-bottom-inner{grid-template-columns:1.55fr .85fr .85fr;gap:12px;padding:4px 2px;}
+#pm-shell[data-layout="portrait"] .pm-bottom-inner.pm-room-bar-host{grid-template-columns:1.7fr .7fr .7fr;}
+#pm-shell[data-layout="wide"] .pm-bottom-inner{gap:12px;padding:2px;}
+#pm-btn-create,#pm-btn-start{height:56px;min-height:56px;font-size:17px;border-radius:18px;
+  background:linear-gradient(180deg,#ff9a3d,#f96d00);color:#fff;}
+#pm-btn-solo,#pm-btn-join,#pm-btn-ai-add,#pm-btn-ai-sub,#pm-btn-guest-wait{
+  height:48px;min-height:48px;font-size:14px;border-radius:16px;
+  background:linear-gradient(180deg,#e8eef7,#c9d6ea);color:#2c4468;
+  text-shadow:none;box-shadow:0 3.5px 0 #93a9c6,inset 0 1.5px 0 rgba(255,255,255,.8);}
+#pm-btn-ready{height:56px;min-height:56px;font-size:16px;}
+/* Drawer: grouped, large rows, stage yields (portrait 55% / wide 40%) */
+.pm-drawer{background:rgba(255,255,255,.97);backdrop-filter:none;-webkit-backdrop-filter:none;}
+#pm-shell[data-layout="portrait"] .pm-drawer{height:55dvh;max-height:55dvh;
+  padding:0 calc(var(--pm-sar) + 14px) calc(var(--pm-sab) + 12px) calc(var(--pm-sal) + 14px);}
+#pm-shell[data-layout="portrait"][data-narrow-nine="1"] .pm-drawer[data-drawer="landmark"]{height:58dvh;max-height:58dvh;}
+#pm-shell[data-layout="wide"] .pm-drawer{width:min(40vw,440px);min-width:340px;}
+.pm-drawer-head{padding:6px 2px 10px;}
+.pm-dh-icon{width:40px;height:40px;flex-basis:40px;font-size:22px;border-radius:13px;}
+.pm-dh-txt h3{font-size:18px;}
+.pm-dh-txt p{font-size:13px;}
+.pm-dh-close{width:44px;height:44px;flex-basis:44px;font-size:18px;}
+.pm-drawer-section{flex:0 0 auto;padding:12px 2px 2px;font-size:13px;font-weight:900;
+  letter-spacing:1px;color:var(--pm-ink-soft);}
+.pm-lm-body{padding:8px 0 4px;overflow:hidden;}
+#pm-shell #pm-lm-grid{grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:none !important;grid-auto-rows:minmax(72px,auto);
+  gap:12px;overflow-y:auto;align-content:start;padding:2px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+#pm-lm-grid::-webkit-scrollbar{display:none;}
+#pm-shell .pm-card{display:grid;grid-template-columns:64px minmax(0,1fr);
+  grid-template-rows:auto auto;column-gap:12px;row-gap:3px;align-content:center;
+  min-height:72px;padding:8px 12px 8px 8px;border-radius:18px;text-align:left;}
+#pm-shell .pm-card-thumb{grid-row:1/3;width:64px;height:64px;flex:none;border-radius:14px;font-size:30px;}
+#pm-shell .pm-card-name{font-size:16px;line-height:1.25;text-align:left;align-self:end;}
+#pm-shell .pm-card-tags{justify-content:flex-start;align-self:start;}
+#pm-shell .pm-tag{font-size:11px;padding:2px 8px;}
+#pm-lm-foot{flex-direction:column;align-items:stretch;gap:8px;padding:10px 2px 2px;}
+#pm-lm-foot-status{font-size:13px;}
+.pm-lm-foot-btns{gap:12px;}
+.pm-foot-btn{flex:1 1 0;height:48px;min-height:48px;font-size:15px;border-radius:16px;}
+#pm-foot-create,#pm-foot-start{flex:1.55 1 0;height:56px;min-height:56px;font-size:16px;
+  background:linear-gradient(180deg,#ff9a3d,#f96d00);color:#fff;}
+#pm-foot-solo{background:linear-gradient(180deg,#e8eef7,#c9d6ea);color:#2c4468;
+  text-shadow:none;box-shadow:0 3.5px 0 #93a9c6,inset 0 1.5px 0 rgba(255,255,255,.8);}
+/* Secondary drawers: same large-row rhythm */
+.pm-drawer-body{gap:12px;padding:14px 2px 8px;}
+.pm-sub-btn{min-height:52px;font-size:15px;border-radius:16px;}
+.pm-row-btns{gap:12px;}
+.pm-input{height:52px;border-radius:16px;}
+.pm-field-label{font-size:13px;letter-spacing:.5px;margin-top:6px;}
+@media (max-width:375px) and (orientation:portrait){
+  #pm-shell #pm-lm-grid{gap:10px;}
+  #pm-shell .pm-card{grid-template-columns:56px minmax(0,1fr);min-height:72px;padding:7px 10px 7px 7px;}
+  #pm-shell .pm-card-thumb{width:56px;height:56px;}
+  #pm-shell .pm-card-name{font-size:15px;}
+}
+@media (max-height:460px) and (orientation:landscape){
+  #pm-shell .pm-pill{height:36px;min-height:36px;}
+  #pm-shell .pm-pill.pm-icon-btn{width:36px;min-width:36px;}
+  #pm-shell .pm-card{min-height:72px;}
+  #pm-shell .pm-card-name{font-size:15px;}
+}
+
 </style>
 
 <div id="pm-shell" class="pm-3d-loading" data-layout="portrait" data-mode="home" data-readonly="0" aria-label="动物派对冒险地图">
@@ -4710,22 +4793,22 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   <!-- Pixel-synced DOM Overlay (Landmarks, Dice, 6 Animals) -->
   <div id="pm-overlay">
     <button id="pm-lm-motion" class="pm-lm" data-zone="motion" type="button" aria-label="体感乐园（9关）">
-      <span class="pm-lm-plate">体感乐园<span class="pm-lm-deco" aria-hidden="true">9</span></span>
+      <span class="pm-lm-plate" aria-hidden="true">🏰</span>
     </button>
     <button id="pm-lm-kitchen" class="pm-lm" data-zone="kitchen" type="button" aria-label="节奏厨房（6关）">
-      <span class="pm-lm-plate">节奏厨房<span class="pm-lm-deco" aria-hidden="true">6</span></span>
+      <span class="pm-lm-plate" aria-hidden="true">🍳</span>
     </button>
     <button id="pm-lm-arena" class="pm-lm" data-zone="arena" type="button" aria-label="竞技擂台（6关）">
-      <span class="pm-lm-plate">竞技擂台<span class="pm-lm-deco" aria-hidden="true">6</span></span>
+      <span class="pm-lm-plate" aria-hidden="true">👑</span>
     </button>
     <button id="pm-lm-board" class="pm-lm" data-zone="board" type="button" aria-label="桌游小镇（6关）">
-      <span class="pm-lm-plate">桌游小镇<span class="pm-lm-deco" aria-hidden="true">6</span></span>
+      <span class="pm-lm-plate" aria-hidden="true">🃏</span>
     </button>
     <button id="pm-lm-theater" class="pm-lm" data-zone="theater" type="button" aria-label="神秘剧场（5关）">
-      <span class="pm-lm-plate">神秘剧场<span class="pm-lm-deco" aria-hidden="true">5</span></span>
+      <span class="pm-lm-plate" aria-hidden="true">🎭</span>
     </button>
     <button id="pm-lm-tavern" class="pm-lm" data-zone="tavern" type="button" aria-label="酒馆赌场（6关）">
-      <span class="pm-lm-plate">🍺酒馆赌场<span class="pm-lm-deco" aria-hidden="true">6</span></span>
+      <span class="pm-lm-plate" aria-hidden="true">🍺</span>
     </button>
 
     <button id="pm-dice" type="button" aria-label="随机大冒险">
@@ -4821,6 +4904,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       <button class="pm-dh-close" type="button" data-pm-close aria-label="关闭抽屉">×</button>
     </div>
     <div id="pm-lm-readonly-bar">👀 只读跟随 · 等房主选关</div>
+    <div class="pm-drawer-section" aria-hidden="true">选择游戏</div>
     <div class="pm-lm-body">
       <div id="pm-lm-grid" data-rows="3"></div>
     </div>
@@ -5339,7 +5423,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     var narrowNine = (layout === "portrait" && vw <= 375 && activeDrawer === "landmark" && activeZoneId === "motion");
 
     var hudEl = $("pm-hud");
-    var topPad = (hudEl ? Math.max(54, hudEl.getBoundingClientRect().height) : 60) + 10;
+    var topPad = (hudEl ? Math.max(48, hudEl.getBoundingClientRect().height) : 52) + 8;
     var leftPad = 12, rightPad = 12, bottomPad = 12;
 
     if (!activeDrawer) {
@@ -5354,11 +5438,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         bottomPad = 12;
       }
     } else if (layout === "portrait") {
-      var ratio = narrowNine ? 0.52 : (vw >= 600 ? 0.45 : 0.48);
+      var ratio = narrowNine ? 0.58 : (vw >= 600 ? 0.50 : 0.55);
       bottomPad = Math.round(vh * ratio) + 8;
     } else {
       /* Widened landscape drawer so 12px titles read crisply */
-      var drW = (vw >= 1024) ? Math.min(Math.round(vw * 0.44), 500) : Math.max(360, Math.min(Math.round(vw * 0.52), 500));
+      var drW = Math.max(340, Math.min(Math.round(vw * 0.40), 440));
       rightPad = drW + 12;
       bottomPad = 12;
     }
@@ -8168,7 +8252,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
           else pp.y += 6;
           /* Keep plate cleanly inside exact safe rect using measured pill width */
           if (!plate._pmW) plate._pmW = plate.offsetWidth || 92; /* cache: offsetWidth per frame forced layout */
-          var halfPw = Math.max(46, Math.ceil(plate._pmW * 0.5));
+          var halfPw = Math.max(22, Math.ceil(plate._pmW * 0.5));
           var minX = safe.left + halfPw + 6;
           var maxX = safe.left + safe.width - halfPw - 6;
           pp.x = Math.max(minX, Math.min(maxX, pp.x));
