@@ -8286,15 +8286,53 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     m3d.riverMat = null;
     m3d.waterfallMat = null;
     m3d.active = false;
+    m3d.paused = false;
     m3d.disposed = true;
     m3d.builtLayout = null;
     if (!keepFailed) m3d.mode = "disposed";
     shell.classList.remove("pm-3d-active");
   }
 
+  /* Lobby keep-alive: pause+hide instead of dispose on entering a game.
+     Renderer/scene/textures stay in GPU memory; return is resize+1 frame.
+     Context-loss fallback (activateFallback2D) still covers system reclaim. */
+  function pauseMap3D(){
+    if (!m3d.active || m3d.paused) return;
+    m3d.paused = true;
+    if (m3d.rafId) { cancelAnimationFrame(m3d.rafId); m3d.rafId = 0; }
+    var host = $("pm-3d-host");
+    if (host) host.style.display = "none";
+    m3d.mode = "paused";
+  }
+  function resumeMap3D(){
+    if (!m3d.active || !m3d.paused) return false;
+    if (m3d.renderer && m3d.renderer.getContext &&
+        m3d.renderer.getContext().isContextLost &&
+        m3d.renderer.getContext().isContextLost()) {
+      m3d.paused = false;
+      activateFallback2D("webglcontextlost");
+      return false;
+    }
+    m3d.paused = false;
+    var host = $("pm-3d-host");
+    if (host) host.style.display = "";
+    /* Orientation may have flipped while paused (fitStage skips rebuild then);
+       rebuild once for the current layout instead of on every resize event. */
+    if (m3d.builtLayout && typeof currentLayout !== "undefined" &&
+        m3d.builtLayout !== currentLayout) buildWorldForLayout(currentLayout);
+    resize3D();
+    if (m3d.renderer && m3d.renderer.shadowMap)
+      m3d.renderer.shadowMap.needsUpdate = true;
+    m3d.lastTs = performance.now();
+    m3d.lastRenderTs = 0;
+    bumpActive(1000);
+    loop3D(m3d.lastTs);
+    return true;
+  }
+
   /* Main 3D Animation Loop with Idle Frame Throttling (静止降帧!) */
   function loop3D(ts){
-    if (!m3d.active || !m3d.renderer || !m3d.scene || !m3d.camera) return;
+    if (!m3d.active || m3d.paused || !m3d.renderer || !m3d.scene || !m3d.camera) return;
     m3d.rafId = requestAnimationFrame(loop3D);
     if (document.hidden || document.querySelector(".pm-drawer.is-open")) return;
 
@@ -8796,13 +8834,14 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     shell.dataset.narrowNine = safe.narrowNine ? "1" : "0";
 
     if (changedLayout) {
-      if (m3d.active) {
+      if (m3d.active && !m3d.paused) {
         buildWorldForLayout(safe.layout);
-      } else {
+      } else if (!m3d.active) {
         renderFallbackSVG(safe.layout);
       }
+      /* paused lobby: defer rebuild to resumeMap3D (avoids GPU churn in-game) */
     }
-    if (m3d.active) {
+    if (m3d.active && !m3d.paused) {
       resize3D();
     }
     syncOverlayPositions();
@@ -8820,7 +8859,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     shell.dataset.mode = inRoom ? "room" : "home";
     document.documentElement.classList.toggle("pm-home-active", onShell);
     if (onShell) {
-      if (!m3d.active && !m3d.failed) {
+      if (m3d.active && m3d.paused) {
+        resumeMap3D();
+      } else if (!m3d.active && !m3d.failed) {
         initMap3D();
       }
       if (inRoom) {
@@ -8837,8 +8878,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       syncHud();
       bumpActive(1000);
     } else {
-      /* Single Renderer policy: dispose 3D map scene immediately when entering game! */
-      if (m3d.active) disposeMap3D(false);
+      /* Lobby keep-alive: pause+hide, do NOT dispose/forceContextLoss.
+         disposeStageRenderers already skips the _pmShell lobby renderer. */
+      if (m3d.active) pauseMap3D();
       /* Leaving the shell starts a new enter/exit cycle: if a context-loss
          rebuild already failed and latched, allow one fresh attempt on the
          next return instead of staying on 2D forever. */
