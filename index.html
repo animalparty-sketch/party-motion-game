@@ -6454,9 +6454,12 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   }
 
   /* ---- Tripo GLB characters (optimized external .glb, lazy-loaded) ----
-   * Minimal loader for Tripo-style exports: static meshes, PBR textures,
-   * quantized attributes. No GLTFLoader/meshopt decoder needed because the
-   * shipped .glb is pre-optimized (simplify + 1024 WebP textures + quantize).
+   * Minimal loader for Tripo-style exports: PBR textures, quantized
+   * attributes, plus skinned meshes (JOINTS_0/WEIGHTS_0, bone hierarchy,
+   * inverse bind matrices) and glTF animations (idle/walk/wave/punch on
+   * the auto-rigged panda/cat). No GLTFLoader/meshopt decoder needed
+   * because the shipped .glb is pre-optimized (simplify + 1024 WebP
+   * textures + quantize). Static GLBs still load as before.
    * Falls back silently to the procedural character if fetch/parse fails. */
   var __glbCache = {};
   /* Resolve GLB beside index.html even when the page URL has no trailing
@@ -6503,7 +6506,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         5125: function(v,o){ return v.getUint32(o, true); },
         5126: function(v,o){ return v.getFloat32(o, true); }
       };
-      var typeCount = {SCALAR:1, VEC2:2, VEC3:3, VEC4:4};
+      var typeCount = {SCALAR:1, VEC2:2, VEC3:3, VEC4:4, MAT2:4, MAT3:9, MAT4:16};
       function readAccessor(idx){
         var acc = json.accessors[idx];
         var bv = json.bufferViews[acc.bufferView];
@@ -6582,9 +6585,17 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       }
       var matJobs = (json.materials || [{}]).map(buildMaterial);
       return Promise.all(matJobs).then(function(materials){
+        var jointNodes = {};
+        (json.skins || []).forEach(function(skin){
+          (skin.joints || []).forEach(function(j){ jointNodes[j] = true; });
+        });
+        var nodeObjects = {};
+        var pendingSkins = [];
         function buildNode(nodeIdx){
           var def = json.nodes[nodeIdx];
-          var grp = new THREE.Group();
+          var grp = (jointNodes[nodeIdx] && THREE.Bone) ? new THREE.Bone() : new THREE.Group();
+          grp.name = def.name || ("node" + nodeIdx);
+          nodeObjects[nodeIdx] = grp;
           if (def.matrix) {
             var mtx = new THREE.Matrix4(); mtx.fromArray(def.matrix);
             mtx.decompose(grp.position, grp.quaternion, grp.scale);
@@ -6602,7 +6613,22 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
               if (prim.attributes.TEXCOORD_0 != null) geo.setAttribute("uv", new THREE.BufferAttribute(readAccessor(prim.attributes.TEXCOORD_0), 2));
               if (prim.indices != null) geo.setIndex(new THREE.BufferAttribute(readIndex(prim.indices), 1));
               if (prim.attributes.NORMAL == null) geo.computeVertexNormals();
-              var mesh = new THREE.Mesh(geo, materials[prim.material || 0]);
+              var mesh;
+              if (def.skin != null && prim.attributes.JOINTS_0 != null &&
+                  prim.attributes.WEIGHTS_0 != null && THREE.SkinnedMesh) {
+                var jointData = readAccessor(prim.attributes.JOINTS_0);
+                var skinIndex = new Uint16Array(jointData.length);
+                for (var ji = 0; ji < jointData.length; ji++) skinIndex[ji] = jointData[ji];
+                geo.setAttribute("skinIndex", new THREE.BufferAttribute(skinIndex, 4));
+                geo.setAttribute("skinWeight",
+                  new THREE.BufferAttribute(readAccessor(prim.attributes.WEIGHTS_0), 4));
+                mesh = new THREE.SkinnedMesh(geo, materials[prim.material || 0]);
+                /* Animated bounds move with the bones; never frustum-cull. */
+                mesh.frustumCulled = false;
+                pendingSkins.push({mesh: mesh, skin: def.skin});
+              } else {
+                mesh = new THREE.Mesh(geo, materials[prim.material || 0]);
+              }
               mesh.castShadow = true; mesh.receiveShadow = true;
               mesh.userData.__glbShared = true;
               grp.add(mesh);
@@ -6614,8 +6640,63 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var root = new THREE.Group();
         var sceneDef = json.scenes[json.scene || 0];
         sceneDef.nodes.forEach(function(n){ root.add(buildNode(n)); });
-        /* Normalize: center x/z on origin, feet at y=0, height = targetHeight */
-        var box = new THREE.Box3().setFromObject(root);
+        /* Bind skins with an identity bind matrix: glTF inverse bind
+         * matrices already map model-space vertices into joint space, and
+         * THREE's attached bind mode cancels the mesh world matrix every
+         * frame, so boneMatrices * position lands in scene space exactly
+         * as the glTF spec intends (armature/wrap transforms included). */
+        pendingSkins.forEach(function(ps){
+          var skinDef = json.skins[ps.skin];
+          var bones = skinDef.joints.map(function(j){ return nodeObjects[j]; });
+          var inverses = null;
+          if (skinDef.inverseBindMatrices != null) {
+            var ibmData = readAccessor(skinDef.inverseBindMatrices);
+            inverses = bones.map(function(_, bi){
+              return new THREE.Matrix4().fromArray(ibmData, bi * 16);
+            });
+          }
+          ps.mesh.bind(new THREE.Skeleton(bones, inverses || undefined),
+                       new THREE.Matrix4());
+        });
+        /* glTF animations -> THREE clips, tracks addressed by bone name. */
+        var clips = (json.animations || []).map(function(anim){
+          var tracks = [];
+          (anim.channels || []).forEach(function(ch){
+            var sampler = anim.samplers[ch.sampler];
+            var nodeDef = json.nodes[ch.target.node];
+            if (!sampler || !nodeDef || !nodeDef.name) return;
+            var times = readAccessor(sampler.input);
+            var values = readAccessor(sampler.output);
+            var track = null;
+            if (ch.target.path === "rotation" && THREE.QuaternionKeyframeTrack) {
+              track = new THREE.QuaternionKeyframeTrack(nodeDef.name + ".quaternion", times, values);
+            } else if (ch.target.path === "translation" && THREE.VectorKeyframeTrack) {
+              track = new THREE.VectorKeyframeTrack(nodeDef.name + ".position", times, values);
+            } else if (ch.target.path === "scale" && THREE.VectorKeyframeTrack) {
+              track = new THREE.VectorKeyframeTrack(nodeDef.name + ".scale", times, values);
+            }
+            if (track) {
+              if (sampler.interpolation === "STEP" && THREE.InterpolateDiscrete) {
+                track.setInterpolation(THREE.InterpolateDiscrete);
+              }
+              tracks.push(track);
+            }
+          });
+          return new THREE.AnimationClip(anim.name || "clip", -1, tracks);
+        }).filter(function(c){ return c.tracks.length; });
+        /* Normalize: center x/z on origin, feet at y=0, height = targetHeight.
+         * Measure geometry bounds under node transforms only: Box3.setFromObject
+         * on a SkinnedMesh re-applies bone transforms and would halve the
+         * measured height of the rigged models (double-size characters). */
+        root.updateMatrixWorld(true);
+        var box = new THREE.Box3();
+        root.traverse(function(o){
+          if (o.isMesh && o.geometry) {
+            o.geometry.computeBoundingBox();
+            box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+          }
+        });
+        if (box.isEmpty()) box.setFromObject(root);
         var size = box.getSize(new THREE.Vector3());
         var center = box.getCenter(new THREE.Vector3());
         var s = targetHeight / Math.max(size.y, 0.0001);
@@ -6628,11 +6709,151 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
          * the lobby camera). Tripo panda faces +X, hence -PI/2. */
         wrap.rotation.y = facingYaw || 0;
         wrap.userData.__glbShared = true;
+        /* Object3D.copy slices .animations, so clones keep the clips. */
+        wrap.animations = clips;
         return wrap;
       });
     });
     __glbCache[cacheKey].catch(function(){ delete __glbCache[cacheKey]; });
     return __glbCache[cacheKey];
+  }
+  /* Clone a cached GLB template for one character instance.
+   * Object3D.clone shares the Skeleton (and its bones) between copies,
+   * which would leave every clone posing with the template's bones, so
+   * rebind each SkinnedMesh to the cloned bones. Geometry and materials
+   * stay shared; fighter code clones materials itself for hit-flash. */
+  function cloneGLBInstance(tpl){
+    var inst = tpl.clone(true);
+    var src = [], dst = [];
+    tpl.traverse(function(o){ src.push(o); });
+    inst.traverse(function(o){ dst.push(o); });
+    var bySource = new Map();
+    src.forEach(function(o, i){ bySource.set(o, dst[i]); });
+    dst.forEach(function(o, i){
+      if (o.isSkinnedMesh && src[i].skeleton) {
+        var bones = src[i].skeleton.bones.map(function(b){ return bySource.get(b) || b; });
+        var inverses = src[i].skeleton.boneInverses.map(function(m){ return m.clone(); });
+        o.bind(new THREE.Skeleton(bones, inverses), new THREE.Matrix4());
+        o.frustumCulled = false;
+      }
+    });
+    inst.animations = tpl.animations ? tpl.animations.slice() : [];
+    return inst;
+  }
+  /* One shared rAF drives every GLB AnimationMixer (lobby + fighters).
+   * Animators whose model left the scene (game ended, view discarded)
+   * are dropped after a grace period so mixers never leak. */
+  var __glbAnimators = [];
+  var __glbAnimLoopOn = false;
+  var __glbAnimLastT = 0;
+  function glbSetAnim(anim, name, once){
+    if (!anim || !anim.actions[name]) return;
+    if (anim.current === name && !once) return;
+    var next = anim.actions[name];
+    next.reset();
+    next.enabled = true;
+    next.setEffectiveWeight(1);
+    if (once) {
+      next.setLoop(THREE.LoopOnce, 1);
+      next.clampWhenFinished = true;
+    } else {
+      next.setLoop(THREE.LoopRepeat, Infinity);
+      next.clampWhenFinished = false;
+    }
+    var prev = anim.current && anim.actions[anim.current];
+    if (prev && prev !== next) next.crossFadeFrom(prev, 0.18, false);
+    next.play();
+    anim.current = name;
+    anim.once = !!once;
+  }
+  function ensureGLBAnimLoop(){
+    if (__glbAnimLoopOn) return;
+    __glbAnimLoopOn = true;
+    __glbAnimLastT = performance.now();
+    var step = function(now){
+      requestAnimationFrame(step);
+      var dt = Math.min(0.05, Math.max(0, (now - __glbAnimLastT) / 1000));
+      __glbAnimLastT = now;
+      for (var i = __glbAnimators.length - 1; i >= 0; i--) {
+        var a = __glbAnimators[i];
+        var top = a.root;
+        while (top.parent) top = top.parent;
+        if (!top.isScene) {
+          if (++a.detached > 600) {
+            a.mixer.stopAllAction();
+            __glbAnimators.splice(i, 1);
+            if (a.view && a.view.glbAnim === a) a.view.glbAnim = null;
+          }
+          continue;
+        }
+        a.detached = 0;
+        a.mixer.update(dt);
+      }
+    };
+    requestAnimationFrame(step);
+  }
+  function startGLBAnimator(view, inst, initial){
+    if (!inst.animations || !inst.animations.length || !THREE.AnimationMixer) return null;
+    var mixer = new THREE.AnimationMixer(inst);
+    var actions = {};
+    inst.animations.forEach(function(clip){ actions[clip.name] = mixer.clipAction(clip); });
+    var anim = {view: view, root: inst, mixer: mixer, actions: actions,
+                current: null, base: initial || "idle", once: false,
+                punching: false, detached: 0};
+    mixer.addEventListener("finished", function(){
+      if (anim.once) {
+        anim.once = false;
+        anim.current = null;
+        glbSetAnim(anim, anim.base || "idle");
+      }
+    });
+    view.glbAnim = anim;
+    __glbAnimators.push(anim);
+    ensureGLBAnimLoop();
+    glbSetAnim(anim, initial || "idle");
+    return anim;
+  }
+  /* Fighter state -> clip, driven from beastPoseFighter (wrapped below):
+   * punch plays once on the rising edge, walk while moving, wave while
+   * airborne/grabbing, idle otherwise. */
+  function glbPoseFighter(view, f){
+    var anim = view && view.glbAnim;
+    if (!anim || !f) return;
+    var speed = Math.sqrt((f.vx || 0) * (f.vx || 0) + (f.vz || 0) * (f.vz || 0));
+    anim.base = (speed > 0.5 && f.grounded !== false) ? "walk" : "idle";
+    if (f.punchT > 0) {
+      if (!anim.punching) {
+        anim.punching = true;
+        glbSetAnim(anim, "punch", true);
+      }
+      return;
+    }
+    anim.punching = false;
+    if (anim.once) return; /* let the punch finish */
+    if (f.grabT > 0 || f.holdingKind || f.grounded === false) {
+      glbSetAnim(anim, "wave");
+    } else if (speed > 0.5 && !(f.stunT > 0) && !f.heldBy) {
+      glbSetAnim(anim, "walk");
+      if (anim.actions.walk) {
+        anim.actions.walk.timeScale = Math.max(0.7, Math.min(1.8, speed / 4));
+      }
+    } else {
+      glbSetAnim(anim, "idle");
+    }
+    anim.base = anim.current;
+  }
+  /* beastPoseFighter is a global from the game scripts; wrap it so every
+   * game reusing it drives the GLB clips without editing minified code. */
+  if (typeof window !== "undefined" &&
+      typeof window.beastPoseFighter === "function" &&
+      !window.__PM_GLB_POSE_WRAPPED) {
+    window.__PM_GLB_POSE_WRAPPED = true;
+    var __origBeastPoseFighter = window.beastPoseFighter;
+    window.beastPoseFighter = function(view, f, tNow, dt){
+      var r = __origBeastPoseFighter(view, f, tNow, dt);
+      try { glbPoseFighter(view, f); } catch (e) {}
+      return r;
+    };
   }
   /* Swap a procedural character's body for its GLB model when available.
    * Keeps view.group so lobby bob/breathing animation still applies. */
@@ -6642,10 +6863,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     loadGLBCharacter(url, targetHeight, facingYaw).then(function(glb){
       /* Clone: the cached wrap is shared, attaching it directly would
        * steal the model from the lobby when a game also uses it. */
-      var inst = glb.clone(true);
+      var inst = cloneGLBInstance(glb);
       snapshot.forEach(function(ch){ ch.visible = false; });
       view.group.add(inst);
       view.glb = inst;
+      startGLBAnimator(view, inst, "idle");
     }).catch(function(){ /* keep procedural fallback */ });
   }
   /* In-game fighter views (beast arena and every game reusing
@@ -6653,16 +6875,17 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * Fighter group origin is mid-body: feet sit at about y=-0.94 and the
    * procedural panda is about 1.85 tall, so scale the 1.55 lobby model
    * up a little and drop its feet to -0.94. Group-level pose (move,
-   * pitch/roll, squash, stun) still applies; the GLB has no skeleton,
-   * so arm/leg swings stay invisible on the hidden procedural parts.
+   * pitch/roll, squash, stun) still applies, and the rigged GLB clips
+   * (idle/walk/wave/punch) play on the model's own 17-bone skeleton,
+   * driven by glbPoseFighter from the fighter state.
    * Only children present at build time are hidden, so props games add
    * later (race bubble, horror cone) stay visible. */
   /* GLB model per animal index (ANIMAL_LIST order / colorIdx).
    * Panda faces +X in its Tripo export, cat already faces +Z (verified
    * by 4-direction renders), hence the different facingYaw. */
   var GLB_FIGHTER_MODELS = {
-    0: { url: "panda-warrior.glb?v=20261229a", yaw: -Math.PI / 2 },
-    4: { url: "cat-warrior.glb?v=20261229a", yaw: 0 }
+    0: { url: "panda-warrior.glb?v=20261229rig", yaw: -Math.PI / 2 },
+    4: { url: "cat-warrior.glb?v=20261229rig", yaw: 0 }
   };
   function attachGLBFighter(view, attempt){
     if (!view || !view.group || view.glbModel) return;
@@ -6673,7 +6896,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     view.__glbPending = true;
     var snapshot = view.group.children.slice();
     loadGLBCharacter(model.url, 1.55, model.yaw).then(function(glb){
-      var inst = glb.clone(true);
+      var inst = cloneGLBInstance(glb);
       var flashMat = null;
       inst.traverse(function(o){
         if (o.isMesh) {
@@ -6694,6 +6917,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       view.group.add(inst);
       view.glb = inst;
       view.glbModel = true;
+      startGLBAnimator(view, inst, "idle");
       /* Hit-flash in beastPoseFighter drives view.bodyMat.emissiveIntensity */
       if (flashMat) view.bodyMat = flashMat;
       view.__glbPending = false;
@@ -6706,12 +6930,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   }
   /* Game scripts are defined before this shell script but only run
    * after it, so expose the fighter swap for beastBuildFighterMesh. */
-  window.__PM_GLB = { attachFighter: attachGLBFighter };
+  window.__PM_GLB = { attachFighter: attachGLBFighter,
+    play: function(view, name, once){ glbSetAnim(view && view.glbAnim, name, once); } };
   /* Preload at shell startup so entering the arena seconds after page
    * load does not race a cold 1 MB fetch+parse; flush any fighter views
    * built before this script ran. */
-  loadGLBCharacter("panda-warrior.glb?v=20261229a", 1.55, -Math.PI / 2).catch(function(){});
-  loadGLBCharacter("cat-warrior.glb?v=20261229a", 1.55, 0).catch(function(){});
+  loadGLBCharacter("panda-warrior.glb?v=20261229rig", 1.55, -Math.PI / 2).catch(function(){});
+  loadGLBCharacter("cat-warrior.glb?v=20261229rig", 1.55, 0).catch(function(){});
   (window.__PM_GLB_PENDING || []).forEach(function(v){ attachGLBFighter(v); });
   window.__PM_GLB_PENDING = [];
 
@@ -8981,8 +9206,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         /* Tripo panda model faces +X; -PI/2 turns its face to +Z (front,
          * toward the lobby camera), matching the procedural characters.
          * Tripo cat already faces +Z, so no rotation. */
-        if (a.id === "panda") attachGLBCharacter(view, "panda-warrior.glb?v=20261229a", 1.55, -Math.PI / 2);
-        else if (a.id === "cat") attachGLBCharacter(view, "cat-warrior.glb?v=20261229a", 1.55, 0);
+        if (a.id === "panda") attachGLBCharacter(view, "panda-warrior.glb?v=20261229rig", 1.55, -Math.PI / 2);
+        else if (a.id === "cat") attachGLBCharacter(view, "cat-warrior.glb?v=20261229rig", 1.55, 0);
 
         var shadow = makeBlobShadow(0.60, 0.52, 0.32);
         shadow.userData.__noShadow = true;
