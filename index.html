@@ -4701,8 +4701,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 #pm-room-status{display:none !important;}
 #pm-dice .pm-dice-label{display:none !important;}
 /* Landmark: small round icon badge only; building + icon identify the zone */
-#pm-shell .pm-lm-plate{width:36px;height:36px;padding:0;border-radius:50%;
-  justify-content:center;font-size:19px;line-height:1;gap:0;}
+#pm-shell .pm-lm-plate{width:30px;height:30px;padding:0;border-radius:50%;
+  justify-content:center;font-size:16px;line-height:1;gap:0;}
+/* Empty room seats: ghost body stays tappable, label no longer covers characters */
+#pm-shell .pm-animal.is-empty .pm-an-name{display:none !important;}
 #pm-shell .pm-lm.is-active .pm-lm-plate{transform:translate(-50%,-54%) scale(1.18);}
 /* Bottom: no white panel; one big orange main button, grey-blue secondaries */
 #pm-shell .pm-bottom-inner{background:transparent !important;border:none !important;
@@ -5171,49 +5173,49 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Two author layout presets in 3D world space — Stage 2 polish pass 2 */
   var LAYOUTS = {
     wide: {
-      islandRx: 13.0, islandRz: 9.15,
+      islandRx: 14.2, islandRz: 9.9,
       fbW: 920, fbH: 510,
       camPitch: 0.43, fov: 34,
-      fitHalfW: 12.85, fitHalfH: 8.85,
+      fitHalfW: 14.0, fitHalfH: 9.6,
       lookY: -1.18, lookZ: 0.05,
-      plaza: {x:0, z:1.48, rx:4.85, rz:3.58},
-      dice: {x:0, z:0.04, y:0.95},
-      cSpot: {x:0, z:3.72},
+      plaza: {x:0, z:1.48, rx:5.6, rz:4.0},
+      dice: {x:0, z:-2.05, y:0.95},
+      cSpot: {x:0, z:4.15},
       /* 6 BIG adorable animals spread cleanly with clear spacing & mini nameplates */
       otherArc: [
-        {x:-2.78, z:3.05},  /* rabbit */
-        {x:-4.45, z:-0.45}, /* fox — nudged left so tag clears rabbit cleanly */
-        {x:-2.08, z:-1.45}, /* penguin */
-        {x: 2.08, z:-1.45}, /* cat */
-        {x: 3.48, z:2.42}   /* shiba */
+        {x:-3.55, z:3.35},  /* rabbit */
+        {x:-5.15, z:-0.35}, /* fox */
+        {x:-2.65, z:-2.05}, /* penguin */
+        {x: 2.65, z:-2.05}, /* cat */
+        {x: 4.25, z:2.75}   /* shiba */
       ],
       roomRing: [
-        {x:-2.35, z:-1.10},
-        {x: 2.35, z:-1.10},
-        {x: 4.35, z: 1.05},
-        {x: 2.15, z: 3.65},
-        {x:-2.15, z: 3.65},
-        {x:-4.35, z: 1.05}
+        {x:-3.05, z:-1.85},
+        {x: 3.05, z:-1.85},
+        {x: 5.15, z: 1.15},
+        {x: 2.85, z: 4.35},
+        {x:-2.85, z: 4.35},
+        {x:-5.15, z: 1.15}
       ],
-      animalBaseScale: 1.42,
+      animalBaseScale: 1.66,
       landmarks: {
-        motion:  {x:0,     z:-5.75, rx:3.18, rz:1.86, scale:1.42, hitW:1.6, hitH:1.3},
-        kitchen: {x:-9.15, z:-3.25, rx:2.68, rz:1.72, scale:1.26, hitW:1.45, hitH:1.25},
-        arena:   {x: 9.15, z:-3.25, rx:2.68, rz:1.72, scale:1.26, hitW:1.45, hitH:1.25},
-        board:   {x:-7.35, z: 4.95, rx:2.68, rz:1.72, scale:1.28, hitW:1.45, hitH:1.25},
-        theater: {x: 7.35, z: 4.95, rx:2.68, rz:1.72, scale:1.28, hitW:1.45, hitH:1.25},
-        tavern:  {x:0,     z: 7.00, rx:2.30, rz:1.45, scale:1.15, hitW:1.35, hitH:1.15} /* 占位坐标，等美术定版 */
+        motion:  {x:0,     z:-6.65, rx:3.18, rz:1.86, scale:1.28, hitW:1.6, hitH:1.3},
+        kitchen: {x:-10.35,z:-3.95, rx:2.68, rz:1.72, scale:1.12, hitW:1.45, hitH:1.25},
+        arena:   {x: 10.35,z:-3.95, rx:2.68, rz:1.72, scale:1.12, hitW:1.45, hitH:1.25},
+        board:   {x:-8.65, z: 5.65, rx:2.68, rz:1.72, scale:1.14, hitW:1.45, hitH:1.25},
+        theater: {x: 8.65, z: 5.65, rx:2.68, rz:1.72, scale:1.14, hitW:1.45, hitH:1.25},
+        tavern:  {x:0,     z: 7.95, rx:2.30, rz:1.45, scale:1.02, hitW:1.35, hitH:1.15}
       },
       riverPts: [
-        [-5.25, -7.85], [-4.55, -4.85], [-5.15, -2.15], [-4.65, 0.35],
-        [-4.75, 2.75], [-3.05, 5.95], [-2.15, 8.98]
+        [-6.20, -8.60], [-5.60, -5.30], [-6.20, -2.40], [-5.85, 0.30],
+        [-5.95, 3.00], [-3.80, 6.50], [-2.60, 9.80]
       ],
-      waterfallPos: {x:-2.15, z:8.98, width:1.95, drop:5.8, rotY:0.06},
+      waterfallPos: {x:-2.60, z:9.80, width:1.95, drop:5.8, rotY:0.06},
       bridges: [
-        {x:-4.68, z:1.48, rotY:0.10},
-        {x:-4.68, z:-3.55, rotY:0.25}
+        {x:-5.85, z:1.48, rotY:0.10},
+        {x:-5.85, z:-3.90, rotY:0.25}
       ],
-      stones: 50,
+      stones: 28,
       trees: [
         [-11.55,-3.85,1.08,"pine"], [-11.55,-0.15,0.92,"round"], [-11.35,2.95,1.02,"pink"],
         [-10.25,5.75,0.96,"pine"], [-7.75,-6.65,1.02,"round"], [-5.95,-6.95,0.88,"pink"],
@@ -5239,50 +5241,50 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       rainbow: {x: 0, y: 0.4, z: -22.5, radius: 13.8, tube: 0.46}
     },
     portrait: {
-      islandRx: 6.85, islandRz: 10.65,
+      islandRx: 7.7, islandRz: 11.6,
       fbW: 420, fbH: 580,
       camPitch: 0.56, fov: 35,
-      fitHalfW: 7.05, fitHalfH: 10.95,
+      fitHalfW: 7.9, fitHalfH: 11.9,
       lookY: -1.15, lookZ: 0.40,
-      plaza: {x:0, z:1.72, rx:3.92, rz:3.20},
-      dice: {x:0, z:0.10, y:0.95},
-      cSpot: {x:0, z:3.82},
+      plaza: {x:0, z:1.72, rx:4.7, rz:3.9},
+      dice: {x:0, z:-2.45, y:0.95},
+      cSpot: {x:0, z:4.45},
       /* 6 BIG adorable animals spaced out cleanly inside portrait safe zone */
       otherArc: [
-        {x:-2.32, z:2.68},  /* rabbit */
-        {x:-3.05, z:0.08},  /* fox */
-        {x:-1.88, z:-1.42}, /* penguin */
-        {x: 1.88, z:-1.42}, /* cat */
-        {x: 2.38, z:2.42}   /* shiba */
+        {x:-3.25, z:3.25},  /* rabbit */
+        {x:-3.95, z:-0.05}, /* fox */
+        {x:-2.40, z:-2.15}, /* penguin */
+        {x: 2.40, z:-2.15}, /* cat */
+        {x: 3.25, z:2.95}   /* shiba */
       ],
       roomRing: [
-        {x:-1.55, z:-1.10},
-        {x: 1.55, z:-1.10},
-        {x: 2.95, z: 0.95},
-        {x: 1.55, z: 3.45},
-        {x:-1.55, z: 3.45},
-        {x:-2.95, z: 0.95}
+        {x:-2.75, z:-2.05},
+        {x: 2.75, z:-2.05},
+        {x: 4.15, z: 1.20},
+        {x: 2.60, z: 4.45},
+        {x:-2.60, z: 4.45},
+        {x:-4.15, z: 1.20}
       ],
-      animalBaseScale: 1.32,
+      animalBaseScale: 1.62,
       landmarks: {
-        motion:  {x:0,     z:-7.48, rx:2.88, rz:1.76, scale:1.38, hitW:1.55, hitH:1.25},
-        kitchen: {x:-4.02, z:-3.55, rx:2.22, rz:1.52, scale:1.14, hitW:1.3, hitH:1.15},
-        arena:   {x: 4.02, z:-3.55, rx:2.22, rz:1.52, scale:1.14, hitW:1.3, hitH:1.15},
-        board:   {x:-3.72, z: 6.45, rx:2.22, rz:1.52, scale:1.16, hitW:1.3, hitH:1.15},
-        theater: {x: 3.72, z: 6.45, rx:2.22, rz:1.52, scale:1.16, hitW:1.3, hitH:1.15},
-        tavern:  {x:0,     z: 8.55, rx:2.00, rz:1.30, scale:1.05, hitW:1.25, hitH:1.05} /* 占位坐标，等美术定版 */
+        motion:  {x:0,     z:-8.45, rx:2.88, rz:1.76, scale:1.22, hitW:1.55, hitH:1.25},
+        kitchen: {x:-4.80, z:-4.35, rx:2.22, rz:1.52, scale:1.02, hitW:1.3, hitH:1.15},
+        arena:   {x: 4.80, z:-4.35, rx:2.22, rz:1.52, scale:1.02, hitW:1.3, hitH:1.15},
+        board:   {x:-4.50, z: 7.25, rx:2.22, rz:1.52, scale:1.04, hitW:1.3, hitH:1.15},
+        theater: {x: 4.50, z: 7.25, rx:2.22, rz:1.52, scale:1.04, hitW:1.3, hitH:1.15},
+        tavern:  {x:0,     z: 9.55, rx:2.00, rz:1.30, scale:0.94, hitW:1.25, hitH:1.05}
       },
       /* Route river cleanly past plaza flank so bridge never covers any animal! */
       riverPts: [
-        [-2.95, -9.45], [-2.55, -5.65], [-1.35, -4.45], [-2.65, -2.05],
-        [-4.15, 1.75], [-2.75, 4.65], [-1.05, 7.25], [-0.55, 10.48]
+        [-3.40, -10.20], [-3.10, -6.20], [-2.00, -4.90], [-3.35, -2.30],
+        [-5.05, 1.60], [-3.45, 5.00], [-1.40, 7.90], [-0.70, 11.30]
       ],
-      waterfallPos: {x:-0.55, z:10.48, width:1.72, drop:5.4, rotY:0.04},
+      waterfallPos: {x:-0.70, z:11.30, width:1.72, drop:5.4, rotY:0.04},
       bridges: [
-        {x:-1.58, z:6.28, rotY:1.15},
-        {x:-1.82, z:-4.75, rotY:0.62}
+        {x:-2.10, z:6.80, rotY:1.15},
+        {x:-2.30, z:-5.20, rotY:0.62}
       ],
-      stones: 40,
+      stones: 22,
       trees: [
         [-5.15,-7.65,0.98,"pine"], [5.15,-7.55,1.00,"pine"], [-3.65,-9.05,0.82,"pink"],
         [3.75,-8.95,0.84,"round"], [-5.95,-5.55,0.82,"round"], [5.95,-5.45,0.84,"pink"],
@@ -7370,7 +7372,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     if (m3d.cloudGroup) {
       clearGroup(m3d.cloudGroup);
       m3d.clouds = [];
-      (cfg.cloudSpots || []).forEach(function(cp, idx){
+      (cfg.cloudSpots || []).slice(0, 3).forEach(function(cp, idx){
         var cg = new THREE.Group();
         var cMat = matStd(0xffffff, 0.88, 0, 0xe8f6ff, 0.24);
         var cSub = matStd(0xe4f5ff, 0.90, 0, 0xd4eeff, 0.18);
@@ -7444,7 +7446,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     var vineTipMat = matStd(0x52c41a, 0.8);
     var tuftGeo = new THREE.ConeGeometry(0.46, 0.72, 6);
     var tuftMat = matStd(0x46b65a, 0.85);
-    var tuftCount = 26;
+    var tuftCount = 14;
     var tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount);
     var dummy = new THREE.Object3D();
     for (var ti = 0; ti < tuftCount; ti++) {
@@ -7811,13 +7813,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     }
 
     /* 4b. Bushes, Real Grass-Blade Clumps (草丛), Multi-Petal Wildflowers (野花), River Rocks & Lanterns */
-    var bushCount = 24;
+    var bushCount = 12;
     var bushMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.32, 0), matStd(0x45b84b, 0.86), bushCount);
     var grassClumpGeo = new THREE.ConeGeometry(0.08, 0.34, 4);
-    var grassClumpMesh = new THREE.InstancedMesh(grassClumpGeo, matStd(0x6bd44c, 0.88), 108);
+    var grassClumpMesh = new THREE.InstancedMesh(grassClumpGeo, matStd(0x6bd44c, 0.88), 54);
     var flowerCols = [0xf5b93f, 0xf7a8c4, 0xffffff, 0x8b6fd8, 0xe85d4f];
-    var flPetalMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.095, 7, 6), new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.46}), 160);
-    var flCoreMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 6, 6), matStd(0xf5b93f, 0.42), 40);
+    var flPetalMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.095, 7, 6), new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.46}), 80);
+    var flCoreMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 6, 6), matStd(0xf5b93f, 0.42), 20);
     var rockMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.28, 0), matStd(0x98a6b5, 0.84), 14);
     function hitsPadOrPlaza(px, pz, padMult){
       var m = padMult || 1.24;
@@ -7846,8 +7848,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     wg.add(bushMesh);
 
     var gcPlaced = 0;
-    for (var gi = 0; gi < 36; gi++) {
-      var ga = (gi / 36) * Math.PI * 2 + 0.04;
+    for (var gi = 0; gi < 18; gi++) {
+      var ga = (gi / 18) * Math.PI * 2 + 0.04;
       var gr = (gi % 3 === 0 ? 0.50 : (gi % 3 === 1 ? 0.72 : 0.88));
       var gx = Math.cos(ga) * cfg.islandRx * gr;
       var gz = Math.sin(ga) * cfg.islandRz * gr;
@@ -7867,8 +7869,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
     var flColor = new THREE.Color();
     var flPlaced = 0, petalPlaced = 0;
-    for (var fi2 = 0; fi2 < 40; fi2++) {
-      var fa = (fi2 / 40) * Math.PI * 2 + 0.09;
+    for (var fi2 = 0; fi2 < 20; fi2++) {
+      var fa = (fi2 / 20) * Math.PI * 2 + 0.09;
       var fr = (fi2 % 2 === 0 ? 0.45 : 0.79) + (fi2 % 3) * 0.02;
       var fx = Math.cos(fa) * cfg.islandRx * fr;
       var fz = Math.sin(fa) * cfg.islandRz * fr;
@@ -7996,6 +7998,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     dieCube.rotation.set(0.32, 0.55, 0.18);
     dGrp.add(dieCube);
     dGrp.userData.cube = dieCube;
+    dGrp.scale.setScalar(0.72);
     dGrp.position.set(cfg.dice.x, 0.15, cfg.dice.z);
     dGrp.add(makeBlobShadow(0.76, 0.76, 0.34));
     wg.add(dGrp);
@@ -8018,8 +8021,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       m3d.lmGroups[z.id] = built;
     });
 
-    /* Enable grounded PCFSoft shadows across island props (respects __noShadow) */
-    enableShadows(wg, true, true);
+    /* Perf: shadow pass only for landmarks + animals; trees/decor receive only */
+    enableShadows(wg, false, true);
+    ZONES.forEach(function(z){ if (m3d.lmGroups[z.id]) enableShadows(m3d.lmGroups[z.id].group, true, true); });
     /* Avoid self-shadow acne on flat translucent/ribbon elements */
     [bankMesh, riverMesh].forEach(function(m){ if (m) { m.castShadow = false; m.receiveShadow = true; } });
     grassMesh.castShadow = false; grassMesh.receiveShadow = true;
@@ -8091,18 +8095,18 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var rp = cfg.roomRing[i % cfg.roomRing.length];
         tx = rp.x; tz = rp.z;
         var isMeSeat = !!(seat && seat.isMe);
-        ts = isMeSeat ? 1.14 : (isEmptyGhost ? 0.88 : 1.02);
+        ts = isMeSeat ? 1.30 : (isEmptyGhost ? 0.70 : 1.18);
         showRing = isMeSeat;
       } else {
         if (isSel) {
           tx = cfg.cSpot.x; tz = cfg.cSpot.z;
-          ts = 1.35;
+          ts = 1.48;
           showRing = true;
         } else {
           var ap = cfg.otherArc[otherIdx % cfg.otherArc.length];
           otherIdx++;
           tx = ap.x; tz = ap.z;
-          ts = 1.02; /* Enlarged 5 animals a full notch (Stage 2 Fix #4) */
+          ts = 1.16; /* Spread layout: characters are the focus, landmarks shrunk */
           showRing = false;
         }
       }
@@ -8114,7 +8118,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
               if (!o.userData.__origOp) o.userData.__origOp = {transparent: !!o.material.transparent, opacity: o.material.opacity, color: o.material.color ? o.material.color.getHex() : null};
               o.material = o.material.clone ? (o.userData.__ghostMat || (o.userData.__ghostMat = o.material.clone())) : o.material;
               o.material.transparent = true;
-              o.material.opacity = 0.34;
+              o.material.opacity = 0.20;
               if (o.material.color && o.material.color.setHex) o.material.color.setHex(0x94a3b8);
             } else if (o.userData.__origMat) {
               o.material = o.userData.__origMat;
@@ -8295,7 +8299,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         ent.group.localToWorld(wPos);
         var ap = projectToScreen(wPos);
         var isSel = (a.id === selectedAnimal);
-        var sz = isSel ? 64 : 50;
+        var sz = isSel ? 78 : 64;
         aEl.style.left = ap.x.toFixed(1) + "px";
         aEl.style.top = ap.y.toFixed(1) + "px";
         aEl.style.width = sz + "px";
@@ -8320,11 +8324,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     }
     var toPx = function(x, y){ return {x: tx + x * scale, y: ty + y * scale}; };
     var lmPos = (safe.layout === "wide") ? {
-      motion:[460,96,196,104], kitchen:[184,206,154,96], arena:[736,206,154,96],
-      board:[222,368,154,94], theater:[698,368,154,94], tavern:[460,462,154,80]
+      motion:[460,82,196,104], kitchen:[150,196,154,96], arena:[770,196,154,96],
+      board:[180,382,154,94], theater:[740,382,154,94], tavern:[460,474,154,80]
     } : {
-      motion:[210,108,162,92], kitchen:[106,218,124,78], arena:[314,218,124,78],
-      board:[110,468,124,78], theater:[310,468,124,78], tavern:[210,540,124,64]
+      motion:[210,92,162,92], kitchen:[92,208,124,78], arena:[328,208,124,78],
+      board:[94,484,124,78], theater:[326,484,124,78], tavern:[210,552,124,64]
     };
     ZONES.forEach(function(z){
       var el = $("pm-lm-" + z.id), p = lmPos[z.id];
@@ -8339,10 +8343,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     var dEl = $("pm-dice"), dp = toPx(dXY[0], dXY[1]);
     if (dEl) { dEl.style.left = dp.x.toFixed(1) + "px"; dEl.style.top = dp.y.toFixed(1) + "px"; }
 
-    var cXY = (safe.layout === "wide") ? [460, 344] : [210, 384];
+    var cXY = (safe.layout === "wide") ? [460, 356] : [210, 400];
     var arcXY = (safe.layout === "wide")
-      ? [[362,324],[358,256],[460,210],[562,256],[558,324]]
-      : [[132,364],[126,306],[210,256],[294,306],[288,364]];
+      ? [[330,336],[322,252],[460,202],[598,252],[590,336]]
+      : [[112,380],[104,306],[210,244],[316,306],[308,380]];
     var oi = 0;
     ANIMAL_LIST.forEach(function(a){
       var aEl = shell.querySelector('.pm-animal[data-animal="' + a.id + '"]');
@@ -8351,8 +8355,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       var ap = toPx(xy[0], xy[1]);
       aEl.style.left = ap.x.toFixed(1) + "px";
       aEl.style.top = ap.y.toFixed(1) + "px";
-      aEl.style.width = (a.id === selectedAnimal ? 54 : 46) + "px";
-      aEl.style.height = (a.id === selectedAnimal ? 54 : 46) + "px";
+      aEl.style.width = (a.id === selectedAnimal ? 68 : 58) + "px";
+      aEl.style.height = (a.id === selectedAnimal ? 68 : 58) + "px";
     });
   }
 
@@ -8360,7 +8364,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     if (!m3d.active || !m3d.renderer) return;
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     var tier = (typeof deviceTier === "function") ? deviceTier() : 1;
-    var maxDpr = tier <= 0 ? 1.1 : 1.25; /* lag fix: was 1.25/1.5, ~30% fewer pixels */
+    var maxDpr = tier <= 0 ? 1.0 : 1.15; /* lag fix: fewer pixels, characters stay large */
     var dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     m3d.renderer.setPixelRatio(dpr);
     m3d.renderer.setSize(vw, vh, false);
@@ -8444,7 +8448,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
            succeed without MSAA / high-performance / big shadow maps. */
         var attempt = m3d.retryCount;
         var opts = attempt === 0
-          ? {antialias: true, alpha: true, powerPreference: "high-performance"}
+          ? {antialias: false, alpha: true, powerPreference: "high-performance"}
           : {antialias: false, alpha: true, powerPreference: "default",
              failIfMajorPerformanceCaveat: false};
         renderer = new THREE.WebGLRenderer(opts);
@@ -8479,7 +8483,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var sun = new THREE.DirectionalLight(0xfff2d9, 2.2);
         sun.position.set(14, 24, 18);
         sun.castShadow = true;
-        var shadowSize = 1024; /* was 2048: 1/4 shadow texels */
+        var shadowSize = 512; /* soft blob shadows carry grounding; map stays cheap */
         sun.shadow.mapSize.width = shadowSize;
         sun.shadow.mapSize.height = shadowSize;
         sun.shadow.camera.near = 4;
@@ -8705,7 +8709,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     if (document.hidden || document.querySelector(".pm-drawer.is-open")) return;
 
     var isActive = (ts < m3d.activeUntil);
-    var minInterval = isActive ? 33 : 100; /* active ~30fps; idle 10fps */
+    var minInterval = isActive ? 40 : 125; /* active ~25fps stable; idle 8fps */
     if (ts - m3d.lastRenderTs < minInterval) return;
 
     var dt = Math.min(0.1, Math.max(0.001, (ts - m3d.lastTs) / 1000));
@@ -8849,14 +8853,14 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     });
 
     /* Smart shadow map bake: update once on init/layout/selection, throttle dynamic updates */
-    if (m3d.renderer.shadowMap && (m3d.lastShadowTs === 0 || (isActive && ts - m3d.lastShadowTs > 500))) {
+    if (m3d.renderer.shadowMap && (m3d.lastShadowTs === 0 || (isActive && ts - m3d.lastShadowTs > 1200))) {
       m3d.renderer.shadowMap.needsUpdate = true;
       m3d.lastShadowTs = ts;
     }
     m3d.renderer.render(m3d.scene, m3d.camera);
     m3d._ctxLostCount = 0;
     m3d._syncTick = (m3d._syncTick || 0) + 1;
-    if (isActive || m3d._syncTick % 2 === 0) syncOverlayPositions();
+    if (m3d._syncTick % 2 === 0) syncOverlayPositions(); /* DOM writes half as often */
 
     var frameMs = performance.now() - t0;
     m3d.lastFrameMs = frameMs;
