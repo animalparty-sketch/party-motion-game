@@ -8962,6 +8962,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
     var pBar = $("pm-picked-bar");
     var pLbl = $("pm-picked-label");
+    var pClear = $("pm-picked-clear");
+    if (pClear) {
+      var clearLocked = inRoomHud && (shell.dataset.readonly === "1" || room.roomState !== "LOBBY" || room.phase !== "lobby");
+      pClear.disabled = !!clearLocked;
+      pClear.style.opacity = clearLocked ? "0.35" : "";
+      pClear.style.pointerEvents = clearLocked ? "none" : "";
+    }
     if (pBar && pLbl) {
       if (g) {
         pBar.classList.remove("hidden");
@@ -9319,6 +9326,23 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   });
 
   $("pm-picked-clear").addEventListener("click", function(){
+    /* In a room the chip reflects room.mode, not preselectMode: clearing
+       must go through the room controller, and never while locked. */
+    if (shell.dataset.mode === "room" && typeof room !== "undefined" && room) {
+      if (room.roomState !== "LOBBY" || room.phase !== "lobby") {
+        if (typeof toast === "function") toast("已锁定，不能改选关");
+        return;
+      }
+      if (shell.dataset.readonly === "1") {
+        if (typeof toast === "function") toast("等房主选关");
+        return;
+      }
+      if (room.mode && room.mode !== "all" && window.__PM_ROOM_NET) {
+        window.__PM_ROOM_NET.requestSelectMode(room.mode, room.hostZone || "");
+      }
+      syncHud();
+      return;
+    }
     if (typeof preselectMode !== "undefined") {
       preselectMode = "all";
       if (typeof homePickedThisSession !== "undefined") homePickedThisSession = false;
@@ -9469,6 +9493,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   var pmModeLastClick = 0;
   var pmPickQueue = [];
   var pmPickBusy = false;
+  /* Start-attempt state: captain waiting for host, or a transitional
+     LOCKED room that must never sit forever with no way out. */
+  var pmStartPending = null;
+  var pmLockWatchdog = 0;
 
   function animalIdxById(aid){
     for (var i = 0; i < ANIMAL_LIST.length; i++) if (ANIMAL_LIST[i].id === aid) return i;
@@ -9581,6 +9609,36 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     }
   }
 
+  function isLockedTransitional(r){
+    return !!r && r.roomState === "LOCKED" && r.phase === "lobby";
+  }
+  function clearStartPending(){
+    if (pmStartPending && pmStartPending.timer) clearTimeout(pmStartPending.timer);
+    pmStartPending = null;
+  }
+  function unlockRoom(reason){
+    if (typeof room === "undefined" || !room || !isLockedTransitional(room)) return false;
+    room.roomState = "LOBBY";
+    delete room.lockedAt;
+    bumpRoomVersion(room);
+    broadcastOrLocalSync();
+    if (reason && typeof toast === "function") toast(reason);
+    syncRoomFromState();
+    return true;
+  }
+  function armLockWatchdog(){
+    if (pmLockWatchdog) return;
+    pmLockWatchdog = setTimeout(function(){
+      pmLockWatchdog = 0;
+      if (typeof room !== "undefined" && isLockedTransitional(room)) {
+        unlockRoom("开始超时，已自动解锁，可重试");
+      }
+    }, 6000);
+  }
+  function disarmLockWatchdog(){
+    if (pmLockWatchdog) { clearTimeout(pmLockWatchdog); pmLockWatchdog = 0; }
+  }
+
   function sendGuestPmRoom(payload){
     if (typeof hostConn !== "undefined" && hostConn && hostConn.open) {
       payload.type = "pmRoom";
@@ -9641,6 +9699,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     requestSelectMode: function(gameId, zoneId){
       if (typeof room === "undefined" || !room) return;
       ensureRoomMeta(room);
+      if (room.roomState !== "LOBBY" || room.phase !== "lobby") {
+        if (typeof toast === "function") toast("已锁定，不能改选关");
+        return;
+      }
       var clickNow = Date.now();
       if (gameId === pmModeLastGame && clickNow - pmModeLastClick < 250) return;
       pmModeLastGame = gameId;
@@ -9682,9 +9744,17 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       if (room.players.length < 2) return { ok: false, reason: "至少需要 2 位玩家（可点 +AI）" };
       if (room.roomState === "LOCKED" || room.roomState === "PLAYING") return { ok: false, reason: "正在开始…" };
       room.roomState = "LOCKED";
+      room.lockedAt = Date.now();
       bumpRoomVersion(room);
       broadcastOrLocalSync();
+      armLockWatchdog();
       return { ok: true, roomState: "LOCKED", version: room.version };
+    },
+
+    cancelLock: function(){
+      clearStartPending();
+      disarmLockWatchdog();
+      return unlockRoom("已取消锁定");
     },
 
     onHostMsg: function(conn, msg){
@@ -9730,7 +9800,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         peerActive: !!(typeof peer !== "undefined" && peer),
         roomVersion: (typeof room !== "undefined" && room) ? room.version : 0,
         roomState: (typeof room !== "undefined" && room) ? room.roomState : "NONE",
-        pendingModeThrottle: !!pmModeThrottleTimer
+        pendingModeThrottle: !!pmModeThrottleTimer,
+        startPending: pmStartPending ? pmStartPending.kind : null,
+        lockedTransitional: (typeof room !== "undefined") ? isLockedTransitional(room) : false
       };
     }
   };
@@ -9836,7 +9908,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     var r = (typeof room !== "undefined") ? room : null;
     var inRoom = (document.body.dataset.screen === "lobby" && !!r);
     shell.dataset.mode = inRoom ? "room" : "home";
-    if (!inRoom) return;
+    if (!inRoom) { clearStartPending(); disarmLockWatchdog(); return; }
+    if (r.phase !== "lobby") { clearStartPending(); disarmLockWatchdog(); }
+    else if (isLockedTransitional(r)) armLockWatchdog();
+    else disarmLockWatchdog();
     if (activeDrawer === "join") closeDrawers();
 
     ensureRoomMeta(r);
@@ -9875,25 +9950,44 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     if (hostBar) hostBar.style.display = ctrl ? "" : "none";
     if (guestBar) guestBar.style.display = ctrl ? "none" : "";
 
+    var lockedNow = isLockedTransitional(r);
     var startBtn = $("pm-btn-start");
     if (startBtn) {
-      var canStart = r.players.length >= 2 && r.roomState === "LOBBY";
-      startBtn.disabled = !canStart;
-      startBtn.textContent = r.roomState === "LOCKED" ? "锁定中…" : ("▶ 开始(" + r.players.length + ")");
+      if (pmStartPending) {
+        startBtn.disabled = false;
+        startBtn.textContent = "取消等待";
+      } else if (lockedNow && ctrl) {
+        startBtn.disabled = false;
+        startBtn.textContent = "取消锁定";
+      } else {
+        var canStart = r.players.length >= 2 && r.roomState === "LOBBY" && r.phase === "lobby";
+        startBtn.disabled = !canStart;
+        startBtn.textContent = lockedNow ? "房主开始中…" : ("▶ 开始(" + r.players.length + ")");
+      }
     }
     var footStart = $("pm-foot-start");
     if (footStart) {
-      footStart.disabled = !(r.players.length >= 2 && r.roomState === "LOBBY");
-      footStart.textContent = "开始(" + r.players.length + ")";
+      if (pmStartPending) {
+        footStart.disabled = false;
+        footStart.textContent = "取消等待";
+      } else if (lockedNow && ctrl) {
+        footStart.disabled = false;
+        footStart.textContent = "取消锁定";
+      } else {
+        footStart.disabled = !(r.players.length >= 2 && r.roomState === "LOBBY" && r.phase === "lobby");
+        footStart.textContent = lockedNow ? "房主开始中…" : ("开始(" + r.players.length + ")");
+      }
     }
     var addAi = $("pm-btn-ai-add"), subAi = $("pm-btn-ai-sub");
     var aiCnt = r.players.filter(function(p){ return p.bot; }).length;
-    if (addAi) addAi.disabled = r.players.length >= 6;
-    if (subAi) subAi.disabled = aiCnt <= 0;
+    var rosterLocked = r.roomState !== "LOBBY" || r.phase !== "lobby" || !!pmStartPending;
+    if (addAi) addAi.disabled = rosterLocked || r.players.length >= 6;
+    if (subAi) subAi.disabled = rosterLocked || aiCnt <= 0;
 
     var myP = r.players.find(function(p){ return p.id === meId; });
     var rdyBtn = $("pm-btn-ready");
     if (rdyBtn && myP) {
+      rdyBtn.disabled = r.roomState !== "LOBBY" || r.phase !== "lobby";
       rdyBtn.classList.toggle("is-ready", !!myP.ready);
       rdyBtn.textContent = myP.ready ? "已准备 ✓" : "✓ 准备";
       rdyBtn.setAttribute("aria-pressed", myP.ready ? "true" : "false");
@@ -9904,7 +9998,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     if (stEl) {
       var g = (r.mode && r.mode !== "all") ? findGame(r.mode) : null;
       var allReady = r.players.length >= 2 && r.players.every(function(p){ return p.bot || p.host || p.ready; });
-      if (r.roomState === "LOCKED") stEl.textContent = "游戏锁定中，马上开始…";
+      if (pmStartPending) stEl.textContent = "已通知房主开始…没响应可取消等待";
+      else if (isLockedTransitional(r)) stEl.textContent = ctrl ? "开始中…卡住可点取消锁定" : "房主开始中…";
+      else if (r.roomState === "LOCKED") stEl.textContent = "游戏锁定中，马上开始…";
       else if (g) stEl.textContent = (ctrl ? "已选：" : "房主已选：") + g.name + (allReady ? " · 都准备好了" : "");
       else if (allReady) stEl.textContent = "都准备好了 · 随机大冒险";
       else stEl.textContent = ctrl ? "点地标选关，或直接开始随机大冒险" : "等房主选关 · 点空动物可换角";
@@ -9923,9 +10019,15 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       });
     }
     var lenBtns = shell.querySelectorAll("[data-pm-len]");
-    for (var li = 0; li < lenBtns.length; li++) lenBtns[li].classList.toggle("is-active", lenBtns[li].dataset.pmLen === (r.matchLen || "std"));
+    for (var li = 0; li < lenBtns.length; li++) {
+      lenBtns[li].classList.toggle("is-active", lenBtns[li].dataset.pmLen === (r.matchLen || "std"));
+      lenBtns[li].disabled = rosterLocked;
+    }
     var lvBtns = shell.querySelectorAll("[data-pm-ailv]");
-    for (var vi = 0; vi < lvBtns.length; vi++) lvBtns[vi].classList.toggle("is-active", lvBtns[vi].dataset.pmAilv === (r.aiLevel || "normal"));
+    for (var vi = 0; vi < lvBtns.length; vi++) {
+      lvBtns[vi].classList.toggle("is-active", lvBtns[vi].dataset.pmAilv === (r.aiLevel || "normal"));
+      lvBtns[vi].disabled = rosterLocked;
+    }
 
     renderAnimalsDOM();
     if (m3d.active) applyAnimalTargets(false);
@@ -9954,12 +10056,63 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
   var doStart = function(){
     if (typeof room === "undefined" || !room) return;
+    ensureRoomMeta(room);
+    /* Escape hatches first: a transitional lock must always be cancellable. */
+    if (pmStartPending) {
+      clearStartPending();
+      if (typeof toast === "function") toast("已取消等待");
+      syncRoomFromState();
+      return;
+    }
+    if (isLockedTransitional(room)) {
+      PMRoomNet.cancelLock();
+      return;
+    }
+    if (room.players.length < 2) {
+      if (typeof toast === "function") toast("至少需要 2 位玩家（可点 +AI）");
+      return;
+    }
+    if (room.roomState !== "LOBBY" || room.phase !== "lobby") return;
+    closeDrawers();
+    /* Captain (share controller) is not the host: startMatchHost() would
+       no-op on this device, so never lock locally here. Ask the host via
+       the existing ctl channel and wait with a timeout + cancel. */
+    if (typeof isCaptain === "function" && isCaptain() && !(typeof isHost !== "undefined" && isHost)) {
+      pmStartPending = { kind: "captain", timer: setTimeout(function(){
+        pmStartPending = null;
+        if (typeof room !== "undefined" && room && room.phase === "lobby") {
+          if (typeof toast === "function") toast("房主没响应，可重试开始");
+          syncRoomFromState();
+        }
+      }, 8000) };
+      if (typeof sendCtl === "function") sendCtl("start");
+      syncRoomFromState();
+      return;
+    }
+    if (!(typeof isHost !== "undefined" && isHost) && !(typeof solo !== "undefined" && solo)) {
+      if (typeof toast === "function") toast("等房主开始");
+      return;
+    }
     var lock = PMRoomNet.lockForStart();
     if (!lock.ok) { if (typeof toast === "function") toast(lock.reason); return; }
-    closeDrawers();
     setTimeout(function(){
-      if (typeof startMatchHost === "function") startMatchHost();
-      else { var b = $("btn-start"); if (b) b.click(); }
+      var started = function(){
+        return typeof room !== "undefined" && room && room.phase !== "lobby";
+      };
+      try {
+        if (typeof startMatchHost === "function") startMatchHost();
+        else { var b = $("btn-start"); if (b) b.click(); }
+        /* Stale calibration state makes startRoundHost() silently no-op;
+           clear it and retry once before giving up. */
+        if (!started() && typeof calibCancelHost === "function") {
+          calibCancelHost();
+          if (typeof startMatchHost === "function") startMatchHost();
+        }
+      } catch(e) { /* fall through to rollback below */ }
+      if (!started() && typeof room !== "undefined" && isLockedTransitional(room)) {
+        disarmLockWatchdog();
+        unlockRoom("开始没成功，已解锁，请重试");
+      }
     }, 60);
   };
   if ($("pm-btn-start")) $("pm-btn-start").addEventListener("click", doStart);
@@ -9967,12 +10120,20 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
   if ($("pm-btn-ai-add")) $("pm-btn-ai-add").addEventListener("click", function(){
     if (typeof room === "undefined" || !room) return;
+    if (room.roomState !== "LOBBY" || room.phase !== "lobby" || pmStartPending) {
+      if (typeof toast === "function") toast("已锁定，不能加减 AI");
+      return;
+    }
     var cur = room.players.filter(function(p){ return p.bot; }).length;
     if (typeof setAiCount === "function") setAiCount(cur + 1);
     syncRoomFromState();
   });
   if ($("pm-btn-ai-sub")) $("pm-btn-ai-sub").addEventListener("click", function(){
     if (typeof room === "undefined" || !room) return;
+    if (room.roomState !== "LOBBY" || room.phase !== "lobby" || pmStartPending) {
+      if (typeof toast === "function") toast("已锁定，不能加减 AI");
+      return;
+    }
     var cur = room.players.filter(function(p){ return p.bot; }).length;
     if (cur > 0 && typeof setAiCount === "function") setAiCount(cur - 1);
     syncRoomFromState();
