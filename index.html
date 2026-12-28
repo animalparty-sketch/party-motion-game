@@ -3616,6 +3616,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 .pm-lm[data-zone="theater"] .pm-lm-plate{background:linear-gradient(180deg,#395b8f 0%,#243f6b 68%,#172a4a 100%);color:#fff7d6;border-color:#f5bd1f;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 3px 0 #101f3b,0 6px 14px rgba(16,44,92,.32),0 0 0 2px rgba(255,255,255,.78),inset 0 2px 0 rgba(255,255,255,.28);}
 .pm-lm[data-zone="theater"] .pm-lm-deco{background:linear-gradient(180deg,#ffe066,#f5b400);color:#182d52;border-color:#fff5c2;}
 .pm-lm[data-zone="theater"].is-active .pm-lm-plate{background:linear-gradient(180deg,#fff3a0,#ffd43b);color:#182d52;border-color:#fff;text-shadow:none;}
+.pm-lm[data-zone="tavern"]{--lm-lip:#5a2d0c;}
+.pm-lm[data-zone="tavern"] .pm-lm-plate{background:linear-gradient(180deg,#a85f22,#6b3410);color:#fff3d6;border-color:#ffd43b;text-shadow:0 1px 2px rgba(0,0,0,.4);}
+.pm-lm[data-zone="tavern"] .pm-lm-deco{background:linear-gradient(180deg,#ffd43b,#f59f00);color:#3c2500;border-color:#fff3d6;}
+.pm-lm[data-zone="tavern"].is-active .pm-lm-plate{background:linear-gradient(180deg,#ffd43b,#f59f00);color:#3c2500;border-color:#fff;text-shadow:none;}
 
 /* Compact plates on tiny portrait */
 @media (max-width:420px){
@@ -4720,6 +4724,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     <button id="pm-lm-theater" class="pm-lm" data-zone="theater" type="button" aria-label="神秘剧场（5关）">
       <span class="pm-lm-plate">神秘剧场<span class="pm-lm-deco" aria-hidden="true">5</span></span>
     </button>
+    <button id="pm-lm-tavern" class="pm-lm" data-zone="tavern" type="button" aria-label="酒馆赌场（6关）">
+      <span class="pm-lm-plate">🍺酒馆赌场<span class="pm-lm-deco" aria-hidden="true">6</span></span>
+    </button>
 
     <button id="pm-dice" type="button" aria-label="随机大冒险">
       <span class="pm-dice-fb" aria-hidden="true">🎲</span>
@@ -5099,7 +5106,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         arena:   {x: 9.15, z:-3.25, rx:2.68, rz:1.72, scale:1.26, hitW:1.45, hitH:1.25},
         board:   {x:-7.35, z: 4.95, rx:2.68, rz:1.72, scale:1.28, hitW:1.45, hitH:1.25},
         theater: {x: 7.35, z: 4.95, rx:2.68, rz:1.72, scale:1.28, hitW:1.45, hitH:1.25},
-        tavern:  {x:0,     z: 7.55, rx:2.30, rz:1.45, scale:1.15, hitW:1.35, hitH:1.15} /* 占位坐标，等美术定版 */
+        tavern:  {x:0,     z: 7.00, rx:2.30, rz:1.45, scale:1.15, hitW:1.35, hitH:1.15} /* 占位坐标，等美术定版 */
       },
       riverPts: [
         [-5.25, -7.85], [-4.55, -4.85], [-5.15, -2.15], [-4.65, 0.35],
@@ -5167,7 +5174,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         arena:   {x: 4.02, z:-3.55, rx:2.22, rz:1.52, scale:1.14, hitW:1.3, hitH:1.15},
         board:   {x:-3.72, z: 6.45, rx:2.22, rz:1.52, scale:1.16, hitW:1.3, hitH:1.15},
         theater: {x: 3.72, z: 6.45, rx:2.22, rz:1.52, scale:1.16, hitW:1.3, hitH:1.15},
-        tavern:  {x:0,     z: 9.35, rx:2.00, rz:1.30, scale:1.05, hitW:1.25, hitH:1.05} /* 占位坐标，等美术定版 */
+        tavern:  {x:0,     z: 8.55, rx:2.00, rz:1.30, scale:1.05, hitW:1.25, hitH:1.05} /* 占位坐标，等美术定版 */
       },
       /* Route river cleanly past plaza flank so bridge never covers any animal! */
       riverPts: [
@@ -5292,6 +5299,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         '<text x="222" y="378" text-anchor="middle" font-size="42">🃏</text>' +
         '<ellipse cx="698" cy="368" rx="84" ry="52" fill="#274472" stroke="#ffd43b" stroke-width="4"/>' +
         '<text x="698" y="378" text-anchor="middle" font-size="42">🎪</text>' +
+        '<ellipse cx="460" cy="462" rx="84" ry="40" fill="#b5651d" stroke="#ffd43b" stroke-width="4"/>' +
+        '<text x="460" y="474" text-anchor="middle" font-size="36">🍺</text>' +
         '<circle cx="118" cy="126" r="16" fill="#2e9d48"/><circle cx="802" cy="128" r="16" fill="#2e9d48"/>' +
         '<circle cx="348" cy="410" r="14" fill="#2e9d48"/><circle cx="574" cy="412" r="14" fill="#2e9d48"/>';
     } else {
@@ -5316,7 +5325,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         '<ellipse cx="110" cy="468" rx="68" ry="44" fill="#9c60f5" stroke="#4e26a8" stroke-width="4"/>' +
         '<text x="110" y="476" text-anchor="middle" font-size="36">🃏</text>' +
         '<ellipse cx="310" cy="468" rx="68" ry="44" fill="#274472" stroke="#ffd43b" stroke-width="4"/>' +
-        '<text x="310" y="476" text-anchor="middle" font-size="36">🎪</text>';
+        '<text x="310" y="476" text-anchor="middle" font-size="36">🎪</text>' +
+        '<ellipse cx="210" cy="540" rx="68" ry="32" fill="#b5651d" stroke="#ffd43b" stroke-width="4"/>' +
+        '<text x="210" y="549" text-anchor="middle" font-size="30">🍺</text>';
     }
   }
 
@@ -7239,6 +7250,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       group: g, carpet: pad.carpet, ring: pad.ring, bounceT: 0,
       anchorCenter: new THREE.Vector3(0, 1.28, 0),
       anchorPlate: new THREE.Vector3(0, 0.14, cfg.rz + 0.58),
+      anchorPlateTop: new THREE.Vector3(0, 3.25 * cfg.scale, -0.35),
       anchorBadge: new THREE.Vector3(cfg.rx * 0.70, 2.05, -0.30)
     };
   }
@@ -8147,7 +8159,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         /* Project exact outer nameplate position so building faces, masks & doors are 100% unobstructed! */
         var plate = el.querySelector(".pm-lm-plate");
         if (plate) {
-          var useTop = (z.id === "motion" || z.id === "kitchen" || z.id === "arena");
+          var useTop = (z.id === "motion" || z.id === "kitchen" || z.id === "arena" || z.id === "tavern");
           var pAnchor = (useTop && built.anchorPlateTop) ? built.anchorPlateTop : built.anchorPlate;
           wPos.copy(pAnchor);
           built.group.localToWorld(wPos);
@@ -8213,10 +8225,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     var toPx = function(x, y){ return {x: tx + x * scale, y: ty + y * scale}; };
     var lmPos = (safe.layout === "wide") ? {
       motion:[460,96,196,104], kitchen:[184,206,154,96], arena:[736,206,154,96],
-      board:[222,368,154,94], theater:[698,368,154,94]
+      board:[222,368,154,94], theater:[698,368,154,94], tavern:[460,462,154,80]
     } : {
       motion:[210,108,162,92], kitchen:[106,218,124,78], arena:[314,218,124,78],
-      board:[110,468,124,78], theater:[310,468,124,78]
+      board:[110,468,124,78], theater:[310,468,124,78], tavern:[210,540,124,64]
     };
     ZONES.forEach(function(z){
       var el = $("pm-lm-" + z.id), p = lmPos[z.id];
@@ -8886,7 +8898,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     setT("pm-st-rate", rate + "%");
     setT("pm-st-pts", c.points || 0);
     setT("pm-st-streak", c.bestStreak || 0);
-    setT("pm-st-played", playedCnt + "/32");
+    setT("pm-st-played", playedCnt + "/" + (typeof GAMES !== "undefined" ? GAMES.length : 32));
   }
 
   function syncSettingsDrawer(){
