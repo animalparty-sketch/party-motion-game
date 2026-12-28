@@ -6459,9 +6459,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * shipped .glb is pre-optimized (simplify + 1024 WebP textures + quantize).
    * Falls back silently to the procedural character if fetch/parse fails. */
   var __glbCache = {};
-  function loadGLBCharacter(url, targetHeight){
-    if (__glbCache[url]) return __glbCache[url];
-    __glbCache[url] = fetch(url).then(function(r){
+  function loadGLBCharacter(url, targetHeight, facingYaw){
+    var cacheKey = url + "|" + targetHeight + "|" + (facingYaw || 0);
+    if (__glbCache[cacheKey]) return __glbCache[cacheKey];
+    __glbCache[cacheKey] = fetch(url).then(function(r){
       if (!r.ok) throw new Error("glb http " + r.status);
       return r.arrayBuffer();
     }).then(function(buf){
@@ -6604,18 +6605,22 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         root.position.set(-center.x * s, -box.min.y * s, -center.z * s);
         root.scale.setScalar(s);
         wrap.add(root);
+        /* Rotate about the centered vertical axis so the model's face
+         * points the same way as the procedural characters (+Z, toward
+         * the lobby camera). Tripo panda faces +X, hence -PI/2. */
+        wrap.rotation.y = facingYaw || 0;
         wrap.userData.__glbShared = true;
         return wrap;
       });
     });
-    __glbCache[url].catch(function(){ delete __glbCache[url]; });
-    return __glbCache[url];
+    __glbCache[cacheKey].catch(function(){ delete __glbCache[cacheKey]; });
+    return __glbCache[cacheKey];
   }
   /* Swap a procedural character's body for its GLB model when available.
    * Keeps view.group so lobby bob/breathing animation still applies. */
-  function attachGLBCharacter(view, url, targetHeight){
+  function attachGLBCharacter(view, url, targetHeight, facingYaw){
     if (!view || !view.group) return;
-    loadGLBCharacter(url, targetHeight).then(function(glb){
+    loadGLBCharacter(url, targetHeight, facingYaw).then(function(glb){
       if (!view.group.parent && !view.root.parent) { /* still attach; may be re-added */ }
       view.group.children.slice().forEach(function(ch){ ch.visible = false; });
       view.group.add(glb);
@@ -8886,7 +8891,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var wrapper = new THREE.Group();
         var view = buildCuteAnimal3D(a.id);
         wrapper.add(view.root);
-        if (a.id === "panda") attachGLBCharacter(view, "panda-warrior.glb", 1.55);
+        /* Tripo panda model faces +X; -PI/2 turns its face to +Z (front,
+         * toward the lobby camera), matching the procedural characters. */
+        if (a.id === "panda") attachGLBCharacter(view, "panda-warrior.glb", 1.55, -Math.PI / 2);
 
         var shadow = makeBlobShadow(0.60, 0.52, 0.32);
         shadow.userData.__noShadow = true;
