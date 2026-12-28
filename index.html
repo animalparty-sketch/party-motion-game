@@ -4784,6 +4784,88 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 #pm-picked-clear{width:18px;height:18px;}
 #pm-foot-create,#pm-foot-start{height:48px;min-height:48px;}
 .pm-foot-btn{height:44px;min-height:44px;}
+
+/* ---- Swipe carousel lobby (hang: 角色推过去选择, 游戏推过去选择) ----
+   Island stays as backdrop; selection is two horizontal snap tracks.
+   The card pushed to the centre is the selected one. Landmark plates,
+   dice and picked chip retire so the lobby stops crowding the stage. */
+#pm-shell .pm-lm,#pm-shell #pm-dice,#pm-shell #pm-picked-bar{display:none !important;}
+#pm-swipe-panel{position:fixed;z-index:23;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--pm-sab) + 62px);width:min(560px,calc(100vw - 16px));
+  background:rgba(255,255,255,.95);border:2.5px solid rgba(255,255,255,.98);
+  border-radius:24px;box-shadow:0 10px 28px rgba(18,45,86,.24),inset 0 2px 0 #fff;
+  padding:7px 0 9px;color:var(--pm-ink);}
+#pm-shell.drawer-open #pm-swipe-panel,#pm-shell.pm-3d-loading #pm-swipe-panel{display:none;}
+.pm-swipe-head{display:flex;align-items:center;gap:8px;padding:1px 12px 0;}
+.pm-swipe-title{font-size:13px;font-weight:900;letter-spacing:1px;color:var(--pm-ink-soft);white-space:nowrap;}
+.pm-swipe-now{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:14px;font-weight:900;color:#8a5a00;}
+.pm-swipe-arrow{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:2px solid #e2e8f0;
+  background:#fff;color:var(--pm-ink);font-family:inherit;font-size:19px;font-weight:900;line-height:1;cursor:pointer;padding:0;}
+.pm-swipe-arrow:active{transform:scale(.92);}
+.pm-swipe-track{position:relative;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  touch-action:pan-x pan-y;padding-top:6px;padding-bottom:4px;}
+.pm-swipe-track::-webkit-scrollbar{display:none;}
+#pm-char-track{padding-left:calc(50% - 52px);padding-right:calc(50% - 52px);}
+#pm-game-track{padding-left:calc(50% - 66px);padding-right:calc(50% - 66px);}
+.pm-swipe-card{position:relative;flex:0 0 auto;scroll-snap-align:center;scroll-snap-stop:always;
+  border:3px solid transparent;border-radius:18px;background:#f0f4fb;color:var(--pm-ink);
+  font-family:inherit;text-align:center;cursor:pointer;padding:7px 6px 6px;
+  opacity:.58;transform:scale(.9);transition:transform .16s ease,opacity .16s ease,background .16s ease,border-color .16s ease;
+  -webkit-tap-highlight-color:transparent;}
+.pm-swipe-card.is-center{opacity:1;transform:scale(1);background:#fff6d8;border-color:#ffb703;
+  box-shadow:0 6px 16px rgba(217,149,0,.28);}
+.pm-swipe-card.is-selected::after{content:"已选";position:absolute;top:5px;right:5px;z-index:2;
+  background:#ff8a00;color:#fff;font-size:10px;font-weight:900;line-height:1;
+  padding:3px 6px;border-radius:999px;box-shadow:0 2px 6px rgba(180,83,9,.35);}
+.pm-char-card{width:104px;}
+.pm-char-emoji{display:block;font-size:46px;line-height:1.12;}
+.pm-char-name{display:block;font-size:15px;font-weight:900;line-height:1.25;}
+.pm-char-sub{display:block;font-size:11px;font-weight:800;color:var(--pm-ink-soft);line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pm-char-card.is-taken{filter:grayscale(.55);}
+.pm-zone-chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
+  padding:5px 12px 1px;-webkit-overflow-scrolling:touch;}
+.pm-zone-chips::-webkit-scrollbar{display:none;}
+.pm-zone-chip{flex:0 0 auto;border:2px solid #e2e8f0;background:#fff;color:var(--pm-ink-soft);
+  border-radius:999px;padding:5px 11px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;}
+.pm-zone-chip.is-active{background:#24304a;border-color:#24304a;color:#ffe985;}
+.pm-game-card{width:132px;}
+.pm-game-thumb{display:block;width:100%;height:62px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(155deg,#ffe9a8,#ffb703);font-size:36px;line-height:62px;}
+.pm-game-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.pm-game-name{display:block;font-size:14px;font-weight:900;line-height:1.3;margin-top:4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pm-game-zone{display:block;font-size:11px;font-weight:800;color:var(--pm-ink-soft);line-height:1.25;}
+#pm-shell[data-layout="wide"] #pm-swipe-panel{left:calc(var(--pm-sal) + 12px);transform:none;
+  bottom:calc(var(--pm-sab) + 10px);width:min(520px,calc(100vw - 148px));}
+@media (max-height:460px) and (orientation:landscape){
+  #pm-swipe-panel{padding:4px 0 6px;border-radius:18px;}
+  .pm-swipe-title{font-size:11px}.pm-swipe-now{font-size:12.5px}
+  .pm-swipe-arrow{flex-basis:28px;width:28px;height:28px;font-size:16px}
+  .pm-char-card{width:88px}.pm-char-emoji{font-size:32px}.pm-char-name{font-size:13px}
+  #pm-char-track{padding-left:calc(50% - 44px);padding-right:calc(50% - 44px);}
+  .pm-game-card{width:112px}.pm-game-thumb{height:42px;line-height:42px;font-size:26px}
+  .pm-game-name{font-size:12.5px}
+  #pm-game-track{padding-left:calc(50% - 56px);padding-right:calc(50% - 56px);}
+  .pm-zone-chip{padding:3px 9px;font-size:11.5px}
+}
+@media (max-width:375px) and (orientation:portrait){
+  .pm-char-card{width:96px}.pm-char-emoji{font-size:42px}
+  #pm-char-track{padding-left:calc(50% - 48px);padding-right:calc(50% - 48px);}
+  .pm-game-card{width:122px}
+  #pm-game-track{padding-left:calc(50% - 61px);padding-right:calc(50% - 61px);}
+}
+
+/* Compact swipe panel: keep island + characters visible above it */
+#pm-swipe-panel{padding:5px 0 7px;border-radius:20px;}
+.pm-swipe-track{padding-top:4px;padding-bottom:2px;}
+.pm-char-emoji{font-size:38px}.pm-char-name{font-size:13.5px}.pm-char-sub{font-size:10.5px}
+.pm-game-thumb{height:48px;line-height:48px;font-size:30px}
+.pm-game-name{font-size:13px;margin-top:3px}.pm-game-zone{font-size:10.5px}
+.pm-zone-chips{padding-top:3px}.pm-zone-chip{padding:4px 10px;font-size:12px}
+.pm-swipe-arrow{flex-basis:30px;width:30px;height:30px;font-size:17px}
 </style>
 
 <div id="pm-shell" class="pm-3d-loading" data-layout="portrait" data-mode="home" data-readonly="0" aria-label="动物派对冒险地图">
@@ -4880,6 +4962,26 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   </div>
 
   <div id="pm-room-status" class="pm-only-room" role="status" aria-live="polite">点地标，选一关</div>
+
+
+  <!-- Swipe carousel selection: push character / push game, centre = selected -->
+  <section id="pm-swipe-panel" aria-label="推过去选择角色和游戏">
+    <div class="pm-swipe-head">
+      <span class="pm-swipe-title">推角色</span>
+      <span class="pm-swipe-now" id="pm-char-now">熊猫</span>
+      <button class="pm-swipe-arrow" type="button" data-swipe-step="char:-1" aria-label="上一个角色">‹</button>
+      <button class="pm-swipe-arrow" type="button" data-swipe-step="char:1" aria-label="下一个角色">›</button>
+    </div>
+    <div class="pm-swipe-track" id="pm-char-track" role="listbox" aria-label="角色横滑选择"></div>
+    <div class="pm-swipe-head">
+      <span class="pm-swipe-title">推游戏</span>
+      <span class="pm-swipe-now" id="pm-game-now">随机大冒险</span>
+      <button class="pm-swipe-arrow" type="button" data-swipe-step="game:-1" aria-label="上一个游戏">‹</button>
+      <button class="pm-swipe-arrow" type="button" data-swipe-step="game:1" aria-label="下一个游戏">›</button>
+    </div>
+    <div class="pm-zone-chips" id="pm-zone-chips" aria-label="游戏分类"></div>
+    <div class="pm-swipe-track" id="pm-game-track" role="listbox" aria-label="游戏横滑选择"></div>
+  </section>
 
   <!-- Action Bar: bottom 72px locked on small portrait; right vertical rail in landscape -->
   <nav id="pm-bottom" aria-label="主要操作">
@@ -8942,6 +9044,294 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     });
   }
 
+
+  /* =====================================================================
+   * Swipe carousel selection (推角色 / 推游戏): horizontal snap tracks,
+   * the card pushed to the centre becomes the selection. Tap also works.
+   * Reuses the exact room/home selection paths of the old tap targets.
+   * ===================================================================== */
+  var swipeZoneId = "tavern";
+  var swipeSuppressClickUntil = 0;
+  (function(){
+    var cur = (typeof preselectMode === "string") ? preselectMode : "all";
+    if (cur && cur !== "all") {
+      for (var i = 0; i < ZONES.length; i++) if (ZONES[i].ids.indexOf(cur) >= 0) swipeZoneId = ZONES[i].id;
+    }
+  })();
+
+  function swipeCurrentGameId(){
+    if (shell.dataset.mode === "room" && typeof room !== "undefined" && room) return room.mode || "all";
+    return (typeof preselectMode === "string" && preselectMode) ? preselectMode : "all";
+  }
+  function swipeScrollToCard(track, card, smooth){
+    if (!track || !card) return;
+    track.dataset.programmaticUntil = String(Date.now() + 450);
+    var left = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+    try { track.scrollTo({left: Math.max(0, left), behavior: smooth ? "smooth" : "auto"}); }
+    catch(e){ track.scrollLeft = Math.max(0, left); }
+    swipeMarkCenter(track);
+  }
+  function swipeCenterCard(track){
+    if (!track || !track.children.length) return null;
+    var mid = track.scrollLeft + track.clientWidth / 2, best = null, bestD = 1e9;
+    for (var i = 0; i < track.children.length; i++) {
+      var c = track.children[i];
+      var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  }
+  function swipeMarkCenter(track){
+    var center = swipeCenterCard(track);
+    for (var i = 0; i < track.children.length; i++) {
+      track.children[i].classList.toggle("is-center", track.children[i] === center);
+    }
+    return center;
+  }
+  function bindSwipeTrack(track, onCenter){
+    if (!track || track.dataset.swipeBound === "1") return;
+    track.dataset.swipeBound = "1";
+    var raf = 0, settle = 0, downX = null;
+    track.addEventListener("pointerdown", function(e){ downX = e.clientX; track.dataset.lastTouch = String(Date.now()); }, {passive:true});
+    track.addEventListener("pointerup", function(e){
+      track.dataset.lastTouch = String(Date.now());
+      if (downX != null && Math.abs(e.clientX - downX) > 8) swipeSuppressClickUntil = Date.now() + 280;
+      downX = null;
+    }, {passive:true});
+    track.addEventListener("scroll", function(){
+      if (!raf) raf = requestAnimationFrame(function(){ raf = 0; swipeMarkCenter(track); });
+      clearTimeout(settle);
+      settle = setTimeout(function(){
+        var center = swipeMarkCenter(track);
+        if (!center) return;
+        if (Date.now() < Number(track.dataset.programmaticUntil || 0)) return;
+        onCenter(center);
+      }, 150);
+    }, {passive:true});
+  }
+  function selectAnimalSwipe(aid){
+    dismissTip();
+    if (aid === selectedAnimal && focusMode !== "room") { syncSwipeSelection(false); return true; }
+    if (focusMode === "room" && window.__PM_ROOM_NET) {
+      var res = window.__PM_ROOM_NET.requestPickAnimal(aid);
+      if (!res.ok) {
+        if (typeof toast === "function") toast(res.reason || "这只已被选");
+        syncSwipeSelection(true);
+        return false;
+      }
+      selectedAnimal = aid;
+      try { localStorage.setItem(ANIMAL_KEY, selectedAnimal); } catch(e){}
+      syncRoomFromState();
+      return true;
+    }
+    var seat = roomSeats[aid];
+    if (focusMode === "room" && seat && !seat.isMe && seat.ownerName && !seat.isBot) {
+      if (typeof toast === "function") toast("这只已被选");
+      syncSwipeSelection(true);
+      return false;
+    }
+    selectedAnimal = aid;
+    try { localStorage.setItem(ANIMAL_KEY, selectedAnimal); } catch(e){}
+    renderAnimalsDOM();
+    applyAnimalTargets(false);
+    syncHud();
+    syncOverlayPositions();
+    return true;
+  }
+  function selectGameSwipe(gid, zid){
+    dismissTip();
+    if (gid === swipeCurrentGameId()) { syncSwipeSelection(false); return true; }
+    if (shell.dataset.mode === "room") {
+      if (shell.dataset.readonly === "1") {
+        if (typeof toast === "function") toast("等房主选关");
+        syncSwipeSelection(true);
+        return false;
+      }
+      if (typeof room !== "undefined" && room && (room.roomState !== "LOBBY" || room.phase !== "lobby")) {
+        if (typeof toast === "function") toast("已锁定，不能改选关");
+        syncSwipeSelection(true);
+        return false;
+      }
+      if (window.__PM_ROOM_NET) {
+        /* requestSelectMode toggles same game back to random: for the
+           random card, toggling the current pick is exactly the intent. */
+        var target = (gid === "all") ? swipeCurrentGameId() : gid;
+        if (target !== "all") window.__PM_ROOM_NET.requestSelectMode(target, zid || swipeZoneId);
+      }
+      syncHud();
+      return true;
+    }
+    if (typeof preselectMode !== "undefined") {
+      preselectMode = gid;
+      if (typeof homePickedThisSession !== "undefined") homePickedThisSession = (gid !== "all");
+      if (typeof syncHomeStartbar === "function") syncHomeStartbar();
+    }
+    syncHud();
+    return true;
+  }
+  function renderSwipeCharacters(){
+    var track = $("pm-char-track");
+    if (!track) return;
+    var keepLeft = track.scrollLeft;
+    track.innerHTML = "";
+    ANIMAL_LIST.forEach(function(a){
+      var seat = roomSeats[a.id];
+      var isTaken = !!(focusMode === "room" && seat && !seat.isMe && seat.ownerName && !seat.isBot);
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "pm-swipe-card pm-char-card" + (a.id === selectedAnimal ? " is-selected" : "") + (isTaken ? " is-taken" : "");
+      card.dataset.animal = a.id;
+      card.setAttribute("role", "option");
+      card.setAttribute("aria-selected", a.id === selectedAnimal ? "true" : "false");
+      card.setAttribute("aria-label", "推过去选择角色" + a.name);
+      var sub = "推我选我";
+      if (focusMode === "room") {
+        if (!seat || seat.empty) sub = "空位";
+        else if (seat.isMe) sub = (seat.ownerName || "我") + "（我）";
+        else if (seat.isBot) sub = (seat.ownerName || "AI") + "·AI";
+        else sub = seat.ownerName || a.name;
+      }
+      card.innerHTML = '<span class="pm-char-emoji" aria-hidden="true"></span>' +
+        '<span class="pm-char-name"></span><span class="pm-char-sub"></span>';
+      card.children[0].textContent = a.emoji;
+      card.children[1].textContent = a.name;
+      card.children[2].textContent = sub;
+      card.addEventListener("click", function(){
+        if (Date.now() < swipeSuppressClickUntil) return;
+        swipeScrollToCard(track, card, true);
+        selectAnimalSwipe(a.id);
+      });
+      track.appendChild(card);
+    });
+    bindSwipeTrack(track, function(center){ if (center.dataset.animal) selectAnimalSwipe(center.dataset.animal); });
+    track.scrollLeft = keepLeft;
+    swipeMarkCenter(track);
+  }
+  function renderSwipeZoneChips(){
+    var box = $("pm-zone-chips");
+    if (!box) return;
+    box.innerHTML = "";
+    ZONES.forEach(function(z){
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "pm-zone-chip" + (z.id === swipeZoneId ? " is-active" : "");
+      chip.textContent = z.icon + " " + z.name;
+      chip.setAttribute("aria-pressed", z.id === swipeZoneId ? "true" : "false");
+      chip.addEventListener("click", function(){
+        swipeZoneId = z.id;
+        renderSwipeZoneChips();
+        renderSwipeGames(true);
+      });
+      box.appendChild(chip);
+    });
+  }
+  function renderSwipeGames(scrollToSelected){
+    var track = $("pm-game-track");
+    var z = zoneById(swipeZoneId) || ZONES[0];
+    if (!track || !z) return;
+    track.innerHTML = "";
+    var cur = swipeCurrentGameId();
+    var entries = [{id:"all", name:"随机大冒险", zoneName:z.name, icon:"🎲", img:null}];
+    z.ids.forEach(function(gid){
+      var g = findGame(gid);
+      if (g) entries.push({id:gid, name:g.name, zoneName:z.name, icon:z.icon, img:g.img || null});
+    });
+    entries.forEach(function(en){
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "pm-swipe-card pm-game-card" + (en.id === cur ? " is-selected" : "");
+      card.dataset.game = en.id;
+      card.dataset.zone = z.id;
+      card.setAttribute("role", "option");
+      card.setAttribute("aria-selected", en.id === cur ? "true" : "false");
+      card.setAttribute("aria-label", "推过去选择游戏" + en.name);
+      var thumb = document.createElement("span");
+      thumb.className = "pm-game-thumb";
+      if (en.img) {
+        var img = document.createElement("img");
+        img.src = en.img; img.alt = ""; img.loading = "lazy"; img.draggable = false;
+        thumb.appendChild(img);
+      } else thumb.textContent = en.icon;
+      var name = document.createElement("span");
+      name.className = "pm-game-name"; name.textContent = en.name;
+      var zone = document.createElement("span");
+      zone.className = "pm-game-zone"; zone.textContent = en.zoneName;
+      card.appendChild(thumb); card.appendChild(name); card.appendChild(zone);
+      card.addEventListener("click", function(){
+        if (Date.now() < swipeSuppressClickUntil) return;
+        swipeScrollToCard(track, card, true);
+        selectGameSwipe(en.id, z.id);
+      });
+      track.appendChild(card);
+    });
+    bindSwipeTrack(track, function(center){
+      if (center.dataset.game) selectGameSwipe(center.dataset.game, center.dataset.zone);
+    });
+    var target = track.querySelector('[data-game="' + cur + '"]') || track.children[1] || track.children[0];
+    if (scrollToSelected && target) {
+      requestAnimationFrame(function(){ swipeScrollToCard(track, target, false); });
+    } else swipeMarkCenter(track);
+  }
+  function syncSwipeSelection(scrollToSelected){
+    var an = animalById(selectedAnimal);
+    var charNow = $("pm-char-now");
+    if (charNow) charNow.textContent = an.emoji + " " + an.name;
+    var cur = swipeCurrentGameId();
+    var g = cur !== "all" ? findGame(cur) : null;
+    var gameNow = $("pm-game-now");
+    if (gameNow) gameNow.textContent = g ? g.name : "🎲 随机大冒险";
+    var charTrack = $("pm-char-track"), gameTrack = $("pm-game-track");
+    if (charTrack) {
+      Array.prototype.forEach.call(charTrack.children, function(c){
+        var on = c.dataset.animal === selectedAnimal;
+        c.classList.toggle("is-selected", on);
+        c.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      if (scrollToSelected) {
+        var cc = charTrack.querySelector('[data-animal="' + selectedAnimal + '"]');
+        if (cc) swipeScrollToCard(charTrack, cc, true);
+      } else swipeMarkCenter(charTrack);
+    }
+    if (gameTrack) {
+      Array.prototype.forEach.call(gameTrack.children, function(c){
+        var on = c.dataset.game === cur;
+        c.classList.toggle("is-selected", on);
+        c.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      if (scrollToSelected) {
+        var gc = gameTrack.querySelector('[data-game="' + cur + '"]');
+        if (gc) swipeScrollToCard(gameTrack, gc, true);
+      } else swipeMarkCenter(gameTrack);
+    }
+  }
+  function renderSwipeCarousels(){
+    renderSwipeCharacters();
+    renderSwipeZoneChips();
+    renderSwipeGames(true);
+    syncSwipeSelection(false);
+    var charTrack = $("pm-char-track");
+    if (charTrack) {
+      var cc = charTrack.querySelector('[data-animal="' + selectedAnimal + '"]');
+      if (cc) requestAnimationFrame(function(){ swipeScrollToCard(charTrack, cc, false); });
+    }
+    Array.prototype.forEach.call(shell.querySelectorAll("[data-swipe-step]"), function(btn){
+      if (btn.dataset.swipeBound === "1") return;
+      btn.dataset.swipeBound = "1";
+      btn.addEventListener("click", function(){
+        var parts = btn.dataset.swipeStep.split(":");
+        var track = $(parts[0] === "char" ? "pm-char-track" : "pm-game-track");
+        if (!track || !track.children.length) return;
+        var center = swipeCenterCard(track);
+        var idx = center ? Array.prototype.indexOf.call(track.children, center) : 0;
+        idx = Math.max(0, Math.min(track.children.length - 1, idx + Number(parts[1])));
+        var card = track.children[idx];
+        swipeScrollToCard(track, card, true);
+        if (parts[0] === "char") selectAnimalSwipe(card.dataset.animal);
+        else selectGameSwipe(card.dataset.game, card.dataset.zone);
+      });
+    });
+  }
+
   /* =====================================================================
    * HUD / Picked Bar / Drawer Footer / Secondary Drawers
    * ===================================================================== */
@@ -8992,6 +9382,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     for (var i = 0; i < lms.length; i++) {
       lms[i].classList.toggle("is-active", activeDrawer === "landmark" && lms[i].dataset.zone === activeZoneId);
     }
+    syncSwipeSelection(false);
   }
 
   function syncCareerDrawer(){
@@ -9451,6 +9842,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Initial Boot */
   renderFallbackSVG(currentLayout);
   renderAnimalsDOM();
+  renderSwipeCarousels();
   syncHomeActive();
   syncHud();
   /* Hand over from boot mask to shell loading mask (same sky/text). */
@@ -10034,6 +10426,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     }
 
     renderAnimalsDOM();
+    renderSwipeCharacters();
     if (m3d.active) applyAnimalTargets(false);
     syncOverlayPositions();
     if (activeDrawer === "roomcode") syncRoomCodeDrawer();
