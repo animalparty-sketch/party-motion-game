@@ -6575,13 +6575,18 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
             normalMap: texs[1] || null,
             roughnessMap: texs[2] || null,
             metalnessMap: texs[2] || null,
-            /* Vivid grade to match the candy scene: baked saturation in
-             * the texture plus a brighter, less rough diffuse here;
-             * metalness 0 stops the RM map greying the colours. */
-            roughness: texs[2] ? 0.72 : (pbr.roughnessFactor != null ? pbr.roughnessFactor : 0.85),
+            /* Vivid grade to match the candy scene (grass #8ede6b,
+             * sky/ground hemisphere + warm sun, ACES 1.05): saturation
+             * is baked into the base texture; here a brighter diffuse,
+             * softer normal detail and zero metalness keep the colours
+             * toy-like instead of grey/black. Texture slots in the GLBs
+             * were fixed 2026-12-29 (normal/MR were swapped, which made
+             * bodies render black). */
+            roughness: texs[2] ? 0.68 : (pbr.roughnessFactor != null ? pbr.roughnessFactor : 0.85),
             metalness: 0
           });
-          if (pbr.baseColorFactor) m.color.setRGB(pbr.baseColorFactor[0] * 1.08, pbr.baseColorFactor[1] * 1.08, pbr.baseColorFactor[2] * 1.08); else m.color.setRGB(1.08, 1.08, 1.08);
+          if (m.normalScale) m.normalScale.set(0.65, 0.65);
+          if (pbr.baseColorFactor) m.color.setRGB(pbr.baseColorFactor[0] * 1.10, pbr.baseColorFactor[1] * 1.10, pbr.baseColorFactor[2] * 1.10); else m.color.setRGB(1.10, 1.10, 1.10);
           if (matDef.doubleSided) m.side = THREE.DoubleSide;
           return m;
         });
@@ -6887,12 +6892,12 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * Tripo h2.5 A-pose batch: all 6 face +Z (verified by 4-direction
    * renders 2026-12-29), so yaw 0 for every animal. */
   var GLB_FIGHTER_MODELS = {
-    0: { url: "panda-warrior.glb?v=20261229vivid1", yaw: 0 },
-    1: { url: "rabbit-warrior.glb?v=20261229vivid1", yaw: 0 },
-    2: { url: "fox-warrior.glb?v=20261229vivid1", yaw: 0 },
-    3: { url: "penguin-warrior.glb?v=20261229vivid1", yaw: 0 },
-    4: { url: "cat-warrior.glb?v=20261229vivid1", yaw: 0 },
-    5: { url: "shiba-warrior.glb?v=20261229vivid1", yaw: 0 }
+    0: { url: "panda-warrior.glb?v=20261229vivid2", yaw: 0 },
+    1: { url: "rabbit-warrior.glb?v=20261229vivid2", yaw: 0 },
+    2: { url: "fox-warrior.glb?v=20261229vivid2", yaw: 0 },
+    3: { url: "penguin-warrior.glb?v=20261229vivid2", yaw: 0 },
+    4: { url: "cat-warrior.glb?v=20261229vivid2", yaw: 0 },
+    5: { url: "shiba-warrior.glb?v=20261229vivid2", yaw: 0 }
   };
   function attachGLBFighter(view, attempt){
     if (!view || !view.group || view.glbModel) return;
@@ -6943,7 +6948,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * load does not race a cold 1 MB fetch+parse; flush any fighter views
    * built before this script ran. */
   ["panda","rabbit","fox","penguin","cat","shiba"].forEach(function(n){
-    loadGLBCharacter(n + "-warrior.glb?v=20261229vivid1", 1.55, 0).catch(function(){});
+    loadGLBCharacter(n + "-warrior.glb?v=20261229vivid2", 1.55, 0).catch(function(){});
   });
   (window.__PM_GLB_PENDING || []).forEach(function(v){ attachGLBFighter(v); });
   window.__PM_GLB_PENDING = [];
@@ -9213,7 +9218,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         wrapper.add(view.root);
         /* Tripo h2.5 A-pose models: all 6 face +Z (front, toward the
          * lobby camera), matching the procedural characters, yaw 0. */
-        attachGLBCharacter(view, a.id + "-warrior.glb?v=20261229vivid1", 1.55, 0);
+        attachGLBCharacter(view, a.id + "-warrior.glb?v=20261229vivid2", 1.55, 0);
 
         var shadow = makeBlobShadow(0.60, 0.52, 0.32);
         shadow.userData.__noShadow = true;
@@ -9666,7 +9671,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         sun.shadow.normalBias = 0.035;
         sun.shadow.radius = 1.6;
         scene.add(sun);
-        var rim = new THREE.DirectionalLight(0xd2ebff, 0.16);
+        var rim = new THREE.DirectionalLight(0xd2ebff, 0.35);
         rim.position.set(-16, 10, -16);
         scene.add(rim);
 
