@@ -6465,6 +6465,89 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
+  var PM_BUILD_VERSION = "20261229-gemini-opt1";
+  /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
+   * one model only invalidates that one (check_release.py verifies). */
+  var GLB_MODELS = {
+    panda:   { url: "panda-warrior.glb?v=h328d5745", yaw: 0 },
+    rabbit:  { url: "rabbit-warrior.glb?v=ha7c7d744", yaw: 0 },
+    fox:     { url: "fox-warrior.glb?v=h05c777c3", yaw: 0 },
+    penguin: { url: "penguin-warrior.glb?v=h06ead162", yaw: 0 },
+    cat:     { url: "cat-warrior.glb?v=h8b618584", yaw: 0 },
+    shiba:   { url: "shiba-warrior.glb?v=h9ff21e08", yaw: 0 }
+  };
+  var __glbQueue = [], __glbActiveLoads = 0, __glbFailedViews = [];
+  function glbConcurrency(){
+    try {
+      var c = navigator.connection;
+      if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return 1;
+    } catch (e) {}
+    return 2;
+  }
+  function glbPumpQueue(){
+    while (__glbActiveLoads < glbConcurrency() && __glbQueue.length) {
+      var job = __glbQueue.shift();
+      __glbActiveLoads++;
+      job.run().then(job.resolve, job.reject).then(function(){
+        __glbActiveLoads--; glbPumpQueue();
+      });
+    }
+  }
+  function glbEnqueue(run, priority){
+    return new Promise(function(resolve, reject){
+      __glbQueue.push({run: run, resolve: resolve, reject: reject,
+                       priority: priority || 0, seq: Date.now() + Math.random()});
+      __glbQueue.sort(function(a, b){
+        return (b.priority - a.priority) || (a.seq - b.seq);
+      });
+      glbPumpQueue();
+    });
+  }
+  function glbRegisterFailed(entry){
+    for (var i = 0; i < __glbFailedViews.length; i++)
+      if (__glbFailedViews[i].view === entry.view) { __glbFailedViews[i] = entry; return; }
+    __glbFailedViews.push(entry);
+  }
+  function glbRetryFailed(){
+    var list = __glbFailedViews; __glbFailedViews = [];
+    list.forEach(function(en){
+      if (!en.view || en.view.__glbDisposed || en.view.glb) return;
+      if (en.kind === "fighter") attachGLBFighter(en.view);
+      else attachGLBCharacter(en.view, en.url, en.h, en.yaw, en.priority);
+    });
+  }
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("online", glbRetryFailed);
+    document.addEventListener("visibilitychange", function(){
+      __glbAnimLastT = performance.now();
+      if (!document.hidden) { glbRetryFailed(); checkBuildVersion(); }
+    });
+  }
+  var __pmVersionCheckAt = 0;
+  function checkBuildVersion(){
+    var now = Date.now();
+    if (now - __pmVersionCheckAt < 300000) return;
+    __pmVersionCheckAt = now;
+    try {
+      fetch(glbAssetUrl("version.json?ts=" + now), {cache: "no-store"})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(v){
+          if (!v || !v.version || v.version === PM_BUILD_VERSION) return;
+          var lock = null;
+          try { lock = sessionStorage.getItem("pmBuildReloadedFor"); } catch (e) {}
+          if (lock === v.version) return;
+          if (!document.hidden && !window.__PM_LOBBY_PAUSED) {
+            try { sessionStorage.setItem("pmBuildReloadedFor", v.version); } catch (e) {}
+            if (typeof toast === "function") toast("有新版本，正在刷新…");
+            setTimeout(function(){ location.reload(); }, 400);
+          } else if (typeof toast === "function") {
+            toast("有新版本，回到大厅刷新后生效");
+          }
+        }).catch(function(){});
+    } catch (e) {}
+  }
+  setTimeout(checkBuildVersion, 8000);
+  setInterval(checkBuildVersion, 300000);
   function glbAssetUrl(name){
     try {
       var path = window.location.pathname || "/";
@@ -6473,21 +6556,83 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       return window.location.origin + path + name;
     } catch (e) { return name; }
   }
-  function loadGLBCharacter(url, targetHeight, facingYaw){
+  function validateGlbBuffer(buf){
+    if (!buf || buf.byteLength < 20) throw new Error("glb too small");
+    var dv = new DataView(buf);
+    if (dv.getUint32(0, true) !== 0x46546C67) throw new Error("not glb");
+    if (dv.getUint32(4, true) !== 2) throw new Error("glb version");
+    if (dv.getUint32(8, true) !== buf.byteLength) throw new Error("glb truncated");
+    var off = 12, seenJson = false, seenBin = false;
+    while (off + 8 <= buf.byteLength) {
+      var len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true);
+      if (off + 8 + len > buf.byteLength) throw new Error("glb chunk overflow");
+      if (type === 0x4E4F534A) seenJson = true;
+      if (type === 0x004E4942) seenBin = true;
+      off += 8 + len;
+    }
+    if (!seenJson || !seenBin) throw new Error("glb chunks missing");
+    return buf;
+  }
+  function fetchGlbBuffer(url){
+    var absUrl = glbAssetUrl(url);
+    var cachePromise = Promise.resolve(null);
+    try {
+      if (window.caches && caches.open) {
+        cachePromise = caches.open("pm-glb-v1").then(function(cache){
+          return cache.match(absUrl).then(function(hit){
+            if (!hit) return null;
+            return hit.arrayBuffer().then(function(buf){
+              try { return validateGlbBuffer(buf); }
+              catch (e) { cache.delete(absUrl); return null; }
+            });
+          });
+        }).catch(function(){ return null; });
+      }
+    } catch (e) {}
+    return cachePromise.then(function(cached){
+      if (cached) return cached;
+      var attempt = function(n){
+        var sep = url.indexOf("?") >= 0 ? "&" : "?";
+        var fetchUrl = n > 1 ? url + sep + "retry=" + n + "-" + Date.now() : url;
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 10000) : 0;
+        return fetch(glbAssetUrl(fetchUrl), {
+          cache: n > 1 ? "reload" : "default",
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function(r){
+          if (timer) clearTimeout(timer);
+          if (!r.ok) { var e = new Error("glb http " + r.status); e.status = r.status; throw e; }
+          return r.arrayBuffer();
+        }).then(function(buf){
+          validateGlbBuffer(buf);
+          try {
+            if (window.caches && caches.open) {
+              caches.open("pm-glb-v1").then(function(cache){
+                cache.put(absUrl, new Response(buf.slice(0),
+                  {headers: {"Content-Type": "model/gltf-binary"}}));
+              }).catch(function(){});
+            }
+          } catch (e) {}
+          return buf;
+        }).catch(function(err){
+          if (timer) clearTimeout(timer);
+          var st = err && err.status;
+          var retryable = !st || st === 408 || st === 429 || st >= 500;
+          if (!retryable || n >= 4) throw err;
+          var delay = 600 * Math.pow(2, n - 1) + Math.random() * 300;
+          return new Promise(function(res){ setTimeout(res, delay); })
+            .then(function(){ return attempt(n + 1); });
+        });
+      };
+      return attempt(1);
+    });
+  }
+  function loadGLBCharacter(url, targetHeight, facingYaw, priority){
     var cacheKey = url + "|" + targetHeight + "|" + (facingYaw || 0);
     if (__glbCache[cacheKey]) return __glbCache[cacheKey];
-    var fetchGlb = function(attempt){
-      var fetchUrl = url + (attempt > 1 ? "&retry=" + attempt + "-" + Date.now() : "");
-      return fetch(glbAssetUrl(fetchUrl), {cache: attempt > 1 ? "reload" : "force-cache"}).then(function(r){
-        if (!r.ok) throw new Error("glb http " + r.status);
-        return r.arrayBuffer();
-      }).catch(function(err){
-        if (attempt >= 3) throw err;
-        return new Promise(function(res){ setTimeout(res, 700 * attempt); })
-          .then(function(){ return fetchGlb(attempt + 1); });
-      });
-    };
-    __glbCache[cacheKey] = fetchGlb(1).then(function(buf){
+    __glbCache[cacheKey] = glbEnqueue(function(){
+      return fetchGlbBuffer(url).then(function(buf){
+
       var dv = new DataView(buf);
       if (dv.getUint32(0, true) !== 0x46546C67) throw new Error("not glb");
       var off = 12, json = null, bin = null;
@@ -6550,32 +6695,37 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         return new Promise(function(resolve){
           var im = new Image();
           im.onload = function(){
+            try { URL.revokeObjectURL(url2); } catch (e) {}
             var t = new THREE.Texture(im);
             t.flipY = false;
             t.wrapS = t.wrapT = THREE.RepeatWrapping;
-            t.anisotropy = 4;
+            var tier = (typeof deviceTier === "function") ? deviceTier() : 1;
+            t.anisotropy = tier <= 0 ? 1 : ((navigator.deviceMemory || 8) <= 4 ? 2 : 4);
             if (srgb && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
             t.needsUpdate = true;
             resolve(t);
           };
-          im.onerror = function(){ resolve(null); };
+          im.onerror = function(){
+            try { URL.revokeObjectURL(url2); } catch (e) {}
+            resolve(null);
+          };
           im.src = url2;
         });
       }
       function buildMaterial(matDef){
         matDef = matDef || {};
         var pbr = matDef.pbrMetallicRoughness || {};
+        /* No metallicRoughness map: fixed roughness + metalness 0 below,
+         * so sampling it only cost GPU/memory (and the slot was the one
+         * that used to be swapped and blacken bodies). */
         var jobs = [
           loadTexture(pbr.baseColorTexture && pbr.baseColorTexture.index, true),
-          loadTexture(matDef.normalTexture && matDef.normalTexture.index, false),
-          loadTexture(pbr.metallicRoughnessTexture && pbr.metallicRoughnessTexture.index, false)
+          loadTexture(matDef.normalTexture && matDef.normalTexture.index, false)
         ];
         return Promise.all(jobs).then(function(texs){
           var m = new THREE.MeshStandardMaterial({
             map: texs[0] || null,
             normalMap: texs[1] || null,
-            roughnessMap: texs[2] || null,
-            metalnessMap: texs[2] || null,
             /* Vivid grade to match the candy scene (grass #8ede6b,
              * sky/ground hemisphere + warm sun, ACES 1.05): saturation
              * is baked into the base texture; here a brighter diffuse,
@@ -6583,7 +6733,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
              * toy-like instead of grey/black. Texture slots in the GLBs
              * were fixed 2026-12-29 (normal/MR were swapped, which made
              * bodies render black). */
-            roughness: texs[2] ? 0.68 : (pbr.roughnessFactor != null ? pbr.roughnessFactor : 0.85),
+            roughness: 0.68,
             metalness: 0
           });
           if (m.normalScale) m.normalScale.set(0.65, 0.65);
@@ -6722,7 +6872,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         wrap.animations = clips;
         return wrap;
       });
-    });
+      });
+    }, priority);
     __glbCache[cacheKey].catch(function(){ delete __glbCache[cacheKey]; });
     return __glbCache[cacheKey];
   }
@@ -6781,6 +6932,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     __glbAnimLastT = performance.now();
     var step = function(now){
       requestAnimationFrame(step);
+      if (document.hidden) { __glbAnimLastT = now; return; }
       var dt = Math.min(0.05, Math.max(0, (now - __glbAnimLastT) / 1000));
       __glbAnimLastT = now;
       for (var i = __glbAnimators.length - 1; i >= 0; i--) {
@@ -6788,27 +6940,35 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var top = a.root;
         while (top.parent) top = top.parent;
         if (!top.isScene) {
-          if (++a.detached > 600) {
+          if (!a.detachedAt) a.detachedAt = now;
+          if (now - a.detachedAt > 10000) {
             a.mixer.stopAllAction();
+            try { a.mixer.uncacheRoot(a.root); } catch (e) {}
             __glbAnimators.splice(i, 1);
             if (a.view && a.view.glbAnim === a) a.view.glbAnim = null;
           }
           continue;
         }
-        a.detached = 0;
-        a.mixer.update(dt);
+        a.detachedAt = 0;
+        /* Lobby mixers must not burn frames while a game is running. */
+        if (a.kind === "lobby" && window.__PM_LOBBY_PAUSED) { a.acc = 0; continue; }
+        a.acc = (a.acc || 0) + dt;
+        var interval = (a.view && a.view.__glbAnimInterval) || 0;
+        if (a.acc < interval) continue;
+        a.mixer.update(a.acc);
+        a.acc = 0;
       }
     };
     requestAnimationFrame(step);
   }
-  function startGLBAnimator(view, inst, initial){
+  function startGLBAnimator(view, inst, initial, kind){
     if (!inst.animations || !inst.animations.length || !THREE.AnimationMixer) return null;
     var mixer = new THREE.AnimationMixer(inst);
     var actions = {};
     inst.animations.forEach(function(clip){ actions[clip.name] = mixer.clipAction(clip); });
     var anim = {view: view, root: inst, mixer: mixer, actions: actions,
                 current: null, base: initial || "idle", once: false,
-                punching: false, detached: 0};
+                punching: false, detachedAt: 0, acc: 0, kind: kind || "fighter"};
     mixer.addEventListener("finished", function(){
       if (anim.once) {
         anim.once = false;
@@ -6866,35 +7026,33 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   }
   /* Swap a procedural character's body for its GLB model when available.
    * Keeps view.group so lobby bob/breathing animation still applies. */
-  function attachGLBCharacter(view, url, targetHeight, facingYaw, attempt){
-    if (!view || !view.group || view.glb) return;
-    attempt = attempt || 1;
-    if (view.__glbPending && attempt === 1) return;
+  function attachGLBCharacter(view, url, targetHeight, facingYaw, priority){
+    if (!view || !view.group || view.glb || view.__glbPending) return;
     view.__glbPending = true;
+    var gen = (view.__glbGen = (view.__glbGen || 0) + 1);
     var snapshot = view.group.children.slice();
-    loadGLBCharacter(url, targetHeight, facingYaw).then(function(glb){
-      /* Clone: the cached wrap is shared, attaching it directly would
-       * steal the model from the lobby when a game also uses it.
-       * Clone materials too: room ghost styling mutates material
-       * opacity/colour and must never leak into the shared template
-       * or other clones (that made lobby models fade to invisible). */
+    loadGLBCharacter(url, targetHeight, facingYaw, priority).then(function(glb){
+      view.__glbPending = false;
+      if (gen !== view.__glbGen || view.__glbDisposed || view.glb) return;
+      /* Clone instance (own bones); materials stay shared with the
+       * template — lobby ghost styling swaps the material pointer on
+       * this clone only and never mutates the shared material. */
       var inst = cloneGLBInstance(glb);
-      inst.traverse(function(o){
-        if (o.isMesh && o.material && o.material.clone) o.material = o.material.clone();
-      });
       view.group.add(inst);
       view.glb = inst;
-      try { startGLBAnimator(view, inst, "idle"); } catch (e) {}
-      /* Hide the procedural body only after the GLB is in the scene,
-       * so any failure above can never leave an empty character. */
+      try { startGLBAnimator(view, inst, "idle", "lobby"); } catch (e) {}
       snapshot.forEach(function(ch){ ch.visible = false; });
-      view.__glbPending = false;
+      /* Late arrival must immediately match current seat/ghost state. */
+      if (typeof window.__PM_GLB_ON_ATTACH === "function") {
+        try { window.__PM_GLB_ON_ATTACH(view); } catch (e) {}
+      }
     }).catch(function(){
       view.__glbPending = false;
       snapshot.forEach(function(ch){ ch.visible = true; });
-      if (attempt < 6) setTimeout(function(){
-        attachGLBCharacter(view, url, targetHeight, facingYaw, attempt + 1);
-      }, 900 * attempt);
+      /* Single retry layer lives in fetchGlbBuffer; here only register
+       * for online/visibility recovery instead of stacking retries. */
+      glbRegisterFailed({kind: "lobby", view: view, url: url,
+                         h: targetHeight, yaw: facingYaw, priority: priority});
     });
   }
   /* In-game fighter views (beast arena and every game reusing
@@ -6910,23 +7068,19 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* GLB model per animal index (ANIMAL_LIST order / colorIdx).
    * Tripo h2.5 A-pose batch: all 6 face +Z (verified by 4-direction
    * renders 2026-12-29), so yaw 0 for every animal. */
-  var GLB_FIGHTER_MODELS = {
-    0: { url: "panda-warrior.glb?v=20261229vivid3", yaw: 0 },
-    1: { url: "rabbit-warrior.glb?v=20261229vivid3", yaw: 0 },
-    2: { url: "fox-warrior.glb?v=20261229vivid3", yaw: 0 },
-    3: { url: "penguin-warrior.glb?v=20261229vivid3", yaw: 0 },
-    4: { url: "cat-warrior.glb?v=20261229vivid3", yaw: 0 },
-    5: { url: "shiba-warrior.glb?v=20261229vivid3", yaw: 0 }
-  };
-  function attachGLBFighter(view, attempt){
-    if (!view || !view.group || view.glbModel) return;
+  var GLB_FIGHTER_MODELS = [GLB_MODELS.panda, GLB_MODELS.rabbit,
+    GLB_MODELS.fox, GLB_MODELS.penguin, GLB_MODELS.cat, GLB_MODELS.shiba];
+  function attachGLBFighter(view){
+    if (!view || !view.group || view.glbModel || view.__glbPending) return;
     var model = GLB_FIGHTER_MODELS[view.animal];
     if (!model) return;
-    attempt = attempt || 1;
-    if (view.__glbPending && attempt === 1) return;
     view.__glbPending = true;
+    var gen = (view.__glbGen = (view.__glbGen || 0) + 1);
     var snapshot = view.group.children.slice();
-    loadGLBCharacter(model.url, 1.55, model.yaw).then(function(glb){
+    /* In-game character jumps the preload queue. */
+    loadGLBCharacter(model.url, 1.55, model.yaw, 10).then(function(glb){
+      view.__glbPending = false;
+      if (gen !== view.__glbGen || view.__glbDisposed || view.glbModel) return;
       var inst = cloneGLBInstance(glb);
       var flashMat = null;
       inst.traverse(function(o){
@@ -6947,17 +7101,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       view.group.add(inst);
       view.glb = inst;
       view.glbModel = true;
-      try { startGLBAnimator(view, inst, "idle"); } catch (e) {}
+      try { startGLBAnimator(view, inst, "idle", "fighter"); } catch (e) {}
       snapshot.forEach(function(ch){ ch.visible = false; });
-      /* Hit-flash in beastPoseFighter drives view.bodyMat.emissiveIntensity */
       if (flashMat) view.bodyMat = flashMat;
-      view.__glbPending = false;
     }).catch(function(){
       view.__glbPending = false;
       snapshot.forEach(function(ch){ ch.visible = true; });
-      /* Retry instead of silently keeping the procedural character all
-       * game (arena screenshot: red-cap procedural panda, GLB never swapped). */
-      if (attempt < 5) setTimeout(function(){ attachGLBFighter(view, attempt + 1); }, 900 * attempt);
+      glbRegisterFailed({kind: "fighter", view: view});
     });
   }
   /* Game scripts are defined before this shell script but only run
@@ -6967,11 +7117,22 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Preload at shell startup so entering the arena seconds after page
    * load does not race a cold 1 MB fetch+parse; flush any fighter views
    * built before this script ran. */
-  ["panda","rabbit","fox","penguin","cat","shiba"].forEach(function(n){
-    loadGLBCharacter(n + "-warrior.glb?v=20261229vivid3", 1.55, 0).catch(function(){});
-  });
   (window.__PM_GLB_PENDING || []).forEach(function(v){ attachGLBFighter(v); });
   window.__PM_GLB_PENDING = [];
+  (function(){
+    var names = ["panda","rabbit","fox","penguin","cat","shiba"];
+    var first = (typeof selectedAnimal !== "undefined" && GLB_MODELS[selectedAnimal])
+      ? selectedAnimal : "panda";
+    loadGLBCharacter(GLB_MODELS[first].url, 1.55, 0, 5).catch(function(){});
+    var rest = names.filter(function(n){ return n !== first; });
+    var loadRest = function(){
+      rest.forEach(function(n){
+        loadGLBCharacter(GLB_MODELS[n].url, 1.55, 0, 1).catch(function(){});
+      });
+    };
+    if (window.requestIdleCallback) requestIdleCallback(loadRest, {timeout: 2000});
+    else setTimeout(loadRest, 900);
+  })();
 
   function buildCuteAnimal3D(animalId){
     var root = new THREE.Group();
@@ -9230,6 +9391,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     }
   }
 
+  window.__PM_GLB_ON_ATTACH = function(){ applyAnimalTargets(false); };
   function ensureAnimals3D(parentGrp){
     ANIMAL_LIST.forEach(function(a){
       if (!m3d.animals[a.id]) {
@@ -9238,7 +9400,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         wrapper.add(view.root);
         /* Tripo h2.5 A-pose models: all 6 face +Z (front, toward the
          * lobby camera), matching the procedural characters, yaw 0. */
-        attachGLBCharacter(view, a.id + "-warrior.glb?v=20261229vivid3", 1.55, 0);
+        attachGLBCharacter(view, GLB_MODELS[a.id].url, 1.55, 0,
+                           a.id === selectedAnimal ? 5 : 2);
 
         var shadow = makeBlobShadow(0.60, 0.52, 0.32);
         shadow.userData.__noShadow = true;
@@ -9268,7 +9431,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       }
       var __ent = m3d.animals[a.id];
       if (__ent.view && __ent.view.glb && !__ent.view.glbAnim) {
-        try { startGLBAnimator(__ent.view, __ent.view.glb, "idle"); } catch (e) {}
+        try { startGLBAnimator(__ent.view, __ent.view.glb, "idle", "lobby"); } catch (e) {}
       }
       parentGrp.add(__ent.group);
     });
@@ -9309,30 +9472,30 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
           showRing = false;
         }
       }
-      /* Ghost / shadow styling for empty plaza seats in room mode */
+      /* Non-selected lobby characters animate at ~20fps. */
+      if (ent.view) ent.view.__glbAnimInterval = isSel ? 0 : 0.05;
+      /* Ghost styling: ONE shared lightweight material for every empty
+       * seat; original material is never mutated, only swapped back,
+       * so transparency/depth/colour/emissive all restore exactly. */
       if (ent.view && ent.view.root) {
+        if (!window.__pmGhostMat) {
+          window.__pmGhostMat = new THREE.MeshStandardMaterial({
+            color: 0x94a3b8, transparent: true, opacity: 0.20,
+            depthWrite: false, roughness: 0.85, metalness: 0});
+          window.__pmGhostMat.userData.__pmShared = true;
+        }
         ent.view.root.traverse(function(o){
           if (o.isMesh && o.material && !Array.isArray(o.material)) {
-            if (!o.userData.__origMat && o.material !== o.userData.__ghostMat) {
+            if (!o.userData.__origMat && o.material !== window.__pmGhostMat) {
               o.userData.__origMat = o.material;
-              o.userData.__origTransparent = !!o.material.transparent;
-              o.userData.__origOpacity = o.material.opacity;
+              o.userData.__origCastShadow = !!o.castShadow;
             }
             if (isEmptyGhost) {
-              if (!o.userData.__ghostMat) {
-                o.userData.__ghostMat = o.userData.__origMat.clone
-                  ? o.userData.__origMat.clone() : o.userData.__origMat;
-                o.userData.__ghostMat.transparent = true;
-                o.userData.__ghostMat.opacity = 0.20;
-                if (o.userData.__ghostMat.color && o.userData.__ghostMat.color.setHex) {
-                  o.userData.__ghostMat.color.setHex(0x94a3b8);
-                }
-              }
-              o.material = o.userData.__ghostMat;
+              o.material = window.__pmGhostMat;
+              o.castShadow = false;
             } else if (o.userData.__origMat) {
               o.material = o.userData.__origMat;
-              o.material.transparent = !!o.userData.__origTransparent;
-              o.material.opacity = o.userData.__origOpacity == null ? 1 : o.userData.__origOpacity;
+              o.castShadow = !!o.userData.__origCastShadow;
             }
           }
         });
@@ -9575,7 +9738,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     var tier = (typeof deviceTier === "function") ? deviceTier() : 1;
     var maxDpr = tier <= 0 ? 1.0 : 1.15; /* lag fix: fewer pixels, characters stay large */
-    var dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    var dpr = Math.min(window.devicePixelRatio || 1, maxDpr) * (m3d._dprScale || 1);
     m3d.renderer.setPixelRatio(dpr);
     m3d.renderer.setSize(vw, vh, false);
     m3d.renderer.domElement.style.width = vw + "px";
@@ -9805,11 +9968,17 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     if (m3d.rafId) { cancelAnimationFrame(m3d.rafId); m3d.rafId = 0; }
     if (m3d.scene) {
       m3d.scene.traverse(function(o){
+        /* Shared GLB template geometry/materials stay alive in the
+         * model cache for the next lobby/game; disposing them here
+         * would blank every clone. */
+        if (o.userData && o.userData.__glbShared) return;
         if (o.geometry) { try { o.geometry.dispose(); } catch(e){} }
         if (o.material) {
           var mats = Array.isArray(o.material) ? o.material : [o.material];
           mats.forEach(function(m){
+            if (m.userData && m.userData.__pmShared) return;
             if (m.map) { try { m.map.dispose(); } catch(e){} }
+            if (m.normalMap) { try { m.normalMap.dispose(); } catch(e){} }
             try { m.dispose(); } catch(e){}
           });
         }
@@ -9867,6 +10036,17 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
      Context-loss fallback (activateFallback2D) still covers system reclaim. */
   function pauseMap3D(){
     if (!m3d.active || m3d.paused) return;
+    window.__PM_LOBBY_PAUSED = true;
+    /* Low-end devices: abandon keep-alive, free the lobby renderer;
+     * GLB cache survives (shared assets skipped in dispose) and the
+     * lobby re-inits on return via syncHomeActive. */
+    if ((typeof deviceTier === "function") && deviceTier() <= 0) {
+      var host0 = $("pm-3d-host");
+      if (host0) host0.style.display = "none";
+      disposeMap3D(false);
+      m3d.failed = false;
+      return;
+    }
     m3d.paused = true;
     if (m3d.rafId) { cancelAnimationFrame(m3d.rafId); m3d.rafId = 0; }
     var host = $("pm-3d-host");
@@ -9883,6 +10063,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       return false;
     }
     m3d.paused = false;
+    window.__PM_LOBBY_PAUSED = false;
     var host = $("pm-3d-host");
     if (host) host.style.display = "";
     try {
@@ -10074,6 +10255,18 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
     var frameMs = performance.now() - t0;
     m3d.lastFrameMs = frameMs;
+    /* Sustained slow active frames: step pixel density down (floor
+     * 0.75x) instead of staying laggy all session. */
+    if (isActive && m3d.lastRenderTs > 0 && ts - m3d.lastRenderTs > 55) {
+      m3d._slowFrames = (m3d._slowFrames || 0) + 1;
+      if (m3d._slowFrames >= 12 && (m3d._dprScale || 1) > 0.75) {
+        m3d._dprScale = Math.max(0.75, (m3d._dprScale || 1) - 0.1);
+        m3d._slowFrames = 0;
+        resize3D();
+      }
+    } else if (m3d._slowFrames) {
+      m3d._slowFrames = Math.max(0, m3d._slowFrames - 1);
+    }
     m3d.renderCount++;
     if (m3d.lastRenderTs > 0) {
       var instFps = 1000 / Math.max(1, ts - m3d.lastRenderTs);

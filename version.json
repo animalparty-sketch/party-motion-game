@@ -1,0 +1,11 @@
+{
+  "version": "20261229-gemini-opt1",
+  "models": {
+    "panda": "328d5745",
+    "rabbit": "a7c7d744",
+    "fox": "05c777c3",
+    "penguin": "06ead162",
+    "cat": "8b618584",
+    "shiba": "9ff21e08"
+  }
+}
