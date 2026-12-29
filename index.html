@@ -6477,7 +6477,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     var cacheKey = url + "|" + targetHeight + "|" + (facingYaw || 0);
     if (__glbCache[cacheKey]) return __glbCache[cacheKey];
     var fetchGlb = function(attempt){
-      return fetch(glbAssetUrl(url), {cache: "force-cache"}).then(function(r){
+      var fetchUrl = url + (attempt > 1 ? "&retry=" + attempt + "-" + Date.now() : "");
+      return fetch(glbAssetUrl(fetchUrl), {cache: attempt > 1 ? "reload" : "force-cache"}).then(function(r){
         if (!r.ok) throw new Error("glb http " + r.status);
         return r.arrayBuffer();
       }).catch(function(err){
@@ -6865,18 +6866,36 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   }
   /* Swap a procedural character's body for its GLB model when available.
    * Keeps view.group so lobby bob/breathing animation still applies. */
-  function attachGLBCharacter(view, url, targetHeight, facingYaw){
-    if (!view || !view.group) return;
+  function attachGLBCharacter(view, url, targetHeight, facingYaw, attempt){
+    if (!view || !view.group || view.glb) return;
+    attempt = attempt || 1;
+    if (view.__glbPending && attempt === 1) return;
+    view.__glbPending = true;
     var snapshot = view.group.children.slice();
     loadGLBCharacter(url, targetHeight, facingYaw).then(function(glb){
       /* Clone: the cached wrap is shared, attaching it directly would
-       * steal the model from the lobby when a game also uses it. */
+       * steal the model from the lobby when a game also uses it.
+       * Clone materials too: room ghost styling mutates material
+       * opacity/colour and must never leak into the shared template
+       * or other clones (that made lobby models fade to invisible). */
       var inst = cloneGLBInstance(glb);
-      snapshot.forEach(function(ch){ ch.visible = false; });
+      inst.traverse(function(o){
+        if (o.isMesh && o.material && o.material.clone) o.material = o.material.clone();
+      });
       view.group.add(inst);
       view.glb = inst;
-      startGLBAnimator(view, inst, "idle");
-    }).catch(function(){ /* keep procedural fallback */ });
+      try { startGLBAnimator(view, inst, "idle"); } catch (e) {}
+      /* Hide the procedural body only after the GLB is in the scene,
+       * so any failure above can never leave an empty character. */
+      snapshot.forEach(function(ch){ ch.visible = false; });
+      view.__glbPending = false;
+    }).catch(function(){
+      view.__glbPending = false;
+      snapshot.forEach(function(ch){ ch.visible = true; });
+      if (attempt < 6) setTimeout(function(){
+        attachGLBCharacter(view, url, targetHeight, facingYaw, attempt + 1);
+      }, 900 * attempt);
+    });
   }
   /* In-game fighter views (beast arena and every game reusing
    * beastBuildFighterMesh) swap the procedural panda/cat for their GLB.
@@ -6892,12 +6911,12 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * Tripo h2.5 A-pose batch: all 6 face +Z (verified by 4-direction
    * renders 2026-12-29), so yaw 0 for every animal. */
   var GLB_FIGHTER_MODELS = {
-    0: { url: "panda-warrior.glb?v=20261229vivid2", yaw: 0 },
-    1: { url: "rabbit-warrior.glb?v=20261229vivid2", yaw: 0 },
-    2: { url: "fox-warrior.glb?v=20261229vivid2", yaw: 0 },
-    3: { url: "penguin-warrior.glb?v=20261229vivid2", yaw: 0 },
-    4: { url: "cat-warrior.glb?v=20261229vivid2", yaw: 0 },
-    5: { url: "shiba-warrior.glb?v=20261229vivid2", yaw: 0 }
+    0: { url: "panda-warrior.glb?v=20261229vivid3", yaw: 0 },
+    1: { url: "rabbit-warrior.glb?v=20261229vivid3", yaw: 0 },
+    2: { url: "fox-warrior.glb?v=20261229vivid3", yaw: 0 },
+    3: { url: "penguin-warrior.glb?v=20261229vivid3", yaw: 0 },
+    4: { url: "cat-warrior.glb?v=20261229vivid3", yaw: 0 },
+    5: { url: "shiba-warrior.glb?v=20261229vivid3", yaw: 0 }
   };
   function attachGLBFighter(view, attempt){
     if (!view || !view.group || view.glbModel) return;
@@ -6925,16 +6944,17 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       });
       inst.scale.setScalar(1.15);
       inst.position.y = -0.94;
-      snapshot.forEach(function(ch){ ch.visible = false; });
       view.group.add(inst);
       view.glb = inst;
       view.glbModel = true;
-      startGLBAnimator(view, inst, "idle");
+      try { startGLBAnimator(view, inst, "idle"); } catch (e) {}
+      snapshot.forEach(function(ch){ ch.visible = false; });
       /* Hit-flash in beastPoseFighter drives view.bodyMat.emissiveIntensity */
       if (flashMat) view.bodyMat = flashMat;
       view.__glbPending = false;
     }).catch(function(){
       view.__glbPending = false;
+      snapshot.forEach(function(ch){ ch.visible = true; });
       /* Retry instead of silently keeping the procedural character all
        * game (arena screenshot: red-cap procedural panda, GLB never swapped). */
       if (attempt < 5) setTimeout(function(){ attachGLBFighter(view, attempt + 1); }, 900 * attempt);
@@ -6948,7 +6968,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * load does not race a cold 1 MB fetch+parse; flush any fighter views
    * built before this script ran. */
   ["panda","rabbit","fox","penguin","cat","shiba"].forEach(function(n){
-    loadGLBCharacter(n + "-warrior.glb?v=20261229vivid2", 1.55, 0).catch(function(){});
+    loadGLBCharacter(n + "-warrior.glb?v=20261229vivid3", 1.55, 0).catch(function(){});
   });
   (window.__PM_GLB_PENDING || []).forEach(function(v){ attachGLBFighter(v); });
   window.__PM_GLB_PENDING = [];
@@ -9218,7 +9238,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         wrapper.add(view.root);
         /* Tripo h2.5 A-pose models: all 6 face +Z (front, toward the
          * lobby camera), matching the procedural characters, yaw 0. */
-        attachGLBCharacter(view, a.id + "-warrior.glb?v=20261229vivid2", 1.55, 0);
+        attachGLBCharacter(view, a.id + "-warrior.glb?v=20261229vivid3", 1.55, 0);
 
         var shadow = makeBlobShadow(0.60, 0.52, 0.32);
         shadow.userData.__noShadow = true;
@@ -9246,7 +9266,11 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
           hopT: 0
         };
       }
-      parentGrp.add(m3d.animals[a.id].group);
+      var __ent = m3d.animals[a.id];
+      if (__ent.view && __ent.view.glb && !__ent.view.glbAnim) {
+        try { startGLBAnimator(__ent.view, __ent.view.glb, "idle"); } catch (e) {}
+      }
+      parentGrp.add(__ent.group);
     });
   }
 
@@ -9289,16 +9313,27 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       if (ent.view && ent.view.root) {
         ent.view.root.traverse(function(o){
           if (o.isMesh && o.material && !Array.isArray(o.material)) {
+            if (!o.userData.__origMat && o.material !== o.userData.__ghostMat) {
+              o.userData.__origMat = o.material;
+              o.userData.__origTransparent = !!o.material.transparent;
+              o.userData.__origOpacity = o.material.opacity;
+            }
             if (isEmptyGhost) {
-              if (!o.userData.__origOp) o.userData.__origOp = {transparent: !!o.material.transparent, opacity: o.material.opacity, color: o.material.color ? o.material.color.getHex() : null};
-              o.material = o.material.clone ? (o.userData.__ghostMat || (o.userData.__ghostMat = o.material.clone())) : o.material;
-              o.material.transparent = true;
-              o.material.opacity = 0.20;
-              if (o.material.color && o.material.color.setHex) o.material.color.setHex(0x94a3b8);
+              if (!o.userData.__ghostMat) {
+                o.userData.__ghostMat = o.userData.__origMat.clone
+                  ? o.userData.__origMat.clone() : o.userData.__origMat;
+                o.userData.__ghostMat.transparent = true;
+                o.userData.__ghostMat.opacity = 0.20;
+                if (o.userData.__ghostMat.color && o.userData.__ghostMat.color.setHex) {
+                  o.userData.__ghostMat.color.setHex(0x94a3b8);
+                }
+              }
+              o.material = o.userData.__ghostMat;
             } else if (o.userData.__origMat) {
               o.material = o.userData.__origMat;
+              o.material.transparent = !!o.userData.__origTransparent;
+              o.material.opacity = o.userData.__origOpacity == null ? 1 : o.userData.__origOpacity;
             }
-            if (!o.userData.__origMat && !isEmptyGhost) o.userData.__origMat = o.material;
           }
         });
       }
