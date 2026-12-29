@@ -6575,10 +6575,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
             normalMap: texs[1] || null,
             roughnessMap: texs[2] || null,
             metalnessMap: texs[2] || null,
-            roughness: texs[2] ? 1 : (pbr.roughnessFactor != null ? pbr.roughnessFactor : 0.85),
-            metalness: texs[2] ? 1 : (pbr.metallicFactor != null ? pbr.metallicFactor : 0)
+            /* Vivid grade to match the candy scene: baked saturation in
+             * the texture plus a brighter, less rough diffuse here;
+             * metalness 0 stops the RM map greying the colours. */
+            roughness: texs[2] ? 0.72 : (pbr.roughnessFactor != null ? pbr.roughnessFactor : 0.85),
+            metalness: 0
           });
-          if (pbr.baseColorFactor) m.color.setRGB(pbr.baseColorFactor[0], pbr.baseColorFactor[1], pbr.baseColorFactor[2]);
+          if (pbr.baseColorFactor) m.color.setRGB(pbr.baseColorFactor[0] * 1.08, pbr.baseColorFactor[1] * 1.08, pbr.baseColorFactor[2] * 1.08); else m.color.setRGB(1.08, 1.08, 1.08);
           if (matDef.doubleSided) m.side = THREE.DoubleSide;
           return m;
         });
@@ -6884,12 +6887,12 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * Tripo h2.5 A-pose batch: all 6 face +Z (verified by 4-direction
    * renders 2026-12-29), so yaw 0 for every animal. */
   var GLB_FIGHTER_MODELS = {
-    0: { url: "panda-warrior.glb?v=20261229apose", yaw: 0 },
-    1: { url: "rabbit-warrior.glb?v=20261229apose", yaw: 0 },
-    2: { url: "fox-warrior.glb?v=20261229apose", yaw: 0 },
-    3: { url: "penguin-warrior.glb?v=20261229apose", yaw: 0 },
-    4: { url: "cat-warrior.glb?v=20261229apose", yaw: 0 },
-    5: { url: "shiba-warrior.glb?v=20261229apose", yaw: 0 }
+    0: { url: "panda-warrior.glb?v=20261229vivid1", yaw: 0 },
+    1: { url: "rabbit-warrior.glb?v=20261229vivid1", yaw: 0 },
+    2: { url: "fox-warrior.glb?v=20261229vivid1", yaw: 0 },
+    3: { url: "penguin-warrior.glb?v=20261229vivid1", yaw: 0 },
+    4: { url: "cat-warrior.glb?v=20261229vivid1", yaw: 0 },
+    5: { url: "shiba-warrior.glb?v=20261229vivid1", yaw: 0 }
   };
   function attachGLBFighter(view, attempt){
     if (!view || !view.group || view.glbModel) return;
@@ -6940,7 +6943,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * load does not race a cold 1 MB fetch+parse; flush any fighter views
    * built before this script ran. */
   ["panda","rabbit","fox","penguin","cat","shiba"].forEach(function(n){
-    loadGLBCharacter(n + "-warrior.glb?v=20261229apose", 1.55, 0).catch(function(){});
+    loadGLBCharacter(n + "-warrior.glb?v=20261229vivid1", 1.55, 0).catch(function(){});
   });
   (window.__PM_GLB_PENDING || []).forEach(function(v){ attachGLBFighter(v); });
   window.__PM_GLB_PENDING = [];
@@ -9210,7 +9213,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         wrapper.add(view.root);
         /* Tripo h2.5 A-pose models: all 6 face +Z (front, toward the
          * lobby camera), matching the procedural characters, yaw 0. */
-        attachGLBCharacter(view, a.id + "-warrior.glb?v=20261229apose", 1.55, 0);
+        attachGLBCharacter(view, a.id + "-warrior.glb?v=20261229vivid1", 1.55, 0);
 
         var shadow = makeBlobShadow(0.60, 0.52, 0.32);
         shadow.userData.__noShadow = true;
