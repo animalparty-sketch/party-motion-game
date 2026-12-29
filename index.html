@@ -6885,7 +6885,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * by 4-direction renders), hence the different facingYaw. */
   var GLB_FIGHTER_MODELS = {
     0: { url: "panda-warrior.glb?v=20261229rig", yaw: -Math.PI / 2 },
-    4: { url: "cat-warrior.glb?v=20261229rig4", yaw: 0 }
+    4: { url: "cat-warrior.glb?v=20261229rig5", yaw: 0 }
   };
   function attachGLBFighter(view, attempt){
     if (!view || !view.group || view.glbModel) return;
@@ -6936,7 +6936,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
    * load does not race a cold 1 MB fetch+parse; flush any fighter views
    * built before this script ran. */
   loadGLBCharacter("panda-warrior.glb?v=20261229rig", 1.55, -Math.PI / 2).catch(function(){});
-  loadGLBCharacter("cat-warrior.glb?v=20261229rig4", 1.55, 0).catch(function(){});
+  loadGLBCharacter("cat-warrior.glb?v=20261229rig5", 1.55, 0).catch(function(){});
   (window.__PM_GLB_PENDING || []).forEach(function(v){ attachGLBFighter(v); });
   window.__PM_GLB_PENDING = [];
 
@@ -9207,7 +9207,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
          * toward the lobby camera), matching the procedural characters.
          * Tripo cat already faces +Z, so no rotation. */
         if (a.id === "panda") attachGLBCharacter(view, "panda-warrior.glb?v=20261229rig", 1.55, -Math.PI / 2);
-        else if (a.id === "cat") attachGLBCharacter(view, "cat-warrior.glb?v=20261229rig4", 1.55, 0);
+        else if (a.id === "cat") attachGLBCharacter(view, "cat-warrior.glb?v=20261229rig5", 1.55, 0);
 
         var shadow = makeBlobShadow(0.60, 0.52, 0.32);
         shadow.userData.__noShadow = true;
