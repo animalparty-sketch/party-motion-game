@@ -4961,8 +4961,38 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 #pm-shell #pm-room-slot #pm-room-status{position:static !important;display:block;text-align:center;
   font-size:13px;font-weight:900;color:#8a5a00;padding:2px 0 4px;}
 #pm-shell[data-mode="home"] #pm-room-slot #pm-room-status{display:none !important;}
-#pm-shell .pm-drawer[data-drawer="landmark"] #pm-lm-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
-@media (orientation:landscape){#pm-shell .pm-drawer[data-drawer="landmark"] #pm-lm-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+#pm-shell .pm-drawer[data-drawer="landmark"] #pm-lm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
+@media (orientation:landscape){#pm-shell .pm-drawer[data-drawer="landmark"] #pm-lm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}}
+/* quality3 card text: 3/4-column drawer needs vertical cards (thumb on top,
+   full name below). The old 64px-thumb + text row left ~20px for the name in
+   a 3-column grid, truncating every title to one character. */
+#pm-shell .pm-drawer[data-drawer="landmark"] .pm-card{display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;gap:3px;min-height:104px;
+  padding:6px 5px 7px;text-align:center;}
+#pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-thumb{grid-row:auto;width:100%;
+  height:58px;flex:0 0 58px;border-radius:12px;}
+#pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-name{width:100%;font-size:13.5px;
+  line-height:1.2;text-align:center;align-self:auto;white-space:normal;
+  overflow:visible;text-overflow:clip;word-break:normal;overflow-wrap:anywhere;}
+#pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-tags{justify-content:center;align-self:auto;}
+#pm-shell .pm-drawer[data-drawer="landmark"] .pm-tag{font-size:10px;padding:1px 7px;}
+@media (max-width:375px) and (orientation:portrait){
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card{min-height:98px;padding:5px 4px 6px;}
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-thumb{height:52px;flex-basis:52px;}
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-name{font-size:13px;}
+}
+@media (max-height:460px) and (orientation:landscape){
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card{min-height:88px;padding:5px 4px 6px;gap:2px;}
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-thumb{height:44px;flex-basis:44px;}
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-name{font-size:12px;}
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-tag{font-size:9.5px;padding:0 6px;}
+}
+@media (min-width:1024px) and (orientation:landscape){
+  #pm-shell .pm-drawer[data-drawer="landmark"] #pm-lm-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card{min-height:112px;}
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-thumb{height:64px;flex-basis:64px;}
+  #pm-shell .pm-drawer[data-drawer="landmark"] .pm-card-name{font-size:14px;}
+}
 #pm-room-slot .pm-act{min-height:52px !important;height:52px !important;font-size:17px !important;border-radius:16px;}
 #pm-enter-tavern{display:block;width:100%;min-height:64px;margin-top:10px;border:none;cursor:pointer;
   border-radius:20px;background:linear-gradient(180deg,#ffc61a,#ff8a00);color:#fff;
@@ -7248,7 +7278,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-quality2";
+  var PM_BUILD_VERSION = "20261230-quality3-cardtext";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
