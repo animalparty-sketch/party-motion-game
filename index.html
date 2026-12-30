@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish50-sanhao5";
+  var PM_BUILD_VERSION = "20261231-polish51-sanhao6";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -13996,6 +13996,18 @@ body.in-game .standings{-webkit-mask-image:none!important;mask-image:none!import
 body.in-game .standings .stand-row{align-items:center}
 body.in-game .standings .avatar{flex:none;align-self:center}
 body.in-game #rank-chip{display:none!important}
+
+/* fix6 polish49 retest, tbl layer (Harbor) */
+body.in-game #table-shell .tbl-controls{padding-right:8px!important;max-width:120px;margin-left:auto;overflow:visible}
+body.in-game #table-shell .tbl-controls .beast-btn:disabled{opacity:.8!important;filter:none!important}
+body.in-game .standings{position:fixed;left:8px;top:118px;width:72px;max-width:72px;z-index:40;margin:0;flex-direction:column;flex-wrap:nowrap;gap:6px;background:rgba(20,16,40,.55);border-radius:14px;padding:8px 6px;max-height:60dvh;overflow-y:auto;overflow-x:hidden}
+body.in-game .standings .stand-row{flex:none;min-width:0;gap:4px;flex-wrap:wrap}
+body.in-game .standings .sname{width:auto;max-width:60px;white-space:normal;word-break:break-all;font-size:11px;line-height:1.15}
+body.in-game .standings .stand-track{width:60px;max-width:60px;height:8px;flex:none}
+@media(orientation:portrait){body.in-game #table-shell .tbl-hand .hand-row{overflow-x:auto;overflow-y:hidden;padding:2px 14px 6px;justify-content:flex-start;scroll-padding-left:14px}
+body.in-game #table-shell .tbl-hand .hand-card{flex:0 0 auto;min-width:62px}
+.tav-stage,.ddz-stage,.rum-stage,.tur-stage,.dra-stage,.hea-stage,.bom-stage{max-width:100vw}}
+body[data-fixgame="tavholdem"] .tav-hand{padding-right:10px!important;max-width:94vw;left:50%}
 </style>
 <script>
 /* ===== 酒馆赌场 tavern casino (Harbor #3) =====
