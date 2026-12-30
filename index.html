@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish57-sanhao16";
+  var PM_BUILD_VERSION = "20261231-polish58-sanhao17";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17862,6 +17862,28 @@ function tag(){document.querySelectorAll(".pm-game-card[data-game]").forEach(fun
 mount();tag();setInterval(function(){mount();tag()},500);
 try{new MutationObserver(tag).observe(document.body,{childList:true,subtree:true})}catch(e){}
 document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".pm-game-card[data-game]");if(c&&MOVED[c.dataset.game]){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var t=document.createElement("div");t.textContent="桌游小镇 · 敬请期待";t.style.cssText="position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(20,16,40,.92);color:#ffe8b3;padding:10px 18px;border-radius:99px;z-index:999;font-weight:700;pointer-events:none";document.body.appendChild(t);setTimeout(function(){t.remove()},1400)}},true);
+})();
+</script>
+<script>/* fix17 polish55: inline gray + settle banner observer */
+(function(){var MOVED={tavbig2:1,tavrummy:1,tavturtle:1,tavuno:1,tavheart:1,tavdraw:1};
+function tag(){document.querySelectorAll(".pm-game-card[data-game]").forEach(function(c){
+ if(!MOVED[c.dataset.game])return;
+ c.classList.add("town-moved");
+ c.style.setProperty("filter","grayscale(.95) saturate(.25)","important");
+ c.style.setProperty("opacity",".5","important");
+ if(!c.querySelector(".town-badge")){var b=document.createElement("span");b.className="town-badge";b.textContent="桌游小镇·敬请期待";b.style.cssText="display:block;font-size:10px;color:#ffe8b3;background:rgba(43,24,12,.92);border-radius:8px;padding:2px 4px;margin-top:2px";c.appendChild(b)}
+})}
+tag();setInterval(tag,400);
+try{new MutationObserver(tag).observe(document.body,{childList:true,subtree:true})}catch(e){}
+var lastFx=0,lastText="";
+function settleFx(){var now=Date.now();if(now-lastFx<3000)return;
+ var els=document.querySelectorAll(".tav-banner,.tbl-hint,.beast-banner");
+ for(var i=0;i<els.length;i++){var t=els[i].textContent||"";
+  if(t===lastText)continue;
+  if(/🏆|WINNER|你赢|赢家/.test(t)){lastFx=now;lastText=t;try{renderStandings()}catch(e){}if(window.TAVCASINO){TAVCASINO.winner(100,false);TAVCASINO.crowd()}return}
+  if(/输家干杯|你输|踩中炸弹|撞柱/.test(t)){lastFx=now;lastText=t;try{renderStandings()}catch(e){}if(window.TAVCASINO)TAVCASINO.loser(100,1);return}
+ }}
+setInterval(settleFx,600);
 })();
 </script>
 </body>
