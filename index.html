@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish56-sanhao15";
+  var PM_BUILD_VERSION = "20261231-polish57-sanhao16";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17840,6 +17840,29 @@ html body.in-game .standings .sname{max-width:58px!important;white-space:normal!
 `;
 function mount(){if(document.documentElement.lastChild!==css)document.documentElement.appendChild(css)}
 mount();setInterval(mount,800);})();
+</script>
+<script>/* fix16 polish54: gray immediate+capture, rank-chip/score hide, shell v3 */
+(function(){var MOVED={tavbig2:1,tavrummy:1,tavturtle:1,tavuno:1,tavheart:1,tavdraw:1};
+var css=document.createElement("style");css.id="harbor-fix16";css.textContent=`
+html body .pm-game-card.town-moved,html body .pm-game-card.town-moved.is-center{filter:grayscale(.9) saturate(.3)!important;opacity:.5!important}
+html body .pm-game-card.town-moved .pm-game-thumb,html body .pm-game-card.town-moved img{filter:grayscale(1)!important}
+html body .pm-game-card.town-moved::after{content:'桌游小镇·敬请期待'!important;display:block!important;font-size:10px!important;color:#ffe8b3!important;background:rgba(43,24,12,.9)!important;border-radius:8px!important;padding:2px 4px!important}
+html body #rank-chip,html body.in-game #score-label,html body.in-game #my-score{display:none!important}
+html body.in-game .tav-actions,html body.in-game .ddz-actions,html body.in-game .rum-actions,html body.in-game .tur-actions,html body.in-game .dra-actions,html body.in-game .hea-actions,html body.in-game .bom-actions{right:10px!important;bottom:16px!important;width:104px!important;box-sizing:border-box!important;overflow:visible!important;z-index:30!important}
+html body.in-game #table-shell .tbl-controls{padding-right:8px!important;max-width:120px!important;overflow:visible!important;box-sizing:border-box!important}
+html body.in-game .tav-hand,html body.in-game .ddz-hand,html body.in-game .rum-hand,html body.in-game .tur-hand,html body.in-game .dra-hand,html body.in-game .hea-hand,html body.in-game .bom-hand,html body.in-game .tbl-hand{bottom:16px!important;padding-left:14px!important;padding-right:126px!important;scroll-padding-left:14px!important;overflow-x:auto!important;box-sizing:border-box!important}
+html body.in-game .standings{position:fixed!important;left:6px!important;top:110px!important;width:72px!important;max-width:72px!important;box-sizing:border-box!important;z-index:60!important;display:flex!important;flex-direction:column!important;max-height:72dvh!important;overflow-y:auto!important;-webkit-mask-image:none!important;mask-image:none!important;visibility:visible!important;opacity:1!important}
+html body.in-game .standings .stand-row{display:flex!important;align-items:center!important;gap:4px!important;opacity:1!important;filter:none!important;min-height:28px!important}
+html body.in-game .standings .avatar{flex:none!important;align-self:center!important}
+html body.in-game .standings .sname{max-width:58px!important;white-space:normal!important;word-break:break-all!important;font-size:11px!important;line-height:1.15!important}
+html body.in-game .tav-btn.ghost,html body.in-game #tav-pass{opacity:1!important;background:rgba(43,24,12,.96)!important;color:#ffe8b3!important}
+`;
+function mount(){if(document.documentElement.lastElementChild!==css)document.documentElement.appendChild(css)}
+function tag(){document.querySelectorAll(".pm-game-card[data-game]").forEach(function(c){if(MOVED[c.dataset.game])c.classList.add("town-moved")})}
+mount();tag();setInterval(function(){mount();tag()},500);
+try{new MutationObserver(tag).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".pm-game-card[data-game]");if(c&&MOVED[c.dataset.game]){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var t=document.createElement("div");t.textContent="桌游小镇 · 敬请期待";t.style.cssText="position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(20,16,40,.92);color:#ffe8b3;padding:10px 18px;border-radius:99px;z-index:999;font-weight:700;pointer-events:none";document.body.appendChild(t);setTimeout(function(){t.remove()},1400)}},true);
+})();
 </script>
 </body>
 </html>
