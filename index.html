@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish75-sanhao35";
+  var PM_BUILD_VERSION = "20261231-polish76-sanhao36";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18111,6 +18111,27 @@ setTimeout(function(){try{
 if(window.__PM_ROOM_NET)__PM_ROOM_NET.requestSelectMode(gid,"tavern");
 var bs=document.getElementById("btn-start");if(bs)bs.click();
 }catch(err){}},500)},true);})();
+</script>
+<script>/* fix36 polish75: retry create until room, ai fill, card start poll, bubble cleanup */
+(function(){var invited=/[?&](room|code|join)=/i.test(location.search);
+function hasRoom(){var v=document.getElementById("pm-rr-val");return v&&!/暂无房间/.test(v.textContent)}
+if(!invited){var n=0;var iv=setInterval(function(){n++;
+if(hasRoom()){clearInterval(iv);return}
+var b=document.getElementById("btn-create");
+if(b&&!b.disabled)b.click();
+if(n>15)clearInterval(iv)},2000)}
+document.addEventListener("click",function(e){
+var card=e.target.closest?e.target.closest(".pm-card[data-game]"):null;if(!card)return;
+if(card.classList.contains("town-moved"))return;
+var gid=card.dataset.game;var tries=0;
+var iv2=setInterval(function(){tries++;
+try{if(window.__PM_ROOM_NET)__PM_ROOM_NET.requestSelectMode(gid,"tavern")}catch(err){}
+var ai=document.querySelector('[data-ai-count="3"]');if(ai&&!ai.disabled)ai.click();
+var bs=document.getElementById("btn-start");
+if(bs&&!bs.disabled&&!bs.classList.contains("hidden")){bs.click();clearInterval(iv2)}
+if(document.body.classList.contains("in-game")||tries>20)clearInterval(iv2)},700)},true);
+setInterval(function(){if(document.body.classList.contains("in-game"))return;
+document.querySelectorAll(".zm-bubble,.tbl-bubble").forEach(function(el){el.remove()})},700);})();
 </script>
 </body>
 </html>
