@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish69-sanhao29";
+  var PM_BUILD_VERSION = "20261231-polish70-sanhao30";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18006,6 +18006,16 @@ var lastPhase="";setInterval(function(){var b=document.querySelector(".tav-banne
 var t=b.textContent;var phase=/同时下注/.test(t)?"bet":"other";
 if(phase==="bet"&&lastPhase!=="bet"){window.__tavTier=null;window.__tavTierAll=false;window.__tavBetPlaced=false}
 lastPhase=phase},600);})();
+</script>
+<script>/* fix30 polish69: dice above fx, tier register exact */
+(function(){var st=document.createElement("style");st.id="harbor-fix30";
+st.textContent="#tav-center{position:relative!important;z-index:80!important}.tav-dice[data-n]{position:relative!important;z-index:81!important}";
+function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
+mount();setInterval(mount,800);
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+var t=(b.textContent||"").trim();var m=t.match(/^注\s*(10|50|100)$/);
+if(m){window.__tavTier=+m[1];window.__tavTierAll=false}
+else if(/^全下/.test(t)){window.__tavTierAll=true}},true);})();
 </script>
 </body>
 </html>
