@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish49-sanhao4";
+  var PM_BUILD_VERSION = "20261231-polish50-sanhao5";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -13981,6 +13981,21 @@ body[data-fixgame="tav21duel"] .tav-hand .tav-card{width:75px!important;height:1
 .tav-dice .pipgrid i{width:70%;height:70%;margin:auto;border-radius:50%;background:#1c2434}
 .tav-dice .pipgrid i.off{background:transparent}
 @media(orientation:portrait){.tav-draw{top:38%!important;width:min(94vw,900px)!important;max-height:52dvh}}
+
+/* fix5 retest fails (Harbor) */
+.tav-actions,.ddz-actions,.rum-actions,.tur-actions,.dra-actions,.hea-actions,.bom-actions{right:12px!important;width:108px!important;box-sizing:border-box;z-index:9!important;padding:2px}
+body.in-game #table-shell .tbl-controls{box-sizing:border-box;padding-right:2px;overflow:visible}
+.tav-btn:disabled,.ddz-btn:disabled,.rum-btn:disabled,.tur-btn:disabled,.dra-btn:disabled,.hea-btn:disabled,.bom-btn:disabled,body.in-game #table-shell .tbl-controls .beast-btn:disabled{opacity:.78!important;filter:none!important;color:#ffe8b3!important}
+@media(orientation:landscape){body.in-game .standings{max-height:none!important;overflow-y:auto;overflow-x:visible;-webkit-mask-image:none!important;mask-image:none!important}
+body.in-game .standings .stand-row{opacity:1!important;filter:none!important}}
+body.in-game .standings{-webkit-mask-image:none!important;mask-image:none!important}
+@media(orientation:portrait){.tav-hand,.ddz-hand,.rum-hand,.tur-hand,.dra-hand,.hea-hand,.bom-hand{padding-left:14px!important;padding-right:132px!important;scroll-padding-left:14px}
+.tav-hand>.tav-card:first-child{margin-left:2px}}
+.tav-actions,.ddz-actions,.rum-actions,.tur-actions,.dra-actions,.hea-actions,.bom-actions{z-index:12!important}
+.tav-seat .face{line-height:1;vertical-align:middle}
+body.in-game .standings .stand-row{align-items:center}
+body.in-game .standings .avatar{flex:none;align-self:center}
+body.in-game #rank-chip{display:none!important}
 </style>
 <script>
 /* ===== 酒馆赌场 tavern casino (Harbor #3) =====
