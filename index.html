@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish65-sanhao25";
+  var PM_BUILD_VERSION = "20261231-polish66-sanhao26";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14377,7 +14377,7 @@ function implDice(seed){
       var win=function(b){return leopard?b==="leopard":b==="big"?sum>=11:b==="small"?sum<=10:false};
       var msg="开 "+sum+" 点"+(leopard?" 豹子！":"")+(!my?" 你没下注":win(my)?" 🎉你赢":" 你输");
       var _tier=(window.__tavTierAll?st.chips:(window.__tavTier||100));if(my){if(win(my))st.chips+=my==="leopard"?_tier*24:_tier;else st.chips-=_tier}
-      bots.forEach(function(b,i){st.bots[i].chips+=win(b)?(b==="leopard"?2400:100):-100});if(window.TAVBET&&my)TAVBET.showPool(_tier*4);
+      bots.forEach(function(b,i){st.bots[i].chips+=win(b)?(b==="leopard"?2400:100):-100});if(window.TAVBET)TAVBET.showPool((my?_tier:0)+bots.length*100);if(my&&win(my)&&window.TAVCASINO){TAVCASINO.winner(_tier,_tier>=100);TAVCASINO.crowd()}
       ui.banner(msg);
       var losers=[my].concat(bots).map(function(b,i){return !b||win(b)?null:i-1}).filter(function(x){return x!==null});
       setTimeout(function(){drinkPenalty(ui,st,losers,msg,round);
@@ -17976,6 +17976,13 @@ mount();setInterval(mount,800);})();
 <script>/* fix25 polish64: bet flag, standings 1s refresh */
 (function(){document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-b]"))window.__tavBetPlaced=true},true);
 setInterval(function(){if(document.body.classList.contains("in-game")&&window.renderStandings)try{renderStandings()}catch(e){}},1000);})();
+</script>
+<script>/* fix26 polish65: dice shake animation */
+(function(){var st=document.createElement("style");st.id="harbor-fix26";
+st.textContent="@keyframes tavDiceShake{0%{transform:rotate(0)}25%{transform:rotate(-12deg) translateY(-6px)}50%{transform:rotate(10deg)}75%{transform:rotate(-6deg) translateY(-3px)}100%{transform:rotate(0)}}"+
+".tav-dice{animation:tavDiceShake .6s ease!important}";
+function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
+mount();setInterval(mount,800);})();
 </script>
 </body>
 </html>
