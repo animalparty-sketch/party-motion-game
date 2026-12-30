@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish73-sanhao33";
+  var PM_BUILD_VERSION = "20261231-polish74-sanhao34";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17582,7 +17582,7 @@ body.in-game .standings .stand-fill{height:100%!important;background:linear-grad
 #pm-shell #pm-enter-tavern{white-space:nowrap!important;background:linear-gradient(180deg,#ffb020,#ff7a00)!important}
 #pm-shell #pm-enter-tavern.is-locked{background:linear-gradient(180deg,#94a3b8,#64748b)!important;filter:saturate(.65)!important}
 #pm-shell .pm-act,#pm-shell .pm-sub-btn,#pm-shell .pm-foot-btn,#pm-shell .pm-chip-btn{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
-#pm-shell .pm-drawer[data-drawer="landmark"] .pm-drawer-body::before{content:"选一个游戏，再创建房间或单人练习";display:block;text-align:center;font-size:13px;font-weight:800;color:#8a5a1e;padding:2px 8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pm-shell .pm-drawer[data-drawer="landmark"] .pm-drawer-body::before{content:"真博弈酒馆 · 点游戏直接进";display:block;text-align:center;font-size:13px;font-weight:800;color:#8a5a1e;padding:2px 8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tav-dice{width:84px!important;height:84px!important;font-size:76px!important;line-height:1!important;padding:0!important}
 .tav-draw{width:min(900px,94vw)!important;height:auto!important;aspect-ratio:900/500!important}
 .bom-bar{display:none!important}
@@ -18056,6 +18056,46 @@ var last="";setInterval(function(){var bn=document.querySelector(".tav-banner");
 var ph=/同时下注/.test(bn.textContent)?"bet":"other";
 if(ph==="bet"&&last!=="bet")document.querySelectorAll(".tav-tier-on").forEach(function(x){x.classList.remove("tav-tier-on")});
 last=ph},600);})();
+</script>
+<script>/* fix34 polish73: no solo, auto room, drawer direct enter */
+(function(){var st=document.createElement("style");st.id="harbor-fix34";
+st.textContent="#btn-solo,#hs-solo,#btn-random,#pm-foot-solo,#pm-foot-create,#btn-create,#hs-create{display:none!important}"+
+"body:not(.in-game) .standings,body[data-screen=home] .standings{display:none!important}";
+function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
+mount();setInterval(mount,800);
+function clean(){document.querySelectorAll("button").forEach(function(b){
+if(/单人练习|单人速开/.test(b.textContent))b.remove()});
+document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&/13\s*关/.test(e.textContent||""))
+e.textContent=e.textContent.replace(/13\s*关/g,"真博弈")})}
+clean();setInterval(clean,1500);
+var invited=/[?&](room|code|join)=/i.test(location.search)||/#.*(room|code)=/i.test(location.hash);
+if(!invited)setTimeout(function(){try{if(!window.room&&typeof createRoom==="function"&&!window.__autoRoom){
+window.__autoRoom=true;createRoom()}}catch(e){}},900);
+document.addEventListener("click",function(e){
+var card=e.target.closest?e.target.closest("[data-game],[data-gid],[data-mode]"):null;
+if(!card||!card.closest(".pm-drawer"))return;
+if(card.classList.contains("town-moved"))return;
+var gid=card.dataset.game||card.dataset.gid||card.dataset.mode;if(!gid)return;
+if(window.isHost===false&&window.room){if(typeof toast==="function")toast("等房主选游戏");return}
+setTimeout(function(){try{
+if(window.__PM_ROOM_NET)__PM_ROOM_NET.requestSelectMode(gid,"tavern");
+if(typeof startRoundHostNow==="function")startRoundHostNow();
+else{var bs=document.getElementById("btn-start");if(bs)bs.click()}
+}catch(err){}},350)},true);})();
+</script>
+<script>/* fix34b: exit cleanup registry, no danmaku in lobby */
+(function(){function inGame(){return document.body.classList.contains("in-game")}
+function clean(){if(inGame())return;
+document.querySelectorAll("#tav-pool,.tav-fx,.crowd-bubble,.cheer-bubble,.danmaku").forEach(function(e){e.remove()});
+document.querySelectorAll("body>div").forEach(function(e){var t=e.textContent||"";
+if(/WINNER!|🎉|👏|🔥/.test(t)&&t.length<80)e.remove()});
+var st=document.querySelector(".standings");if(st)st.style.display="none"}
+setInterval(clean,700);
+var iv=setInterval(function(){if(window.TAVCASINO&&TAVCASINO.crowd&&!TAVCASINO.__lobbyGate){
+TAVCASINO.__lobbyGate=true;var oc=TAVCASINO.crowd,ow=TAVCASINO.winner;
+TAVCASINO.crowd=function(){if(inGame())oc()};
+if(ow)TAVCASINO.winner=function(a,b){if(inGame())ow(a,b)};
+clearInterval(iv)}},500);})();
 </script>
 </body>
 </html>
