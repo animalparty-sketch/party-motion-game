@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish52-sanhao7";
+  var PM_BUILD_VERSION = "20261231-polish53-sanhao8";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14142,7 +14142,7 @@ function big2Value(cards){ /* 港式锄大D:2最大,花色♠>♥>♣>♦;单/�
 }
 function implBig2(seed){
   var ui=makeTable(document.getElementById("game-area"),"🃏 大老二同台 · 同时选牌同时亮");ui.stage.classList.add("big2-stage");
-  var st=newState(seed),d=deck(st.r),hands=[d.slice(0,13),d.slice(13,26),d.slice(26,39),d.slice(39,52)],table=null,sel={},firstPlay=true,leader=-1,tableBy=-1;
+  var st=newState(seed),d=deck(st.r),hands=[d.slice(0,13),d.slice(13,26),d.slice(26,39),d.slice(39,52)].map(function(h){return h.sort(function(a,b){return big2Value([a])-big2Value([b])})}),table=null,sel={},firstPlay=true,leader=-1,tableBy=-1;
   var netPlayers=(typeof room!=="undefined"&&room&&room.players&&typeof solo!=="undefined"&&!solo)?room.players.filter(function(pl){return pl&&!pl.bot}).slice(0,4):[];
   var netMode=netPlayers.length>1,amHost=netMode&&typeof isHost!=="undefined"&&isHost;
   var mySeat=netMode?netPlayers.findIndex(function(pl){return pl.id===(typeof myId!=="undefined"?myId:null)}):0;
