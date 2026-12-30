@@ -6337,7 +6337,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       t.repeat.set(repeatX || 1, repeatY || 1);
     }
     if (m3d.renderer && m3d.renderer.capabilities && m3d.renderer.capabilities.getMaxAnisotropy) {
-      t.anisotropy = Math.min(4, m3d.renderer.capabilities.getMaxAnisotropy() || 1);
+      t.anisotropy = Math.min(8, m3d.renderer.capabilities.getMaxAnisotropy() || 1); /* quality2: grazing-angle ground/roof tex stay sharp while swiping */
     }
     m3d.texCache[key] = t;
     return t;
@@ -6345,7 +6345,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
   /* Studio-Sky Equirectangular Environment Map for luminous toy highlights */
   function buildToyEnvMap(){
-    var tex = makeCanvasTex(256, 128, function(ctx, w, h){
+    var tex = makeCanvasTex(512, 256, function(ctx, w, h){ /* quality2: crisper toy-env highlights */
       var g = ctx.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0.0, "#4ea8ff");
       g.addColorStop(0.32, "#a4dcff");
@@ -6356,14 +6356,14 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
       /* Soft warm sun disk */
-      var sg = ctx.createRadialGradient(w * 0.72, h * 0.24, 4, w * 0.72, h * 0.24, 34);
+      var sg = ctx.createRadialGradient(w * 0.72, h * 0.24, 8, w * 0.72, h * 0.24, 68);
       sg.addColorStop(0, "rgba(255,255,240,1)");
       sg.addColorStop(0.45, "rgba(255,244,195,0.65)");
       sg.addColorStop(1, "rgba(255,244,195,0)");
       ctx.fillStyle = sg;
       ctx.fillRect(0, 0, w, h);
       /* Soft sky fill bounce opposite side */
-      var fg = ctx.createRadialGradient(w * 0.22, h * 0.30, 4, w * 0.22, h * 0.30, 38);
+      var fg = ctx.createRadialGradient(w * 0.22, h * 0.30, 8, w * 0.22, h * 0.30, 76);
       fg.addColorStop(0, "rgba(255,255,255,0.75)");
       fg.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = fg;
@@ -6376,7 +6376,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
     /* Lush sunlit meadow grass texture (#8ede6b) with rich tactile noise & blades */
   function texGrass(){
-    return getCachedTex("grass", 256, 256, function(ctx, w, h){
+    return getCachedTex("grass", 512, 512, function(ctx, w, h){ /* quality2 */
       ctx.fillStyle = "#76cf52";
       ctx.fillRect(0, 0, w, h);
       /* Gentle sunlit mowing bands with #8ede6b tone */
@@ -6388,7 +6388,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         ctx.closePath(); ctx.fill();
       }
       /* Organic sunlit & deeper emerald patches for unmistakable meadow depth */
-      for (var p = 0; p < 75; p++) {
+      for (var p = 0; p < 120; p++) {
         var px = (p * 73) % w, py = (p * 137) % h;
         var r = 10 + (p % 6) * 6;
         var g = ctx.createRadialGradient(px, py, 1, px, py, r);
@@ -6399,13 +6399,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
       }
       /* Fine tactile speckle noise */
-      for (var s = 0; s < 420; s++) {
+      for (var s = 0; s < 1100; s++) {
         var sx = (s * 43 + 19) % w, sy = (s * 89 + 11) % h;
         ctx.fillStyle = (s % 2 === 0) ? "rgba(48,136,38,0.24)" : "rgba(210,250,158,0.30)";
         ctx.fillRect(sx, sy, 2 + (s % 2), 2);
       }
       /* Tiny painted grass blades */
-      for (var b = 0; b < 200; b++) {
+      for (var b = 0; b < 520; b++) {
         var bx = (b * 97 + 13) % w, by = (b * 53 + 7) % h;
         ctx.strokeStyle = (b % 3 === 0) ? "rgba(42,128,34,0.44)" : "rgba(196,245,134,0.52)";
         ctx.lineWidth = 1.8;
@@ -6419,7 +6419,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
   /* Stratified terracotta cliff texture (#b07a45) with sediment bands & pebbles */
   function texCliff(){
-    return getCachedTex("cliff", 256, 128, function(ctx, w, h){
+    return getCachedTex("cliff", 512, 256, function(ctx, w, h){ /* quality2 */
       var g = ctx.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, "#c8925c");
       g.addColorStop(0.28, "#b07a45");
@@ -6432,7 +6432,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         for (var x = 0; x <= w; x += 24) ctx.lineTo(x, y + Math.sin(x * 0.08 + y) * 3.5);
         ctx.lineTo(w, y + 6); ctx.lineTo(0, y + 6); ctx.closePath(); ctx.fill();
       }
-      for (var p = 0; p < 70; p++) {
+      for (var p = 0; p < 150; p++) {
         var px = (p * 67) % w, py = (p * 41) % h;
         ctx.fillStyle = (p % 2 === 0) ? "rgba(255,232,198,0.20)" : "rgba(68,36,16,0.24)";
         ctx.beginPath(); ctx.ellipse(px, py, 3 + (p % 5), 2 + (p % 3), 0.2, 0, Math.PI * 2); ctx.fill();
@@ -7248,7 +7248,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-quality1";
+  var PM_BUILD_VERSION = "20261230-quality2";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -7483,7 +7483,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
             t.flipY = false;
             t.wrapS = t.wrapT = THREE.RepeatWrapping;
             var tier = (typeof deviceTier === "function") ? deviceTier() : 1;
-            t.anisotropy = tier <= 0 ? 1 : ((navigator.deviceMemory || 8) <= 4 ? 2 : 4);
+            t.anisotropy = tier <= 0 ? 1 : ((navigator.deviceMemory || 8) <= 4 ? 4 : 8); /* quality2: character GLB tex sharper at angle */
             if (srgb && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
             t.needsUpdate = true;
             resolve(t);
@@ -11063,7 +11063,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var sun = new THREE.DirectionalLight(0xfff0cc, 2.15);
         sun.position.set(14, 24, 18);
         sun.castShadow = true;
-        var shadowSize = 1024; /* manual-bake only, no per-frame cost */
+        var shadowSize = 2048; /* quality2: manual-bake only, no per-frame cost; crisper landmark shadows */
         sun.shadow.mapSize.width = shadowSize;
         sun.shadow.mapSize.height = shadowSize;
         sun.shadow.camera.near = 4;
