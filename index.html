@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish64-sanhao24";
+  var PM_BUILD_VERSION = "20261231-polish65-sanhao25";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17965,13 +17965,17 @@ mount();setInterval(mount,800);})();
 </script>
 <script>/* fix24 polish63: tier capture, winner only true winner, buttons */
 (function(){document.addEventListener("click",function(e){var t=(e.target.textContent||"").trim();
-if(t==="10"||t==="50"||t==="100"){window.__tavTier=+t;window.__tavTierAll=false}
-if(t.indexOf("全押")>=0){window.__tavTierAll=true}},true);
+var _m=t.match(/注\s*(10|50|100)/);if(_m){window.__tavTier=+_m[1];window.__tavTierAll=false}
+if(t.indexOf("全押")>=0||t.indexOf("全下")>=0){window.__tavTierAll=true}},true);
 var st=document.createElement("style");st.id="harbor-fix24";
 st.textContent=".tav-actions,.tbl-controls{max-width:calc(100vw - 90px)!important;right:10px!important;bottom:16px!important;box-sizing:border-box!important}"+
 ".tav-btn,.beast-btn{min-height:52px!important;white-space:nowrap!important}";
 function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
 mount();setInterval(mount,800);})();
+</script>
+<script>/* fix25 polish64: bet flag, standings 1s refresh */
+(function(){document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-b]"))window.__tavBetPlaced=true},true);
+setInterval(function(){if(document.body.classList.contains("in-game")&&window.renderStandings)try{renderStandings()}catch(e){}},1000);})();
 </script>
 </body>
 </html>
