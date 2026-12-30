@@ -5674,7 +5674,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         <button id="pm-rr-copy" type="button" aria-label="复制房间号">复制</button>
       </div>
       <div id="pm-room-slot" aria-label="房间操作"></div>
-      <button id="pm-enter-tavern" type="button">🍺 进入酒馆 · 12 桌游 ›</button>
+      <button id="pm-enter-tavern" type="button">进入酒馆</button>
       <div class="pm-game-hidden" aria-hidden="true">
         <div class="pm-zone-chips" id="pm-zone-chips" aria-label="游戏分类"></div>
         <div class="pm-swipe-track" id="pm-game-track" role="listbox" aria-label="酒馆桌游横滑选择"></div>
@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-polish44-retest7fix";
+  var PM_BUILD_VERSION = "20261230-polish45-artfix";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -12056,13 +12056,13 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
     if (!isUnlockedZone(landmarkCenterId)) {
       var lz = zoneById(landmarkCenterId);
       btn.classList.add("is-locked");
-      btn.textContent = "暂未开放 · 返回酒馆";
+      btn.textContent = "暂未开放";
       return;
     }
     btn.classList.remove("is-locked");
     var cur = swipeCurrentGameId();
     var g = (cur !== "all" && isTavernGame(cur)) ? findGame(cur) : null;
-    btn.textContent = g ? ("🍺 进入酒馆 · " + g.name + " ›") : ("🍺 进入酒馆 · " + tavernZone().ids.length + " 桌游 ›");
+    btn.textContent = "进入酒馆";
   }
   function markLandmarkCenter(zid, noCamera){
     landmarkCenterId = zid;
@@ -14484,7 +14484,7 @@ function implHoldem(seed){
 }
 
 /* ---------- UNO同台 ---------- */
-var UNO_COLORS=[{n:"红",bg:"linear-gradient(160deg,#ff5a5a,#c81e2b)"},{n:"黄",bg:"linear-gradient(160deg,#ffd43b,#e8a100)"},{n:"绿",bg:"linear-gradient(160deg,#3ddc84,#128a4c)"},{n:"蓝",bg:"linear-gradient(160deg,#4da3ff,#1756c8)"}];
+var UNO_COLORS=[{n:"红",bg:"#e53935"},{n:"黄",bg:"#fdd835"},{n:"绿",bg:"#43a047"},{n:"蓝",bg:"#1e88e5"}];
 function unoDeck(r){ /* 官方108张:每色0x1,1-9x2,跳过/反转/+2各2;变色/+4各4 */
   var d=[];
   for(var c=0;c<4;c++){
@@ -14492,8 +14492,8 @@ function unoDeck(r){ /* 官方108张:每色0x1,1-9x2,跳过/反转/+2各2;变色
     for(var n=1;n<=9;n++)for(var k=0;k<2;k++)d.push({uno:1,color:c,label:""+n,icon:"●",bg:UNO_COLORS[c].bg,kind:"num",num:n});
     ["跳过","反转","+2"].forEach(function(kd){for(var k2=0;k2<2;k2++)d.push({uno:1,color:c,label:kd,icon:"✦",bg:UNO_COLORS[c].bg,kind:kd})});
   }
-  for(var i=0;i<4;i++){d.push({uno:1,color:-1,label:"变色",icon:"🌈",bg:"linear-gradient(160deg,#333,#111)",kind:"wild"});
-    d.push({uno:1,color:-1,label:"+4",icon:"🌈",bg:"linear-gradient(160deg,#333,#111)",kind:"+4"});}
+  for(var i=0;i<4;i++){d.push({uno:1,color:-1,label:"变色",icon:"🌈",bg:"conic-gradient(#e53935 0 25%,#fdd835 0 50%,#43a047 0 75%,#1e88e5 0)",kind:"wild"});
+    d.push({uno:1,color:-1,label:"+4",icon:"🌈",bg:"conic-gradient(#e53935 0 25%,#fdd835 0 50%,#43a047 0 75%,#1e88e5 0)",kind:"+4"});}
   for(var j=d.length-1;j>0;j--){var k3=Math.floor(r()*(j+1)),t=d[j];d[j]=d[k3];d[k3]=t}return d}
 function implUno(seed){
   var ui=makeTable(document.getElementById("game-area"),"🌈 UNO同台 · 同时选牌同时亮");
@@ -14650,7 +14650,7 @@ function implDraw(seed){
   function snapSend(o){if(amHost&&typeof broadcast==="function"){o.type="tavSnap";o.game="tavdraw";try{if(typeof tavSendMasked==="function")tavSendMasked(o,netPlayers);else broadcast(o)}catch(e){}}}
   function drunkArr(){return[st.drunk].concat(st.bots.map(function(b){return b.drunk}))}
   function drawSketch(cv,name){ /* 机器人画作:程序化线条画,不显示词 */
-    var ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+    var ctx=cv.getContext("2d");ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.scale(cv.width/420,cv.height/240);
     ctx.lineWidth=6;ctx.lineCap="round";ctx.strokeStyle="#24304d";ctx.fillStyle="#24304d";
     function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
     function circ(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,7);if(fill)ctx.fill();else ctx.stroke()}
@@ -14674,7 +14674,7 @@ function implDraw(seed){
     remoteDist={};remoteGuess={};
     snapSend({phase:"draw",roundNo:roundNo,words:words,drunk:drunkArr()});
     ui.banner("第"+roundNo+"轮 画："+w[0]+" "+w[1]+"（30秒手指画,各画各的词）");
-    ui.center('<canvas class="tav-draw" id="tav-cv" width="420" height="240"></canvas>');
+    ui.center('<canvas class="tav-draw" id="tav-cv" width="900" height="500"></canvas>');
     ui.hand("",st.drunk);ui.chips(st.chips,st.drunk);
     st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"🎨…")});
     var cv=document.getElementById("tav-cv"),ctx=cv.getContext("2d"),drawing=false,last=null,strokes=0,strokeCnt=0;
@@ -14703,7 +14703,7 @@ function implDraw(seed){
         return[t[0],t[2],t[3],"不知道"].sort(function(){return st.r()-0.5})});
       snapSend({phase:"guess",roundNo:roundNo,optsList:optsList,sketchIds:[0,1,2,3].map(function(seat){return targetOf(seat)[0]}),drunk:drunkArr()});
       ui.banner("同时亮画！猜上家画的是什么？");
-      ui.center('<canvas class="tav-draw" id="tav-cv2" width="420" height="240"></canvas>');
+      ui.center('<canvas class="tav-draw" id="tav-cv2" width="900" height="500"></canvas>');
       drawSketch(document.getElementById("tav-cv2"),targetOf(0)[0]);
       ui.actions(optsList[0].map(function(o){return '<button class="tav-btn" data-o="'+o+'">'+o+'</button>'}).join(""));
       var picked=null;
@@ -14737,7 +14737,7 @@ function implDraw(seed){
       if(msg.phase==="draw"){
         var w=msg.words[mySeat];
         ui.banner("第"+msg.roundNo+"轮 画："+w[0]+" "+w[1]+"（30秒手指画，真人联机）");
-        ui.center('<canvas class="tav-draw" id="tav-cv" width="420" height="240"></canvas>');
+        ui.center('<canvas class="tav-draw" id="tav-cv" width="900" height="500"></canvas>');
         ui.hand("",msg.drunk[mySeat]);ui.chips(1000,msg.drunk[mySeat]);
         var cv=document.getElementById("tav-cv"),ctx=cv.getContext("2d"),drawing=false,last=null,strokes=0;
         ctx.lineWidth=5;ctx.lineCap="round";ctx.strokeStyle="#24304d";
@@ -14753,7 +14753,7 @@ function implDraw(seed){
         sendDist();
       }else if(msg.phase==="guess"){
         ui.banner("同时亮画！猜上家画的是什么？（真人联机）");
-        ui.center('<canvas class="tav-draw" id="tav-cv2" width="420" height="240"></canvas>');
+        ui.center('<canvas class="tav-draw" id="tav-cv2" width="900" height="500"></canvas>');
         /* 客人端用同一线条画渲染上家画作 */
         (function(name){var cv2=document.getElementById("tav-cv2"),ctx=cv2.getContext("2d");
           ctx.lineWidth=6;ctx.lineCap="round";ctx.strokeStyle="#24304d";ctx.fillStyle="#24304d";
@@ -17450,6 +17450,92 @@ function scan(){document.querySelectorAll(".tav-seat,.ddz-seat,.rum-seat,.tur-se
 var pending=false;
 new MutationObserver(function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;scan();});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 setInterval(scan,150);scan();
+})();
+</script>
+
+<script>
+/* polish45 一号美术清单：共同壳/大厅/UNO四色/骰子/画布900x500/炸弹删条/德州60x90/21点75x110 */
+(function(){
+var css=document.createElement("style");css.id="tavern-polish45";css.textContent=`.tav-banner{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:min(94vw,720px)!important;line-height:1.25!important}
+.ddz-banner{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:min(94vw,720px)!important;line-height:1.25!important}
+.rum-banner{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:min(94vw,720px)!important;line-height:1.25!important}
+.tur-banner{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:min(94vw,720px)!important;line-height:1.25!important}
+.dra-banner{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:min(94vw,720px)!important;line-height:1.25!important}
+.hea-banner{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:min(94vw,720px)!important;line-height:1.25!important}
+.bom-banner{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:min(94vw,720px)!important;line-height:1.25!important}
+.tav-timer{height:8px!important}
+.ddz-timer{height:8px!important}
+.rum-timer{height:8px!important}
+.tur-timer{height:8px!important}
+.dra-timer{height:8px!important}
+.hea-timer{height:8px!important}
+.bom-timer{height:8px!important}
+.tav-hand{bottom:16px!important;padding-right:128px!important}
+.ddz-hand{bottom:16px!important;padding-right:128px!important}
+.rum-hand{bottom:16px!important;padding-right:128px!important}
+.tur-hand{bottom:16px!important;padding-right:128px!important}
+.dra-hand{bottom:16px!important;padding-right:128px!important}
+.hea-hand{bottom:16px!important;padding-right:128px!important}
+.bom-hand{bottom:16px!important;padding-right:128px!important}
+.tav-actions{right:8px!important;bottom:16px!important;width:112px!important;max-width:120px!important;max-height:calc(100% - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
+.ddz-actions{right:8px!important;bottom:16px!important;width:112px!important;max-width:120px!important;max-height:calc(100% - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
+.rum-actions{right:8px!important;bottom:16px!important;width:112px!important;max-width:120px!important;max-height:calc(100% - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
+.tur-actions{right:8px!important;bottom:16px!important;width:112px!important;max-width:120px!important;max-height:calc(100% - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
+.dra-actions{right:8px!important;bottom:16px!important;width:112px!important;max-width:120px!important;max-height:calc(100% - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
+.hea-actions{right:8px!important;bottom:16px!important;width:112px!important;max-width:120px!important;max-height:calc(100% - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
+.bom-actions{right:8px!important;bottom:16px!important;width:112px!important;max-width:120px!important;max-height:calc(100% - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
+.tav-actions .tav-btn{width:100%!important;min-height:52px!important;height:52px!important;padding:0 8px!important;font-size:15px!important;line-height:1.15!important;white-space:normal!important}
+.ddz-actions .ddz-btn{width:100%!important;min-height:52px!important;height:52px!important;padding:0 8px!important;font-size:15px!important;line-height:1.15!important;white-space:normal!important}
+.rum-actions .rum-btn{width:100%!important;min-height:52px!important;height:52px!important;padding:0 8px!important;font-size:15px!important;line-height:1.15!important;white-space:normal!important}
+.tur-actions .tur-btn{width:100%!important;min-height:52px!important;height:52px!important;padding:0 8px!important;font-size:15px!important;line-height:1.15!important;white-space:normal!important}
+.dra-actions .dra-btn{width:100%!important;min-height:52px!important;height:52px!important;padding:0 8px!important;font-size:15px!important;line-height:1.15!important;white-space:normal!important}
+.hea-actions .hea-btn{width:100%!important;min-height:52px!important;height:52px!important;padding:0 8px!important;font-size:15px!important;line-height:1.15!important;white-space:normal!important}
+.bom-actions .bom-btn{width:100%!important;min-height:52px!important;height:52px!important;padding:0 8px!important;font-size:15px!important;line-height:1.15!important;white-space:normal!important}
+.tav-actions .tav-btn:not(.ghost){background:linear-gradient(180deg,#ffb020,#ff7a00)!important;color:#fff!important}
+.ddz-actions .ddz-btn:not(.ghost){background:linear-gradient(180deg,#ffb020,#ff7a00)!important;color:#fff!important}
+.rum-actions .rum-btn:not(.ghost){background:linear-gradient(180deg,#ffb020,#ff7a00)!important;color:#fff!important}
+.tur-actions .tur-btn:not(.ghost){background:linear-gradient(180deg,#ffb020,#ff7a00)!important;color:#fff!important}
+.dra-actions .dra-btn:not(.ghost){background:linear-gradient(180deg,#ffb020,#ff7a00)!important;color:#fff!important}
+.hea-actions .hea-btn:not(.ghost){background:linear-gradient(180deg,#ffb020,#ff7a00)!important;color:#fff!important}
+.bom-actions .bom-btn:not(.ghost){background:linear-gradient(180deg,#ffb020,#ff7a00)!important;color:#fff!important}
+.tav-actions .tav-btn.ghost{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+.ddz-actions .ddz-btn.ghost{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+.rum-actions .rum-btn.ghost{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+.tur-actions .tur-btn.ghost{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+.dra-actions .dra-btn.ghost{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+.hea-actions .hea-btn.ghost{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+.bom-actions .bom-btn.ghost{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+.tav-chips{bottom:16px!important}
+.ddz-chips{bottom:16px!important}
+.rum-chips{bottom:16px!important}
+.tur-chips{bottom:16px!important}
+.dra-chips{bottom:16px!important}
+.hea-chips{bottom:16px!important}
+.bom-chips{bottom:16px!important}
+body.in-game .standings .stand-track{display:block!important;width:72px!important;flex:none!important;height:8px!important;background:rgba(255,255,255,.18)!important;border-radius:99px!important;overflow:hidden!important}
+body.in-game .standings .stand-fill{height:100%!important;background:linear-gradient(90deg,#ffb020,#ff7a00)!important;border-radius:99px!important}
+#pm-shell .pm-lm-card.is-locked .pm-lm-building{filter:saturate(.65) brightness(.94)!important}
+#pm-shell .pm-lm-card.is-locked .pm-lm-island{filter:saturate(.65) brightness(.96)!important}
+#pm-shell .pm-lm-card.is-locked .pm-lm-plate-name{filter:saturate(.65)!important}
+#pm-shell #pm-enter-tavern{white-space:nowrap!important;background:linear-gradient(180deg,#ffb020,#ff7a00)!important}
+#pm-shell #pm-enter-tavern.is-locked{background:linear-gradient(180deg,#94a3b8,#64748b)!important;filter:saturate(.65)!important}
+#pm-shell .pm-act,#pm-shell .pm-sub-btn,#pm-shell .pm-foot-btn,#pm-shell .pm-chip-btn{background:rgba(43,24,12,.88)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+#pm-shell .pm-drawer[data-drawer="landmark"] .pm-drawer-body::before{content:"选一个游戏，再创建房间或单人练习";display:block;text-align:center;font-size:13px;font-weight:800;color:#8a5a1e;padding:2px 8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tav-dice{width:84px!important;height:84px!important;font-size:76px!important;line-height:1!important;padding:0!important}
+.tav-draw{width:min(900px,94vw)!important;height:auto!important;aspect-ratio:900/500!important}
+.bom-bar{display:none!important}
+body[data-art45="holdem"] .tav-center .tav-card{width:60px!important;height:90px!important;margin-left:0!important}
+body[data-art45="bj21"] .tav-hand .tav-card{width:75px!important;height:110px!important}
+.tav-hand .tav-card .tl,.tav-center .tav-card .tl{text-shadow:0 1px 2px rgba(0,0,0,.45)}`;document.head.appendChild(css);
+function tag(){
+ var b=document.getElementById("tav-banner"),t=b?b.textContent:"";
+ var g=/德州/.test(t)?"holdem":/21点/.test(t)?"bj21":"";
+ if(g)document.body.dataset.art45=g;else if(document.body.dataset.art45)delete document.body.dataset.art45;
+ var e=document.getElementById("pm-enter-tavern");
+ if(e&&!/暂未开放/.test(e.textContent)&&e.textContent!=="进入酒馆")e.textContent="进入酒馆";
+}
+new MutationObserver(tag).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+setInterval(tag,600);tag();
 })();
 </script>
 </body>
