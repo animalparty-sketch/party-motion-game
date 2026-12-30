@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-polish46-retest8fix";
+  var PM_BUILD_VERSION = "20261231-polish49-sanhao4";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -13948,6 +13948,39 @@ body.in-game .beast-btn{width:48px!important;height:48px!important;}
   body.in-game .beast-joy{width:68px!important;height:68px!important;}
   body.in-game .beast-btn{width:42px!important;height:42px!important;}
 }
+
+/* fix1 common shell (Harbor): spec overrides */
+body.in-game .timer-bar{height:8px!important;border-width:2px}
+.tav-timer{height:8px}
+body.in-game #table-shell .tbl-table{padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.tav-hand{bottom:16px}
+body.in-game #table-shell .tbl-controls{max-width:120px;margin-left:auto}
+body.in-game #table-shell .tbl-controls .beast-btn{height:52px;min-height:52px;max-height:52px}
+body.in-game #table-shell .tbl-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+/* fix2 shell detail (Harbor) */
+@media(orientation:landscape){body.in-game .standings{width:72px;max-width:72px;flex:none;flex-direction:column;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden}
+body.in-game .standings .stand-row{flex:none;min-width:0;gap:4px}
+body.in-game .standings .sname{width:auto;max-width:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.in-game .standings .stand-track{width:72px;max-width:72px}}
+.tav-actions .tav-btn:not(:first-of-type),.ddz-actions .ddz-btn:not(:first-of-type),.rum-actions .rum-btn:not(:first-of-type),.tur-actions .tur-btn:not(:first-of-type),.dra-actions .dra-btn:not(:first-of-type),.hea-actions .hea-btn:not(:first-of-type),.bom-actions .bom-btn:not(:first-of-type){background:rgba(43,24,12,.92)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+body.in-game #table-shell .tbl-controls .beast-btn:not(:first-of-type){background:rgba(43,24,12,.92)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+body.in-game:has(#table-shell) #rank-chip{display:none!important}
+#pm-shell .pm-lm-card.is-locked{filter:saturate(.65)}
+#pm-shell .pm-act,#pm-shell .pm-sub-btn,#pm-shell .pm-foot-btn,#pm-shell .pm-chip-btn{background:rgba(43,24,12,.92)!important;color:#ffe8b3!important;border:1px solid #d9b878!important;box-shadow:none!important}
+
+/* fix3 bomb/holdem/21 (Harbor) */
+body[data-fixgame="tavbomb"] .bom-bar{display:none!important}
+body[data-fixgame="tavholdem"] .tav-center .tav-card{width:60px!important;height:90px!important;margin-left:0!important}
+body[data-fixgame="tav21duel"] .tav-hand .tav-card{width:75px!important;height:110px!important}
+@media(orientation:portrait){body[data-fixgame="tav21duel"] .tav-hand{padding-right:128px}body[data-fixgame="tavholdem"] .tav-center{max-width:calc(100% - 16px)}}
+
+/* fix4 uno/dice/draw (Harbor) */
+.tav-dice .pipgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:72%;height:72%}
+.tav-dice .pipgrid i{width:70%;height:70%;margin:auto;border-radius:50%;background:#1c2434}
+.tav-dice .pipgrid i.off{background:transparent}
+@media(orientation:portrait){.tav-draw{top:38%!important;width:min(94vw,900px)!important;max-height:52dvh}}
 </style>
 <script>
 /* ===== 酒馆赌场 tavern casino (Harbor #3) =====
@@ -17640,6 +17673,23 @@ function fix(){
 new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["style"]});
 setInterval(fix,800);fix();
 })();
+</script>
+<script>/* fix2: lobby main btn + short instruction copy */
+(function(){var SHORT=[[/8秒同时下注[^"]*/,"8秒下注：大或小"],[/同时选牌[^"]*/,"同时选牌扣下"],[/选好点扣牌[^"]*/,"选牌后点扣牌"],[/等待其他玩家[^"]*/,"等其他玩家…"],[/真人联机[^"]*/,"真人联机中"]];
+function fix(){var e=document.getElementById("pm-enter-tavern");if(e&&!/暂未开放/.test(e.textContent)&&e.textContent!=="进入酒馆")e.textContent="进入酒馆";
+document.querySelectorAll(".tav-banner,.ddz-banner,.rum-banner,.tur-banner,.dra-banner,.hea-banner,.bom-banner,.tbl-hint").forEach(function(b){var t=b.textContent||"";for(var i=0;i<SHORT.length;i++){if(SHORT[i][0].test(t)&&t.length>12){b.textContent=SHORT[i][1];break}}});}
+new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,characterData:true});fix();})();
+</script>
+<script>/* fix3 game tag by currentGame.id (robust vs banner text) */
+(function(){function tag(){try{var id=(typeof currentGame!=="undefined"&&currentGame&&currentGame.id)||"";if(id&&document.body.dataset.fixgame!==id)document.body.dataset.fixgame=id;}catch(e){}}
+setInterval(tag,400);tag();})();
+</script>
+<script>/* fix4: UNO yellow dark text + dice pip faces */
+(function(){var FACES={"⚀":1,"⚁":2,"⚂":3,"⚃":4,"⚄":5,"⚅":6};
+var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function fix(){document.querySelectorAll(".tav-card").forEach(function(c){var bg=c.style.background||"";if(bg.indexOf("253, 216, 53")>=0||bg.indexOf("#fdd835")>=0)c.style.color="#3c2500";});
+document.querySelectorAll(".tav-dice").forEach(function(d){var n=FACES[(d.textContent||"").trim()];if(!n||d.dataset.pip)return;d.dataset.pip="1";var g=document.createElement("span");g.className="pipgrid";for(var i=0;i<9;i++){var p=document.createElement("i");if(PIPS[n].indexOf(i)<0)p.className="off";g.appendChild(p);}d.textContent="";d.appendChild(g);});}
+new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});fix();})();
 </script>
 </body>
 </html>
