@@ -5351,6 +5351,29 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   .pm-lm-card.is-neighbor .pm-lm-lock{width:58px;height:58px;}
   .pm-lm-card.is-neighbor .pm-lm-lock svg{width:32px;height:32px;}
 }
+
+/* Mid-size landmark + narrow-phone squeeze fix (2026-12-30) */
+@media (max-width:420px){
+  .pm-lobby-bottom{margin:4px 6px 0;padding:7px 8px 9px;}
+  #pm-shell #pm-room-slot .pm-bottom-inner,
+  #pm-shell #pm-room-slot .pm-bottom-inner.pm-room-bar-host{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:7px !important;}
+  #pm-shell #pm-room-slot .pm-bottom-inner.pm-room-bar-guest{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:7px !important;}
+  #pm-room-slot .pm-act{font-size:14px !important;letter-spacing:0 !important;
+    min-height:48px !important;height:48px !important;padding:0 2px !important;}
+  .pm-lm-plate-name{max-width:calc(100vw - 104px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pm-lm-badge,.pm-lm-sub{max-width:calc(100vw - 112px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #pm-room-row{gap:6px;padding:5px 7px;}
+  .pm-rr-tag{padding:4px 7px;} #pm-rr-copy{padding:0 10px;}
+  #pm-enter-tavern{font-size:20px;letter-spacing:.5px;}
+}
+@media (max-width:340px){
+  .pm-char-emoji{width:44px;height:44px;font-size:27px;}
+  .pm-char-name{font-size:10.5px;}
+  #pm-room-slot .pm-act{font-size:13px !important;}
+  .pm-rr-val{font-size:12px;} #pm-enter-tavern{font-size:18px;min-height:58px;}
+}
 </style>
 
 <div id="pm-shell" class="pm-3d-loading" data-layout="portrait" data-mode="home" data-readonly="0" aria-label="动物派对冒险地图">
@@ -7160,7 +7183,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-gemini-render2-biglandmark";
+  var PM_BUILD_VERSION = "20261230-gemini-render3-midlandmark";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -9745,7 +9768,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     m3d.sparkles = spPts;
 
     /* Arrange all 6 real 3D landmark floating islands in LANDMARK_ORDER along a gentle sky carousel arc */
-    var spacing = (layoutKey === "portrait") ? 7.4 : 8.6;
+    var spacing = (layoutKey === "portrait") ? 7.0 : 8.2;
     var builders = {
       motion: buildMotionLandmark,
       kitchen: buildKitchenLandmark,
@@ -9758,9 +9781,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     LANDMARK_ORDER.forEach(function(zid, idx){
       var z = zoneById(zid);
       var lCfg = {
-        rx: (zid === "tavern") ? 2.55 : 2.30,
-        rz: (zid === "tavern") ? 1.70 : 1.60,
-        scale: (zid === "tavern") ? 1.42 : 1.18
+        rx: (zid === "tavern") ? 2.34 : 2.12,
+        rz: (zid === "tavern") ? 1.56 : 1.49,
+        scale: (zid === "tavern") ? 1.24 : 1.03
       };
       var built = builders[zid](lCfg);
       var cx = (idx - 2) * spacing; /* tavern (idx 2) sits cleanly at x=0 */
@@ -10646,8 +10669,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       lookX = lc.x;
       lookZ = lc.z;
       lookY = (rect.layout === "portrait") ? 0.75 : 0.68;
-      var islandHalfW = (rect.layout === "portrait") ? 3.15 : 4.15;
-      dist = Math.max(islandHalfW / Math.max(0.25, tanH * fracW), 3.75 / Math.max(0.25, tanV * fracH));
+      var islandHalfW = (rect.layout === "portrait") ? 3.55 : 4.65;
+      dist = Math.max(islandHalfW / Math.max(0.25, tanH * fracW), 4.15 / Math.max(0.25, tanV * fracH));
       m3d.focusPitch = (rect.layout === "portrait") ? 0.26 : 0.24;
     } else if (cfg.landmarks[focusId]) {
       var lc = cfg.landmarks[focusId];
