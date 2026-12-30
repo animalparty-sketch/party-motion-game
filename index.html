@@ -19,6 +19,18 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-boot-mask{display:
 #pm-boot-mask .pm-boot-sub{font-size:13px;opacity:.75}
 @keyframes pm-boot-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#pm-boot-mask .pm-boot-spin{animation:none}}
+
+/* Lobby optimize 2026-12-30: host/guest exclusive, calmer arrows, no clipping */
+#pm-shell[data-room-role="host"] #pm-room-slot .pm-room-bar-guest{display:none !important;}
+#pm-shell[data-room-role="guest"] #pm-room-slot .pm-room-bar-host{display:none !important;}
+#pm-shell button.pm-lm-arrow{width:44px !important;height:56px !important;font-size:30px !important;opacity:.92;}
+#pm-shell .pm-char-card{padding-bottom:7px !important;overflow:visible !important;}
+#pm-shell .pm-char-name{line-height:1.35 !important;margin-top:5px !important;}
+#pm-shell #pm-enter-tavern{min-height:60px !important;font-size:clamp(19px,5vw,26px) !important;}
+@media (orientation:portrait) and (max-width:560px){
+ #pm-shell .pm-lobby-bottom{padding-bottom:9px !important;}
+ #pm-shell #pm-room-slot .pm-act{height:50px !important;min-height:50px !important;}
+}
 </style>
 <meta name="theme-color" content="#14173d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -7236,7 +7248,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-gemini-render5-smoothswipe";
+  var PM_BUILD_VERSION = "20261230-lobby-opt1";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -13148,6 +13160,7 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
 
     /* Bottom bar: host vs guest */
     var hostBar = $("pm-bottom-room-host"), guestBar = $("pm-bottom-room-guest");
+    shell.dataset.roomRole = ctrl ? "host" : "guest";
     if (hostBar) hostBar.style.display = ctrl ? "" : "none";
     if (guestBar) guestBar.style.display = ctrl ? "none" : "";
 
