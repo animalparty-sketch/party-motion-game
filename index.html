@@ -5581,7 +5581,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       <div id="pm-lm-track" role="listbox" aria-label="地标左右滑动选择"></div>
       <button class="pm-lm-arrow" type="button" data-lm-step="-1" aria-label="上一个地标">‹</button>
       <button class="pm-lm-arrow" type="button" data-lm-step="1" aria-label="下一个地标">›</button>
-      <div class="pm-lm-dots" id="pm-lm-dots" aria-hidden="true"></div>
+      <div class="pm-lm-dots" id="pm-lm-dots" role="group" aria-label="地标位置"></div>
     </div>
     <div class="pm-lobby-bottom">
       <div class="pm-lobby-char">
@@ -7278,7 +7278,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-quality3-cardtext";
+  var PM_BUILD_VERSION = "20261230-polish1-lobby";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -11513,15 +11513,24 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     m3d.lastFrameMs = frameMs;
     /* Sustained slow active frames: step pixel density down (floor
      * 0.75x) instead of staying laggy all session. */
-    if ((isActive || ts < (m3d.swipeUntil || 0)) && m3d.lastRenderTs > 0 && ts - m3d.lastRenderTs > 55) {
+    if ((isActive || ts < (m3d.swipeUntil || 0)) && frameMs > 30) {
       m3d._slowFrames = (m3d._slowFrames || 0) + 1;
-      if (m3d._slowFrames >= 16 && ts > (m3d.swipeUntil || 0) && (m3d._dprScale || 1) > 0.8) {
-        m3d._dprScale = Math.max(0.8, (m3d._dprScale || 1) - 0.1);
+      m3d._fastFrames = 0;
+      if (m3d._slowFrames >= 24 && ts > (m3d.swipeUntil || 0) && (m3d._dprScale || 1) > 0.9) {
+        m3d._dprScale = Math.max(0.9, (m3d._dprScale || 1) - 0.05);
         m3d._slowFrames = 0;
         resize3D();
       }
-    } else if (m3d._slowFrames) {
-      m3d._slowFrames = Math.max(0, m3d._slowFrames - 1);
+    } else {
+      if (m3d._slowFrames) m3d._slowFrames = Math.max(0, m3d._slowFrames - 1);
+      if ((m3d._dprScale || 1) < 1 && frameMs < 14) {
+        m3d._fastFrames = (m3d._fastFrames || 0) + 1;
+        if (m3d._fastFrames >= 240) {
+          m3d._dprScale = Math.min(1, (m3d._dprScale || 1) + 0.05);
+          m3d._fastFrames = 0;
+          resize3D();
+        }
+      } else if (frameMs >= 14) m3d._fastFrames = 0;
     }
     m3d.renderCount++;
     if (m3d.lastRenderTs > 0) {
@@ -11685,6 +11694,7 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
         m3d.swipeUntil = performance.now() + 900;
         if (typeof bumpActive === "function") bumpActive(900);
       } }, {passive:true});
+    track.addEventListener("pointercancel", function(){ downX = null; track.dataset.lastTouch = String(Date.now()); }, {passive:true});
     track.addEventListener("pointerup", function(e){
       track.dataset.lastTouch = String(Date.now());
       if (downX != null && Math.abs(e.clientX - downX) > 8) swipeSuppressClickUntil = Date.now() + 280;
@@ -11968,13 +11978,13 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
     if (!track || !track.children.length) return;
     if (typeof m3d === "undefined" || !m3d.active || !m3d.carouselPos) return;
     var centers = track._lmCenters;
-    if (!centers || track._lmCentersW !== track.clientWidth || centers.length !== track.children.length) {
+    if (!centers || track._lmCentersW !== track.clientWidth || track._lmCentersSW !== track.scrollWidth || track._lmCentersH !== track.clientHeight || centers.length !== track.children.length) {
       centers = [];
       for (var i = 0; i < track.children.length; i++) {
         var c = track.children[i];
         centers.push(c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2);
       }
-      track._lmCenters = centers; track._lmCentersW = track.clientWidth;
+      track._lmCenters = centers; track._lmCentersW = track.clientWidth; track._lmCentersSW = track.scrollWidth; track._lmCentersH = track.clientHeight;
     }
     var x = track.scrollLeft;
     var frac;
@@ -12044,10 +12054,10 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
         var lock = document.createElement("span"); lock.className = "pm-lm-lock";
         lock.innerHTML = '<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">' +
           '<path d="M20 29V21a12 12 0 0 1 24 0v8" fill="none" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round"/>' +
-          '<rect x="13" y="27" width="38" height="29" rx="7" fill="url(#pmLockG)" stroke="#cbd5e1" stroke-width="2.5"/>' +
+          '<rect x="13" y="27" width="38" height="29" rx="7" fill="url(#pmLockG-' + zid + ')" stroke="#cbd5e1" stroke-width="2.5"/>' +
           '<circle cx="32" cy="40" r="4.8" fill="#1e293b"/>' +
           '<rect x="29.6" y="42" width="4.8" height="9" rx="2.4" fill="#1e293b"/>' +
-          '<defs><linearGradient id="pmLockG" x1="0" y1="0" x2="0" y2="1">' +
+          '<defs><linearGradient id="pmLockG-' + zid + '" x1="0" y1="0" x2="0" y2="1">' +
           '<stop offset="0%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs></svg>';
         card.appendChild(lock);
       }
@@ -12095,11 +12105,11 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
     /* Desktop: wheel + arrow keys slide landmarks (not while typing/drawer). */
     var stage = track.parentNode, wheelAt = 0;
     stage.addEventListener("wheel", function(e){
-      if (!isShellScreen() || activeDrawer || Math.abs(e.deltaY) < 24 ||
-          Math.abs(e.deltaX) > Math.abs(e.deltaY) || Date.now() - wheelAt < 320) return;
+      var wheelDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!isShellScreen() || activeDrawer || Math.abs(wheelDelta) < 24 || Date.now() - wheelAt < 320) return;
       wheelAt = Date.now();
       var idx = LANDMARK_ORDER.indexOf(landmarkCenterId);
-      idx = Math.max(0, Math.min(LANDMARK_ORDER.length - 1, idx + (e.deltaY > 0 ? 1 : -1)));
+      idx = Math.max(0, Math.min(LANDMARK_ORDER.length - 1, idx + (wheelDelta > 0 ? 1 : -1)));
       scrollLandmarkTo(LANDMARK_ORDER[idx], true);
     }, {passive:true});
     document.addEventListener("keydown", function(e){
@@ -12450,7 +12460,12 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
     if (m3d.active && !m3d.paused) {
       resize3D();
     }
-    if (isShellScreen()) scrollLandmarkTo(landmarkCenterId, false);
+    var lmTrackFit = $("pm-lm-track");
+    if (isShellScreen() && (changedLayout || !lmTrackFit ||
+        Date.now() - Number(lmTrackFit.dataset.lastTouch || 0) > 700)) {
+      if (lmTrackFit) lmTrackFit._lmCenters = null;
+      scrollLandmarkTo(landmarkCenterId, false);
+    }
     syncOverlayPositions();
   }
 
