@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish68-sanhao28";
+  var PM_BUILD_VERSION = "20261231-polish69-sanhao29";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17993,6 +17993,19 @@ if(e.dataset.wt&&Date.now()-e.dataset.wt>3500)e.remove()})},1000);})();
 (function(){setInterval(function(){var b=document.querySelector(".tav-banner");
 if(b&&/下注|已下注/.test(b.textContent))document.querySelectorAll("body>div").forEach(function(e){
 if(e.textContent&&e.textContent.indexOf("WINNER!")>=0)e.remove()})},800);})();
+</script>
+<script>/* fix29 polish68: dice visible, bet reset each round */
+(function(){var st=document.createElement("style");st.id="harbor-fix29";
+st.textContent=".tav-dice[data-n]{display:flex!important;width:84px!important;height:84px!important;background:linear-gradient(160deg,#fff,#dfe6f2)!important;opacity:1!important;visibility:visible!important}"+
+".tav-dice[data-n] .pipgrid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:repeat(3,1fr)!important;width:64px!important;height:64px!important;margin:auto!important}"+
+".tav-dice[data-n] .pipgrid i{display:block!important;width:70%!important;height:70%!important;margin:auto!important;border-radius:50%!important;background:#1c2434!important}"+
+".tav-dice[data-n] .pipgrid i.off{background:transparent!important}";
+function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
+mount();setInterval(mount,800);
+var lastPhase="";setInterval(function(){var b=document.querySelector(".tav-banner");if(!b)return;
+var t=b.textContent;var phase=/同时下注/.test(t)?"bet":"other";
+if(phase==="bet"&&lastPhase!=="bet"){window.__tavTier=null;window.__tavTierAll=false;window.__tavBetPlaced=false}
+lastPhase=phase},600);})();
 </script>
 </body>
 </html>
