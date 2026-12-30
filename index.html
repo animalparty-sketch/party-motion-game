@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish54-sanhao9";
+  var PM_BUILD_VERSION = "20261231-polish55-sanhao14";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17743,6 +17743,87 @@ document.documentElement.appendChild(st);
 function tag(){document.querySelectorAll(".pm-game-card[data-game]").forEach(function(c){if(MOVED[c.dataset.game])c.classList.add("town-moved")});}
 setInterval(tag,700);tag();
 document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".pm-game-card.town-moved");if(c){e.preventDefault();e.stopPropagation();var t=document.createElement("div");t.textContent="桌游小镇 · 敬请期待";t.style.cssText="position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(20,16,40,.92);color:#ffe8b3;padding:10px 18px;border-radius:99px;z-index:999;font-weight:700";document.body.appendChild(t);setTimeout(function(){t.remove()},1600);}},true);})();
+</script>
+<script>/* tavern bet framework: chips x drink (Harbor) */
+window.TAVBET=(function(){
+var TIERS=[10,50,100];
+function newWallet(){return{chips:1000,cups:0,borrows:0}}
+function refill(w){if(w.chips<100&&w.borrows<3){w.chips+=200;w.cups++;w.borrows++;return true}if(w.chips<100)w.chips=100;return false}
+function drinkPenalty(w,netLoss){var c=Math.floor(Math.max(0,netLoss)/100)+(netLoss>=200?1:0);w.cups+=c;return c}
+function treat(w,target){if(w.chips>=50){w.chips-=50;target.cups++;return true}return false}
+function poolEl(){var e=document.getElementById("tav-pool");if(!e){e=document.createElement("div");e.id="tav-pool";e.style.cssText="position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:41;background:rgba(20,16,40,.75);color:#ffd76a;font-weight:800;padding:6px 16px;border-radius:99px;transition:transform .25s";document.body.appendChild(e)}return e}
+function showPool(n){var e=poolEl();e.textContent="池子 "+n;e.style.transform="translateX(-50%) scale("+(n>=200?1.18:1)+")";e.style.boxShadow=n>=200?"0 0 18px #ffb020":"none"}
+function fly(text,color){var e=document.createElement("div");e.textContent=text;e.style.cssText="position:fixed;left:50%;top:45%;transform:translate(-50%,0);z-index:60;font-size:26px;font-weight:900;color:"+(color||"#ffd76a")+";transition:all .8s;pointer-events:none";document.body.appendChild(e);requestAnimationFrame(function(){e.style.transform="translate(-50%,-70px)";e.style.opacity="0"});setTimeout(function(){e.remove()},900)}
+function betButtons(w,pool,onPick){return TIERS.concat(w.chips>=200?[w.chips]:[]).map(function(t){var label=t===w.chips&&t>100?"全下 "+t:"注 "+t;return{amount:t,label:label+" · 赢拿 "+(pool+t),disabled:t>w.chips}})}
+return{TIERS:TIERS,newWallet:newWallet,refill:refill,drinkPenalty:drinkPenalty,treat:treat,showPool:showPool,fly:fly,betButtons:betButtons};
+})();
+</script>
+<script>/* bluff simultaneous core (Harbor): all claim, all challenge, reveal */
+window.BLUFFSIM=(function(){
+function resolve(target,plays,challenges){ /* plays:[{pid,cards:[rank]}], challenges:[{pid,targetPid}] */
+ var results=plays.map(function(p){var truth=p.cards.every(function(r){return r===target||r==="★"});return{pid:p.pid,truth:truth,challengedBy:challenges.filter(function(c){return c.targetPid===p.pid}).map(function(c){return c.pid})}});
+ var losers=[],winners=[];
+ results.forEach(function(r){if(r.challengedBy.length){if(r.truth){losers=losers.concat(r.challengedBy);winners.push(r.pid)}else{losers.push(r.pid);winners=winners.concat(r.challengedBy)}}});
+ return{results:results,losers:losers,winners:winners};
+}
+function botPlay(hand,target,rnd){var truth=hand.filter(function(r){return r===target||r==="★"});var bluff=rnd()<0.35;var cards=bluff?hand.slice(0,1+Math.floor(rnd()*Math.min(3,hand.length))):truth.slice(0,Math.max(1,Math.min(3,truth.length)));return cards.length?cards:hand.slice(0,1)}
+function botChallenge(plays,selfPid,rnd){var others=plays.filter(function(p){return p.pid!==selfPid});if(!others.length||rnd()<0.55)return null;return{pid:selfPid,targetPid:others[Math.floor(rnd()*others.length)].pid}}
+return{resolve:resolve,botPlay:botPlay,botChallenge:botChallenge};
+})();
+</script>
+<script>/* tavern per-game settle wiring (Harbor) */
+window.TAVSETTLE=(function(){
+function settle(wallets,bets,winners){ /* wallets/bets aligned arrays; winners: indices; pool split, drink penalty, refill */
+ var pool=bets.reduce(function(a,b){return a+b},0);
+ if(window.TAVBET)TAVBET.showPool(pool);
+ var share=winners.length?Math.floor(pool/winners.length):0,rem=winners.length?pool-share*winners.length:0;
+ var deltas=wallets.map(function(w,i){var gain=winners.indexOf(i)>=0?share+(winners[0]===i?rem:0):0;var net=gain-bets[i];w.chips+=net;if(net<0&&window.TAVBET)TAVBET.drinkPenalty(w,-net);if(window.TAVBET)TAVBET.refill(w);return net});
+ if(window.TAVBET){TAVBET.fly(deltas[0]>=0?"+"+deltas[0]:""+deltas[0],deltas[0]>=0?"#7CFC9A":"#ff8a7a");setTimeout(function(){TAVBET.showPool(0)},900)}
+ return{pool:pool,deltas:deltas};
+}
+/* bluff timing: host collects simultaneous plays (decision window), then simultaneous challenges,
+   BLUFFSIM.resolve -> losers pick poison cup (existing phase), winners/losers settle via TAVSETTLE. */
+function bluffRound(target,plays,challenges,wallets,bets){
+ var r=window.BLUFFSIM.resolve(target,plays,challenges);
+ var winnerIdx=[];plays.forEach(function(p,i){if(r.winners.indexOf(p.pid)>=0)winnerIdx.push(i)});
+ return{resolve:r,settle:settle(wallets,bets,winnerIdx)};
+}
+return{settle:settle,bluffRound:bluffRound};
+})();
+</script>
+<script>/* tavern feedback FX (Harbor) */
+window.TAVFX=(function(){
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function pop(text,cls){var e=document.createElement("div");e.className="tavfx "+(cls||"");e.textContent=text;e.style.cssText="position:fixed;left:50%;top:42%;transform:translate(-50%,0) scale(1);z-index:70;font-size:34px;font-weight:900;pointer-events:none;transition:all .9s;text-shadow:0 2px 8px rgba(0,0,0,.5)";document.body.appendChild(e);requestAnimationFrame(function(){e.style.transform="translate(-50%,-80px) scale(1.15)";e.style.opacity="0"});setTimeout(function(){e.remove()},950)}
+function lose(amount){pop("🍺💥 -"+amount,"lose");buzz([60,40,80])}
+function win(amount){pop("🏆🍻 +"+amount,"win");buzz(40)}
+function drink(cups){for(var i=0;i<cups;i++)(function(k){setTimeout(function(){pop("🍺 喝!","drink");buzz(30)},k*450)})(i)}
+function treat(){pop("🍻 请酒!","treat");buzz([30,30,30])}
+function borrow(){pop("🍺 借酒 +200","borrow");buzz(50)}
+function moment(label){var e=document.createElement("div");e.textContent=label;e.style.cssText="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:71;font-size:44px;font-weight:900;color:#ffd76a;pointer-events:none;text-shadow:0 3px 14px rgba(0,0,0,.7);transition:opacity .6s";document.body.appendChild(e);buzz([80,50,120]);setTimeout(function(){e.style.opacity="0";setTimeout(function(){e.remove()},650)},900)}
+return{lose:lose,win:win,drink:drink,treat:treat,borrow:borrow,moment:moment,
+ allin:function(){moment("🔥 全下!")},raise:function(){moment("⬆️ 加注!")},leopard:function(){moment("🎲 豹子!")},
+ post:function(){moment("💥 撞柱!")},bust:function(){moment("💥 爆牌!")},challenge:function(){moment("🤨 质疑翻牌!")},bomb:function(){moment("💣 踩中炸弹!")}};
+})();
+</script>
+<script>/* tavern casino atmosphere (Harbor) */
+window.TAVCASINO=(function(){
+var muted=false,ctx=null;
+function ac(){if(!ctx){try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ctx}
+function tone(f,d,type){if(muted)return;var c=ac();if(!c)return;var o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}
+function sfx(name){if(name==="chip"){tone(1800,.08,"square");setTimeout(function(){tone(2200,.08,"square")},60)}
+ else if(name==="cheer"){ [523,659,784,1046].forEach(function(f,i){setTimeout(function(){tone(f,.25,"triangle")},i*90)}) }
+ else if(name==="drink"){tone(300,.3,"sine");setTimeout(function(){tone(180,.35,"sine")},200)}
+ else if(name==="boom"){tone(70,.6,"sawtooth")}}
+function coinBurst(amount){var n=Math.min(40,8+Math.floor(amount/25));for(var i=0;i<n;i++)(function(k){setTimeout(function(){var e=document.createElement("div");e.textContent="🪙";e.style.cssText="position:fixed;left:50%;top:40%;z-index:72;font-size:"+(20+Math.random()*18)+"px;pointer-events:none;transition:all 1s cubic-bezier(.2,.8,.4,1)";document.body.appendChild(e);requestAnimationFrame(function(){e.style.transform="translate("+((Math.random()-.5)*70)+"vw,"+(20+Math.random()*45)+"vh) rotate("+(Math.random()*540-270)+"deg)";e.style.opacity="0"});setTimeout(function(){e.remove()},1050)},k*35)})(i);sfx("chip")}
+function winner(amount,big){var e=document.createElement("div");e.innerHTML="🏆 WINNER!<div style='font-size:26px;color:#7CFC9A'>+"+amount+"</div>";e.style.cssText="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:73;font-size:"+(big?64:48)+"px;font-weight:900;color:#ffd76a;pointer-events:none;text-shadow:0 0 24px rgba(255,180,0,.9),0 3px 12px rgba(0,0,0,.7);transition:opacity .7s";document.body.appendChild(e);coinBurst(amount);sfx("cheer");try{navigator.vibrate&&navigator.vibrate(big?[80,50,80,50,160]:[50,40,80])}catch(err){}setTimeout(function(){e.style.opacity="0";setTimeout(function(){e.remove()},750)},big?1800:1300)}
+function loser(amount,cups){if(window.TAVFX){TAVFX.lose(amount);TAVFX.drink(cups||1)}sfx("drink")}
+var CHEERS=["好牌!🍻","哇哦!","跟注!","全下啊!🔥","喝!喝!喝!","太刺激了!","豹子!🎲","翻牌!"];
+function crowd(){for(var i=0;i<4;i++)(function(k){setTimeout(function(){var e=document.createElement("div");e.textContent=CHEERS[Math.floor(Math.random()*CHEERS.length)];e.style.cssText="position:fixed;"+(k%2?"right:6px":"left:6px")+";top:"+(18+k*14)+"%;z-index:69;background:rgba(43,24,12,.88);color:#ffe8b3;padding:6px 10px;border-radius:14px;font-size:14px;font-weight:700;pointer-events:none;transition:opacity .8s";document.body.appendChild(e);setTimeout(function(){e.style.opacity="0";setTimeout(function(){e.remove()},850)},1100)},k*220)})(i)}
+function spotlight(on){var e=document.getElementById("tav-spot");if(on&&!e){e=document.createElement("div");e.id="tav-spot";e.style.cssText="position:fixed;inset:0;z-index:68;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 34%,rgba(0,0,0,.55) 78%)";document.body.appendChild(e)}else if(!on&&e)e.remove()}
+return{winner:winner,loser:loser,crowd:crowd,spotlight:spotlight,sfx:sfx,
+ mute:function(v){muted=v===undefined?!muted:!!v;return muted}};
+})();
 </script>
 </body>
 </html>
