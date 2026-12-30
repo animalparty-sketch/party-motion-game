@@ -5968,7 +5968,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       id:"tavern", name:"酒馆赌场", sub:"抢牌干杯", icon:"🍺",
       color:"linear-gradient(155deg,#c97b2d,#6b3410)", iconInk:"#fff3d6",
       carpet:0xb5651d, trim:0xffd43b,
-      ids:["tavbig2","tav21duel","tavdice","tavholdem","tavuno","tavdraw","tavddz","tavrummy","tavturtle","tavdragon","tavheart","tavbomb"],
+      ids:["tav21duel","tavdice","tavholdem","tavdragon","tavbomb","tavddz","bluff","tavbig2","tavrummy","tavturtle","tavuno","tavheart","tavdraw"],
       rows:2
     }
   ];
@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish53-sanhao8";
+  var PM_BUILD_VERSION = "20261231-polish54-sanhao9";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17735,6 +17735,14 @@ body.in-game #table-shell .tbl-hand .hand-row{overflow-x:auto!important;padding:
 `;
 function mount(){if(document.documentElement.lastElementChild!==css)document.documentElement.appendChild(css);}
 mount();setInterval(mount,800);})();
+</script>
+<script>/* tavern regroup: moved games gray town group */
+(function(){var MOVED={tavbig2:1,tavrummy:1,tavturtle:1,tavuno:1,tavheart:1,tavdraw:1};
+var st=document.createElement("style");st.textContent=".pm-game-card.town-moved{filter:grayscale(.85) saturate(.4)!important;opacity:.55!important}.pm-game-card.town-moved::after{content:'桌游小镇·敬请期待';display:block;font-size:10px;color:#ffe8b3}";
+document.documentElement.appendChild(st);
+function tag(){document.querySelectorAll(".pm-game-card[data-game]").forEach(function(c){if(MOVED[c.dataset.game])c.classList.add("town-moved")});}
+setInterval(tag,700);tag();
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".pm-game-card.town-moved");if(c){e.preventDefault();e.stopPropagation();var t=document.createElement("div");t.textContent="桌游小镇 · 敬请期待";t.style.cssText="position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(20,16,40,.92);color:#ffe8b3;padding:10px 18px;border-radius:99px;z-index:999;font-weight:700";document.body.appendChild(t);setTimeout(function(){t.remove()},1600);}},true);})();
 </script>
 </body>
 </html>
