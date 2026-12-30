@@ -7280,7 +7280,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-polish18-drawnet";
+  var PM_BUILD_VERSION = "20261230-polish20-petnet";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14581,6 +14581,16 @@ function implTank(seed){
   var river={x:W*0.46,y:0,w:90,h:H};
   var tanks=ANIMALS.map(function(a,i){return{x:200+(i%3)*(W-400)/2,y:i<3?220:H-220,ang:i<3?Math.PI/2:-Math.PI/2,turret:0,hp:100,score:0,face:a.face,name:a.name,color:a.color,alive:true,respawn:0,cool:0,fly:0}});
   var shells=[],parts=[],move={x:0,y:0},aim={x:0,y:0,fire:false},last=performance.now(),over=false;
+  var netPlayers=(typeof room!=="undefined"&&room&&room.players&&typeof solo!=="undefined"&&!solo)?room.players.filter(function(pl){return pl&&!pl.bot}).slice(0,6):[];
+  var netMode=netPlayers.length>1,amHost=netMode&&typeof isHost!=="undefined"&&isHost;
+  var mySeat=netMode?netPlayers.findIndex(function(pl){return pl.id===(typeof myId!=="undefined"?myId:null)}):0;
+  if(mySeat<0)mySeat=0;
+  var remoteInput={},lastSnap=0,lastSend=0;
+  if(amHost)window.__TAV_HOST_ACT=function(gameId,pid,msg){
+    if(gameId!=="tankwar"||!document.contains(stage)||!msg||msg.act!=="tankInput")return false;
+    var seat=netPlayers.findIndex(function(pl){return pl.id===pid});
+    if(seat>0){var cl=function(v){return Math.max(-1,Math.min(1,+v||0))};remoteInput[seat]={mx:cl(msg.mx),my:cl(msg.my),ax:cl(msg.ax),ay:cl(msg.ay),fire:!!msg.fire,at:Date.now()}}
+    return true};
   function resize(){var b=cv.parentElement.getBoundingClientRect();cv.width=Math.max(320,b.width)*devicePixelRatio;cv.height=Math.max(240,b.height)*devicePixelRatio}
   resize();addEventListener("resize",resize);
   function cleanup(){removeEventListener("resize",resize);removeEventListener("keydown",kd);removeEventListener("keyup",ku)}
@@ -14628,7 +14638,17 @@ function implTank(seed){
       if(!blocked(nx,ny,30)){me.ang=Math.atan2(my,mx);me.x=Math.max(40,Math.min(W-40,nx));me.y=Math.max(40,Math.min(H-40,ny))}}
     if(aim.x||aim.y)me.turret=Math.atan2(aim.y,aim.x);
     if(aim.fire||keys[" "])fire(me,0);
-    tanks.forEach(function(t,i){t.cool-=dt;if(i>0)bot(t,i,dt);
+    tanks.forEach(function(t,i){t.cool-=dt;
+      if(i>0&&amHost&&i<netPlayers.length){
+        var inp=remoteInput[i];
+        if(inp&&Date.now()-inp.at>400){delete remoteInput[i];inp=null}
+        if(inp&&t.alive){
+          if(inp.mx||inp.my){var mm=Math.hypot(inp.mx,inp.my)||1,nx2=t.x+inp.mx/mm*210*dt,ny2=t.y+inp.my/mm*210*dt;
+            if(!blocked(nx2,ny2,30)){t.ang=Math.atan2(inp.my,inp.mx);t.x=Math.max(40,Math.min(W-40,nx2));t.y=Math.max(40,Math.min(H-40,ny2))}}
+          if(inp.ax||inp.ay)t.turret=Math.atan2(inp.ay,inp.ax);
+          if(inp.fire)fire(t,i);
+        }
+      }else if(i>0)bot(t,i,dt);
       if(!t.alive){t.fly+=dt;t.respawn-=dt;if(t.respawn<=0){t.alive=true;t.hp=100;var tries=0;do{t.x=200+r()*(W-400);t.y=r()<0.5?220:H-220}while(blocked(t.x,t.y,34)&&++tries<24);t.fly=0}}});
     shells=shells.filter(function(s){
       s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
@@ -14679,7 +14699,7 @@ function implTank(seed){
   }
   function draw(){
     var vw=cv.width/devicePixelRatio,vh=cv.height/devicePixelRatio,scale=Math.min(vw/980,vh/620);
-    var me=tanks[0],camX=Math.max(0,Math.min(W-vw/scale,me.x-vw/scale/2)),camY=Math.max(0,Math.min(H-vh/scale,me.y-vh/scale/2));
+    var me=tanks[mySeat],camX=Math.max(0,Math.min(W-vw/scale,me.x-vw/scale/2)),camY=Math.max(0,Math.min(H-vh/scale,me.y-vh/scale/2));
     ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
     var sky=ctx.createLinearGradient(0,0,0,vh);sky.addColorStop(0,"#9fd3a8");sky.addColorStop(1,"#5da96b");
     ctx.fillStyle=sky;ctx.fillRect(0,0,vw,vh);
@@ -14717,13 +14737,32 @@ function implTank(seed){
     /* 小地图 */
     var mw=118,mh=79,mx=vw-mw-10,my=10;
     ctx.fillStyle="rgba(10,25,15,.62)";ctx.beginPath();ctx.roundRect(mx,my,mw,mh,10);ctx.fill();
-    tanks.forEach(function(t,i){if(!t.alive)return;ctx.fillStyle=i===0?"#ffd43b":"#ff6b6b";
+    tanks.forEach(function(t,i){if(!t.alive)return;ctx.fillStyle=i===mySeat?"#ffd43b":"#ff6b6b";
       ctx.beginPath();ctx.arc(mx+t.x/W*mw,my+t.y/H*mh,i===0?4:3,0,6.29);ctx.fill()});
   }
+  if(netMode&&!amHost)window.__TAV_SNAP=function(msg){
+    if(!document.contains(stage)||!msg||msg.game!=="tankwar")return;
+    msg.tanks.forEach(function(st2,i){if(tanks[i])Object.assign(tanks[i],st2)});
+    shells=msg.shells||[];parts=msg.parts||[];
+    if(tanks[mySeat])hud.textContent="🛡️ 坦克大战 · 你得分 "+tanks[mySeat].score;
+  };
   function loop(now){
     if(over||!document.contains(stage)){cleanup();return}
     var dt=Math.min(0.05,(now-last)/1000);last=now;
-    step(dt);draw();requestAnimationFrame(loop);
+    if(netMode&&!amHost){
+      if(now-lastSend>50){lastSend=now;
+        if(typeof ctlAct==="function")ctlAct("tankInput",{
+          mx:move.x+(keys.d?1:0)-(keys.a?1:0),my:move.y+(keys.s?1:0)-(keys.w?1:0),
+          ax:aim.x,ay:aim.y,fire:aim.fire||!!keys[" "]})}
+      draw();
+    }else{
+      step(dt);draw();
+      if(amHost&&now-lastSnap>50){lastSnap=now;
+        if(typeof broadcast==="function")try{broadcast({type:"tavSnap",game:"tankwar",
+          tanks:tanks.map(function(t){return{x:t.x,y:t.y,ang:t.ang,turret:t.turret,hp:t.hp,score:t.score,alive:t.alive,fly:t.fly,respawn:t.respawn}}),
+          shells:shells.map(function(sh){return{x:sh.x,y:sh.y,vx:sh.vx,vy:sh.vy,from:sh.from,life:sh.life}}),parts:parts.map(function(p){return{x:p.x,y:p.y,vx:p.vx,vy:p.vy,life:p.life,c:p.c,r:p.r}})})}catch(e){}}
+    }
+    requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 }
@@ -16121,6 +16160,20 @@ function impl(seed){
   var r=rng(seed),wins=[0,0,0,0,0,0];
   function banner(t){var e=document.getElementById("pet-banner");if(e&&document.contains(stage))e.textContent=t}
   function report(d){try{document.dispatchEvent(new CustomEvent("pettrace-input",{detail:d}))}catch(e){}}
+  var netPlayers=(typeof room!=="undefined"&&room&&room.players&&typeof solo!=="undefined"&&!solo)?room.players.filter(function(pl){return pl&&!pl.bot}).slice(0,6):[];
+  var netMode=netPlayers.length>1,amHost=netMode&&typeof isHost!=="undefined"&&isHost;
+  var mySeat=netMode?netPlayers.findIndex(function(pl){return pl.id===(typeof myId!=="undefined"?myId:null)}):0;
+  if(mySeat<0)mySeat=0;
+  var remoteInput={},snapData=null,roundId=0,lastSnap=0,lastSend=0;
+  if(amHost)window.__TAV_HOST_ACT=function(gameId,pid,msg){
+    if(gameId!=="pettrace"||!document.contains(stage)||!msg||msg.act!=="petInput")return false;
+    var seat=netPlayers.findIndex(function(pl){return pl.id===pid});
+    if(seat>0)remoteInput[seat]={x:+msg.x||0,y:+msg.y||0};
+    return true};
+  if(netMode&&!amHost)window.__TAV_SNAP=function(msg){
+    if(!document.contains(stage)||!msg||msg.game!=="pettrace")return;
+    snapData=msg;
+  };
   /* 装饰：树/花/石头/池塘 */
   var decor=[];for(var i=0;i<130;i++)decor.push({x:r()*WORLD.w,y:r()*WORLD.h,k:Math.floor(r()*4),s:0.7+r()*0.9});
   var ponds=[{x:600,y:450,r:150},{x:1950,y:1250,r:190},{x:1300,y:900,r:110}];
@@ -16144,6 +16197,7 @@ function impl(seed){
   function kd(e){keys[e.key.toLowerCase()]=true}function ku(e){keys[e.key.toLowerCase()]=false}
   document.addEventListener("keydown",kd);document.addEventListener("keyup",ku);
   function race(){
+    roundId++;
     var pet={x:400+r()*(WORLD.w-800),y:300+r()*(WORLD.h-600),ang:r()*Math.PI*2,face:"🐾"};
     var prints=[],lastPrint=0,start=performance.now(),done=false;
     var players=RACERS.map(function(rc,i){
@@ -16159,6 +16213,26 @@ function impl(seed){
       var W=cv.clientWidth,H=cv.clientHeight;
       if(cv.width!==W*2){cv.width=W*2;cv.height=H*2}
       ctx.setTransform(2,0,0,2,0,0);
+      var guestMode=netMode&&!amHost;
+      if(guestMode){
+        if(now-lastSend>100){lastSend=now;
+          var gx=joy.x,gy=joy.y;
+          if(keys.a)gx-=1;if(keys.d)gx+=1;if(keys.w)gy-=1;if(keys.s)gy+=1;
+          if(typeof ctlAct==="function")ctlAct("petInput",{x:gx,y:gy})}
+        if(snapData){
+          if(snapData.roundId!==roundId){roundId=snapData.roundId;done=false;start=now-(snapData.elapsed||0)}
+          snapData.players.forEach(function(sp,i){if(players[i]){players[i].x=sp.x;players[i].y=sp.y;players[i].found=sp.found}});
+          prints=snapData.prints.map(function(pr){return{x:pr.x,y:pr.y,ang:pr.ang,t:now-pr.age}});
+          pet.x=snapData.pet.x;pet.y=snapData.pet.y;
+          wins=snapData.wins.slice();
+          if(snapData.phase==="finish"&&!done){done=true;
+            banner(snapData.winner===mySeat?"🎉 你先找到宠物！用时 "+snapData.secs+"s":
+              "座位"+(snapData.winner+1)+" 先找到宠物（"+snapData.secs+"s）");
+            document.getElementById("pet-hud").innerHTML="🏆 胜场 "+wins.join("/");
+            setTimeout(function(){if(document.contains(stage)){done=false;requestAnimationFrame(frame)}},6000);
+            return}
+        }
+      }else{
       /* 宠物游走留脚印 */
       pet.ang+=(r()-0.5)*0.08;
       pet.x+=Math.cos(pet.ang)*1.7*stepF;pet.y+=Math.sin(pet.ang)*1.7*stepF;
@@ -16176,7 +16250,12 @@ function impl(seed){
       players.forEach(function(p,i){
         p.x=Math.max(40,Math.min(WORLD.w-40,p.x));
         p.y=Math.max(40,Math.min(WORLD.h-40,p.y));
-        if(i>0){ /* 机器人：追最近的新脚印+噪声，偶尔走错 */
+        if(i>0&&amHost&&i<netPlayers.length){ /* 真人座：客人输入 */
+          var inp=remoteInput[i];
+          if(inp){var il=Math.sqrt(inp.x*inp.x+inp.y*inp.y);
+            if(il>0.05){var ix=inp.x/(il>1?il:1),iy=inp.y/(il>1?il:1);
+              p.x+=ix*4.4*stepF;p.y+=iy*4.4*stepF}}
+        }else if(i>0){ /* 机器人：追最近的新脚印+噪声，偶尔走错 */
           var target=null,best=1e9;
           prints.forEach(function(pr){var d=dist(p,pr)*(1.6-freshness(now-pr.t,38000));
             if(d<best){best=d;target=pr}});
@@ -16189,8 +16268,14 @@ function impl(seed){
         prints.forEach(function(pr){if(dist(p,pr)<46&&!pr["seen"+i]){pr["seen"+i]=true;p.found++}});
         if(dist(p,pet)<58&&!done){done=true;finish(i,now)}
       });
+      if(amHost&&now-lastSnap>100){lastSnap=now;
+        if(typeof broadcast==="function")try{broadcast({type:"tavSnap",game:"pettrace",phase:"race",roundId:roundId,
+          players:players.map(function(p){return{x:p.x,y:p.y,found:p.found}}),
+          prints:prints.map(function(pr){return{x:pr.x,y:pr.y,ang:pr.ang,age:Math.round(now-pr.t)}}),
+          pet:{x:pet.x,y:pet.y},wins:wins.slice(),elapsed:Math.round(now-start)})}catch(e){}}
+      }
       /* 绘制 */
-      var me=players[0],camX=Math.max(0,Math.min(WORLD.w-W,me.x-W/2)),
+      var me=players[mySeat],camX=Math.max(0,Math.min(WORLD.w-W,me.x-W/2)),
           camY=Math.max(0,Math.min(WORLD.h-H,me.y-H/2));
       ctx.fillStyle="#3a7d33";ctx.fillRect(0,0,W,H);
       ctx.save();ctx.translate(-camX,-camY);
@@ -16251,8 +16336,13 @@ function impl(seed){
     }
     function finish(winner,now){
       wins[winner]++;
+      if(amHost&&typeof broadcast==="function")try{broadcast({type:"tavSnap",game:"pettrace",phase:"finish",roundId:roundId,
+        winner:winner,secs:((now-start)/1000).toFixed(1),wins:wins.slice(),
+        players:players.map(function(p){return{x:p.x,y:p.y,found:p.found}}),
+        prints:prints.map(function(pr){return{x:pr.x,y:pr.y,ang:pr.ang,age:Math.round(now-pr.t)}}),
+        pet:{x:pet.x,y:pet.y},elapsed:Math.round(now-start)})}catch(e){}
       var secs=((now-start)/1000).toFixed(1);
-      banner(winner===0?"🎉 你先找到宠物！用时 "+secs+"s":
+      banner(winner===mySeat?"🎉 你先找到宠物！用时 "+secs+"s":
         RACERS[winner].face+" "+RACERS[winner].name+" 先找到宠物（"+secs+"s）");
       document.getElementById("pet-hud").innerHTML=
         "🏆 胜场 "+wins.join("/")+'<br><span class="pet-cup" id="pet-again">🐕 再来一局</span>';
