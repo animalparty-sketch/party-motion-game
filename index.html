@@ -2229,7 +2229,7 @@ function p3CalibThemeHTML(html,gameId){
       var players=[].map.call(pods,function(pod,i){
         var block=pod.querySelector('.block');
         var name=(pod.querySelector('.pname')||{}).textContent||('玩家'+(i+1));
-        return{id:'pod'+i,name:name,color:block?block.style.background:'#ffd93d',
+        return{id:'pod'+i,name:name,color:(typeof COLORS!=='undefined'?COLORS[i%COLORS.length]:'#ffd93d'),
           score:i===1?300:i===0?200:100};
       });
       /* order in DOM is [2nd,1st,3rd]; builder re-sorts by score */
@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish61-sanhao21";
+  var PM_BUILD_VERSION = "20261231-polish62-sanhao22";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17945,6 +17945,15 @@ st.textContent="body.in-game #table-shell{position:fixed!important;inset:0!impor
 "body.in-game .tbl-table{width:100vw!important;max-width:100vw!important;height:100dvh!important}";
 function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
 mount();setInterval(mount,800);})();
+</script>
+<script>/* fix22 polish61: bluff shell unconditional, standings refresh poll; 3d podium color patched inline */
+(function(){var st=document.createElement("style");st.id="harbor-fix22";
+st.textContent="#table-shell{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;transform:none!important}"+
+".tbl-table{width:100vw!important;max-width:100vw!important;height:100dvh!important;box-sizing:border-box!important}";
+function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
+mount();setInterval(mount,800);
+setInterval(function(){if(document.body.classList.contains("in-game")&&window.renderStandings)try{renderStandings()}catch(e){}},2000);
+})();
 </script>
 </body>
 </html>
