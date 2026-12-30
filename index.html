@@ -7312,7 +7312,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-polish27-guesttimer";
+  var PM_BUILD_VERSION = "20261230-polish29-rulesstrict2";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14035,13 +14035,13 @@ function big2Value(cards){ /* 港式锄大D:2最大,花色♠>♥>♣>♦;单/�
     else if(flush){cat=6;tb=[suit(cards[0])].concat(desc)} /* 同花先比花色再比点数 */
     else if(straight){cat=5;tb=[top];suitTie=topCard?suit(topCard):0}
     if(cat<0)return -1;
-    var score=cat;tb.forEach(function(x){score=score*20+x});return score*10+suitTie;
+    var score=cat;for(var ti=0;ti<6;ti++)score=score*20+(tb[ti]||0);return score*10+suitTie;
   }
   return -1;
 }
 function implBig2(seed){
   var ui=makeTable(document.getElementById("game-area"),"🃏 大老二同台 · 同时选牌同时亮");
-  var st=newState(seed),d=deck(st.r),hands=[d.slice(0,13),d.slice(13,26),d.slice(26,39),d.slice(39,52)],table=null,sel={},firstPlay=true;
+  var st=newState(seed),d=deck(st.r),hands=[d.slice(0,13),d.slice(13,26),d.slice(26,39),d.slice(39,52)],table=null,sel={},firstPlay=true,leader=-1,tableBy=-1;
   var netPlayers=(typeof room!=="undefined"&&room&&room.players&&typeof solo!=="undefined"&&!solo)?room.players.filter(function(pl){return pl&&!pl.bot}).slice(0,4):[];
   var netMode=netPlayers.length>1,amHost=netMode&&typeof isHost!=="undefined"&&isHost;
   var mySeat=netMode?netPlayers.findIndex(function(pl){return pl.id===(typeof myId!=="undefined"?myId:null)}):0;
@@ -14050,7 +14050,7 @@ function implBig2(seed){
   if(amHost)window.__TAV_HOST_ACT=function(gameId,pid,msg){
     if(gameId!=="tavbig2"||!ui.alive()||!msg||msg.act!=="tavbig2Pick")return false;
     var seat=netPlayers.findIndex(function(pl){return pl.id===pid});
-    if(seat>0&&Array.isArray(msg.idx))remotePicks[seat]=msg.idx.filter(function(x){return x>=0&&x<13});
+    if(seat>0&&Array.isArray(msg.idx))remotePicks[seat]=[...new Set(msg.idx.filter(function(x){return Number.isInteger(x)&&x>=0&&x<13}))];
     return true};
   function snapSend(o){if(amHost&&typeof broadcast==="function"){o.type="tavSnap";o.game="tavbig2";try{if(typeof tavSendMasked==="function")tavSendMasked(o,netPlayers);else broadcast(o)}catch(e){}}}
   function chipsArr(){return[st.chips].concat(st.bots.map(function(b){return b.chips}))}
@@ -14074,15 +14074,17 @@ function implBig2(seed){
   }
   function round(){
     if(!hands[0].length){ui.banner("🏆 你出完了！赢家免罚");return}
-    sel={};render();ui.banner(firstPlay?"⏱ 持♦3先出，第一手必须带♦3（单/对/三条/五张）":"⏱ 8秒同时选牌：单/对/三条/五张，2最大");
+    sel={};render();ui.banner(firstPlay?"⏱ 持♦3先出，第一手必须带♦3（单/对/三条/五张）":!table?(leader===0?"⏱ 你领出，选单/对/三条/五张定张数":"⏱ "+SEATS[leader-1].face+" 领出，你本墩过牌"):"⏱ 8秒同时选同张数压台面，2最大");
     remotePicks={};
-    snapSend({phase:"turn",hands:hands,table:table,firstPlay:firstPlay,chips:chipsArr(),drunk:drunkArr()});
+    snapSend({phase:"turn",hands:hands,table:table,firstPlay:firstPlay,leader:leader,chips:chipsArr(),drunk:drunkArr()});
     var mine=null;
     ui.actions('<button class="tav-btn" id="tav-go">扣牌！</button><button class="tav-btn ghost" id="tav-pass">PASS 🍺</button>');
-    document.getElementById("tav-go").onclick=function(){var pick=Object.keys(sel).filter(function(k){return sel[k]}).map(function(k){return hands[0][+k]});var val=big2Value(pick);if(val<0){mine=null;ui.banner("⚠️ 牌型不对：单/对/三条/五张型");return}if(firstPlay&&!hasD3(pick)){mine=null;ui.banner("⚠️ 第一手必须带♦3，持♦3者先出");return}if(table&&(pick.length!==table.length||val<=big2Value(table))){mine=null;ui.banner("⚠️ 压不过台面，重新选或PASS");return}mine=pick;ui.banner("已扣牌，等同时亮牌…")};
-    document.getElementById("tav-pass").onclick=function(){if(firstPlay&&hasD3(hands[0])){ui.banner("⚠️ 你持♦3，第一手不能过牌");return}mine=[];ui.banner("已PASS，等同时亮牌…")};
+    document.getElementById("tav-go").onclick=function(){var pick=Object.keys(sel).filter(function(k){return sel[k]}).map(function(k){return hands[0][+k]});var val=big2Value(pick);if(val<0){mine=null;ui.banner("⚠️ 牌型不对：单/对/三条/五张型");return}if(firstPlay&&!hasD3(pick)){mine=null;ui.banner("⚠️ 第一手必须带♦3，持♦3者先出");return}if(!table&&!firstPlay&&leader!==0){mine=[];ui.banner("领出者出牌，你本墩过牌");return}if(table&&(pick.length!==table.length||val<=big2Value(table))){mine=null;ui.banner("⚠️ 压不过台面，重新选或PASS");return}mine=pick;ui.banner("已扣牌，等同时亮牌…")};
+    document.getElementById("tav-pass").onclick=function(){if(firstPlay&&hasD3(hands[0])){ui.banner("⚠️ 你持♦3，第一手不能过牌");return}if(!table&&leader===0){ui.banner("你领出，不能过牌");return}mine=[];ui.banner("已PASS，等同时亮牌…")};
     decisionWindow(ui,8,function(){return mine||[]},function(i){
       var seat=i+1,h=hands[seat];if(!h.length)return[];
+      if(!table&&!firstPlay&&leader!==seat)return[];
+      if(table&&tableBy===seat)return[];
       if(amHost&&seat<netPlayers.length&&remotePicks[seat]){
         var pick=remotePicks[seat].map(function(x){return h[x]}).filter(Boolean);
         var val=big2Value(pick);
@@ -14094,11 +14096,11 @@ function implBig2(seed){
       var plays=[my].concat(bots),best=-1,bestV=table?big2Value(table):-1;
       plays.forEach(function(p,i){var v=big2Value(p);if(v>bestV&&(!table||p.length===table.length)){bestV=v;best=i}});
       ui.center(plays.map(function(p,i){return '<div style="text-align:center"><div>'+(i===0?"你":SEATS[i-1].face)+'</div>'+(p.length?p.map(function(c){return cardHTML(c,true)}).join(""):"PASS")+'</div>'}).join(""));
-      if(best<0){table=null;ui.banner("无人压过，台面清空，自由出牌");
+      if(best<0){leader=tableBy;table=null;tableBy=-1;ui.banner("无人压过，台面清空，赢墩者领出");
         snapSend({phase:"result",plays:plays,best:best,hands:hands,table:null,chips:chipsArr(),drunk:drunkArr()});
         setTimeout(round,2200);return}
       hands[best]=hands[best].filter(function(c){return plays[best].indexOf(c)<0});
-      table=plays[best];firstPlay=false;
+      table=plays[best];tableBy=best;leader=best;firstPlay=false;
       snapSend({phase:"result",plays:plays,best:best,hands:hands,table:table,chips:chipsArr(),drunk:drunkArr()});
       ui.banner(best===0?"🎉 你赢墩！举杯":SEATS[best-1].face+" 赢墩");
       if(!hands[best].length){
@@ -14258,23 +14260,23 @@ function implDice(seed){
   function round(){
     if(st.chips<100)st.chips=1000;st.bots.forEach(function(b){if(b.chips<100)b.chips=1000});
     remoteBets={};snapSend({phase:"turn",chips:chipsArr(),drunk:drunkArr()});
-    var mine="big";
+    var mine=null;
     ui.center('<div class="tav-dice">🎲</div><div class="tav-dice">🎲</div><div class="tav-dice">🎲</div>');
     ui.hand("",st.drunk);ui.chips(st.chips,st.drunk);
     st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"")});
-    ui.banner("8秒同时下注100：大11-17 / 小4-10 / 豹子1赔24");
-    ui.actions('<button class="tav-btn" data-b="big">大</button><button class="tav-btn" data-b="small">小</button><button class="tav-btn ghost" data-b="leopard">豹子</button>');
+    ui.banner("8秒同时下注100：大11-17 / 小4-10 / 任意豹子1赔24（不选不下注）");
+    ui.actions('<button class="tav-btn" data-b="big">大</button><button class="tav-btn" data-b="small">小</button><button class="tav-btn ghost" data-b="leopard">任意豹子</button>');
     document.querySelectorAll("[data-b]").forEach(function(el){el.onclick=function(){mine=el.dataset.b;ui.banner("已下注，等同时摇骰…")}});
     decisionWindow(ui,8,function(){return mine},function(i){var seat=i+1;return (amHost&&seat<netPlayers.length&&remoteBets[seat])?remoteBets[seat]:(st.r()<0.48?"big":st.r()<0.96?"small":"leopard")},function(my,bots){
       report("tavdice",my);
       var ds=[1,2,3].map(function(){return 1+Math.floor(st.r()*6)}),sum=ds[0]+ds[1]+ds[2],leopard=ds[0]===ds[1]&&ds[1]===ds[2];
       ui.center(ds.map(function(x){return '<div class="tav-dice">'+faces[x-1]+'</div>'}).join(""));
       var win=function(b){return leopard?b==="leopard":b==="big"?sum>=11:b==="small"?sum<=10:false};
-      var msg="开 "+sum+" 点"+(leopard?" 豹子！":"")+(win(my)?" 🎉你赢":" 你输");
-      if(win(my))st.chips+=my==="leopard"?2400:100;else st.chips-=100;
+      var msg="开 "+sum+" 点"+(leopard?" 豹子！":"")+(!my?" 你没下注":win(my)?" 🎉你赢":" 你输");
+      if(my){if(win(my))st.chips+=my==="leopard"?2400:100;else st.chips-=100}
       bots.forEach(function(b,i){st.bots[i].chips+=win(b)?(b==="leopard"?2400:100):-100});
       ui.banner(msg);
-      var losers=[my].concat(bots).map(function(b,i){return win(b)?null:i-1}).filter(function(x){return x!==null});
+      var losers=[my].concat(bots).map(function(b,i){return !b||win(b)?null:i-1}).filter(function(x){return x!==null});
       setTimeout(function(){drinkPenalty(ui,st,losers,msg,round);
         snapSend({phase:"result",ds:ds,sum:sum,leopard:leopard,bets:[my].concat(bots),chips:chipsArr(),drunk:drunkArr()})},1600);
     });
@@ -14286,13 +14288,12 @@ function implDice(seed){
       if(!ui.alive()||!msg||msg.game!=="tavdice")return;
       if(msg.chips)ui.chips(msg.chips[mySeat],msg.drunk?msg.drunk[mySeat]:0);
       if(msg.phase==="turn"){
-        mine="big";
+        mine=null;
         ui.center('<div class="tav-dice">🎲</div><div class="tav-dice">🎲</div><div class="tav-dice">🎲</div>');
-        ui.banner("8秒同时下注100：大11-17 / 小4-10 / 豹子1赔24（真人联机）");
-        ui.actions('<button class="tav-btn" data-b="big">大</button><button class="tav-btn" data-b="small">小</button><button class="tav-btn ghost" data-b="leopard">豹子</button>');
+        ui.banner("8秒同时下注100：大11-17 / 小4-10 / 任意豹子1赔24（不选不下注，真人联机）");
+        ui.actions('<button class="tav-btn" data-b="big">大</button><button class="tav-btn" data-b="small">小</button><button class="tav-btn ghost" data-b="leopard">任意豹子</button>');
         document.querySelectorAll("[data-b]").forEach(function(el){el.onclick=function(){mine=el.dataset.b;
           if(typeof ctlAct==="function")ctlAct("tavdiceBet",{bet:mine});ui.banner("已下注，等同时摇骰…")}});
-        if(typeof ctlAct==="function")ctlAct("tavdiceBet",{bet:mine});
       }else if(msg.phase==="result"){
         ui.center(msg.ds.map(function(x){return '<div class="tav-dice">'+faces[x-1]+'</div>'}).join(""));
         var myBet=msg.bets[mySeat];
@@ -14458,7 +14459,7 @@ function implUno(seed){
   var st=newState(seed),d=unoDeck(st.r),hands=[d.splice(0,7),d.splice(0,7),d.splice(0,7),d.splice(0,7)],top=d.pop(),sel=-1,shouted=false,dir=1,skipNext=-1,myColor=-1,discardPile=[];
   while(top.kind!=="num"){d.unshift(top);top=d.pop()} /* 开局翻到功能/变色牌重翻,只认数字牌开局 */
   discardPile=[top];
-  var curColor=top.color;
+  var curColor=top.color,unoToken=0;
   var netPlayers=(typeof room!=="undefined"&&room&&room.players&&typeof solo!=="undefined"&&!solo)?room.players.filter(function(pl){return pl&&!pl.bot}).slice(0,4):[];
   var netMode=netPlayers.length>1,amHost=netMode&&typeof isHost!=="undefined"&&isHost;
   var mySeat=netMode?netPlayers.findIndex(function(pl){return pl.id===(typeof myId!=="undefined"?myId:null)}):0;
@@ -14510,8 +14511,11 @@ function implUno(seed){
       var valid=picks.map(function(p,i){return i!==skipNext&&played[i]&&playable(played[i],hands[i])});
       ui.center(picks.map(function(p,i){return '<div style="text-align:center"><div>'+(i===0?"你":SEATS[i-1].face)+'</div>'+(played[i]?cardHTML(played[i],true):i===skipNext?"🚫跳过":"摸牌")+'</div>'}).join(""));
       picks.forEach(function(p,i){if(i!==skipNext&&!valid[i])drawN(i,1)}); /* 摸牌/出非法牌各摸1 */
-      var best=-1,bestP=-1;
-      picks.forEach(function(p,i){if(valid[i]&&prio(played[i])>bestP){bestP=prio(played[i]);best=i}});
+      var best=-1,bestP=-1,bestDist=99;
+      picks.forEach(function(p,i){if(!valid[i])return;
+        var dist=(i-unoToken+4)%4;
+        if(prio(played[i])>bestP||(prio(played[i])===bestP&&dist<bestDist)){bestP=prio(played[i]);best=i;bestDist=dist}});
+      unoToken=(unoToken+dir+4)%4; /* 优先令牌轮转,同级不占座位便宜 */
       if(best<0){skipNext=-1;ui.banner("无人能出，全员摸牌");
         snapSend({phase:"result",picks:picks,played:played,best:best,hands:hands,top:top,curColor:curColor,dir:dir,skipNext:skipNext,msg:"无人能出，全员摸牌",chips:chipsArr(),drunk:drunkArr()});
         setTimeout(round,2200);return}
@@ -14602,49 +14606,85 @@ function implDraw(seed){
     else if(msg.act==="tavdrawGuess")remoteGuess[seat]=String(msg.guess||"");
     else return false;
     return true};
-  function snapSend(o){if(amHost&&typeof broadcast==="function"){o.type="tavSnap";o.game="tavdraw";try{broadcast(o)}catch(e){}}}
+  function snapSend(o){if(amHost&&typeof broadcast==="function"){o.type="tavSnap";o.game="tavdraw";try{if(typeof tavSendMasked==="function")tavSendMasked(o,netPlayers);else broadcast(o)}catch(e){}}}
   function drunkArr(){return[st.drunk].concat(st.bots.map(function(b){return b.drunk}))}
+  function drawSketch(cv,name){ /* 机器人画作:程序化线条画,不显示词 */
+    var ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.lineWidth=6;ctx.lineCap="round";ctx.strokeStyle="#24304d";ctx.fillStyle="#24304d";
+    function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+    function circ(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,7);if(fill)ctx.fill();else ctx.stroke()}
+    function rect(x,y,w,h){ctx.strokeRect(x,y,w,h)}
+    if(name==="啤酒杯"){rect(160,80,110,140);line(270,110,320,110);line(320,110,320,180);line(320,180,270,180);
+      circ(180,75,26);circ(220,65,30);circ(258,75,24);line(195,110,195,190);line(235,110,235,190)}
+    else if(name==="熊猫"){circ(145,70,34,1);circ(275,70,34,1);circ(210,140,85);
+      circ(175,125,17,1);circ(245,125,17,1);circ(210,160,10,1);line(185,190,235,190)}
+    else if(name==="烧烤"){line(120,220,320,40);[0,1,2,3].forEach(function(i){circ(165+i*42,178-i*36,26)});
+      line(90,235,150,235);line(105,220,105,205);line(130,220,130,200)}
+    else if(name==="吉他"){circ(175,165,62);circ(215,125,46);circ(190,150,20);
+      line(245,100,340,25);line(340,25,365,50);line(262,82,288,108)}
+    else if(name==="火箭"){line(210,30,160,150);line(210,30,260,150);line(160,150,260,150);
+      circ(210,105,24);line(160,150,120,215);line(260,150,300,215);line(185,185,210,235);line(235,185,210,235)}
+    else{line(120,190,300,190);line(120,190,135,95);line(135,95,185,155);line(185,155,210,80);
+      line(210,80,235,155);line(235,155,285,95);line(285,95,300,190);circ(135,85,12,1);circ(210,68,12,1);circ(285,85,12,1)}
+  }
   function round(){
-    roundNo++;var w=WORDS[Math.floor(st.r()*WORDS.length)];
+    roundNo++;
+    var pool=WORDS.slice().sort(function(){return st.r()-0.5}),words=pool.slice(0,4),w=words[0];
     remoteDist={};remoteGuess={};
-    snapSend({phase:"draw",roundNo:roundNo,word:w,drunk:drunkArr()});
-    ui.banner("第"+roundNo+"轮 画："+w[0]+" "+w[1]+"（30秒手指画）");
+    snapSend({phase:"draw",roundNo:roundNo,words:words,drunk:drunkArr()});
+    ui.banner("第"+roundNo+"轮 画："+w[0]+" "+w[1]+"（30秒手指画,各画各的词）");
     ui.center('<canvas class="tav-draw" id="tav-cv" width="420" height="240"></canvas>');
     ui.hand("",st.drunk);ui.chips(st.chips,st.drunk);
     st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"🎨…")});
-    var cv=document.getElementById("tav-cv"),ctx=cv.getContext("2d"),drawing=false,last=null,strokes=0;
+    var cv=document.getElementById("tav-cv"),ctx=cv.getContext("2d"),drawing=false,last=null,strokes=0,strokeCnt=0;
+    var minX=999,minY=999,maxX=-1,maxY=-1;
     ctx.lineWidth=5;ctx.lineCap="round";ctx.strokeStyle="#24304d";
     function pt(e){var r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*cv.width/r.width,(t.clientY-r.top)*cv.height/r.height]}
-    cv.onpointerdown=function(e){drawing=true;last=pt(e)};
+    cv.onpointerdown=function(e){drawing=true;strokeCnt++;last=pt(e)};
     cv.onpointermove=function(e){if(!drawing)return;var p=pt(e),shake=st.drunk>=5?(st.r()-0.5)*6:0;
-      ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0]+shake,p[1]+shake);ctx.stroke();strokes+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;
+      ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0]+shake,p[1]+shake);ctx.stroke();
+      strokes+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;
+      minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);
       report("tavdraw-stroke",p)};
     cv.onpointerup=cv.onpointerleave=cv.onpointercancel=function(){drawing=false};
     ui.actions('<button class="tav-btn ghost" id="tav-clear">擦掉重画</button>');
-    document.getElementById("tav-clear").onclick=function(){ctx.clearRect(0,0,cv.width,cv.height);strokes=0};
-    decisionWindow(ui,30,function(){return strokes},function(i){
+    document.getElementById("tav-clear").onclick=function(){ctx.clearRect(0,0,cv.width,cv.height);strokes=0;strokeCnt=0;minX=999;minY=999;maxX=-1;maxY=-1};
+    function myQuality(){var cover=maxX<0?0:((maxX-minX)*(maxY-minY))/(420*240);
+      return Math.round(strokes+cover*900+strokeCnt*35)}
+    decisionWindow(ui,30,function(){return myQuality()},function(i){
       var seat=i+1;
-      return (amHost&&seat<netPlayers.length)?(remoteDist[seat]||0):200+Math.floor(st.r()*300);
+      return (amHost&&seat<netPlayers.length)?(remoteDist[seat]||0):260+Math.floor(st.r()*520);
     },function(my,bots){
       report("tavdraw",my);
-      var opts=[w[0],w[2],w[3],"不知道"].sort(function(){return st.r()-0.5});
-      snapSend({phase:"guess",roundNo:roundNo,word:w,opts:opts,drunk:drunkArr()});
-      ui.banner("同时亮画！猜猜大家画的是？（演示词："+w[1]+"）");
-      ui.actions(opts.map(function(o){return '<button class="tav-btn" data-o="'+o+'">'+o+'</button>'}).join(""));
+      var dists=[my].concat(bots);
+      var targetOf=function(seat){return words[(seat+3)%4]};
+      var optsList=[0,1,2,3].map(function(seat){var t=targetOf(seat);
+        return[t[0],t[2],t[3],"不知道"].sort(function(){return st.r()-0.5})});
+      snapSend({phase:"guess",roundNo:roundNo,optsList:optsList,sketchIds:[0,1,2,3].map(function(seat){return targetOf(seat)[0]}),drunk:drunkArr()});
+      ui.banner("同时亮画！猜上家画的是什么？");
+      ui.center('<canvas class="tav-draw" id="tav-cv2" width="420" height="240"></canvas>');
+      drawSketch(document.getElementById("tav-cv2"),targetOf(0)[0]);
+      ui.actions(optsList[0].map(function(o){return '<button class="tav-btn" data-o="'+o+'">'+o+'</button>'}).join(""));
       var picked=null;
       document.querySelectorAll("[data-o]").forEach(function(el){el.onclick=function(){picked=el.dataset.o;ui.banner("已选，等同时结算…")}});
       decisionWindow(ui,15,function(){return picked},function(i){
-        var seat=i+1;
-        return (amHost&&seat<netPlayers.length&&remoteGuess[seat])?remoteGuess[seat]:(st.r()<0.6?w[0]:w[2]);
+        var seat=i+1,t=targetOf(seat);
+        if(amHost&&seat<netPlayers.length&&remoteGuess[seat])return remoteGuess[seat];
+        var drawerDist=dists[(seat+3)%4],p=0.18+Math.min(0.68,drawerDist/1100);
+        return st.r()<p?t[0]:(st.r()<0.5?t[2]:t[3]);
       },function(myPick,botPicks){
-        var picks=[myPick].concat(botPicks),dists=[my].concat(bots);
-        var right=myPick===w[0];if(right)st.score+=10;
-        botPicks.forEach(function(p,i){if(p===w[0])st.bots[i].chips+=10});
-        var msg=(right?"🎉 猜对 +10":"猜错，是"+w[0])+" · 你的画"+(my>150?"有人猜对":"没人猜对喝1杯");
+        var picks=[myPick].concat(botPicks);
+        var right=picks.map(function(p,i){return p===targetOf(i)[0]});
+        right.forEach(function(ok,i){
+          if(ok){if(i===0)st.score+=10;else st.bots[i-1].chips+=10;
+            var drawer=(i+3)%4;if(drawer===0)st.score+=5;else st.bots[drawer-1].chips+=5}
+        });
+        var guessed=[0,1,2,3].map(function(seat){return right[(seat+1)%4]});
+        var msg=(right[0]?"🎉 猜对 +10":"猜错，上家画的是"+targetOf(0)[0])
+          +" · 你的画"+(guessed[0]?"被猜对 +5":"没人猜对喝1杯");
         ui.banner(msg);
-        var losers=[];
-        picks.forEach(function(p,i){if(p!==w[0]||dists[i]<=150)losers.push(i-1)});
-        snapSend({phase:"result",roundNo:roundNo,word:w,picks:picks,dists:dists,score:st.score,drunk:drunkArr()});
+        var losers=[0,1,2,3].filter(function(i){return !right[i]||!guessed[i]}).map(function(i){return i-1});
+        snapSend({phase:"result",roundNo:roundNo,words:words,picks:picks,right:right,guessed:guessed,dists:dists,score:st.score,drunk:drunkArr()});
         setTimeout(function(){drinkPenalty(ui,st,losers,msg,roundNo>=5?function(){ui.banner("🏆 5轮结束 总分"+st.score)}:round)},1500);
       });
     });
@@ -14654,7 +14694,7 @@ function implDraw(seed){
     window.__TAV_SNAP=function(msg){
       if(!ui.alive()||!msg||msg.game!=="tavdraw")return;
       if(msg.phase==="draw"){
-        var w=msg.word;
+        var w=msg.words[mySeat];
         ui.banner("第"+msg.roundNo+"轮 画："+w[0]+" "+w[1]+"（30秒手指画，真人联机）");
         ui.center('<canvas class="tav-draw" id="tav-cv" width="420" height="240"></canvas>');
         ui.hand("",msg.drunk[mySeat]);ui.chips(1000,msg.drunk[mySeat]);
@@ -14671,14 +14711,27 @@ function implDraw(seed){
         document.getElementById("tav-clear").onclick=function(){ctx.clearRect(0,0,cv.width,cv.height);strokes=0;sendDist()};
         sendDist();
       }else if(msg.phase==="guess"){
-        ui.banner("同时亮画！猜猜大家画的是？（演示词："+msg.word[1]+"）");
-        ui.actions(msg.opts.map(function(o){return '<button class="tav-btn" data-o="'+o+'">'+o+'</button>'}).join(""));
+        ui.banner("同时亮画！猜上家画的是什么？（真人联机）");
+        ui.center('<canvas class="tav-draw" id="tav-cv2" width="420" height="240"></canvas>');
+        /* 客人端用同一线条画渲染上家画作 */
+        (function(name){var cv2=document.getElementById("tav-cv2"),ctx=cv2.getContext("2d");
+          ctx.lineWidth=6;ctx.lineCap="round";ctx.strokeStyle="#24304d";ctx.fillStyle="#24304d";
+          function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+          function circ(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,7);if(fill)ctx.fill();else ctx.stroke()}
+          if(name==="啤酒杯"){ctx.strokeRect(160,80,110,140);line(270,110,320,110);line(320,110,320,180);line(320,180,270,180);circ(180,75,26);circ(220,65,30);circ(258,75,24)}
+          else if(name==="熊猫"){circ(145,70,34,1);circ(275,70,34,1);circ(210,140,85);circ(175,125,17,1);circ(245,125,17,1);circ(210,160,10,1)}
+          else if(name==="烧烤"){line(120,220,320,40);[0,1,2,3].forEach(function(i){circ(165+i*42,178-i*36,26)})}
+          else if(name==="吉他"){circ(175,165,62);circ(215,125,46);circ(190,150,20);line(245,100,340,25);line(340,25,365,50)}
+          else if(name==="火箭"){line(210,30,160,150);line(210,30,260,150);line(160,150,260,150);circ(210,105,24);line(160,150,120,215);line(260,150,300,215)}
+          else{line(120,190,300,190);line(120,190,135,95);line(135,95,185,155);line(185,155,210,80);line(210,80,235,155);line(235,155,285,95);line(285,95,300,190)}
+        })(msg.sketchIds[mySeat]);
+        ui.actions(msg.optsList[mySeat].map(function(o){return '<button class="tav-btn" data-o="'+o+'">'+o+'</button>'}).join(""));
         document.querySelectorAll("[data-o]").forEach(function(el){el.onclick=function(){
           if(typeof ctlAct==="function")ctlAct("tavdrawGuess",{guess:el.dataset.o});
           ui.banner("已选，等同时结算…")}});
       }else if(msg.phase==="result"){
-        var right=msg.picks[mySeat]===msg.word[0];
-        ui.banner((right?"🎉 猜对 +10":"猜错，是"+msg.word[0])+" · 你的画"+(msg.dists[mySeat]>150?"有人猜对":"没人猜对喝1杯🍺"));
+        var right=msg.right[mySeat],target=msg.words[(mySeat+3)%4];
+        ui.banner((right?"🎉 猜对 +10":"猜错，上家画的是"+target[0])+" · 你的画"+(msg.guessed[mySeat]?"被猜对 +5":"没人猜对喝1杯🍺"));
         ui.actions("");
       }
     };
@@ -14986,13 +15039,31 @@ function classify(cards){
   if(n>=5&&keys.length===n&&vs[n-1]<=14&&vs[n-1]-vs[0]===n-1)return{type:"straight",main:vs[n-1],len:n};
   if(n>=6&&n%2===0&&groups.every(function(g){return g.c===2})&&keys[keys.length-1]<=14&&keys[keys.length-1]-keys[0]===keys.length-1)
     return{type:"pairs",main:keys[keys.length-1],len:n};
-  /* 飞机：连续三张组 + 等量翅膀 */
-  var t3=groups.filter(function(g){return g.c===3&&g.v<=14}).map(function(g){return g.v});
-  if(t3.length>=2&&t3[t3.length-1]-t3[0]===t3.length-1&&(n===t3.length*3||n===t3.length*4||n===t3.length*5))
-    return{type:"plane",main:t3[t3.length-1],len:n};
+  /* 飞机：连续三张组 + 等量翅膀;带单翅膀必须全单张,带对翅膀必须全对子,不能混搭 */
+  var t3=groups.filter(function(g){return g.c>=3&&g.v<=14}).map(function(g){return g.v});
+  for(var pi=0;pi<t3.length;pi++)for(var pl=2;pl<=t3.length-pi;pl++){
+    var body=t3.slice(pi,pi+pl);
+    if(body[pl-1]-body[0]!==pl-1)continue;
+    if(n!==pl*3&&n!==pl*4&&n!==pl*5)continue;
+    var wingCnt={};vs.forEach(function(v){wingCnt[v]=(wingCnt[v]||0)+1});
+    body.forEach(function(v){wingCnt[v]-=3});
+    var wings=Object.keys(wingCnt).map(function(k){return wingCnt[k]}).filter(function(c){return c>0});
+    if(n===pl*3&&!wings.length)return{type:"plane",main:body[pl-1],len:n};
+    if(n===pl*4&&wings.length===pl&&wings.every(function(c){return c===1}))return{type:"plane",main:body[pl-1],len:n};
+    if(n===pl*5&&wings.length===pl&&wings.every(function(c){return c===2}))return{type:"plane",main:body[pl-1],len:n};
+  }
   if(n===6&&groups.some(function(g){return g.c===4}))return{type:"four2",main:groups.filter(function(g){return g.c===4})[0].v,len:6};
-  if(n===8&&groups.some(function(g){return g.c===4})&&groups.filter(function(g){return g.c===2}).length===2)
-    return{type:"four2",main:groups.filter(function(g){return g.c===4})[0].v,len:8};
+  if(n===8&&groups.some(function(g){return g.c===4})){
+    var fourV=groups.filter(function(g){return g.c===4})[0].v;
+    var rest8=vs.filter(function(v){return v!==fourV});
+    if(rest8.length===4){
+      var rc={};rest8.forEach(function(v){rc[v]=(rc[v]||0)+1});
+      if(Object.keys(rc).every(function(k){return rc[k]===2||rc[k]===4}))
+        return{type:"four2",main:fourV,len:8};
+    }
+    if(groups.filter(function(g){return g.c===4}).length===2)
+      return{type:"four2",main:Math.max.apply(null,groups.map(function(g){return g.v})),len:8};
+  }
   return null;
 }
 function beats(a,b){ /* a 能否压 b（b 为台面，null 表示自由出） */
@@ -15039,7 +15110,7 @@ function impl(seed){
     if(chips<100)chips=1000;
     var d=makeDeck(r),hands=[d.slice(0,17),d.slice(17,34),d.slice(34,51)],bottom=d.slice(51,54);
     hands.forEach(function(h){h.sort(function(a,b){return b.v-a.v})});
-    var landlord=-1,mult=1,table=null,tableBy=-1,sel={};
+    var landlord=-1,mult=1,table=null,tableBy=-1,sel={},firstTrick=true,trickWins=[0,0,0],leader=-1;
     function render(){
       $("ddz-hand").innerHTML=hands[0].map(function(c,i){return cardHTML(c,false,!!sel[i],i)}).join("");
       document.querySelectorAll("#ddz-hand .ddz-card").forEach(function(el){el.onclick=function(){var i=+el.dataset.idx;sel[i]=!sel[i];render()}});
@@ -15071,15 +15142,18 @@ function impl(seed){
       if(best===0){banner("无人叫分，重新发牌");
         snapSend({phase:"nobid",hands:hands,drunk:drunk.slice(),chips:chips});
         setTimeout(round,1800);return}
-      landlord=bids.indexOf(best);mult=best;
+      var tied=bids.map(function(b,i){return b===best?i:-1}).filter(function(i){return i>=0});
+      landlord=tied[Math.floor(r()*tied.length)];leader=landlord;mult=best; /* 同分抽签定地主,不占座位便宜 */
       hands[landlord]=hands[landlord].concat(bottom).sort(function(a,b){return b.v-a.v});
       $("ddz-center").innerHTML='<div style="text-align:center"><div>底牌</div>'+bottom.map(function(c){return cardHTML(c,true)}).join("")+'</div>';
-      banner("👑 "+(landlord===0?"你":SEATS[landlord-1].face)+" 当地主 "+best+"分！倍数x"+mult);
+      banner("👑 "+(landlord===0?"你":SEATS[landlord-1].face)+" 当地主 "+best+"分"+(tied.length>1?"（同分抽签）":"")+"！地主先出，倍数x"+mult);
       snapSend({phase:"landlord",hands:hands,bottom:bottom,landlord:landlord,mult:mult,drunk:drunk.slice(),chips:chips});
       render();setTimeout(trick,2200);
     });
     function botPlay(i){
       var seat=i+1,h=hands[seat];
+      if(firstTrick&&seat!==landlord)return[]; /* 地主先出 */
+      if(!table&&!firstTrick&&leader!==seat)return[]; /* 自由领出只有领出者出 */
       if(amHost&&seat<netPlayers.length&&remotePick[seat]){
         if(table&&tableBy===seat)return[];
         var pick=remotePick[seat].map(function(x){return h[x]}).filter(Boolean);
@@ -15095,29 +15169,43 @@ function impl(seed){
         candidates.push([g[0]]);
         if(g.length>=2)candidates.push(g.slice(0,2));
         if(g.length>=3){candidates.push(g.slice(0,3));
-          var wing=h.find(function(c){return c.v!==v});if(wing)candidates.push(g.slice(0,3).concat([wing]))}
+          var wing=h.find(function(c){return c.v!==v});if(wing)candidates.push(g.slice(0,3).concat([wing]));
+          var wingPair=vs.map(function(x){return byV[x]}).filter(function(g2){return g2.length>=2&&g2[0].v!==v})[0];
+          if(wingPair)candidates.push(g.slice(0,3).concat(wingPair.slice(0,2)))}
         if(g.length===4)candidates.push(g.slice());
       });
       if(byV[16]&&byV[17])candidates.push([byV[16][0],byV[17][0]]);
+      for(var sv=3;sv<=10;sv++)for(var sl=5;sl<=12&&sv+sl-1<=14;sl++){
+        var run=[],okRun=true;
+        for(var rv=sv;rv<sv+sl;rv++){if(!byV[rv]){okRun=false;break}run.push(byV[rv][0])}
+        if(okRun)candidates.push(run);
+      }
+      for(var pv=3;pv<=12;pv++)for(var pl2=3;pl2<=8&&pv+pl2-1<=14;pl2++){
+        var prs=[],okPr=true;
+        for(var qv=pv;qv<pv+pl2;qv++){if(!byV[qv]||byV[qv].length<2){okPr=false;break}prs=prs.concat(byV[qv].slice(0,2))}
+        if(okPr)candidates.push(prs);
+      }
       var tableCls=table?classify(table):null;
       var valid=candidates.filter(function(c){return beats(classify(c),tableCls)})
-        .sort(function(a,b){return classify(a).main-classify(b).main});
-      if(!table)return valid.length?[valid[0]]:[h[h.length-1]];
+        .sort(function(a,b){return classify(a).main-classify(b).main||a.length-b.length});
+      if(table&&landlord!==seat&&tableBy!==landlord&&tableBy!==seat)
+        valid=valid.filter(function(c){return c.length===h.length}); /* 农民不压队友,除非能出完 */
+      if(!table)return valid.length?valid[0]:[h[h.length-1]];
       if(!valid.length)return[];
       if(classify(valid[0]).type==="bomb"&&h.length>6&&r()<0.5)return[];
       return valid[0];
     }
     function trick(){if(!aliveS())return;
       sel={};render();remotePick={};
-      snapSend({phase:"turn",hands:hands,table:table,tableBy:tableBy,landlord:landlord,mult:mult,drunk:drunk.slice(),chips:chips});
-      banner(table?"⏱ 10秒同时选牌压台面，或过牌":"⏱ 10秒同时出牌，牌大赢墩");
+      snapSend({phase:"turn",hands:hands,table:table,tableBy:tableBy,landlord:landlord,mult:mult,firstTrick:firstTrick,leader:leader,drunk:drunk.slice(),chips:chips});
+      banner(firstTrick?(landlord===0?"⏱ 你是地主，第一墩你先出":"⏱ 地主先出，你本墩过牌"):table?"⏱ 10秒同时选牌压台面，或过牌":leader===0?"⏱ 你领出，选牌型定台面":"⏱ "+SEATS[leader-1].face+" 领出，你本墩过牌");
       var mine=null;
       $("ddz-actions").innerHTML='<button class="ddz-btn" id="ddz-go">扣牌！</button><button class="ddz-btn ghost" id="ddz-pass">过牌</button>';
-      $("ddz-go").onclick=function(){if(table&&tableBy===0){mine=[];banner("台面是你的，等别人压");return}mine=Object.keys(sel).filter(function(k){return sel[k]}).map(function(k){return hands[0][+k]});
+      $("ddz-go").onclick=function(){if(firstTrick&&landlord!==0){mine=[];banner("地主先出，你本墩过牌");return}if(!table&&!firstTrick&&leader!==0){mine=[];banner("领出者出牌，你本墩过牌");return}if(table&&tableBy===0){mine=[];banner("台面是你的，等别人压");return}mine=Object.keys(sel).filter(function(k){return sel[k]}).map(function(k){return hands[0][+k]});
         var cls=classify(mine);
         banner(!cls?"⚠️ 牌型不对，重新选":beats(cls,table?classify(table):null)?"已扣牌，等同时亮…":"⚠️ 压不过台面，重新选");
         if(!cls||!beats(cls,table?classify(table):null))mine=null;};
-      $("ddz-pass").onclick=function(){mine=[];banner("已过牌，等同时亮…")};
+      $("ddz-pass").onclick=function(){if(firstTrick&&landlord===0){banner("你是地主，第一墩不能过牌");return}if(!table&&leader===0){banner("你领出，不能过牌");return}mine=[];banner("已过牌，等同时亮…")};
       window_(10,function(){return mine||[]},botPlay,function(my,bots){
         report({play:my.map(function(c){return c.v})});
         var plays=[my].concat(bots),tableCls=table?classify(table):null,best=-1,bestCls=tableCls;
@@ -15126,7 +15214,7 @@ function impl(seed){
           return '<div style="text-align:center"><div>'+(i===0?"你":SEATS[i-1].face)+(landlord===i?"👑":"")+'</div>'
             +(p.length?p.map(function(c){return cardHTML(c,true)}).join(""):"过")+'</div>'}).join("");
         if(best<0){
-          if(table){banner("无人压过，台面清空，"+(tableBy===0?"你":SEATS[tableBy-1].face)+" 自由出牌");table=null;tableBy=-1}
+          if(table){banner("无人压过，台面清空，"+(tableBy===0?"你":SEATS[tableBy-1].face)+" 领出");leader=tableBy;table=null;tableBy=-1}
           else banner("全员过牌，重新出牌");
           snapSend({phase:"result",plays:plays,best:best,hands:hands,table:table,tableBy:tableBy,landlord:landlord,mult:mult,drunk:drunk.slice(),chips:chips});
           setTimeout(trick,2200);return;
@@ -15134,7 +15222,7 @@ function impl(seed){
         var played=plays[best],cls=classify(played);
         if(cls.type==="bomb"||cls.type==="rocket"){mult*=2;banner("💥 "+(cls.type==="rocket"?"火箭":"炸弹")+"！倍数x"+mult)}
         hands[best]=hands[best].filter(function(c){return played.indexOf(c)<0});
-        table=played;tableBy=best;
+        table=played;tableBy=best;leader=best;firstTrick=false;trickWins[best]++;
         snapSend({phase:"result",plays:plays,best:best,hands:hands,table:table,tableBy:tableBy,landlord:landlord,mult:mult,drunk:drunk.slice(),chips:chips});
         if(!hands[best].length)return settle(best);
         banner((best===0?"🎉 你赢墩":SEATS[best-1].face+" 赢墩")+"，剩"+hands[best].length+"张");
@@ -15142,12 +15230,16 @@ function impl(seed){
       });
     }
     function settle(winner){
-      var landlordWin=winner===landlord,amount=100*mult;
+      var landlordWin=winner===landlord,springMsg="";
+      if(landlordWin&&trickWins.every(function(w,i){return i===landlord||w===0})){mult*=2;springMsg="🌸 春天！倍数翻倍 "}
+      else if(!landlordWin&&trickWins[landlord]<=1){mult*=2;springMsg="🌸 反春天！倍数翻倍 "}
+      var amount=100*mult;
       var meWin=landlordWin?landlord===0:landlord!==0;
-      chips+=meWin?amount:-amount;
+      var myAmount=landlord===0?amount*2:amount; /* 地主与两个农民各结算一份 */
+      chips+=meWin?myAmount:-myAmount;
       var losers=landlordWin?[0,1,2].filter(function(i){return i!==landlord}):[landlord];
       losers.forEach(function(i){drunk[i]++});
-      banner((landlordWin?"👑 地主胜":"🌾 农民胜")+"！"+(meWin?"你赢🪙"+amount:"你输🪙"+amount)+" 输家干杯🍺");
+      banner(springMsg+(landlordWin?"👑 地主胜":"🌾 农民胜")+"！"+(meWin?"你赢🪙"+myAmount:"你输🪙"+myAmount)+" 输家干杯🍺");
       snapSend({phase:"settle",winner:winner,landlord:landlord,mult:mult,hands:hands,drunk:drunk.slice(),chips:chips});
       $("ddz-center").innerHTML=losers.map(function(){return '<span class="ddz-cup">🍺</span>'}).join("");
       render();
@@ -15187,9 +15279,10 @@ function impl(seed){
         $("ddz-actions").innerHTML="";
       }else if(msg.phase==="turn"){
         gsel={};
-        banner(gTable?"⏱ 10秒同时选牌压台面，或过牌（真人联机）":"⏱ 10秒同时出牌，牌大赢墩（真人联机）");
+        banner(msg.firstTrick?(gLandlord===mySeat?"⏱ 你是地主，第一墩你先出（真人联机）":"⏱ 地主先出，你本墩过牌（真人联机）"):gTable?"⏱ 10秒同时选牌压台面，或过牌（真人联机）":"⏱ 10秒同时出牌，牌大赢墩（真人联机）");
         $("ddz-actions").innerHTML='<button class="ddz-btn" id="ddz-go">扣牌！</button><button class="ddz-btn ghost" id="ddz-pass">过牌</button>';
         $("ddz-go").onclick=function(){
+          if(msg.firstTrick&&gLandlord!==mySeat){send("tavddzPick",{idx:[]});banner("地主先出，你本墩过牌");return}
           if(gTable&&msg.tableBy===mySeat){send("tavddzPick",{idx:[]});banner("台面是你的，等别人压");return}
           var idx=Object.keys(gsel).filter(function(k){return gsel[k]}).map(Number);
           var pick=idx.map(function(x){return gHands[mySeat][x]}),cls=classify(pick);
@@ -15273,45 +15366,61 @@ function meldInfo(cards){
   var jokers=cards.filter(function(c){return c.v===0}).length;
   var real=cards.filter(function(c){return c.v>0});
   if(!real.length)return null;
-  var pts=cards.reduce(function(a,c){return a+points(c)},0);
-  /* 刻子 */
+  /* 刻子:王按所代表的点数计分 */
   if(cards.length<=4&&real.every(function(c){return c.v===real[0].v})
      &&new Set(real.map(function(c){return c.s})).size===real.length)
-    return{kind:"刻子",pts:pts};
+    return{kind:"刻子",pts:points(real[0])*cards.length};
   /* 顺子：同花，点数可补王 */
   if(real.every(function(c){return c.s===real[0].s})){
     var vs=real.map(function(c){return c.v});
     if(new Set(vs).size!==vs.length)return null;
     var tries=[vs.slice()];
     if(vs.indexOf(1)>=0)tries.push(vs.map(function(v){return v===1?14:v}));
+    var bestRunPts=-1;
     for(var t=0;t<tries.length;t++){
       var arr=tries[t].slice().sort(function(a,b){return a-b});
       var span=arr[arr.length-1]-arr[0]+1;
-      if(span<=cards.length&&span>=3&&arr[arr.length-1]<=14)
-        return{kind:real.length+jokers>=3?"同花顺":"顺子",pts:pts};
+      if(span>cards.length||cards.length<3||arr[arr.length-1]>14)continue; /* 王可补顺子两端 */
+      for(var start=Math.max(1,arr[arr.length-1]-cards.length+1);start<=arr[0];start++){
+        var end=start+cards.length-1;if(end>14)continue;
+        var rp=0;for(var vv=start;vv<=end;vv++)rp+=vv===14?11:vv===1?1:Math.min(10,vv);
+        if(rp>bestRunPts)bestRunPts=rp; /* 王按所代表牌计分,取合法摆法最高分 */
+      }
     }
+    if(bestRunPts>=0)return{kind:"同花顺",pts:bestRunPts};
   }
   return null;
 }
-/* 贪心找可亮组牌（机器人/自动组牌提示）：先刻子后顺子 */
+/* 最优组牌:枚举合法组牌子集+记忆化搜索最小死牌,含王的用法 */
+var _meldCache={};
 function findMelds(hand){
-  var pool=hand.slice(),melds=[];
-  function take(cards){cards.forEach(function(c){pool.splice(pool.indexOf(c),1)});melds.push(cards)}
-  var byV={};pool.forEach(function(c){if(c.v>0)(byV[c.v]=byV[c.v]||[]).push(c)});
-  Object.keys(byV).forEach(function(v){
-    var seen={},g=byV[v].filter(function(c){if(seen[c.s])return false;seen[c.s]=1;return true});
-    if(g.length>=3)take(g.slice(0,Math.min(4,g.length)));
-  });
-  for(var s=0;s<4;s++){
-    var suit=pool.filter(function(c){return c.s===s}).sort(function(a,b){return a.v-b.v});
-    var run=[];
-    suit.forEach(function(c){
-      if(run.length&&c.v===run[run.length-1].v+1)run.push(c);
-      else{if(run.length>=3)take(run.slice());run=[c]}
-    });
-    if(run.length>=3)take(run.slice());
+  var key=hand.map(function(c){return c.s+"-"+c.v}).sort().join(",");
+  if(_meldCache[key])return _meldCache[key];
+  var n=hand.length,meldMasks=[];
+  for(var mask=1;mask<(1<<n);mask++){
+    var cards=[];for(var i=0;i<n;i++)if(mask>>i&1)cards.push(hand[i]);
+    if(cards.length>=3&&cards.length<=7&&meldInfo(cards))meldMasks.push(mask);
   }
-  return{melds:melds,rest:pool};
+  var memo={};
+  function solve(m){
+    if(!m)return{dead:0,melds:[]};
+    if(memo[m])return memo[m];
+    var first=0;while(!(m>>first&1))first++;
+    var leave=solve(m^(1<<first));
+    var best={dead:leave.dead+points(hand[first]),melds:leave.melds};
+    meldMasks.forEach(function(mm){
+      if((mm&m)===mm&&(mm>>first&1)){
+        var sub=solve(m^mm);
+        if(sub.dead<best.dead)best={dead:sub.dead,melds:[mm].concat(sub.melds)};
+      }});
+    memo[m]=best;return best;
+  }
+  var res=solve((1<<n)-1),used={};
+  var melds=res.melds.map(function(mm){var cards=[];
+    for(var i=0;i<n;i++)if(mm>>i&1){cards.push(hand[i]);used[i]=1}return cards});
+  var out={melds:melds,rest:hand.filter(function(c,i){return !used[i]})};
+  if(Object.keys(_meldCache).length>400)_meldCache={};
+  _meldCache[key]=out;return out;
 }
 function deadwood(hand){return findMelds(hand).rest.reduce(function(a,c){return a+points(c)},0)}
 var SEATS=[{face:"🦊",name:"狐狸",pos:"left:5%;top:24%"},{face:"🐼",name:"熊猫",pos:"left:50%;top:7%;transform:translateX(-50%)"},{face:"🐰",name:"兔子",pos:"right:5%;top:24%"}];
@@ -15342,7 +15451,9 @@ function impl(seed){
     var seat=netPlayers.findIndex(function(pl){return pl.id===pid});
     if(seat>0){remoteActs[seat]=msg.data||{};
       if(msg.data&&msg.data.drawReq&&!drawnCards[seat]&&deckRef){
-        if(!deckRef.length)deckRef.push.apply(deckRef,makeDeck(r));
+        if(!deckRef.length&&discardRef.length>1){var topC=discardRef[discardRef.length-1];
+          deckRef.push.apply(deckRef,discardRef.slice(0,-1));discardRef.length=0;discardRef.push(topC);
+          for(var sj=deckRef.length-1;sj>0;sj--){var sk=Math.floor(r()*(sj+1)),st2=deckRef[sj];deckRef[sj]=deckRef[sk];deckRef[sk]=st2}}
         drawnCards[seat]=msg.data.fromDiscard&&discardRef.length?discardRef.pop():deckRef.pop();
         snapSend({phase:"draw",seat:seat,card:drawnCards[seat]});}}
     return true};
@@ -15352,6 +15463,12 @@ function impl(seed){
     var d=makeDeck(r),hands=[d.splice(0,13),d.splice(0,13),d.splice(0,13),d.splice(0,13)];
     var discard=[d.pop()],melded=[[],[],[],[]],broken=[false,false,false,false],sel={},roundNo=0;
     deckRef=d;discardRef=discard;drawnCards={};
+    function drawFromDeck(){
+      if(!d.length&&discard.length>1){var topC=discard[discard.length-1];
+        d.push.apply(d,discard.slice(0,-1));discard.length=0;discard.push(topC);
+        for(var sj=d.length-1;sj>0;sj--){var sk=Math.floor(r()*(sj+1)),st2=d[sj];d[sj]=d[sk];d[sk]=st2}}
+      return d.pop();
+    }
     hands.forEach(function(h){h.sort(function(a,b){return a.s-b.s||a.v-b.v})});
     function render(){
       $("rum-hand").innerHTML=hands[0].map(function(c,i){return cardHTML(c,false,!!sel[i],i)}).join("");
@@ -15370,12 +15487,10 @@ function impl(seed){
     function botTurn(i){
       var h=hands[i+1],top=discard[discard.length-1];
       var takeDiscard=top&&deadwood(h.concat([top]))<deadwood(h);
-      h.push(takeDiscard?discard.pop():d.pop());
+      h.push(takeDiscard?discard.pop():drawFromDeck());
       var found=findMelds(h),shown=[];
-      found.melds.forEach(function(m){
-        var pts=m.reduce(function(a,c){return a+points(c)},0);
-        if(broken[i+1]||pts>=30){shown.push(m);broken[i+1]=true}
-      });
+      var totalPts=found.melds.reduce(function(a,m){return a+meldInfo(m).pts},0);
+      if(broken[i+1]||totalPts>=30){shown=found.melds.slice();broken[i+1]=true} /* 破冰可多组同轮累计30分 */
       shown.forEach(function(m){melded[i+1].push(m);m.forEach(function(c){h.splice(h.indexOf(c),1)})});
       /* 接牌：死牌能接上已亮组牌就接 */
       if(broken[i+1]){var rest=findMelds(h).rest;
@@ -15383,7 +15498,8 @@ function impl(seed){
           for(var p=0;p<4;p++)for(var m=0;m<melded[p].length;m++)
             if(meldInfo(melded[p][m].concat([c]))){melded[p][m].push(c);h.splice(h.indexOf(c),1);return}
         });}
-      if(h.length){var worst=h.slice().sort(function(a,b){return points(b)-points(a)})[0];
+      if(h.length){var pool=h.filter(function(c){return c.v!==0});
+        var worst=(pool.length?pool:h).slice().sort(function(a,b){return points(b)-points(a)})[0];
         h.splice(h.indexOf(worst),1);discard.push(worst)}
       return shown.length;
     }
@@ -15391,20 +15507,25 @@ function impl(seed){
       /* 客人动作下标以本轮开始手牌为准；摸到的牌下标=orig.length，本轮可组可弃可接 */
       var act=remoteActs[seat]||{},h=hands[seat],orig=h.slice();
       var drawn=drawnCards[seat]||null;
-      if(!drawn){if(!d.length)d=makeDeck(r);drawn=act.fromDiscard&&discard.length?discard.pop():d.pop()}
+      if(!drawn){drawn=act.fromDiscard&&discard.length?discard.pop():drawFromDeck()}
       h.push(drawn);
       function cardAt(x){return x===orig.length?drawn:orig[x]}
-      var shown=0,usedIdx={};
+      var shown=0,usedIdx={},staged=[];
       (act.melds||[]).forEach(function(idxArr){
         idxArr=[...new Set((idxArr||[]).filter(function(x){return Number.isInteger(x)&&!usedIdx[x]}))];
         var cards=idxArr.map(cardAt).filter(function(c){return c&&h.indexOf(c)>=0});
         if(cards.length!==(idxArr||[]).length)return;
         var info=meldInfo(cards);
-        if(!info||(!broken[seat]&&info.pts<30))return;
-        broken[seat]=true;melded[seat].push(cards);shown++;
+        if(!info)return;
+        staged.push({cards:cards,idx:idxArr,pts:info.pts});
         idxArr.forEach(function(x){usedIdx[x]=1});
-        cards.forEach(function(c){h.splice(h.indexOf(c),1)});
       });
+      var stagedPts=staged.reduce(function(a,x){return a+x.pts},0);
+      if(broken[seat]||stagedPts>=30){ /* 破冰多组累计,不足整轮不亮 */
+        broken[seat]=true;
+        staged.forEach(function(x){melded[seat].push(x.cards);shown++;
+          x.cards.forEach(function(c){h.splice(h.indexOf(c),1)})});
+      }else staged.forEach(function(x){x.idx.forEach(function(i2){delete usedIdx[i2]})});
       if(broken[seat])[...new Set(act.layoffs||[])].forEach(function(x){
         if(!Number.isInteger(x)||usedIdx[x])return;var c=cardAt(x);
         if(!c||h.indexOf(c)<0)return;
@@ -15422,7 +15543,7 @@ function impl(seed){
       roundNo++;sel={};render();remoteActs={};drawnCards={};
       snapSend({phase:"turn",hands:hands,melded:melded,broken:broken,discardTop:discard[discard.length-1],roundNo:roundNo,drunk:drunk.slice(),chips:chips});
       banner("第"+roundNo+"轮 15秒：摸牌→选牌组牌亮牌→选1张弃牌");
-      var drew=false,discarded=false;
+      var drew=false,discarded=false,stagedStart=melded[0].length,stagedPts=0;
       $("rum-actions").innerHTML='<button class="rum-btn" id="rum-draw">摸牌堆</button>'
         +'<button class="rum-btn" id="rum-take">拿弃牌</button>'
         +'<button class="rum-btn" id="rum-meld">亮组牌</button>'
@@ -15430,9 +15551,10 @@ function impl(seed){
         +'<button class="rum-btn ghost" id="rum-layoff">接牌</button>'
         +'<button class="rum-btn ghost" id="rum-discard">弃选中牌</button>';
       function doDraw(fromDiscard){
+        if(discarded){banner("本轮已弃牌，动作锁定");return}
         if(drew){banner("本轮已摸牌");return}
         drew=true;
-        hands[0].push(fromDiscard?discard.pop():d.pop());
+        hands[0].push(fromDiscard?discard.pop():drawFromDeck());
         hands[0].sort(function(a,b){return a.s-b.s||a.v-b.v});
         banner("摸到牌，选3张以上组牌或选1张弃牌");render();
       }
@@ -15445,16 +15567,17 @@ function impl(seed){
         render();
       };
       $("rum-meld").onclick=function(){
+        if(discarded){banner("本轮已弃牌，动作锁定");return}
         var cards=Object.keys(sel).filter(function(k){return sel[k]}).map(function(k){return hands[0][+k]});
         var info=meldInfo(cards);
         if(!info){banner("⚠️ 不是刻子/顺子，重新选");return}
-        if(!broken[0]&&info.pts<30){banner("⚠️ 破冰需单组≥30分，这组"+info.pts+"分");return}
-        broken[0]=true;melded[0].push(cards);
+        melded[0].push(cards);stagedPts+=info.pts;
         cards.forEach(function(c){hands[0].splice(hands[0].indexOf(c),1)});
-        sel={};banner("✅ 亮"+info.kind+" "+info.pts+"分");render();
+        sel={};banner("✅ 亮"+info.kind+" "+info.pts+"分"+(broken[0]?"":"（破冰累计"+stagedPts+"/30，不足本轮回滚）"));render();
         if(!hands[0].length)settle(0);
       };
       $("rum-layoff").onclick=function(){
+        if(discarded){banner("本轮已弃牌，动作锁定");return}
         var idx=Object.keys(sel).filter(function(k){return sel[k]});
         if(idx.length!==1){banner("⚠️ 只选1张接牌");return}
         if(!broken[0]){banner("⚠️ 破冰后才能接牌");return}
@@ -15466,6 +15589,7 @@ function impl(seed){
         if(!hands[0].length)settle(0);
       };
       $("rum-discard").onclick=function(){
+        if(discarded){banner("本轮已弃牌，不能连弃");return}
         var idx=Object.keys(sel).filter(function(k){return sel[k]});
         if(idx.length!==1){banner("⚠️ 只选1张弃牌");return}
         discard.push(hands[0].splice(+idx[0],1)[0]);discarded=true;sel={};
@@ -15477,7 +15601,13 @@ function impl(seed){
       },function(my,bots){
         report(my);
         if(!aliveS())return;
-        if(!my.drew&&hands[0].length){if(!d.length)d=makeDeck(r);hands[0].push(d.pop())}
+        if(!broken[0]&&melded[0].length>stagedStart){
+          if(stagedPts>=30)broken[0]=true;
+          else{var back=melded[0].splice(stagedStart);
+            back.forEach(function(m){m.forEach(function(c){hands[0].push(c)})});
+            banner("⚠️ 破冰累计"+stagedPts+"分不足30，本轮亮牌回滚")} 
+        }
+        if(!my.drew&&hands[0].length){hands[0].push(drawFromDeck())}
         if(!discarded&&hands[0].length>1){var worst=hands[0].slice().sort(function(a,b){return points(b)-points(a)})[0];hands[0].splice(hands[0].indexOf(worst),1);discard.push(worst)}
         var winner=-1;
         hands.forEach(function(h,i){if(!h.length)winner=i});
@@ -15485,7 +15615,6 @@ function impl(seed){
         render();
         snapSend({phase:"result",hands:hands,melded:melded,broken:broken,discardTop:discard[discard.length-1],shown:bots,roundNo:roundNo,drunk:drunk.slice(),chips:chips});
         if(winner>=0)return settle(winner);
-        if(roundNo>=12)return settle(-1);
         setTimeout(turn,1800);
       });
     }
@@ -15545,7 +15674,6 @@ function impl(seed){
           var idx=Object.keys(gsel).filter(function(k){return gsel[k]}).map(Number);
           var cards=idx.map(function(x){return gHands[mySeat][x]}),info=meldInfo(cards);
           if(!info){banner("⚠️ 不是刻子/顺子，重新选");return}
-          if(!gBroken[mySeat]&&info.pts<30){banner("⚠️ 破冰需单组≥30分，这组"+info.pts+"分");return}
           act.melds.push(idx);gsel={};
           document.querySelectorAll("#rum-hand .rum-card").forEach(function(el){el.classList.remove("sel")});
           send();banner("✅ 已登记亮"+info.kind+" "+info.pts+"分")};
@@ -15670,7 +15798,7 @@ function impl(seed){
     var d=makeDeck(r),hands=[[],[],[],[]];
     d.forEach(function(c,i){hands[i%4].push(c)});
     var initPairs=hands.map(function(h){return discardPairs(h)});
-    var out=[false,false,false,false],roundNo=0,myPick=0;
+    var out=[false,false,false,false],roundNo=0,myPick=0,outRound=hands.map(function(h){return h.length?-1:0});
     function alive(){return [0,1,2,3].filter(function(i){return hands[i].length>0})}
     function nextAlive(i){for(var k=1;k<=4;k++){var n=(i+k)%4;if(hands[n].length)return n}return -1}
     function render(){
@@ -15685,13 +15813,16 @@ function impl(seed){
           el.onclick=function(){myPick=+el.dataset.idx;banner("选了第"+(myPick+1)+"张，等同时抽…");render()}});
       });
       $("tur-chips").textContent="🪙 "+chips+" · 🍺"+drunk[0]+" · 你剩"+hands[0].length+"张";
-      window.TAVTURTLE.state={counts:hands.map(function(h){return h.length}),
-        turtleAt:hands.findIndex(function(h){return h.some(function(c){return c.v===0})})};
+      window.TAVTURTLE.state={counts:hands.map(function(h){return h.length})};
     }
     banner("开局消配对：你消"+initPairs[0]+"对！点下家牌背选一张抽");
     render();
     function turn(){
       var left=alive();
+      var total=hands.reduce(function(a,h){return a+h.length},0);
+      if(total<=2){ /* 残局只剩乌龟+落单牌:同时抽会无限互换,直接判乌龟持有者输 */
+        return settle(hands.findIndex(function(h){return h.some(function(c){return c.v===0})}));
+      }
       if(left.length<=1)return settle(left[0]);
       roundNo++;myPick=0;render();remotePicks={};
       snapSend({phase:"turn",hands:hands,roundNo:roundNo,drunk:drunk.slice(),chips:chips});
@@ -15722,16 +15853,21 @@ function impl(seed){
         $("tur-center").innerHTML=draws.map(function(dr){
           return '<div style="text-align:center"><div>'+(dr.to===0?"你":SEATS[dr.to-1].face)+'</div>'+cardHTML(dr.card,true)+'</div>'}).join("");
         banner(pairMsg);
+        hands.forEach(function(h){for(var j=h.length-1;j>0;j--){var k=Math.floor(r()*(j+1)),t=h[j];h[j]=h[k];h[k]=t}});
+        hands.forEach(function(h,i){if(!h.length&&outRound[i]<0)outRound[i]=roundNo});
         render();
         snapSend({phase:"result",hands:hands,draws:draws,msg:pairMsg,drunk:drunk.slice(),chips:chips});
         setTimeout(turn,2600);
       }
     }
     function settle(loser){
-      if(loser==null)loser=0;
+      if(loser==null||loser<0)loser=0;
       drunk[loser]+=2;
-      chips+=loser===0?-200:100;
-      banner("🐢 "+(loser===0?"乌龟在你手里！喝2杯":SEATS[loser-1].face+" 拿着乌龟输了喝2杯")+" 其他人先出完胜");
+      chips+=loser===0?-300:100; /* 输家赔其余每人100 */
+      var rank=[0,1,2,3].filter(function(i){return i!==loser})
+        .sort(function(a,b){return (outRound[a]<0?99:outRound[a])-(outRound[b]<0?99:outRound[b])})
+        .map(function(i){return i===0?"你":SEATS[i-1].face}).join(">");
+      banner("🐢 "+(loser===0?"乌龟在你手里！喝2杯":SEATS[loser-1].face+" 拿着乌龟输了喝2杯")+" 脱手顺序 "+rank);
       snapSend({phase:"settle",hands:hands,loser:loser,drunk:drunk.slice(),chips:chips});
       $("tur-center").innerHTML='<span style="font-size:64px">🐢</span><span class="tur-cup">🍺</span><span class="tur-cup">🍺</span>';
       render();
@@ -15824,11 +15960,17 @@ function judge(a,b,c){
   if(c===lo||c===hi)return"post";
   return c>lo&&c<hi?"in":"out";
 }
-function odds(a,b){ /* 进门概率对应的赔率倍数（下注100赢多少） */
-  var width=Math.abs(a-b)-1; /* 门内张数 */
+function odds(a,b,remain){ /* 公平赔率含撞柱双倍:赢率*payout=输率+2*撞柱率,留10%抽水明示 */
+  var lo=Math.min(a,b),hi=Math.max(a,b),width=hi-lo-1;
   if(width<=0)return 0;
-  var p=width/11;
-  return Math.max(0.2,Math.round((1/p-1)*0.9*10)/10);
+  var cnt=remain||null,pIn,pPost,pOut;
+  if(cnt){
+    var total=cnt.reduce(function(x,y){return x+y},0);
+    var inN=0;for(var v=lo+1;v<hi;v++)inN+=cnt[v];
+    pIn=inN/total;pPost=(cnt[lo]+cnt[hi])/total;pOut=1-pIn-pPost;
+  }else{pIn=width/11;pPost=2/11;pOut=1-pIn-pPost}
+  if(pIn<=0)return 0;
+  return Math.max(0.1,Math.round(((pOut+2*pPost)/pIn)*0.9*10)/10);
 }
 var SUITS=["♠","♥","♣","♦"],LABEL={1:"A",11:"J",12:"Q",13:"K"};
 function cardHTML(c,cls){
@@ -15853,14 +15995,20 @@ function impl(seed){
   var netMode=netPlayers.length>1,amHost=netMode&&typeof isHost!=="undefined"&&isHost;
   var mySeat=netMode?netPlayers.findIndex(function(pl){return pl.id===(typeof myId!=="undefined"?myId:null)}):0;
   if(mySeat<0)mySeat=0;
-  var remoteBets={};
+  var remoteBets={},remotePicks={},shoe=[];
   if(amHost)window.__TAV_HOST_ACT=function(gameId,pid,msg){
     if(gameId!=="tavdragon"||!aliveS()||!msg||msg.act!=="tavdragonBet")return false;
     var seat=netPlayers.findIndex(function(pl){return pl.id===pid});
-    if(seat>0&&[0,50,100,200].indexOf(+msg.bet)>=0)remoteBets[seat]=+msg.bet;
+    if(seat>0&&[0,50,100,200].indexOf(+msg.bet)>=0){remoteBets[seat]=+msg.bet;remotePicks[seat]=msg.pick==="lo"?"lo":"hi"}
     return true};
   function snapSend(o){if(amHost&&typeof broadcast==="function"){o.type="tavSnap";o.game="tavdragon";try{broadcast(o)}catch(e){}}}
-  function drawCard(){return{s:Math.floor(r()*4),v:1+Math.floor(r()*13)}}
+  function drawCard(){
+    if(shoe.length<10){shoe=[];for(var s2=0;s2<4;s2++)for(var v2=1;v2<=13;v2++)shoe.push({s:s2,v:v2});
+      for(var j=shoe.length-1;j>0;j--){var k=Math.floor(r()*(j+1)),t=shoe[j];shoe[j]=shoe[k];shoe[k]=t}}
+    return shoe.pop();
+  }
+  function remainCounts(){var cnt=[];for(var v=0;v<=13;v++)cnt[v]=0;
+    shoe.forEach(function(c){cnt[c.v]++});return cnt}
   function render(){
     SEATS.forEach(function(s,i){var e=$("dra-seat"+i);
       e.querySelector(".sc").textContent=chips[i+1];
@@ -15869,24 +16017,39 @@ function impl(seed){
     $("dra-chips").textContent="🪙 "+chips[0]+" · 🍺"+drunk[0];
   }
   function round(){if(!aliveS())return;
-    chips=chips.map(function(c){return c<200?1000:c});
-    remoteBets={};
+    chips=chips.map(function(c){return c<200?1000:c}); /* 筹码不足自动买入补到1000,非赔付规则 */
+    remoteBets={};remotePicks={};
     roundNo++;
     var a=drawCard(),b=drawCard();
-    while(b.v===a.v)b=drawCard();
-    var width=Math.abs(a.v-b.v)-1,od=odds(a.v,b.v),myBet=0;
+    while(Math.abs(a.v-b.v)===1){a=drawCard();b=drawCard()} /* 连张门宽0重发门柱,不开必输注 */
+    var sameRank=a.v===b.v,width=Math.abs(a.v-b.v)-1,myBet=0,myPick="hi";
+    var cnt=remainCounts(),od=odds(a.v,b.v,cnt);
+    var odHi=0,odLo=0;
+    if(sameRank){
+      var total=cnt.reduce(function(x,y){return x+y},0),hiN=0,loN=0;
+      for(var vv=a.v+1;vv<=13;vv++)hiN+=cnt[vv];
+      for(var vv2=1;vv2<a.v;vv2++)loN+=cnt[vv2];
+      var pPost=cnt[a.v]/total;
+      odHi=hiN?Math.max(0.1,Math.round(((loN/total+3*pPost)/(hiN/total))*0.9*10)/10):0;
+      odLo=loN?Math.max(0.1,Math.round(((hiN/total+3*pPost)/(loN/total))*0.9*10)/10):0;
+    }
     function gate(third,cls){
       $("dra-gate").innerHTML='<div class="dra-post"><div class="lbl">🚪门柱</div>'+cardHTML(a)+'</div>'
         +'<div class="dra-post"><div class="lbl">🐲射门</div>'+cardHTML(third,cls)+'</div>'
         +'<div class="dra-post"><div class="lbl">🚪门柱</div>'+cardHTML(b)+'</div>';
     }
     gate(null);render();
-    snapSend({phase:"turn",a:a,b:b,width:width,od:od,roundNo:roundNo,chips:chips.slice(),drunk:drunk.slice()});
-    banner("第"+roundNo+"轮 门宽"+width+"张 赔率x"+od+" · 10秒同时下注");
-    $("dra-actions").innerHTML=[50,100,200].map(function(n){return '<button class="dra-btn" data-bet="'+n+'">射 🪙'+n+'</button>'}).join("")
+    snapSend({phase:"turn",a:a,b:b,width:width,od:od,sameRank:sameRank,odHi:odHi,odLo:odLo,roundNo:roundNo,chips:chips.slice(),drunk:drunk.slice()});
+    banner(sameRank?"第"+roundNo+"轮 门柱同点"+(LABEL[a.v]||a.v)+"！猜大x"+odHi+"/猜小x"+odLo+"，再同点赔3倍 · 10秒同时下注"
+      :"第"+roundNo+"轮 门宽"+width+"张 赔率x"+od+"（含撞柱双倍，抽水10%）· 10秒同时下注");
+    $("dra-actions").innerHTML=(sameRank?'<button class="dra-btn" data-pick="hi">猜大</button><button class="dra-btn" data-pick="lo">猜小</button>':"")
+      +[50,100,200].map(function(n){return '<button class="dra-btn" data-bet="'+n+'">射 🪙'+n+'</button>'}).join("")
       +'<button class="dra-btn ghost" data-bet="0">不射</button>';
+    document.querySelectorAll("[data-pick]").forEach(function(el){el.onclick=function(){myPick=el.dataset.pick;
+      banner("已选猜"+(myPick==="hi"?"大":"小")+"，再选下注额")}});
+    var betCap=Math.floor(chips[0]/(sameRank?3:2));
     document.querySelectorAll("[data-bet]").forEach(function(el){el.onclick=function(){
-      myBet=Math.min(+el.dataset.bet,chips[0]);
+      myBet=Math.min(+el.dataset.bet,betCap);
       document.querySelectorAll("[data-bet]").forEach(function(x){x.classList.remove("sel")});
       el.classList.add("sel");
       banner(myBet?"已下注🪙"+myBet+"，等同时翻牌…":"不射，看戏");
@@ -15897,20 +16060,31 @@ function impl(seed){
       if(left<=0){clearInterval(iv);resolve()}},200);
     function resolve(){
       report({bet:myBet});
-      var bets=[myBet].concat([1,2,3].map(function(seat){
-        if(amHost&&seat<netPlayers.length&&remoteBets[seat]!=null)return Math.min(remoteBets[seat],chips[seat]);
-        return width>=6?[100,200][Math.floor(r()*2)]:width>=3?(r()<0.7?50:0):(r()<0.25?50:0);
+      var picks=[myPick].concat([1,2,3].map(function(seat){
+        if(amHost&&seat<netPlayers.length&&remotePicks[seat])return remotePicks[seat];
+        return odHi>=odLo?"hi":"lo";
       }));
-      var third=drawCard(),res=judge(a.v,b.v,third.v);
-      gate(third,res==="in"?"win":res==="post"?"post-hit":"");
+      var bets=[myBet].concat([1,2,3].map(function(seat){
+        var cap=Math.floor(chips[seat]/(sameRank?3:2));
+        if(amHost&&seat<netPlayers.length&&remoteBets[seat]!=null)return Math.min(remoteBets[seat],cap);
+        var bet=sameRank?(r()<0.7?50:0):width>=6?[100,200][Math.floor(r()*2)]:width>=3?(r()<0.7?50:0):0;
+        return Math.min(bet,cap);
+      }));
+      var third=drawCard(),res=sameRank?(third.v===a.v?"post":(third.v>a.v)===(picks[0]==="hi")?"in":"out"):judge(a.v,b.v,third.v);
+      gate(third,sameRank?(third.v===a.v?"post-hit":""):(res==="in"?"win":res==="post"?"post-hit":""));
       var msgs=bets.map(function(bet,i){
         if(!bet)return (i===0?"你":SEATS[i-1].face)+"不射";
-        var delta=res==="in"?Math.round(bet*od):res==="post"?-bet*2:-bet;
+        var delta;
+        if(sameRank){
+          if(third.v===a.v)delta=-bet*3;
+          else if((third.v>a.v)===(picks[i]==="hi"))delta=Math.round(bet*(picks[i]==="hi"?odHi:odLo));
+          else delta=-bet;
+        }else delta=res==="in"?Math.round(bet*od):res==="post"?-bet*2:-bet;
         chips[i]+=delta;
-        if(delta<0)drunk[i]++;
+        if(delta<0)drunk[i]+=(res==="post"?2:1);
         return (i===0?"你":SEATS[i-1].face)+(delta>0?"赢🪙"+delta:"输🪙"+(-delta));
       });
-      banner((res==="in"?"🎉 进门！":res==="post"?"💥 撞柱赔双倍！":"出门")+" "+(LABEL[third.v]||third.v)+" · "+msgs.join(" "));
+      banner((sameRank?(third.v===a.v?"💥 又同点赔3倍！":"第三张"+(third.v>a.v?"大":"小")):res==="in"?"🎉 进门！":res==="post"?"💥 撞柱赔双倍！":"出门")+" "+(LABEL[third.v]||third.v)+" · "+msgs.join(" "));
       $("dra-actions").innerHTML=drunk.some(function(d,i){return bets[i]>0&&res!=="in"})
         ?'<span class="dra-cup">🍺</span><span style="align-self:center;font-weight:900">输家干杯点杯子</span>':"";
       render();
@@ -15932,15 +16106,20 @@ function impl(seed){
           +'<div class="dra-post"><div class="lbl">🚪门柱</div>'+cardHTML(msg.b)+'</div>'}
       if(msg.phase==="turn"){
         gateG(null);
-        banner("第"+msg.roundNo+"轮 门宽"+msg.width+"张 赔率x"+msg.od+" · 10秒同时下注（真人联机）");
-        $("dra-actions").innerHTML=[50,100,200].map(function(n){return '<button class="dra-btn" data-bet="'+n+'">射 🪙'+n+'</button>'}).join("")
+        banner(msg.sameRank?"第"+msg.roundNo+"轮 门柱同点！猜大x"+msg.odHi+"/猜小x"+msg.odLo+"，再同点赔3倍（真人联机）"
+          :"第"+msg.roundNo+"轮 门宽"+msg.width+"张 赔率x"+msg.od+" · 10秒同时下注（真人联机）");
+        var gPick="hi";
+        $("dra-actions").innerHTML=(msg.sameRank?'<button class="dra-btn" data-pick="hi">猜大</button><button class="dra-btn" data-pick="lo">猜小</button>':"")
+          +[50,100,200].map(function(n){return '<button class="dra-btn" data-bet="'+n+'">射 🪙'+n+'</button>'}).join("")
           +'<button class="dra-btn ghost" data-bet="0">不射</button>';
+        document.querySelectorAll("[data-pick]").forEach(function(el){el.onclick=function(){gPick=el.dataset.pick;
+          banner("已选猜"+(gPick==="hi"?"大":"小")+"，再选下注额")}});
         document.querySelectorAll("[data-bet]").forEach(function(el){el.onclick=function(){
-          var bet=Math.min(+el.dataset.bet,chips[mySeat]);
+          var bet=Math.min(+el.dataset.bet,Math.floor(chips[mySeat]/(msg.sameRank?3:2)));
           document.querySelectorAll("[data-bet]").forEach(function(x){x.classList.remove("sel")});el.classList.add("sel");
-          if(typeof ctlAct==="function")ctlAct("tavdragonBet",{bet:bet});
+          if(typeof ctlAct==="function")ctlAct("tavdragonBet",{bet:bet,pick:gPick});
           banner(bet?"已下注🪙"+bet+"，等同时翻牌…":"不射，看戏")}});
-        if(typeof ctlAct==="function")ctlAct("tavdragonBet",{bet:0});
+        if(typeof ctlAct==="function")ctlAct("tavdragonBet",{bet:0,pick:"hi"});
       }else if(msg.phase==="result"){
         gateG(msg.third,msg.res==="in"?"win":msg.res==="post"?"post-hit":"");
         var bet=msg.bets[mySeat];
@@ -16020,7 +16199,7 @@ function impl(seed){
   function game(){
     var deck=[];for(var s=0;s<4;s++)for(var v=1;v<=13;v++)deck.push({s:s,v:v});
     for(var j=deck.length-1;j>0;j--){var i=Math.floor(r()*(j+1)),t=deck[j];deck[j]=deck[i];deck[i]=t}
-    var pile=0,count=0,flipNo=0,current=null,slapped=false,timer=null;
+    var pile=0,count=0,flipNo=0,current=null,slapped=false,timer=null,banned=-1;
     render();
     if(amHost)window.__TAV_HOST_ACT=function(gameId,pid,msg){
       if(gameId!=="tavheart"||!aliveS()||!msg||msg.act!=="tavheartSlap")return false;
@@ -16037,19 +16216,21 @@ function impl(seed){
       banner("翻牌！喊"+(LABEL[count]||count));
       snapSend({phase:"flip",flipNo:flipNo,count:count,card:current,pile:pile,score:score.slice(),drunk:drunk.slice()});
       window.TAVHEART.state={flipNo:flipNo,count:count,rank:current.v,pile:pile,score:score.slice()};
-      /* 机器人：相同才拍，反应 350-900ms；偶尔误拍 */
+      /* 机器人全员独立竞争:对上各抽反应+漏拍,没对上小概率误拍 */
       var botSeats=[1,2,3].filter(function(seat){return !netMode||seat>=netPlayers.length});
-      if(botSeats.length&&match){
-        var bot=botSeats[Math.floor(r()*botSeats.length)],delay=350+r()*550;
-        var fn=flipNo;setTimeout(function(){if(!slapped&&current&&flipNo===fn)doSlap(bot)},delay);
-      }else if(botSeats.length&&r()<0.06){
-        var b2=botSeats[Math.floor(r()*botSeats.length)];
-        var fn2=flipNo;setTimeout(function(){if(!slapped&&current&&flipNo===fn2)doSlap(b2)},300+r()*500);
-      }
+      botSeats.forEach(function(bot){
+        if(bot===banned)return;
+        var fn=flipNo;
+        if(match){if(r()<0.15)return;
+          setTimeout(function(){if(!slapped&&current&&flipNo===fn)doSlap(bot)},300+r()*650);
+        }else if(r()<0.03){
+          setTimeout(function(){if(!slapped&&current&&flipNo===fn)doSlap(bot)},300+r()*500);
+        }
+      });
       timer=setTimeout(flip,1100);
     }
     function doSlap(who){
-      if(slapped||!current)return;
+      if(slapped||!current||who===banned)return;
       slapped=true;clearTimeout(timer);
       try{document.dispatchEvent(new CustomEvent("tavheart-slap",{detail:{who:who,flipNo:flipNo}}))}catch(e){}
       var match=isMatch(current.v,count),name=who===0?"你":SEATS[who-1].face;
@@ -16057,11 +16238,12 @@ function impl(seed){
       $("hea-center").innerHTML='<div class="hea-count">喊：'+(LABEL[count]||count)+'</div>'+cardHTML(current,match);
       if(match){
         score[who]+=pile;
-        banner("🖐️ "+name+" 抢对！得牌堆 "+pile+" 张");
-        pile=0;
+        banner("🖐️ "+name+" 抢对！得牌堆 "+pile+" 张，喊数从1重数");
+        pile=0;count=0;banned=-1;
       }else{
-        score[who]=Math.max(0,score[who]-3);drunk[who]++;
-        banner("💥 "+name+" 抢错！罚3分喝一杯🍺");
+        var pen=Math.max(3,pile);
+        score[who]-=pen;drunk[who]++;banned=who;
+        banner("💥 "+name+" 抢错！罚"+pen+"分喝一杯🍺，下一张禁拍");
       }
       snapSend({phase:"slap",who:who,match:match,count:count,card:current,pile:pile,score:score.slice(),drunk:drunk.slice()});
       current=null;render();
@@ -16070,11 +16252,14 @@ function impl(seed){
     $("hea-slap").onclick=function(e){e.stopPropagation();doSlap(0)};
     $("hea-stage").onclick=function(){doSlap(0)};
     function settle(){
-      var winner=score.indexOf(Math.max.apply(null,score));
-      var losers=[0,1,2,3].filter(function(i){return score[i]<score[winner]});
+      var top=Math.max.apply(null,score);
+      var winners=[0,1,2,3].filter(function(i){return score[i]===top});
+      var winner=winners[0];
+      var losers=[0,1,2,3].filter(function(i){return score[i]<top});
       losers.forEach(function(i){drunk[i]++});
-      banner("🏆 "+(winner===0?"你赢！":SEATS[winner-1].face+" 赢")+" 分数 "+score.join("/")+" 输家干杯🍺");
-      snapSend({phase:"settle",winner:winner,score:score.slice(),drunk:drunk.slice()});
+      banner("🏆 "+winners.map(function(i){return i===0?"你":SEATS[i-1].face}).join("、")+(winners.length>1?" 并列赢！":" 赢")
+        +" 分数 "+score.join("/")+(pile?" 剩余牌堆"+pile+"张无人抢作废":"")+" 输家干杯🍺");
+      snapSend({phase:"settle",winner:winner,winners:winners,score:score.slice(),drunk:drunk.slice()});
       $("hea-center").innerHTML='<div style="font-size:64px">💓</div>'+losers.map(function(){return '<span class="hea-cup">🍺</span>'}).join("");
       render();
       var done=false;function go(){if(done||!aliveS())return;done=true;drunk[0]=Math.max(0,drunk[0]-1);game()}
@@ -16102,7 +16287,7 @@ function impl(seed){
       }else if(msg.phase==="slap"){
         var name=msg.who===mySeat?"你":msg.who===0?"👑":SEATS[msg.who-1].face;
         $("hea-center").innerHTML='<div class="hea-count">喊：'+(LABEL[msg.count]||msg.count)+'</div>'+cardHTML(msg.card,msg.match);
-        banner(msg.match?"🖐️ "+name+" 抢对！得牌堆":"💥 "+name+" 抢错！罚3分喝一杯🍺");
+        banner(msg.match?"🖐️ "+name+" 抢对！得牌堆，喊数从1重数":"💥 "+name+" 抢错！罚分喝一杯🍺，下一张禁拍");
       }else if(msg.phase==="settle"){
         banner("🏆 "+(msg.winner===mySeat?"你赢！":"座位"+(msg.winner+1)+" 赢")+" 分数 "+msg.score.join("/")+" 输家干杯🍺");
         $("hea-center").innerHTML='<div style="font-size:64px">💓</div><span class="hea-cup">🍺</span>';
@@ -16194,25 +16379,48 @@ function impl(seed){
   }
   function game(){
     if(chips<100)chips=1000;
-    var bomb=1+Math.floor(r()*100),lo=1,hi=100,roundNo=0;
+    var bomb=1+Math.floor(r()*100),lo=1,hi=100,roundNo=0,lastGuesses=[];
     function turn(){
+      if(lo===hi){ /* 范围只剩炸弹:不假决策,上轮挤出范围者免罚,其余喝2杯 */
+        var exempt=[0,1,2,3].filter(function(i){return Math.abs((lastGuesses[i]||-99)-bomb)===1});
+        var hit=[0,1,2,3].filter(function(i){return exempt.indexOf(i)<0});
+        hit.forEach(function(i){drunk[i]+=2});
+        chips+=hit.indexOf(0)>=0?-200:100;
+        render(lo,hi,lastGuesses);
+        banner("💥 范围只剩炸弹"+bomb+"！"+(hit.length?hit.map(function(i){return i===0?"你":SEATS[i-1].face}).join("、")+"喝2杯，挤出范围者免罚":"全员挤出范围，免罚"));
+        snapSend({phase:"result",lo:lo,hi:hi,roundNo:roundNo,guesses:lastGuesses,hit:hit,bomb:bomb,drunk:drunk.slice()});
+        $("bom-pick").innerHTML='<span class="bom-cup">🍺</span><span class="bom-cup">🍺</span><span style="font-weight:900">输家干杯点杯子</span>';
+        var doneF=false;function goF(){if(doneF||!aliveS())return;doneF=true;drunk[0]=Math.max(0,drunk[0]-1);game()}
+        document.querySelectorAll(".bom-cup").forEach(function(c){c.onclick=goF});
+        setTimeout(goF,4500);return;
+      }
       roundNo++;render(lo,hi);remoteGuesses={};
       snapSend({phase:"turn",lo:lo,hi:hi,roundNo:roundNo,drunk:drunk.slice()});
       var myGuess=Math.floor((lo+hi)/2);
       banner("第"+roundNo+"轮 10秒：同时选数，猜中💣输喝酒");
       $("bom-pick").innerHTML='<span style="font-weight:900">你猜</span><input type="range" id="bom-slider" min="'+lo+'" max="'+hi+'" value="'+myGuess+'"><span class="num" id="bom-num">'+myGuess+'</span><button class="bom-btn" id="bom-lock">锁定</button>';
-      var slider=$("bom-slider");
-      slider.oninput=function(){myGuess=+slider.value;$("bom-num").textContent=myGuess};
-      $("bom-lock").onclick=function(){banner("锁定 "+myGuess+"，等同时亮…")};
+      var slider=$("bom-slider"),locked=false;
+      slider.oninput=function(){if(locked)return;myGuess=+slider.value;$("bom-num").textContent=myGuess};
+      $("bom-lock").onclick=function(){locked=true;slider.disabled=true;banner("锁定 "+myGuess+"，等同时亮…")};
       var secs=10,end=Date.now()+secs*1000;$("bom-tbar").style.width="100%";
       var iv=setInterval(function(){if(!aliveS()){clearInterval(iv);return}var left=(end-Date.now())/1000;$("bom-tbar").style.width=Math.max(0,left/secs*100)+"%";
         if(left<=0){clearInterval(iv);resolve()}},200);
       function resolve(){
         report({guess:myGuess});
+        var used={};used[myGuess]=1;
         var guesses=[myGuess].concat([1,2,3].map(function(seat){
           var g=remoteGuesses[seat];
-          return (amHost&&seat<netPlayers.length&&g>=lo&&g<=hi)?g:lo+Math.floor(r()*(hi-lo+1));
+          if(amHost&&seat<netPlayers.length&&g!=null&&isFinite(g)){
+            g=Math.max(lo,Math.min(hi,Math.round(g))); /* 无效/迟到猜数钳制到范围,不随机顶替 */
+          }else{
+            var mid=(lo+hi)/2,spread=Math.max(1,(hi-lo)/4);
+            g=Math.round(mid+(r()*2-1)*spread);
+            g=Math.max(lo,Math.min(hi,g));
+            var guard=0;while(used[g]&&guard++<20)g=Math.max(lo,Math.min(hi,g+(r()<0.5?-1:1)));
+          }
+          used[g]=1;return g;
         }));
+        lastGuesses=guesses.slice();
         var res=shrink(lo,hi,bomb,guesses);
         lo=res.lo;hi=res.hi;
         render(lo,hi,guesses);
@@ -16247,11 +16455,11 @@ function impl(seed){
         render(lo,hi);myGuess=Math.floor((lo+hi)/2);
         banner("第"+msg.roundNo+"轮 10秒：同时选数，猜中💣输喝酒（真人联机）");
         $("bom-pick").innerHTML='<span style="font-weight:900">你猜</span><input type="range" id="bom-slider" min="'+lo+'" max="'+hi+'" value="'+myGuess+'"><span class="num" id="bom-num">'+myGuess+'</span><button class="bom-btn" id="bom-lock">锁定</button>';
-        var slider=$("bom-slider");
-        slider.oninput=function(){myGuess=+slider.value;$("bom-num").textContent=myGuess;
-          if(typeof ctlAct==="function")ctlAct("tavbombGuess",{guess:myGuess})};
-        $("bom-lock").onclick=function(){if(typeof ctlAct==="function")ctlAct("tavbombGuess",{guess:myGuess});banner("锁定 "+myGuess+"，等同时亮…")};
-        if(typeof ctlAct==="function")ctlAct("tavbombGuess",{guess:myGuess});
+        var slider=$("bom-slider"),gLocked=false;
+        slider.oninput=function(){if(gLocked)return;myGuess=+slider.value;$("bom-num").textContent=myGuess};
+        $("bom-lock").onclick=function(){gLocked=true;slider.disabled=true;
+          if(typeof ctlAct==="function")ctlAct("tavbombGuess",{guess:myGuess});
+          banner("锁定 "+myGuess+"，等同时亮…")};
       }else if(msg.phase==="result"){
         render(lo,hi,msg.guesses);
         var names=(msg.guesses||[]).map(function(g,i){return (i===mySeat?"你":i===0?"👑":SEATS[i-1].face)+g}).join(" · ");
