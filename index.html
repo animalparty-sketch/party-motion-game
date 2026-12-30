@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish67-sanhao27";
+  var PM_BUILD_VERSION = "20261231-polish68-sanhao28";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14364,7 +14364,7 @@ function implDice(seed){
     if(st.chips<100)st.chips=1000;st.bots.forEach(function(b){if(b.chips<100)b.chips=1000});
     remoteBets={};snapSend({phase:"turn",chips:chipsArr(),drunk:drunkArr()});
     var mine=null;
-    ui.center('<div class="tav-dice">🎲</div><div class="tav-dice">🎲</div><div class="tav-dice">🎲</div>');
+    ui.center('<div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div>');
     ui.hand("",st.drunk);ui.chips(st.chips,st.drunk);
     st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"")});
     ui.banner("8秒同时下注100：大11-17 / 小4-10 / 任意豹子1赔24（不选不下注）");
@@ -14392,7 +14392,7 @@ function implDice(seed){
       if(msg.chips)ui.chips(msg.chips[mySeat],msg.drunk?msg.drunk[mySeat]:0);
       if(msg.phase==="turn"){
         mine=null;
-        ui.center('<div class="tav-dice">🎲</div><div class="tav-dice">🎲</div><div class="tav-dice">🎲</div>');
+        ui.center('<div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div>');
         ui.banner("8秒同时下注100：大11-17 / 小4-10 / 任意豹子1赔24（不选不下注，真人联机）");
         ui.actions('<button class="tav-btn" data-b="big">大</button><button class="tav-btn" data-b="small">小</button><button class="tav-btn ghost" data-b="leopard">任意豹子</button>');
         document.querySelectorAll("[data-b]").forEach(function(el){el.onclick=function(){mine=el.dataset.b;
@@ -17988,6 +17988,11 @@ mount();setInterval(mount,800);})();
 (function(){setInterval(function(){document.querySelectorAll("body>div").forEach(function(e){
 if(e.textContent&&e.textContent.indexOf("WINNER!")>=0&&!e.dataset.wt)e.dataset.wt=Date.now();
 if(e.dataset.wt&&Date.now()-e.dataset.wt>3500)e.remove()})},1000);})();
+</script>
+<script>/* fix28 polish67: winner residue clear on bet phase */
+(function(){setInterval(function(){var b=document.querySelector(".tav-banner");
+if(b&&/下注|已下注/.test(b.textContent))document.querySelectorAll("body>div").forEach(function(e){
+if(e.textContent&&e.textContent.indexOf("WINNER!")>=0)e.remove()})},800);})();
 </script>
 </body>
 </html>
