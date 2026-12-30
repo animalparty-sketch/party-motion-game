@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish74-sanhao34";
+  var PM_BUILD_VERSION = "20261231-polish75-sanhao35";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18096,6 +18096,21 @@ TAVCASINO.__lobbyGate=true;var oc=TAVCASINO.crowd,ow=TAVCASINO.winner;
 TAVCASINO.crowd=function(){if(inGame())oc()};
 if(ow)TAVCASINO.winner=function(a,b){if(inGame())ow(a,b)};
 clearInterval(iv)}},500);})();
+</script>
+<script>/* fix35 polish74: auto room via btn-create, card direct start */
+(function(){var invited=/[?&](room|code|join)=/i.test(location.search);
+if(!invited){var tries=0;var iv=setInterval(function(){tries++;
+var b=document.getElementById("btn-create");
+if(b&&!window.__autoRoom){window.__autoRoom=true;b.click();clearInterval(iv)}
+if(tries>20)clearInterval(iv)},600)}
+document.addEventListener("click",function(e){
+var card=e.target.closest?e.target.closest(".pm-card[data-game]"):null;if(!card)return;
+if(card.classList.contains("town-moved"))return;
+var gid=card.dataset.game;
+setTimeout(function(){try{
+if(window.__PM_ROOM_NET)__PM_ROOM_NET.requestSelectMode(gid,"tavern");
+var bs=document.getElementById("btn-start");if(bs)bs.click();
+}catch(err){}},500)},true);})();
 </script>
 </body>
 </html>
