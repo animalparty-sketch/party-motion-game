@@ -7248,7 +7248,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-smooth2";
+  var PM_BUILD_VERSION = "20261230-quality1";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -10925,7 +10925,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     if (!m3d.active || !m3d.renderer) return;
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     var tier = (typeof deviceTier === "function") ? deviceTier() : 1;
-    var maxDpr = tier <= 0 ? 1.0 : 1.15; /* lag fix: fewer pixels, characters stay large */
+    var maxDpr = tier <= 0 ? 1.25 : 1.5; /* quality: 1.15 cap read blurry on phones; smooth2 wins (opaque canvas, no hidden sync, culling) pay for the pixels */
     var dpr = Math.min(window.devicePixelRatio || 1, maxDpr) * (m3d._dprScale || 1);
     m3d.renderer.setPixelRatio(dpr);
     m3d.renderer.setSize(vw, vh, false);
@@ -11009,13 +11009,13 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
            succeed without MSAA / high-performance / big shadow maps. */
         var attempt = m3d.retryCount;
         var opts = attempt === 0
-          ? {antialias: false, alpha: false, powerPreference: "high-performance"}
+          ? {antialias: true, alpha: false, powerPreference: "high-performance"}
           : {antialias: false, alpha: false, powerPreference: "default",
              failIfMajorPerformanceCaveat: false};
         renderer = new THREE.WebGLRenderer(opts);
         /* P1: PCFSoft 2048 grounded soft shadows (smart manual update avoids re-baking identical idle frames) */
         renderer.shadowMap.enabled = attempt < 3;
-        renderer.shadowMap.type = THREE.PCFShadowMap; /* cheaper than PCFSoft */
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap; /* soft edges; manual bake (autoUpdate off) keeps it cheap */
         renderer.shadowMap.autoUpdate = false;
         renderer.shadowMap.needsUpdate = true;
         renderer.setClearColor(0x7cd6ff, 1); /* opaque canvas: no full-screen alpha compositing */
@@ -11040,18 +11040,18 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         /* Painted sky gradient as scene background (was CSS behind a
            transparent canvas; opaque canvas composites far cheaper). */
         (function(){
-          var cv = document.createElement("canvas"); cv.width = 64; cv.height = 512;
+          var cv = document.createElement("canvas"); cv.width = 512; cv.height = 1024;
           var cx2 = cv.getContext("2d");
-          var gr = cx2.createLinearGradient(0, 0, 0, 512);
+          var gr = cx2.createLinearGradient(0, 0, 0, 1024);
           gr.addColorStop(0, "#1878da"); gr.addColorStop(0.26, "#34a8f2");
           gr.addColorStop(0.56, "#7cd6ff"); gr.addColorStop(0.78, "#cbeeff");
           gr.addColorStop(1, "#ffeede");
-          cx2.fillStyle = gr; cx2.fillRect(0, 0, 64, 512);
-          var sunG = cx2.createRadialGradient(49, 61, 2, 49, 61, 90);
+          cx2.fillStyle = gr; cx2.fillRect(0, 0, 512, 1024);
+          var sunG = cx2.createRadialGradient(392, 122, 4, 392, 122, 360);
           sunG.addColorStop(0, "rgba(255,252,214,0.95)");
           sunG.addColorStop(0.35, "rgba(255,238,176,0.45)");
           sunG.addColorStop(1, "rgba(255,228,162,0)");
-          cx2.fillStyle = sunG; cx2.fillRect(0, 0, 64, 512);
+          cx2.fillStyle = sunG; cx2.fillRect(0, 0, 512, 1024);
           var skyTex = new THREE.CanvasTexture(cv);
           skyTex.colorSpace = THREE.SRGBColorSpace;
           scene.background = skyTex;
@@ -11063,7 +11063,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         var sun = new THREE.DirectionalLight(0xfff0cc, 2.15);
         sun.position.set(14, 24, 18);
         sun.castShadow = true;
-        var shadowSize = 512; /* soft blob shadows carry grounding; map stays cheap */
+        var shadowSize = 1024; /* manual-bake only, no per-frame cost */
         sun.shadow.mapSize.width = shadowSize;
         sun.shadow.mapSize.height = shadowSize;
         sun.shadow.camera.near = 4;
@@ -11485,8 +11485,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
      * 0.75x) instead of staying laggy all session. */
     if ((isActive || ts < (m3d.swipeUntil || 0)) && m3d.lastRenderTs > 0 && ts - m3d.lastRenderTs > 55) {
       m3d._slowFrames = (m3d._slowFrames || 0) + 1;
-      if (m3d._slowFrames >= 8 && ts > (m3d.swipeUntil || 0) && (m3d._dprScale || 1) > 0.7) {
-        m3d._dprScale = Math.max(0.7, (m3d._dprScale || 1) - 0.1);
+      if (m3d._slowFrames >= 16 && ts > (m3d.swipeUntil || 0) && (m3d._dprScale || 1) > 0.8) {
+        m3d._dprScale = Math.max(0.8, (m3d._dprScale || 1) - 0.1);
         m3d._slowFrames = 0;
         resize3D();
       }
