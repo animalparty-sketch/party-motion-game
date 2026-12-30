@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish58-sanhao17";
+  var PM_BUILD_VERSION = "20261231-polish59-sanhao18";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17884,6 +17884,27 @@ function settleFx(){var now=Date.now();if(now-lastFx<3000)return;
   if(/输家干杯|你输|踩中炸弹|撞柱/.test(t)){lastFx=now;lastText=t;try{renderStandings()}catch(e){}if(window.TAVCASINO)TAVCASINO.loser(100,1);return}
  }}
 setInterval(settleFx,600);
+})();
+</script>
+<script>/* fix18 polish56: name-based gray, standings reparent, settle any-banner */
+(function(){var NAMES=["大老二","拉蜜","抓乌龟","UNO","心脏病","你画我猜"];
+function gray(el){el.classList.add("town-moved");el.style.setProperty("filter","grayscale(.95) saturate(.25)","important");el.style.setProperty("opacity",".5","important");
+ if(!el.querySelector(".town-badge")){var b=document.createElement("span");b.className="town-badge";b.textContent="桌游小镇·敬请期待";b.style.cssText="display:block;font-size:10px;color:#ffe8b3;background:rgba(43,24,12,.92);border-radius:8px;padding:2px 4px;margin-top:2px";el.appendChild(b)}}
+function tag(){document.querySelectorAll(".pm-game-card,.pm-swipe-card,button").forEach(function(c){
+ var t=(c.textContent||"");for(var i=0;i<NAMES.length;i++){if(t.indexOf(NAMES[i])>=0&&t.length<80){gray(c);break}}})}
+function standings(){document.querySelectorAll(".standings").forEach(function(el){
+ if(el.parentNode!==document.body)document.body.appendChild(el);
+ el.style.setProperty("position","fixed","important");el.style.setProperty("left","6px","important");
+ el.style.setProperty("top","110px","important");el.style.setProperty("width","72px","important");
+ el.style.setProperty("max-height","72dvh","important");el.style.setProperty("overflow-y","auto","important");
+ el.style.setProperty("z-index","999","important");el.style.setProperty("opacity","1","important");
+ el.style.setProperty("visibility","visible","important");el.style.setProperty("mask-image","none","important");
+ el.querySelectorAll(".stand-row").forEach(function(r){r.style.setProperty("opacity","1","important");r.style.setProperty("filter","none","important")});
+})}
+function tick(){tag();if(document.body.classList.contains("in-game"))standings()}
+tick();setInterval(tick,500);
+try{new MutationObserver(tick).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".town-moved");if(c){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
 })();
 </script>
 </body>
