@@ -7349,7 +7349,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-polish37-retestfix";
+  var PM_BUILD_VERSION = "20261230-polish38-retest2fix";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17239,6 +17239,98 @@ function polishCups(){
  });
 }
 function scan(){unifyNames();polishCups();document.querySelectorAll('[class$="-seat"]').forEach(syncSeat);}
+var pending=false;
+new MutationObserver(function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;scan();});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+scan();
+})();
+</script>
+
+<script>
+/* polish38 二号polish37复测修复：手牌完整/横屏可用/牌背等于剩牌/头像名字对座位/斗地主排名3人 */
+(function(){
+var css=document.createElement("style");css.id="tavern-polish38";css.textContent=`
+.tav-hand{box-sizing:border-box!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;bottom:calc(4px + var(--sb,0px))!important;transform:none!important;display:flex!important;justify-content:safe center!important;align-items:flex-end!important;overflow-x:auto!important;overflow-y:hidden!important;padding:32px 14px 8px!important;scroll-padding:0 14px!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+.ddz-hand{box-sizing:border-box!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;bottom:calc(4px + var(--sb,0px))!important;transform:none!important;display:flex!important;justify-content:safe center!important;align-items:flex-end!important;overflow-x:auto!important;overflow-y:hidden!important;padding:32px 14px 8px!important;scroll-padding:0 14px!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+.rum-hand{box-sizing:border-box!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;bottom:calc(4px + var(--sb,0px))!important;transform:none!important;display:flex!important;justify-content:safe center!important;align-items:flex-end!important;overflow-x:auto!important;overflow-y:hidden!important;padding:32px 14px 8px!important;scroll-padding:0 14px!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+.tur-hand{box-sizing:border-box!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;bottom:calc(4px + var(--sb,0px))!important;transform:none!important;display:flex!important;justify-content:safe center!important;align-items:flex-end!important;overflow-x:auto!important;overflow-y:hidden!important;padding:32px 14px 8px!important;scroll-padding:0 14px!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+.dra-hand{box-sizing:border-box!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;bottom:calc(4px + var(--sb,0px))!important;transform:none!important;display:flex!important;justify-content:safe center!important;align-items:flex-end!important;overflow-x:auto!important;overflow-y:hidden!important;padding:32px 14px 8px!important;scroll-padding:0 14px!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+.hea-hand{box-sizing:border-box!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;bottom:calc(4px + var(--sb,0px))!important;transform:none!important;display:flex!important;justify-content:safe center!important;align-items:flex-end!important;overflow-x:auto!important;overflow-y:hidden!important;padding:32px 14px 8px!important;scroll-padding:0 14px!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+.bom-hand{box-sizing:border-box!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;bottom:calc(4px + var(--sb,0px))!important;transform:none!important;display:flex!important;justify-content:safe center!important;align-items:flex-end!important;overflow-x:auto!important;overflow-y:hidden!important;padding:32px 14px 8px!important;scroll-padding:0 14px!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+.tav-hand>*{flex:none!important}
+.ddz-hand>*{flex:none!important}
+.rum-hand>*{flex:none!important}
+.tur-hand>*{flex:none!important}
+.dra-hand>*{flex:none!important}
+.hea-hand>*{flex:none!important}
+.bom-hand>*{flex:none!important}
+.tav-seat .mini .back{display:none!important}
+.ddz-seat .mini .back{display:none!important}
+.rum-seat .mini .back{display:none!important}
+.tur-seat .mini .back{display:none!important}
+.dra-seat .mini .back{display:none!important}
+.hea-seat .mini .back{display:none!important}
+.bom-seat .mini .back{display:none!important}
+.held-fan34{max-width:128px!important;overflow:visible!important}
+@media (orientation:landscape) and (max-height:620px){
+ .tav-hand .tav-card{width:48px!important;height:68px!important;margin-left:-18px!important}
+ .ddz-hand .ddz-card{width:48px!important;height:68px!important;margin-left:-18px!important}
+ .rum-hand .rum-card{width:48px!important;height:68px!important;margin-left:-18px!important}
+ .tur-hand .tur-card{width:48px!important;height:68px!important;margin-left:-18px!important}
+ .dra-hand .tav-card{width:48px!important;height:68px!important;margin-left:-18px!important}
+ .hea-hand .hea-card{width:48px!important;height:68px!important;margin-left:-18px!important}
+ .bom-hand .bom-card{width:48px!important;height:68px!important;margin-left:-18px!important}
+ .tav-hand>*:first-child{margin-left:0!important}.ddz-hand>*:first-child{margin-left:0!important}.rum-hand>*:first-child{margin-left:0!important}.tur-hand>*:first-child{margin-left:0!important}.dra-hand>*:first-child{margin-left:0!important}.hea-hand>*:first-child{margin-left:0!important}.bom-hand>*:first-child{margin-left:0!important}
+}
+`;document.head.appendChild(css);
+var BOT2ANIMAL={"阿星":"狐狸","小桃":"熊猫","大熊":"兔子","小雪":"企鹅","阿橘":"小猫","团团":"柴犬"};
+var ANIMALS=["狐狸","熊猫","兔子","企鹅","小猫","柴犬"];
+function seatAnimal(seat){
+ var nm=seat.querySelector(".nm");var t=nm?nm.textContent:"";
+ for(var i=0;i<ANIMALS.length;i++)if(t.indexOf(ANIMALS[i])>=0)return ANIMALS[i];
+ return "";
+}
+function syncSeat(seat){
+ var badge=seat.querySelector(".tav-count,.hea-count,.cnt");
+ var n=null;
+ if(badge){var m=(badge.textContent||"").match(/(\d+)/);if(m)n=parseInt(m[1],10);}
+ if(n===null)return;
+ var fan=seat.querySelector(".held-fan34");if(!fan)return;
+ while(fan.children.length<n)fan.appendChild(document.createElement("i"));
+ while(fan.children.length>n)fan.removeChild(fan.lastChild);
+ var step=n>1?Math.min(16,(124-24)/(n-1)):0;
+ Array.prototype.forEach.call(fan.children,function(card,i){
+  var t=n>1?(i/(n-1)-0.5):0;
+  card.style.width="24px";card.style.height="35px";
+  card.style.marginLeft=i===0?"0":(step-24).toFixed(1)+"px";
+  card.style.transform="rotate("+(t*30).toFixed(1)+"deg) translateY("+(Math.abs(t)*8).toFixed(1)+"px)";
+ });
+ fan.setAttribute("aria-label","剩"+n+"张");
+}
+function syncStandings(){
+ var seats=Array.prototype.slice.call(document.querySelectorAll(".tav-seat,.ddz-seat,.rum-seat,.tur-seat,.dra-seat,.hea-seat,.bom-seat"));
+ var seatAnimals=seats.map(seatAnimal).filter(Boolean);
+ var isDDZ=!!document.querySelector(".ddz-stage");
+ document.querySelectorAll(".standings .stand-row").forEach(function(row){
+  var nameEl=row.querySelector(".sname");if(!nameEl)return;
+  var t=(nameEl.textContent||"").trim();
+  Object.keys(BOT2ANIMAL).forEach(function(k){if(t.indexOf(k)===0){t=BOT2ANIMAL[k]+t.slice(k.length);if(nameEl.textContent!==t)nameEl.textContent=t;}});
+  var animal="";ANIMALS.forEach(function(a){if(t.indexOf(a)===0)animal=a;});
+  var isMe=row.classList.contains("is-me")||t.indexOf("（我）")>=0;
+  if(isDDZ&&!isMe&&animal&&seatAnimals.indexOf(animal)<0){row.style.display="none";row.setAttribute("aria-hidden","true");}
+  else{row.style.display="";row.removeAttribute("aria-hidden");}
+  if(animal&&!isMe){
+   var seat=seats.filter(function(x){return seatAnimal(x)===animal;})[0];
+   var seatImg=seat?seat.querySelector(".face img"):null;
+   var av=row.querySelector(".avatar img");
+   if(av&&seatImg&&av.getAttribute("src")!==seatImg.getAttribute("src"))av.setAttribute("src",seatImg.getAttribute("src"));
+   if(av&&av.alt!==animal)av.alt=animal;
+  }
+ });
+}
+function scan(){
+ document.querySelectorAll(".tav-seat,.ddz-seat,.rum-seat,.tur-seat,.dra-seat,.hea-seat,.bom-seat").forEach(syncSeat);
+ syncStandings();
+}
 var pending=false;
 new MutationObserver(function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;scan();});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 scan();
