@@ -7248,7 +7248,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-lobby-opt1";
+  var PM_BUILD_VERSION = "20261230-smooth2";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -10791,6 +10791,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
 
   /* Sync DOM hit targets, plates, inner badges, dice & animal buttons */
   function syncOverlayPositions(){
+    if (PM_CAROUSEL_ISLANDS) return; /* overlay/stage are display:none in carousel lobby; projecting+writing hidden DOM every 2nd frame was pure main-thread waste */
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     var safe = computeSafeRect();
 
@@ -11008,8 +11009,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
            succeed without MSAA / high-performance / big shadow maps. */
         var attempt = m3d.retryCount;
         var opts = attempt === 0
-          ? {antialias: false, alpha: true, powerPreference: "high-performance"}
-          : {antialias: false, alpha: true, powerPreference: "default",
+          ? {antialias: false, alpha: false, powerPreference: "high-performance"}
+          : {antialias: false, alpha: false, powerPreference: "default",
              failIfMajorPerformanceCaveat: false};
         renderer = new THREE.WebGLRenderer(opts);
         /* P1: PCFSoft 2048 grounded soft shadows (smart manual update avoids re-baking identical idle frames) */
@@ -11017,7 +11018,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         renderer.shadowMap.type = THREE.PCFShadowMap; /* cheaper than PCFSoft */
         renderer.shadowMap.autoUpdate = false;
         renderer.shadowMap.needsUpdate = true;
-        renderer.setClearColor(0x000000, 0);
+        renderer.setClearColor(0x7cd6ff, 1); /* opaque canvas: no full-screen alpha compositing */
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.12;
@@ -11036,7 +11037,25 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
         host.appendChild(renderer.domElement);
 
         var scene = new THREE.Scene();
-        scene.background = null;
+        /* Painted sky gradient as scene background (was CSS behind a
+           transparent canvas; opaque canvas composites far cheaper). */
+        (function(){
+          var cv = document.createElement("canvas"); cv.width = 64; cv.height = 512;
+          var cx2 = cv.getContext("2d");
+          var gr = cx2.createLinearGradient(0, 0, 0, 512);
+          gr.addColorStop(0, "#1878da"); gr.addColorStop(0.26, "#34a8f2");
+          gr.addColorStop(0.56, "#7cd6ff"); gr.addColorStop(0.78, "#cbeeff");
+          gr.addColorStop(1, "#ffeede");
+          cx2.fillStyle = gr; cx2.fillRect(0, 0, 64, 512);
+          var sunG = cx2.createRadialGradient(49, 61, 2, 49, 61, 90);
+          sunG.addColorStop(0, "rgba(255,252,214,0.95)");
+          sunG.addColorStop(0.35, "rgba(255,238,176,0.45)");
+          sunG.addColorStop(1, "rgba(255,228,162,0)");
+          cx2.fillStyle = sunG; cx2.fillRect(0, 0, 64, 512);
+          var skyTex = new THREE.CanvasTexture(cv);
+          skyTex.colorSpace = THREE.SRGBColorSpace;
+          scene.background = skyTex;
+        })();
         scene.fog = new THREE.Fog(0xc4ebff, 26, 74);
 
         /* Storybook vibrant lighting: crisp sky/meadow hemisphere + warm key sun + cyan rim */
@@ -11285,10 +11304,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   function loop3D(ts){
     if (!m3d.active || m3d.paused || !m3d.renderer || !m3d.scene || !m3d.camera) return;
     m3d.rafId = requestAnimationFrame(loop3D);
-    if (document.hidden || document.querySelector(".pm-drawer.is-open")) return;
+    if (document.hidden || activeDrawer) return;
 
     var isActive = (ts < m3d.activeUntil);
-    var minInterval = (ts < (m3d.swipeUntil || 0)) ? 0 : (isActive ? 40 : 125); /* swipe: full refresh rate; active ~25fps; idle 8fps */
+    var minInterval = (ts < (m3d.swipeUntil || 0)) ? 0 : (isActive ? 33 : 50); /* swipe: full refresh rate; active ~30fps; idle 20fps (8fps idle read as lag) */
     if (ts - m3d.lastRenderTs < minInterval) return;
 
     var dt = Math.min(0.1, Math.max(0.001, (ts - m3d.lastTs) / 1000));
@@ -11451,7 +11470,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     });
 
     /* Smart shadow map bake: update once on init/layout/selection, throttle dynamic updates */
-    if (m3d.renderer.shadowMap && (m3d.lastShadowTs === 0 || (isActive && ts - m3d.lastShadowTs > 1200))) {
+    if (m3d.renderer.shadowMap && ts > (m3d.swipeUntil || 0) + 250 && (m3d.lastShadowTs === 0 || (isActive && ts - m3d.lastShadowTs > 1200))) {
       m3d.renderer.shadowMap.needsUpdate = true;
       m3d.lastShadowTs = ts;
     }
@@ -11464,10 +11483,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
     m3d.lastFrameMs = frameMs;
     /* Sustained slow active frames: step pixel density down (floor
      * 0.75x) instead of staying laggy all session. */
-    if (isActive && m3d.lastRenderTs > 0 && ts - m3d.lastRenderTs > 55) {
+    if ((isActive || ts < (m3d.swipeUntil || 0)) && m3d.lastRenderTs > 0 && ts - m3d.lastRenderTs > 55) {
       m3d._slowFrames = (m3d._slowFrames || 0) + 1;
-      if (m3d._slowFrames >= 12 && (m3d._dprScale || 1) > 0.75) {
-        m3d._dprScale = Math.max(0.75, (m3d._dprScale || 1) - 0.1);
+      if (m3d._slowFrames >= 8 && ts > (m3d.swipeUntil || 0) && (m3d._dprScale || 1) > 0.7) {
+        m3d._dprScale = Math.max(0.7, (m3d._dprScale || 1) - 0.1);
         m3d._slowFrames = 0;
         resize3D();
       }
@@ -11642,8 +11661,9 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
       downX = null;
     }, {passive:true});
     track.addEventListener("scroll", function(){
-      if (!raf) raf = requestAnimationFrame(function(){ raf = 0; swipeMarkCenter(track);
-        if (track.id === "pm-lm-track") syncLandmarkCameraToScroll(track); });
+      if (!raf) raf = requestAnimationFrame(function(){ raf = 0;
+        if (track.id === "pm-lm-track") syncLandmarkCameraToScroll(track);
+        else swipeMarkCenter(track); });
       clearTimeout(settle);
       settle = setTimeout(function(){
         var center = swipeMarkCenter(track);
@@ -11901,6 +11921,12 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
       d.classList.toggle("is-on", d.dataset.zone === zid);
     });
     syncEnterButton();
+    if (typeof m3d !== "undefined" && m3d.lmGroups) {
+      for (var vi = 0; vi < LANDMARK_ORDER.length; vi++) {
+        var builtV = m3d.lmGroups[LANDMARK_ORDER[vi]];
+        if (builtV && builtV.group) builtV.group.visible = Math.abs(vi - cIdx) <= 2.1;
+      }
+    }
     if (!noCamera && typeof updateCameraFraming === "function" && m3d.active) updateCameraFraming(false);
   }
   /* Smooth swipe: camera follows the finger 1:1. The DOM cards are
@@ -11911,10 +11937,14 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
   function syncLandmarkCameraToScroll(track){
     if (!track || !track.children.length) return;
     if (typeof m3d === "undefined" || !m3d.active || !m3d.carouselPos) return;
-    var centers = [];
-    for (var i = 0; i < track.children.length; i++) {
-      var c = track.children[i];
-      centers.push(c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2);
+    var centers = track._lmCenters;
+    if (!centers || track._lmCentersW !== track.clientWidth || centers.length !== track.children.length) {
+      centers = [];
+      for (var i = 0; i < track.children.length; i++) {
+        var c = track.children[i];
+        centers.push(c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2);
+      }
+      track._lmCenters = centers; track._lmCentersW = track.clientWidth;
     }
     var x = track.scrollLeft;
     var frac;
@@ -11937,6 +11967,11 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
     m3d.camCurLook.x = lx; m3d.camCurLook.z = lz;
     m3d.swipeUntil = performance.now() + 450;
     if (typeof bumpActive === "function") bumpActive(700);
+    /* Cull islands more than ~2 slots away: not drawn, not shadow-cast. */
+    for (var ci = 0; ci < LANDMARK_ORDER.length; ci++) {
+      var builtC = m3d.lmGroups && m3d.lmGroups[LANDMARK_ORDER[ci]];
+      if (builtC && builtC.group) builtC.group.visible = Math.abs(ci - frac) <= 2.1;
+    }
     var nearest = LANDMARK_ORDER[Math.round(frac)];
     if (nearest && nearest !== landmarkCenterId) markLandmarkCenter(nearest, true);
   }
