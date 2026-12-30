@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish55-sanhao14";
+  var PM_BUILD_VERSION = "20261231-polish56-sanhao15";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14101,6 +14101,8 @@ function drinkPenalty(ui,state,losers,msg,next){
   ui.center(losers.map(function(){return '<span class="tav-cup">🍺</span>'}).join(""));
   ui.chips(state.chips,state.drunk);
   state.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"")});
+  try{if(typeof renderStandings==="function")renderStandings()}catch(e){}
+  try{var meLose=losers.indexOf(-1)>=0;if(window.TAVCASINO){if(meLose)TAVCASINO.loser(100,1);else{TAVCASINO.winner(100,false);TAVCASINO.crowd()}}}catch(e){}
   var done=false;function go(){if(done||!ui.alive())return;done=true;state.drunk=Math.max(0,state.drunk-1);next()}
   ui.center(ui.center&&document.getElementById("tav-center").innerHTML);
   document.querySelectorAll(".tav-cup").forEach(function(c){c.onclick=go});
@@ -17824,6 +17826,20 @@ function spotlight(on){var e=document.getElementById("tav-spot");if(on&&!e){e=do
 return{winner:winner,loser:loser,crowd:crowd,spotlight:spotlight,sfx:sfx,
  mute:function(v){muted=v===undefined?!muted:!!v;return muted}};
 })();
+</script>
+<script>/* fix15 polish53: last-layer v2 + settle refresh */
+(function(){var css=document.createElement("style");css.id="harbor-fix15";css.textContent=`
+html body.in-game .tav-btn.ghost,html body.in-game #tav-pass,html body.in-game .beast-btn:not(:first-of-type){background:rgba(43,24,12,.96)!important;color:#ffe8b3!important;opacity:1!important;border:1px solid #d9b878!important;filter:none!important}
+html body.in-game button:disabled,html body.in-game .tav-btn:disabled,html body.in-game .beast-btn:disabled{opacity:.85!important;color:#ffe8b3!important;filter:none!important}
+html body.in-game .tav-actions,html body.in-game .ddz-actions,html body.in-game .rum-actions,html body.in-game .tur-actions,html body.in-game .dra-actions,html body.in-game .hea-actions,html body.in-game .bom-actions{right:10px!important;bottom:16px!important;width:104px!important;box-sizing:border-box!important;overflow:visible!important;z-index:30!important}
+html body.in-game .tav-hand,html body.in-game .ddz-hand,html body.in-game .rum-hand,html body.in-game .tur-hand,html body.in-game .dra-hand,html body.in-game .hea-hand,html body.in-game .bom-hand{bottom:16px!important;padding-left:14px!important;padding-right:126px!important;scroll-padding-left:14px!important;overflow-x:auto!important;box-sizing:border-box!important}
+html body.in-game .standings{position:fixed!important;left:6px!important;top:110px!important;width:72px!important;max-width:72px!important;box-sizing:border-box!important;z-index:60!important;display:flex!important;flex-direction:column!important;max-height:72dvh!important;overflow-y:auto!important;-webkit-mask-image:none!important;mask-image:none!important;visibility:visible!important;opacity:1!important}
+html body.in-game .standings .stand-row{display:flex!important;align-items:center!important;gap:4px!important;opacity:1!important;filter:none!important;min-height:28px!important}
+html body.in-game .standings .sname{max-width:58px!important;white-space:normal!important;word-break:break-all!important;font-size:11px!important;line-height:1.15!important}
+@media(orientation:portrait){html body.in-game .tav-banner,html body.in-game .tbl-hint{max-width:94vw!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}
+`;
+function mount(){if(document.documentElement.lastChild!==css)document.documentElement.appendChild(css)}
+mount();setInterval(mount,800);})();
 </script>
 </body>
 </html>
