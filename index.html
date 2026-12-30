@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish66-sanhao26";
+  var PM_BUILD_VERSION = "20261231-polish67-sanhao27";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14373,7 +14373,7 @@ function implDice(seed){
     decisionWindow(ui,8,function(){return mine},function(i){var seat=i+1;return (amHost&&seat<netPlayers.length&&remoteBets[seat])?remoteBets[seat]:(st.r()<0.48?"big":st.r()<0.96?"small":"leopard")},function(my,bots){
       report("tavdice",my);
       var ds=[1,2,3].map(function(){return 1+Math.floor(st.r()*6)}),sum=ds[0]+ds[1]+ds[2],leopard=ds[0]===ds[1]&&ds[1]===ds[2];
-      ui.center(ds.map(function(x){return '<div class="tav-dice">'+faces[x-1]+'</div>'}).join(""));
+      ui.center(ds.map(function(x){var P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[x];var g='';for(var i=0;i<9;i++)g+='<i class="'+(P.indexOf(i)<0?'off':'')+'"></i>';return '<div class="tav-dice" data-n="'+x+'"><span class="pipgrid">'+g+'</span></div>'}).join(""));
       var win=function(b){return leopard?b==="leopard":b==="big"?sum>=11:b==="small"?sum<=10:false};
       var msg="开 "+sum+" 点"+(leopard?" 豹子！":"")+(!my?" 你没下注":win(my)?" 🎉你赢":" 你输");
       var _tier=(window.__tavTierAll?st.chips:(window.__tavTier||100));if(my){if(win(my))st.chips+=my==="leopard"?_tier*24:_tier;else st.chips-=_tier}
@@ -17983,6 +17983,11 @@ st.textContent="@keyframes tavDiceShake{0%{transform:rotate(0)}25%{transform:rot
 ".tav-dice{animation:tavDiceShake .6s ease!important}";
 function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
 mount();setInterval(mount,800);})();
+</script>
+<script>/* fix27 polish66: clear winner residue */
+(function(){setInterval(function(){document.querySelectorAll("body>div").forEach(function(e){
+if(e.textContent&&e.textContent.indexOf("WINNER!")>=0&&!e.dataset.wt)e.dataset.wt=Date.now();
+if(e.dataset.wt&&Date.now()-e.dataset.wt>3500)e.remove()})},1000);})();
 </script>
 </body>
 </html>
