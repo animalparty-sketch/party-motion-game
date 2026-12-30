@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish72-sanhao32";
+  var PM_BUILD_VERSION = "20261231-polish73-sanhao33";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18039,6 +18039,22 @@ document.addEventListener("click",cap,true);
 var last="";setInterval(function(){var b=document.querySelector(".tav-banner");if(!b)return;
 var ph=/同时下注/.test(b.textContent)?"bet":"other";
 if(ph==="bet"&&last!=="bet"){var p=document.getElementById("tav-pool");if(p)p.remove()}
+last=ph},600);})();
+</script>
+<script>/* fix33 polish72: tier highlight + pool follow */
+(function(){var st=document.createElement("style");st.id="harbor-fix33";
+st.textContent=".tav-tier-on{outline:3px solid #ffd93d!important;box-shadow:0 0 14px #ffd93d!important;filter:brightness(1.25)!important}";
+function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
+mount();setInterval(mount,800);
+document.addEventListener("pointerdown",function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+var t=(b.textContent||"").trim();var m=t.match(/注\s*(10|50|100)/);
+if(m||/全下|全押/.test(t)){
+document.querySelectorAll("button").forEach(function(x){if(/注\s*(10|50|100)|全下|全押/.test(x.textContent))x.classList.remove("tav-tier-on")});
+b.classList.add("tav-tier-on");
+if(window.TAVBET&&TAVBET.showPool)TAVBET.showPool((m?+m[1]:100)+300)}},true);
+var last="";setInterval(function(){var bn=document.querySelector(".tav-banner");if(!bn)return;
+var ph=/同时下注/.test(bn.textContent)?"bet":"other";
+if(ph==="bet"&&last!=="bet")document.querySelectorAll(".tav-tier-on").forEach(function(x){x.classList.remove("tav-tier-on")});
 last=ph},600);})();
 </script>
 </body>
