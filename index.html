@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish70-sanhao30";
+  var PM_BUILD_VERSION = "20261231-polish71-sanhao31";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18016,6 +18016,18 @@ document.addEventListener("click",function(e){var b=e.target.closest?e.target.cl
 var t=(b.textContent||"").trim();var m=t.match(/^注\s*(10|50|100)$/);
 if(m){window.__tavTier=+m[1];window.__tavTierAll=false}
 else if(/^全下/.test(t)){window.__tavTierAll=true}},true);})();
+</script>
+<script>/* fix31 polish70: pool move, winner gate */
+(function(){var st=document.createElement("style");st.id="harbor-fix31";
+st.textContent="#tav-pool{top:64px!important;bottom:auto!important;z-index:40!important;pointer-events:none!important}";
+function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
+mount();setInterval(mount,800);
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-b]"):null;
+if(b)window.__tavBetPlaced=true},true);
+var iv=setInterval(function(){if(window.TAVCASINO&&TAVCASINO.winner&&!TAVCASINO.__gated){
+TAVCASINO.__gated=true;var orig=TAVCASINO.winner;
+TAVCASINO.winner=function(a,b){if(window.__tavBetPlaced){orig(a,b);window.__tavBetPlaced=false}};
+clearInterval(iv)}},500);})();
 </script>
 </body>
 </html>
