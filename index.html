@@ -5374,6 +5374,59 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   #pm-room-slot .pm-act{font-size:13px !important;}
   .pm-rr-val{font-size:12px;} #pm-enter-tavern{font-size:18px;min-height:58px;}
 }
+
+/* ===== Lobby fix 2026-12-30: dots / room buttons / nameplate / landmark size =====
+   Root causes from device screenshot:
+   1) global button{min-height:56px;padding:12px 18px} stretched 11px dots into vertical ovals.
+   2) #pm-room-slot .pm-bottom-inner{display:grid!important} outranked home/room
+      visibility, so home+host+guest (8 buttons) all showed squeezed in one row.
+   3) centre nameplate/badge/sub had no z-index and %-bottom collided with dots. */
+#pm-shell .pm-lm-dots{bottom:4px;gap:7px;padding:5px 12px;align-items:center;z-index:6;}
+#pm-shell button.pm-lm-dot{
+  flex:0 0 auto;width:10px !important;height:10px !important;
+  min-width:10px !important;min-height:10px !important;max-width:10px;max-height:10px;
+  padding:0 !important;margin:0;border-radius:50%;line-height:0;font-size:0;
+}
+#pm-shell button.pm-lm-dot.is-on{
+  width:22px !important;min-width:22px !important;max-width:22px;
+  height:10px !important;min-height:10px !important;max-height:10px;border-radius:999px;
+}
+#pm-shell button.pm-lm-arrow{min-width:0;min-height:0;padding:0;}
+#pm-shell #pm-room-slot #pm-bottom{display:block !important;width:100%;}
+#pm-shell[data-mode="home"] #pm-room-slot .pm-bottom-inner.pm-only-room{display:none !important;}
+#pm-shell[data-mode="room"] #pm-room-slot .pm-bottom-inner.pm-only-home{display:none !important;}
+#pm-shell #pm-room-slot .pm-bottom-inner{
+  display:grid !important;width:100%;box-sizing:border-box;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;
+}
+#pm-shell #pm-room-slot .pm-bottom-inner.pm-room-bar-guest{
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+}
+#pm-shell #pm-room-slot .pm-act{
+  min-width:0 !important;width:100%;box-sizing:border-box;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding:0 4px !important;letter-spacing:0 !important;
+}
+@media (orientation:portrait) and (max-width:560px){
+  #pm-shell #pm-room-slot .pm-act{font-size:15px !important;min-height:48px !important;height:48px !important;}
+  .pm-lobby-bottom{margin:4px 8px 0;padding:7px 10px 10px;}
+}
+.pm-lm-card{overflow:visible;}
+#pm-shell .pm-lm-card.is-center .pm-lm-plate-name,
+#pm-shell .pm-lm-card.is-center .pm-lm-badge,
+#pm-shell .pm-lm-card.is-center .pm-lm-sub{opacity:1 !important;z-index:5;}
+#pm-shell .pm-lm-plate-name{
+  top:0;z-index:5;font-size:clamp(18px,4.6vw,25px);padding:6px 22px;
+  max-width:calc(100vw - 120px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#pm-shell .pm-lm-badge{bottom:70px;z-index:5;font-size:14px;padding:5px 15px;}
+#pm-shell .pm-lm-sub{bottom:38px;z-index:5;font-size:13px;padding:4px 13px;}
+#pm-shell .pm-lm-card.is-neighbor .pm-lm-badge{bottom:38px;}
+@media (orientation:landscape) and (max-height:560px){
+  #pm-shell .pm-lm-plate-name{font-size:19px;padding:5px 18px;}
+  #pm-shell .pm-lm-badge{bottom:62px;} #pm-shell .pm-lm-sub{bottom:34px;}
+}
+
 </style>
 
 <div id="pm-shell" class="pm-3d-loading" data-layout="portrait" data-mode="home" data-readonly="0" aria-label="动物派对冒险地图">
@@ -7183,7 +7236,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-gemini-render3-midlandmark";
+  var PM_BUILD_VERSION = "20261230-gemini-render4-fixdots";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -10669,8 +10722,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       lookX = lc.x;
       lookZ = lc.z;
       lookY = (rect.layout === "portrait") ? 0.75 : 0.68;
-      var islandHalfW = (rect.layout === "portrait") ? 3.55 : 4.65;
-      dist = Math.max(islandHalfW / Math.max(0.25, tanH * fracW), 4.15 / Math.max(0.25, tanV * fracH));
+      var islandHalfW = (rect.layout === "portrait") ? 4.05 : 5.05;
+      dist = Math.max(islandHalfW / Math.max(0.25, tanH * fracW), 4.60 / Math.max(0.25, tanV * fracH));
       m3d.focusPitch = (rect.layout === "portrait") ? 0.26 : 0.24;
     } else if (cfg.landmarks[focusId]) {
       var lc = cfg.landmarks[focusId];
