@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-polish39-singlecreate";
+  var PM_BUILD_VERSION = "20261230-polish40-retest3fix";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17333,6 +17333,133 @@ function scan(){
 }
 var pending=false;
 new MutationObserver(function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;scan();});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+scan();
+})();
+</script>
+
+<script>
+/* polish40 二号polish37补测修复：右上完整/21点牌角完整/牌背等于剩牌/角色名统一/斗地主排名3人/竖屏手牌滚看17张 */
+(function(){
+var css=document.createElement("style");css.id="tavern-polish40";css.textContent=`
+body.in-game #btn-exit{position:fixed!important;top:calc(6px + var(--st,0px))!important;right:calc(8px + var(--sr,0px))!important;left:auto!important;width:72px!important;height:36px!important;min-height:36px!important;padding:0 6px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:visible!important;z-index:95!important}
+body.in-game #btn-orient{position:fixed!important;top:calc(6px + var(--st,0px))!important;right:calc(86px + var(--sr,0px))!important;left:auto!important;width:76px!important;height:36px!important;min-height:36px!important;padding:0 6px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:visible!important;z-index:95!important}
+body.in-game #chat-fab{position:fixed!important;top:calc(6px + var(--st,0px))!important;right:calc(168px + var(--sr,0px))!important;left:auto!important;width:58px!important;min-width:58px!important;height:36px!important;min-height:36px!important;padding:0 6px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:visible!important;z-index:95!important}
+body.in-game #btn-guide{position:fixed!important;top:calc(6px + var(--st,0px))!important;right:calc(232px + var(--sr,0px))!important;left:auto!important;width:64px!important;height:36px!important;min-height:36px!important;padding:0 6px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:visible!important;z-index:95!important}
+body.in-game .score-line{box-sizing:border-box!important;top:calc(48px + var(--st,0px))!important;right:calc(8px + var(--sr,0px))!important;left:auto!important;max-width:calc(100vw - 16px)!important;font-size:11.5px!important;padding:4px 10px!important;white-space:nowrap!important;overflow:visible!important;z-index:94!important}
+@media (max-width:560px){
+ body.in-game #btn-guide{top:calc(48px + var(--st,0px))!important;right:calc(8px + var(--sr,0px))!important}
+ body.in-game #chat-fab{top:calc(48px + var(--st,0px))!important;right:calc(78px + var(--sr,0px))!important}
+ body.in-game .score-line{top:calc(90px + var(--st,0px))!important}
+}
+.tav-center{z-index:32!important}.tav-seat{z-index:5!important}.tav-hand{z-index:34!important}
+.tav-card .tl{position:absolute!important;z-index:20!important;background:rgba(255,253,244,.96)!important;border-radius:4px!important;padding:0 2px!important}
+.tav-card .br{position:absolute!important;z-index:20!important;background:rgba(255,253,244,.96)!important;border-radius:4px!important;padding:0 2px!important}
+.tav-card.facecard .pip{inset:25% 23% 19%!important;z-index:1!important;overflow:hidden!important}
+.tav-card.facecard .pip img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 28%!important}
+.tav-seat .mini{display:none!important}
+.ddz-seat .mini{display:none!important}
+.rum-seat .mini{display:none!important}
+.tur-seat .mini{display:none!important}
+.dra-seat .mini{display:none!important}
+.hea-seat .mini{display:none!important}
+.bom-seat .mini{display:none!important}
+.held-fan34{display:flex!important;justify-content:center!important;align-items:flex-end!important;max-width:132px!important;margin-left:auto!important;margin-right:auto!important;overflow:visible!important}
+@media (orientation:portrait){
+.tav-hand{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:34px 10px 8px!important;scroll-padding:0 10px!important}
+.ddz-hand{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:34px 10px 8px!important;scroll-padding:0 10px!important}
+.rum-hand{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:34px 10px 8px!important;scroll-padding:0 10px!important}
+.tur-hand{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:34px 10px 8px!important;scroll-padding:0 10px!important}
+.dra-hand{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:34px 10px 8px!important;scroll-padding:0 10px!important}
+.hea-hand{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:34px 10px 8px!important;scroll-padding:0 10px!important}
+.bom-hand{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:34px 10px 8px!important;scroll-padding:0 10px!important}
+.tav-hand>*:first-child{margin-left:0!important}
+.ddz-hand>*:first-child{margin-left:0!important}
+.rum-hand>*:first-child{margin-left:0!important}
+.tur-hand>*:first-child{margin-left:0!important}
+.dra-hand>*:first-child{margin-left:0!important}
+.hea-hand>*:first-child{margin-left:0!important}
+.bom-hand>*:first-child{margin-left:0!important}
+.tav-hand>*:last-child{margin-right:0!important}
+.ddz-hand>*:last-child{margin-right:0!important}
+.rum-hand>*:last-child{margin-right:0!important}
+.tur-hand>*:last-child{margin-right:0!important}
+.dra-hand>*:last-child{margin-right:0!important}
+.hea-hand>*:last-child{margin-right:0!important}
+.bom-hand>*:last-child{margin-right:0!important}
+.tav-hand .tav-card{width:46px!important;height:66px!important;margin-left:-24px!important;flex:none!important}
+.ddz-hand .ddz-card{width:46px!important;height:66px!important;margin-left:-24px!important;flex:none!important}
+.rum-hand .rum-card{width:46px!important;height:66px!important;margin-left:-24px!important;flex:none!important}
+.tur-hand .tur-card{width:46px!important;height:66px!important;margin-left:-24px!important;flex:none!important}
+.dra-hand .dra-card{width:46px!important;height:66px!important;margin-left:-24px!important;flex:none!important}
+.hea-hand .hea-card{width:46px!important;height:66px!important;margin-left:-24px!important;flex:none!important}
+.bom-hand .bom-card{width:46px!important;height:66px!important;margin-left:-24px!important;flex:none!important}
+ .dra-hand .tav-card{width:46px!important;height:66px!important;margin-left:-24px!important;flex:none!important}
+}
+`;document.head.appendChild(css);
+var MAP={"阿星":"狐狸","小桃":"熊猫","大熊":"兔子","小雪":"企鹅","阿橘":"小猫","团团":"柴犬"};
+var ANIMALS=["狐狸","熊猫","兔子","企鹅","小猫","柴犬"];
+function unifyText(el){
+ if(!el)return;var t=el.textContent||"";var o=t;
+ Object.keys(MAP).forEach(function(k){t=t.split(k).join(MAP[k]);});
+ if(t!==o)el.textContent=t;
+}
+function animalOf(t){for(var i=0;i<ANIMALS.length;i++)if((t||"").indexOf(ANIMALS[i])>=0)return ANIMALS[i];return "";}
+function seatAnimal(seat){var nm=seat.querySelector(".nm");return animalOf(nm?nm.textContent:"");}
+function syncSeat(seat){
+ seat.querySelectorAll(".nm").forEach(unifyText);
+ var badge=seat.querySelector(".tav-count,.ddz-count,.rum-count,.tur-count,.dra-count,.hea-count,.bom-count,.cnt");
+ var n=null;
+ if(badge){var m=(badge.textContent||"").match(/(\d+)/);if(m)n=parseInt(m[1],10);}
+ if(n===null)return;
+ var fan=seat.querySelector(".held-fan34");
+ if(!fan){fan=document.createElement("div");fan.className="held-fan34";var face=seat.querySelector(".face");if(face&&face.nextSibling)seat.insertBefore(fan,face.nextSibling);else seat.appendChild(fan);}
+ while(fan.children.length<n)fan.appendChild(document.createElement("i"));
+ while(fan.children.length>n)fan.removeChild(fan.lastChild);
+ var step=n>1?Math.min(16,(124-24)/(n-1)):0;
+ Array.prototype.forEach.call(fan.children,function(card,i){
+  var t=n>1?(i/(n-1)-0.5):0;
+  card.style.width="24px";card.style.height="35px";card.style.flex="none";
+  card.style.marginLeft=i===0?"0":(step-24).toFixed(1)+"px";
+  card.style.transform="rotate("+(t*30).toFixed(1)+"deg) translateY("+(Math.abs(t)*8).toFixed(1)+"px)";
+ });
+ fan.setAttribute("aria-label","剩"+n+"张");
+}
+function syncStandings(){
+ var seats=Array.prototype.slice.call(document.querySelectorAll(".tav-seat,.ddz-seat,.rum-seat,.tur-seat,.dra-seat,.hea-seat,.bom-seat"));
+ var seatAnimals=seats.map(seatAnimal).filter(Boolean);
+ var ddz=document.querySelector(".ddz-stage");
+ var isDDZ=!!(ddz&&ddz.getClientRects().length);
+ var kept=0;
+ document.querySelectorAll(".standings .stand-row").forEach(function(row){
+  var nameEl=row.querySelector(".sname");unifyText(nameEl);
+  var t=nameEl?(nameEl.textContent||"").trim():"";
+  var animal=animalOf(t);
+  var isMe=row.classList.contains("is-me")||t.indexOf("（我）")>=0||t.indexOf("玩家")===0;
+  var show=true;
+  if(isDDZ){
+   if(isMe)show=kept<3;
+   else if(animal&&seatAnimals.indexOf(animal)>=0)show=kept<3;
+   else show=false;
+  }
+  if(show)kept++;
+  row.style.display=show?"":"none";
+  if(show)row.removeAttribute("aria-hidden");else row.setAttribute("aria-hidden","true");
+  if(animal&&!isMe){
+   var seat=seats.filter(function(x){return seatAnimal(x)===animal;})[0];
+   var seatImg=seat?seat.querySelector(".face img"):null;
+   var av=row.querySelector(".avatar img");
+   if(av&&seatImg&&av.getAttribute("src")!==seatImg.getAttribute("src"))av.setAttribute("src",seatImg.getAttribute("src"));
+   if(av)av.alt=animal;
+  }
+ });
+}
+function scan(){
+ document.querySelectorAll(".tav-seat,.ddz-seat,.rum-seat,.tur-seat,.dra-seat,.hea-seat,.bom-seat").forEach(syncSeat);
+ syncStandings();
+}
+var pending=false;
+new MutationObserver(function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;scan();});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+setInterval(scan,700);
 scan();
 })();
 </script>
