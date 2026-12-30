@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261230-polish40-retest3fix";
+  var PM_BUILD_VERSION = "20261230-polish41-retest4fix";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -12870,6 +12870,7 @@ var PM_CHAR_AVATARS = {"panda": "data:image/webp;base64,UklGRuwJAABXRUJQVlA4IOAJ
       pmPlayerId = "pl_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
       sessionStorage.setItem(PM_PID_KEY, pmPlayerId);
     }
+    pmPlayerId = pmPlayerId.slice(0,32) + "_t" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
   } catch(e) {
     pmPlayerId = "pl_" + Math.random().toString(36).slice(2, 10);
   }
@@ -17461,6 +17462,80 @@ var pending=false;
 new MutationObserver(function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;scan();});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 setInterval(scan,700);
 scan();
+})();
+</script>
+
+<script>
+/* polish41 二号polish39失败修复：牌背等于剩牌/头像名字对座位/加入身份不同人数正确/左排名可读 */
+(function(){
+var css=document.createElement("style");css.id="tavern-polish41";css.textContent=`
+body.in-game .standings{background:rgba(24,12,4,.94)!important;color:#fff7e6!important;opacity:1!important;filter:none!important;backdrop-filter:none!important;-webkit-mask-image:none!important;mask-image:none!important;border:1.5px solid rgba(255,217,138,.85)!important;border-radius:12px!important;box-shadow:0 6px 18px rgba(0,0,0,.55)!important;z-index:96!important;overflow:visible!important}
+body.in-game .standings .stand-row{color:#fff7e6!important;opacity:1!important;filter:none!important;background:transparent!important}
+body.in-game .standings .sname{color:#fff7e6!important;opacity:1!important;text-shadow:0 1px 2px #000!important}
+body.in-game .standings .stand-val{color:#ffd98a!important;opacity:1!important}
+body.in-game .standings .avatar{opacity:1!important;filter:none!important;overflow:hidden!important;background:#fff3d6!important}
+body.in-game .standings .avatar img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.held-fan34 i{display:block!important;background:linear-gradient(145deg,#7a1220,#4a0812)!important;border:1.5px solid #e8b45a!important;border-radius:4px!important;box-shadow:0 2px 5px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,217,138,.35)!important;box-sizing:border-box!important}
+`;document.head.appendChild(css);
+var MAP={"阿星":"狐狸","小桃":"熊猫","大熊":"兔子","小雪":"企鹅","阿橘":"小猫","团团":"柴犬"};
+var ANIMALS=["狐狸","熊猫","兔子","企鹅","小猫","柴犬"];
+function unify(el){if(!el)return;var t=el.textContent||"",o=t;Object.keys(MAP).forEach(function(k){t=t.split(k).join(MAP[k])});if(t!==o)el.textContent=t;}
+function animalOf(t){t=t||"";for(var i=0;i<ANIMALS.length;i++)if(t.indexOf(ANIMALS[i])>=0)return ANIMALS[i];return "";}
+function seatAnimal(seat){var nm=seat.querySelector(".nm");unify(nm);return animalOf(nm?nm.textContent:"");}
+function remaining(seat){
+ var best=null;
+ seat.querySelectorAll(".tav-count,.ddz-count,.rum-count,.tur-count,.dra-count,.hea-count,.bom-count,.cnt").forEach(function(b){
+  var t=(b.textContent||"").trim();var m=t.match(/剩\s*(\d+)\s*张/)||t.match(/^(\d+)\s*张$/)||t.match(/(\d+)\s*张/);
+  if(m)best=parseInt(m[1],10);
+ });
+ return best;
+}
+function syncSeat(seat){
+ var n=remaining(seat);if(n===null||isNaN(n))return;
+ var fans=seat.querySelectorAll(".held-fan34");
+ var fan=fans[0];
+ for(var i=1;i<fans.length;i++)fans[i].remove();
+ if(!fan){fan=document.createElement("div");fan.className="held-fan34";var face=seat.querySelector(".face");if(face&&face.nextSibling)seat.insertBefore(fan,face.nextSibling);else seat.appendChild(fan);}
+ while(fan.children.length<n)fan.appendChild(document.createElement("i"));
+ while(fan.children.length>n)fan.removeChild(fan.lastChild);
+ var step=n>1?Math.min(16,(124-24)/(n-1)):0;
+ Array.prototype.forEach.call(fan.children,function(card,i){
+  var t=n>1?(i/(n-1)-0.5):0;
+  card.style.width="24px";card.style.height="35px";card.style.flex="none";
+  card.style.marginLeft=i===0?"0":(step-24).toFixed(1)+"px";
+  card.style.transform="rotate("+(t*30).toFixed(1)+"deg) translateY("+(Math.abs(t)*8).toFixed(1)+"px)";
+ });
+ fan.setAttribute("aria-label","剩"+n+"张");fan.dataset.count=n;
+}
+function syncStandings(){
+ var seats=Array.prototype.slice.call(document.querySelectorAll(".tav-seat,.ddz-seat,.rum-seat,.tur-seat,.dra-seat,.hea-seat,.bom-seat"));
+ var byAnimal={};seats.forEach(function(seat){var a=seatAnimal(seat);if(a)(byAnimal[a]=byAnimal[a]||[]).push(seat);});
+ var used={};
+ document.querySelectorAll(".standings .stand-row").forEach(function(row){
+  var nameEl=row.querySelector(".sname");unify(nameEl);
+  var animal=animalOf(nameEl?nameEl.textContent:"");
+  if(!animal)return;
+  var idx=used[animal]||0;used[animal]=idx+1;
+  var list=byAnimal[animal]||[];var seat=list[Math.min(idx,list.length-1)];
+  if(!seat)return;
+  var seatImg=seat.querySelector(".face img");
+  var av=row.querySelector(".avatar");
+  if(av&&seatImg){
+   var img=av.querySelector("img");
+   if(!img){av.innerHTML="";img=document.createElement("img");av.appendChild(img);}
+   var src=seatImg.getAttribute("src");
+   if(src&&img.getAttribute("src")!==src)img.setAttribute("src",src);
+   img.alt=animal;av.setAttribute("aria-label",animal);
+  }
+ });
+}
+function scan(){
+ document.querySelectorAll(".tav-seat,.ddz-seat,.rum-seat,.tur-seat,.dra-seat,.hea-seat,.bom-seat").forEach(syncSeat);
+ syncStandings();
+}
+var pending=false;
+new MutationObserver(function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;scan();});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+setInterval(scan,500);scan();
 })();
 </script>
 </body>
