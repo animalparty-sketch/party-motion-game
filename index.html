@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish89-sanhao49";
+  var PM_BUILD_VERSION = "20261231-polish90-sanhao50";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18290,6 +18290,25 @@ if(/^(大|小|豹子)/.test(x.textContent.trim())){x.style.outline="";x.style.tr
 x.classList.remove("sel","selected","active","on")}});
 s.style.outline="6px solid #ff7a00";s.style.transform="scale(1.18)"},true);
 var st=document.createElement("style");st.textContent="#tav-pool{top:176px!important}";
+document.documentElement.appendChild(st);})();
+</script>
+<script>/* fix50 polish89: read visible own chips leaf only (body text includes scripts = wrong 1000/0) */
+(function(){function chips(){var best=null;
+document.querySelectorAll("div,span,b,strong").forEach(function(el){
+if(el.children.length||el.closest("script,style"))return;
+var t=el.textContent.trim();var m=t.match(/(?:筹码|🪙)[^0-9]{0,3}(\d{2,5})/);
+if(m&&t.length<30)best=+m[1]});
+return best||1000}
+setInterval(function(){var c=chips();window.__myChips=c;
+document.querySelectorAll("#dice-bet-bar button").forEach(function(b){
+if(/全下/.test(b.textContent))b.textContent="全下 "+c})},300);
+document.addEventListener("pointerdown",function(e){
+var s=e.target.closest("button");if(!s||!/^(大|小|豹子)/.test(s.textContent.trim()))return;
+document.querySelectorAll("button").forEach(function(x){
+if(/^(大|小|豹子)/.test(x.textContent.trim())){x.style.outline="";x.style.transform="";x.style.boxShadow="";x.style.background="";
+x.classList.remove("sel","selected","active","on")}});
+s.style.outline="6px solid #ff7a00";s.style.transform="scale(1.18)";s.style.background="#ff7a00"},true);
+var st=document.createElement("style");st.textContent="#tav-pool{top:190px!important}";
 document.documentElement.appendChild(st);})();
 </script>
 </body>
