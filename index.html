@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish105-layout";
+  var PM_BUILD_VERSION = "20261231-polish106-sanhao61";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17950,8 +17950,10 @@ document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/
 </script>
 <style>/* layout polish104: 21 hand centered like bluff, standings 110, pool top-left, timer bright no line */
 .tbl-hand,.ctl-hand,[class*=hand]{justify-content:center!important;margin-left:auto!important;margin-right:auto!important}
-[class*=stand],[id*=stand]{width:110px!important;white-space:nowrap!important;overflow:visible!important}
+.standings{width:170px!important;max-width:170px!important;overflow:visible!important}
+.standings>*{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
 #tav-pool{left:12px!important;right:auto!important;top:54px!important;transform:none!important}
-[class*=timer],[id*=timer]{color:#fff!important;text-shadow:0 1px 3px #000!important;border:none!important;text-decoration:none!important}
+.tav-timer{color:#fff!important;text-shadow:0 1px 3px #000!important;border:none!important}
+.timer-bar{display:none!important}
 </style></body>
 </html>
