@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish85-sanhao45";
+  var PM_BUILD_VERSION = "20261231-polish86-sanhao46";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18209,6 +18209,23 @@ var chips=parseInt((document.body.textContent.match(/筹码\s*(\d+)/)||[])[1])||
 var pool2=document.getElementById("tav-pool");if(pool2)pool2.textContent="🪙 池 "+(300+chips)}},true);
 setInterval(function(){document.querySelectorAll(".pm-card.sel,.pm-card.selected").forEach(function(c){
 if(/大老二|拉蜜|抓乌龟|UNO|心脏病|你画我猜/.test(c.textContent))c.classList.remove("sel","selected")})},800);})();
+</script>
+<script>/* fix46 polish85: all-in label, highlight, readable bet, pool position, gray start */
+(function(){var st=document.createElement("style");st.textContent=
+"#dice-bet-bar button{color:#3a2400!important;background:#ffd34d!important;font-weight:900!important}"+
+"#dice-bet-bar button.sel46{outline:5px solid #ff7a00!important;transform:scale(1.18)!important;background:#ff9f1a!important}"+
+"#tav-pool{top:96px!important}";
+document.documentElement.appendChild(st);
+function chips(){return parseInt((document.body.textContent.match(/筹码\s*(\d+)/)||[])[1])||1000}
+setInterval(function(){var bar=document.getElementById("dice-bet-bar");
+if(bar){var btns=bar.querySelectorAll("button");btns.forEach(function(b){
+if(/全下/.test(b.textContent))b.textContent="全下 "+chips()})}
+document.querySelectorAll(".pm-card.sel,.pm-card.selected").forEach(function(c){
+if(/大老二|拉蜜|抓乌龟|UNO|心脏病|你画我猜/.test(c.textContent)){c.classList.remove("sel","selected");
+var start=document.getElementById("btn-start");if(start)start.disabled=false}})},700);
+document.addEventListener("pointerdown",function(e){var b=e.target.closest("#dice-bet-bar button");if(!b)return;
+document.querySelectorAll("#dice-bet-bar button").forEach(function(x){x.classList.remove("sel46")});
+b.classList.add("sel46")},true);})();
 </script>
 </body>
 </html>
