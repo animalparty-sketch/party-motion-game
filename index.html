@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish93-sanhao53";
+  var PM_BUILD_VERSION = "20261231-polish94-sanhao54";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18210,37 +18210,6 @@ var pool2=document.getElementById("tav-pool");if(pool2)pool2.textContent="🪙 �
 setInterval(function(){document.querySelectorAll(".pm-card.sel,.pm-card.selected").forEach(function(c){
 if(/大老二|拉蜜|抓乌龟|UNO|心脏病|你画我猜/.test(c.textContent))c.classList.remove("sel","selected")})},800);})();
 </script>
-<script>/* fix46 polish85: all-in label, highlight, readable bet, pool position, gray start */
-(function(){var st=document.createElement("style");st.textContent=
-"#dice-bet-bar button{color:#3a2400!important;background:#ffd34d!important;font-weight:900!important}"+
-"#dice-bet-bar button.sel46{outline:5px solid #ff7a00!important;transform:scale(1.18)!important;background:#ff9f1a!important}"+
-"#tav-pool{top:96px!important}";
-document.documentElement.appendChild(st);
-function chips(){return parseInt((document.body.textContent.match(/筹码\s*(\d+)/)||[])[1])||1000}
-setInterval(function(){var bar=document.getElementById("dice-bet-bar");
-if(bar){var btns=bar.querySelectorAll("button");btns.forEach(function(b){
-if(/全下/.test(b.textContent))b.textContent="全下 "+chips()})}
-document.querySelectorAll(".pm-card.sel,.pm-card.selected").forEach(function(c){
-if(/大老二|拉蜜|抓乌龟|UNO|心脏病|你画我猜/.test(c.textContent)){c.classList.remove("sel","selected");
-var start=document.getElementById("btn-start");if(start)start.disabled=false}})},700);
-document.addEventListener("pointerdown",function(e){var b=e.target.closest("#dice-bet-bar button");if(!b)return;
-document.querySelectorAll("#dice-bet-bar button").forEach(function(x){x.classList.remove("sel46")});
-b.classList.add("sel46")},true);})();
-</script>
-<script>/* fix47 polish86: all-in registers chips, highlight, pool, gray start block */
-(function(){function chips(){var m=document.body.textContent.match(/筹码\s*(\d+)/);return m?+m[1]:1000}
-document.addEventListener("pointerdown",function(e){var b=e.target.closest("#dice-bet-bar button");if(!b)return;
-document.querySelectorAll("#dice-bet-bar button").forEach(function(x){x.style.outline="";x.style.transform="";x.style.background="#ffd34d"});
-b.style.outline="6px solid #ff7a00";b.style.transform="scale(1.22)";b.style.background="#ff9f1a";
-if(/全下/.test(b.textContent)){var c=chips();window.__tavTier=c;window.__tavTierAll=true;window.__myBetPlaced=true;
-b.textContent="全下 "+c;var p=document.getElementById("tav-pool");if(p)p.textContent="🪙 池 "+(300+c)}},true);
-document.addEventListener("click",function(e){if(e.target.closest("#btn-start")){
-var gray=false;document.querySelectorAll(".pm-card.sel,.pm-card.selected").forEach(function(c){
-if(/大老二|拉蜜|抓乌龟|UNO|心脏病|你画我猜/.test(c.textContent))gray=true});
-if(gray){e.preventDefault();e.stopImmediatePropagation()}}},true);
-var st=document.createElement("style");st.textContent="#tav-pool{top:124px!important}";
-document.documentElement.appendChild(st);})();
-</script>
 <script>/* fix47b: identity marks, side highlight, gray pool */
 (function(){setInterval(function(){
 document.querySelectorAll("#dice-bet-bar button").forEach(function(b){
@@ -18317,6 +18286,15 @@ var bb=document.getElementById("dice-bet-bar");
 if(bb)bb.style.display=dice?"flex":"none";
 var pool=document.getElementById("tav-pool");
 if(pool)pool.style.top="54px"},400);})();
+</script>
+<script>/* fix54 polish93: delete fix46/47 competing label layers */
+(function(){setInterval(function(){
+var dice=false;document.querySelectorAll("button").forEach(function(b){
+if(/^(大|小|豹子)/.test(b.textContent.trim())&&b.offsetParent)dice=true});
+var bb=document.getElementById("dice-bet-bar");if(bb)bb.style.display=dice?"flex":"none";
+var ai=document.getElementById("ai-island-bar");
+if(ai){ai.style.fontSize="52px";ai.style.bottom="220px";ai.style.zIndex="99999"}
+var pool=document.getElementById("tav-pool");if(pool)pool.style.top="54px"},400);})();
 </script>
 </body>
 </html>
