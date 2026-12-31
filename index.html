@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish90-sanhao50";
+  var PM_BUILD_VERSION = "20261231-polish92-sanhao52";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18309,6 +18309,35 @@ if(/^(大|小|豹子)/.test(x.textContent.trim())){x.style.outline="";x.style.tr
 x.classList.remove("sel","selected","active","on")}});
 s.style.outline="6px solid #ff7a00";s.style.transform="scale(1.18)";s.style.background="#ff7a00"},true);
 var st=document.createElement("style");st.textContent="#tav-pool{top:190px!important}";
+document.documentElement.appendChild(st);})();
+</script>
+<script>/* fix51 polish90: AI on island overlay sync seat, seat bar off room code, copy */
+(function(){var ANIMALS=["🐼熊猫","🐰兔子","🦊狐狸","🐧企鹅","🐱猫","🐶柴犬"];
+var bar=document.createElement("div");bar.id="ai-island-bar";
+bar.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:170px;z-index:99990;display:flex;gap:10px;pointer-events:none;font-size:30px;text-shadow:0 2px 6px #000";
+document.body.appendChild(bar);
+setInterval(function(){
+var m=document.body.innerText.match(/开始\((\d+)\)/);var n=m?+m[1]:0;
+var inGame=!!document.getElementById("dice-bet-bar");
+bar.style.display=(!inGame&&n>1)?"flex":"none";
+bar.innerHTML=ANIMALS.slice(0,n).map(function(a){
+return '<span style="text-align:center">'+a.slice(0,2)+'<div style="font-size:11px;color:#fff">'+a.slice(2)+(a.indexOf("熊猫")<0?" AI":"")+"</div></span>"}).join("");
+document.querySelectorAll("*").forEach(function(el){
+if(el.children.length===0&&/已开放\s*13\s*桌游/.test(el.textContent))
+el.textContent="真博弈酒馆·灰显桌游敬请期待"});
+var sb=document.getElementById("seat-char-bar");if(sb)sb.style.bottom="230px"},700);})();
+</script>
+<script>/* fix52: dice bet bar only in dice, pool off cards, standings name no clip */
+(function(){setInterval(function(){
+var dice=false;document.querySelectorAll("button").forEach(function(b){
+if(/^(大|小|豹子)/.test(b.textContent.trim())&&b.offsetParent)dice=true});
+var bar=document.getElementById("dice-bet-bar");
+if(bar)bar.style.display=dice?"flex":"none";
+var pool=document.getElementById("tav-pool");
+if(pool){pool.style.top="54px";pool.style.transform="scale(.8)"}
+},500);
+var st=document.createElement("style");
+st.textContent="[class*=stand] *,[id*=stand] *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}";
 document.documentElement.appendChild(st);})();
 </script>
 </body>
