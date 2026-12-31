@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish95-sanhao55";
+  var PM_BUILD_VERSION = "20261231-polish97-sanhao57";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18290,6 +18290,43 @@ document.querySelectorAll(".pm-card").forEach(function(c){
 if(/拉蜜|大老二|抓乌龟|UNO|心脏病|你画我猜/.test(c.textContent)){
 c.classList.remove("sel","selected");c.style.outline="none"}});
 var pool=document.getElementById("tav-pool");if(pool)pool.style.top="54px"},400);})();
+</script>
+<style>/* fix56 polish95 art */
+#dice-bet-bar button{color:#222!important;font-weight:700}
+[class*=stand],[id*=stand]{width:110px!important;color:#222!important;font-size:13px!important}
+#tav-pool{color:#222!important}
+.pm-card{overflow:visible!important}
+</style>
+<script>/* fix56 */
+(function(){setInterval(function(){
+var dice=false;document.querySelectorAll("button").forEach(function(b){
+if(/^(大|小|豹子)/.test(b.textContent.trim())&&b.offsetParent)dice=true});
+var bb=document.getElementById("dice-bet-bar");
+if(bb){bb.style.display=dice?"flex":"none";bb.style.right="12px";bb.style.left="auto"}
+document.querySelectorAll("*").forEach(function(e){
+if(e.children.length===0&&/sanhao|debug|PM_BUILD/i.test(e.textContent)&&e.textContent.length<60)
+e.style.display="none"});
+document.querySelectorAll(".pm-card").forEach(function(c){
+if(/拉蜜|大老二|抓乌龟|UNO|心脏病|你画我猜/.test(c.textContent)){
+c.style.filter="saturate(.35)";c.classList.remove("sel","selected")}});
+var pool=document.getElementById("tav-pool");
+if(pool&&!/奖池/.test(pool.textContent))pool.textContent="奖池 "+pool.textContent;
+},500);})();
+</script>
+<style>/* fix57 polish96 layout */
+#pm-rr-val{font-size:16px!important;font-weight:800!important}
+#seat-char-bar{margin-top:12px;font-size:12px!important}
+#ai-island-bar{letter-spacing:.6em;text-shadow:0 6px 4px rgba(0,0,0,.35)}
+#tav-pool{width:120px!important;height:40px!important}
+[class*=stand],[id*=stand]{width:110px!important;font-size:13px!important;white-space:nowrap}
+#dice-bet-bar{height:48px!important;bottom:16px!important}
+</style>
+<script>/* fix57 */
+(function(){setInterval(function(){
+document.querySelectorAll("*").forEach(function(e){
+if(e.children.length===0&&/已开放.*桌游/.test(e.textContent))
+e.textContent="真博弈酒馆"});
+},600);})();
 </script>
 </body>
 </html>
