@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish79-sanhao39";
+  var PM_BUILD_VERSION = "20261231-polish80-sanhao40";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18112,6 +18112,19 @@ bar.style.display=document.body.classList.contains("in-game")?"none":"flex"}
 setInterval(function(){render();
 document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/已开放\s*13/.test(el.textContent||""))
 el.textContent=el.textContent.replace(/已开放\s*13\s*桌游/g,"真博弈酒馆 · 灰显桌游敬请期待")})},800);})();
+</script>
+<script>/* fix40 polish78: 21 landscape occlusion/clipping */
+(function(){var st=document.createElement("style");st.id="harbor-fix40";st.textContent=
+".standings{width:104px!important;max-width:104px!important;overflow:visible!important}"+
+".standings .sname{max-width:64px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2!important}"+
+"#tav-pool{top:54px!important;left:50%!important;transform:translateX(-50%) scale(.85)!important;z-index:40!important}"+
+".tav-seat .tav-card,.ss-mini .tav-card{width:52px!important;height:74px!important;transform:none!important;font-size:15px!important}"+
+".tav-chips,#tav-chips,.tbl-chips{color:#fff!important;text-shadow:0 1px 3px #000!important;background:rgba(36,48,77,.75)!important;border-radius:10px!important;padding:2px 8px!important}"+
+".guide-page,.rules-page,#guide{max-width:96vw!important;box-sizing:border-box!important;padding-right:16px!important;overflow-x:hidden!important}"+
+".guide-page img,.rules-page img{max-width:100%!important;height:auto!important}";
+document.documentElement.appendChild(st);
+setInterval(function(){if(document.documentElement.lastChild!==st)document.documentElement.appendChild(st);
+document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/^\d+:\d{2}$/.test((el.textContent||"").trim())&&!el.dataset.tlabel){el.dataset.tlabel="1";el.textContent="⏱ 剩余 "+el.textContent.trim()}})},900);})();
 </script>
 </body>
 </html>
