@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish83-sanhao43";
+  var PM_BUILD_VERSION = "20261231-polish84-sanhao44";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14100,7 +14100,7 @@ function drinkPenalty(ui,state,losers,msg,next){
   ui.banner(msg+" 🍺 输家干杯！点杯子");
   ui.center(losers.map(function(){return '<span class="tav-cup">🍺</span>'}).join(""));
   ui.chips(state.chips,state.drunk);
-  state.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"")});try{if(window.room&&room.players){var _ps=room.players.filter(function(p){return!p.bot});if(_ps[0])liveValues[_ps[0].id]=state.me.chips;state.bots.forEach(function(b,i){var _p=room.players[i+1];if(_p)liveValues[_p.id]=b.chips})}}catch(e){}
+  state.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"")});try{if(window.room&&room.players){var _ps=room.players.filter(function(p){return!p.bot});if(_ps[0])liveValues[_ps[0].id]=state.chips;state.bots.forEach(function(b,i){var _p=room.players[i+1];if(_p)liveValues[_p.id]=b.chips})}}catch(e){}
   try{if(typeof renderStandings==="function")renderStandings()}catch(e){}
   try{var meLose=losers.indexOf(-1)>=0;if(window.TAVCASINO){if(meLose)TAVCASINO.loser(100,1);else{TAVCASINO.winner(100,false);TAVCASINO.crowd()}}}catch(e){}
   var done=false;function go(){if(done||!ui.alive())return;done=true;state.drunk=Math.max(0,state.drunk-1);next()}
@@ -18174,6 +18174,24 @@ setInterval(function(){var rows=[].slice.call(document.querySelectorAll(".standi
 var sorted=rows.slice().sort(function(a,b){return (parseFloat((b.querySelector(".sval")||{}).textContent)||0)-(parseFloat((a.querySelector(".sval")||{}).textContent)||0)});
 var pod=[].slice.call(document.querySelectorAll("#podium-area .pod-name,.podium .pod-name,.p3-podium-wrap .pod-name"));
 sorted.forEach(function(r,i){var n=r.querySelector(".sname");if(n&&pod[i])pod[i].textContent=(i+1)+". "+n.textContent.trim()})},900);})();
+</script>
+<script>/* fix44 polish83: real dice bet buttons, gray random pool */
+(function(){var GRAY=["big2","rummy","turtle","uno","heart","draw","tavbig2","tavrummy","tavturtle","tavuno","tavheart","tavdraw"];
+try{Object.keys(localStorage).forEach(function(k){var v=localStorage.getItem(k)||"";
+if(GRAY.some(function(g){return v.indexOf(g)>=0}))localStorage.removeItem(k)})}catch(e){}
+var bar=document.createElement("div");bar.id="dice-bet-bar";
+bar.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:118px;z-index:99985;display:none;gap:8px";
+[10,50,100].forEach(function(n){var b=document.createElement("button");b.textContent="注 "+n;
+b.style.cssText="padding:10px 16px;border-radius:14px;border:2px solid #24304d;background:#fff;font-weight:900;font-size:16px";
+b.onclick=function(){window.__tavTier=n;window.__tavTierAll=false;window.__myBetPlaced=true;
+bar.querySelectorAll("button").forEach(function(x){x.style.background="#fff"});b.style.background="#ffd93d";
+var pool=document.getElementById("tav-pool");if(pool)pool.textContent="🪙 池 "+(300+n)};bar.appendChild(b)});
+var all=document.createElement("button");all.textContent="全下";
+all.style.cssText="padding:10px 16px;border-radius:14px;border:2px solid #24304d;background:#ff7a00;color:#fff;font-weight:900;font-size:16px";
+all.onclick=function(){window.__tavTierAll=true;window.__myBetPlaced=true};bar.appendChild(all);
+document.body.appendChild(bar);
+setInterval(function(){var inDice=/骰子/.test(document.body.textContent||"")&&document.body.classList.contains("in-game");
+bar.style.display=inDice?"flex":"none"},700);})();
 </script>
 </body>
 </html>
