@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish88-sanhao48";
+  var PM_BUILD_VERSION = "20261231-polish89-sanhao49";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18275,6 +18275,21 @@ if(s){document.querySelectorAll("button").forEach(function(x){
 if(/^(大|小|豹子)$/.test(x.textContent.trim())){x.style.outline="";x.style.transform="";x.classList.remove("sel","selected","active")}});
 s.style.outline="5px solid #ff7a00";s.style.transform="scale(1.15)"}},true);
 var st=document.createElement("style");st.textContent="#tav-pool{top:150px!important}";
+document.documentElement.appendChild(st);})();
+</script>
+<script>/* fix49 polish88: all-in label broad chip read, single highlight clear layers, pool/exit */
+(function(){function chips(){var t=document.body.textContent;
+var m=t.match(/筹码[^0-9]{0,4}(\d+)/)||t.match(/🪙\s*(\d+)/);return m?+m[1]:1000}
+setInterval(function(){var c=chips();
+document.querySelectorAll("#dice-bet-bar button").forEach(function(b){
+if(/全下/.test(b.textContent))b.textContent="全下 "+c})},250);
+document.addEventListener("pointerdown",function(e){
+var s=e.target.closest("button");if(!s||!/^(大|小|豹子)/.test(s.textContent.trim()))return;
+document.querySelectorAll("button").forEach(function(x){
+if(/^(大|小|豹子)/.test(x.textContent.trim())){x.style.outline="";x.style.transform="";x.style.boxShadow="";
+x.classList.remove("sel","selected","active","on")}});
+s.style.outline="6px solid #ff7a00";s.style.transform="scale(1.18)"},true);
+var st=document.createElement("style");st.textContent="#tav-pool{top:176px!important}";
 document.documentElement.appendChild(st);})();
 </script>
 </body>
