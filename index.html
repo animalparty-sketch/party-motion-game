@@ -5965,10 +5965,10 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       rows:2, hasRandomCard:true
     },
     {
-      id:"tavern", name:"酒馆赌场", sub:"抢牌干杯", icon:"🍺",
+      id:"tavern", name:"真博弈酒馆", sub:"真博弈", icon:"🍺",
       color:"linear-gradient(155deg,#c97b2d,#6b3410)", iconInk:"#fff3d6",
       carpet:0xb5651d, trim:0xffd43b,
-      ids:["tav21duel","tavdice","tavholdem","tavdragon","tavbomb","tavddz","bluff","tavbig2","tavrummy","tavturtle","tavuno","tavheart","tavdraw"],
+      ids:["tav21duel","tavdice","tavholdem","tavdragon","tavbomb","tavddz","bluff"],
       rows:2
     }
   ];
@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish98-sanhao58";
+  var PM_BUILD_VERSION = "20261231-polish99-sanhao59";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
