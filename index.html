@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish84-sanhao44";
+  var PM_BUILD_VERSION = "20261231-polish85-sanhao45";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18192,6 +18192,23 @@ all.onclick=function(){window.__tavTierAll=true;window.__myBetPlaced=true};bar.a
 document.body.appendChild(bar);
 setInterval(function(){var inDice=/骰子/.test(document.body.textContent||"")&&document.body.classList.contains("in-game");
 bar.style.display=inDice?"flex":"none"},700);})();
+</script>
+<script>/* fix45 polish84: bet bar hit area/highlight, all-in amount, gray memory reset */
+(function(){var st=document.createElement("style");st.textContent=
+"#dice-bet-bar{z-index:99995!important;bottom:132px!important}"+
+"#dice-bet-bar button{min-width:76px!important;min-height:56px!important;font-size:19px!important;pointer-events:auto!important}";
+document.documentElement.appendChild(st);
+document.addEventListener("pointerdown",function(e){var b=e.target.closest("#dice-bet-bar button");if(!b)return;
+var m=b.textContent.match(/(10|50|100)/);
+document.querySelectorAll("#dice-bet-bar button").forEach(function(x){x.style.outline="";x.style.transform=""});
+b.style.outline="4px solid #ff7a00";b.style.transform="scale(1.12)";
+if(m){window.__tavTier=+m[1];window.__tavTierAll=false;window.__myBetPlaced=true;
+var pool=document.getElementById("tav-pool");if(pool)pool.textContent="🪙 池 "+(300+ +m[1])}
+if(/全下/.test(b.textContent)){window.__tavTierAll=true;window.__myBetPlaced=true;
+var chips=parseInt((document.body.textContent.match(/筹码\s*(\d+)/)||[])[1])||1000;
+var pool2=document.getElementById("tav-pool");if(pool2)pool2.textContent="🪙 池 "+(300+chips)}},true);
+setInterval(function(){document.querySelectorAll(".pm-card.sel,.pm-card.selected").forEach(function(c){
+if(/大老二|拉蜜|抓乌龟|UNO|心脏病|你画我猜/.test(c.textContent))c.classList.remove("sel","selected")})},800);})();
 </script>
 </body>
 </html>
