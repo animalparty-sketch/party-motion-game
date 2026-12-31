@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish87-sanhao47b";
+  var PM_BUILD_VERSION = "20261231-polish88-sanhao48";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18258,6 +18258,24 @@ var b=e.target.closest("#dice-bet-bar button[data-tier]");if(b){
 if(b.dataset.tier==="all"){var m=document.body.textContent.match(/筹码\s*(\d+)/);var c=m?+m[1]:1000;
 window.__tavTier=c;window.__tavTierAll=true}else{window.__tavTier=+b.dataset.tier;window.__tavTierAll=false}
 window.__myBetPlaced=true}},true);})();
+</script>
+<script>/* fix48 polish87: all-in label follow, single side highlight, gray UNO, pool/winner */
+(function(){function chips(){var m=document.body.textContent.match(/筹码\s*(\d+)/);return m?+m[1]:1000}
+setInterval(function(){var c=chips();
+document.querySelectorAll("#dice-bet-bar button").forEach(function(b){
+if(/全下/.test(b.textContent)&&b.textContent!=="全下 "+c)b.textContent="全下 "+c});
+document.querySelectorAll(".pm-card").forEach(function(card){
+if(/大老二|拉蜜|抓乌龟|UNO|心脏病|你画我猜/.test(card.textContent)){
+card.classList.remove("sel","selected");card.dataset.gray="1"}});
+if(!window.__myBetPlaced)document.querySelectorAll("*").forEach(function(el){
+if(el.children.length===0&&/WINNER/.test(el.textContent))el.style.display="none"})},600);
+document.addEventListener("pointerdown",function(e){
+var s=e.target.closest("button[data-side]")||(/^(大|小|豹子)$/.test(e.target.textContent.trim())?e.target.closest("button"):null);
+if(s){document.querySelectorAll("button").forEach(function(x){
+if(/^(大|小|豹子)$/.test(x.textContent.trim())){x.style.outline="";x.style.transform="";x.classList.remove("sel","selected","active")}});
+s.style.outline="5px solid #ff7a00";s.style.transform="scale(1.15)"}},true);
+var st=document.createElement("style");st.textContent="#tav-pool{top:150px!important}";
+document.documentElement.appendChild(st);})();
 </script>
 </body>
 </html>
