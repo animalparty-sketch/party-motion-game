@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish81-sanhao41";
+  var PM_BUILD_VERSION = "20261231-polish82-sanhao42";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18138,6 +18138,22 @@ var rows=[].slice.call(document.querySelectorAll(".standings .srow,.srow"));
 var pod=document.querySelectorAll("#podium-area .pod-name,.podium .pod-name");
 if(rows.length&&pod.length){rows.slice(0,pod.length).forEach(function(r,i){var n=r.querySelector(".sname");if(n&&pod[i])pod[i].textContent=(i+1)+". "+n.textContent.trim()})}
 },1000);})();
+</script>
+<script>/* fix42 polish81: standings/podium data sync, dice settle visibility */
+(function(){var st=document.createElement("style");st.textContent=
+"#tav-pool{top:46px!important;z-index:30!important}"+
+".standings{width:112px!important}.standings .sname{white-space:normal!important;overflow:visible!important}"+
+"#ai-seat-bar{bottom:190px!important;transform:translateX(-50%) scale(.75)!important}"+
+".tav-dice,.dice-face{position:relative!important;z-index:60!important;visibility:visible!important;opacity:1!important}";
+document.documentElement.appendChild(st);
+setInterval(function(){
+var rows=[].slice.call(document.querySelectorAll(".standings .srow"));
+rows.forEach(function(r,i){var v=r.querySelector(".sval,.svalue");var rank=r.querySelector(".srank,.rank");
+if(rank)rank.textContent=(i+1)+"."});
+var pod=[].slice.call(document.querySelectorAll("#podium-area .pod-name,.podium .pod-name,.p3-podium-wrap .pod-name"));
+if(rows.length&&pod.length)rows.slice(0,Math.max(pod.length,4)).forEach(function(r,i){var n=r.querySelector(".sname");
+if(n&&pod[i])pod[i].textContent=(i+1)+". "+n.textContent.trim()});
+},800);})();
 </script>
 </body>
 </html>
