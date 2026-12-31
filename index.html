@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish76-sanhao36";
+  var PM_BUILD_VERSION = "20261231-polish77-sanhao37";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18132,6 +18132,32 @@ if(bs&&!bs.disabled&&!bs.classList.contains("hidden")){bs.click();clearInterval(
 if(document.body.classList.contains("in-game")||tries>20)clearInterval(iv2)},700)},true);
 setInterval(function(){if(document.body.classList.contains("in-game"))return;
 document.querySelectorAll(".zm-bubble,.tbl-bubble").forEach(function(el){el.remove()})},700);})();
+</script>
+<script>/* fix37b polish76: hidden-but-triggerable create/start, auto room, card start, gray toast fit */
+(function(){var st=document.createElement("style");st.textContent=
+"#btn-create,#btn-start,#hs-create,#pm-foot-create{position:absolute!important;left:-9999px!important;top:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;display:block!important;visibility:visible!important}"+
+".town-badge{white-space:normal!important;max-width:92%!important;text-align:center!important;line-height:1.3!important}"+
+"#toast,.toast{max-width:92vw!important;white-space:normal!important;text-align:center!important;z-index:99999!important}";
+document.documentElement.appendChild(st);
+setInterval(function(){if(document.documentElement.lastChild!==st)document.documentElement.appendChild(st);
+if(!document.body.classList.contains("in-game"))
+document.querySelectorAll(".zm-bubble,.tbl-bubble,.crowd-bubble,.cheer-bubble,.danmaku").forEach(function(el){el.remove()})},250);
+var invited=/[?&](room|code|join)=/i.test(location.search);
+function hasRoom(){var v=document.getElementById("pm-rr-val");return v&&!/暂无房间/.test(v.textContent)}
+if(!invited){var ids=["btn-create","hs-create","pm-foot-create"],n=0;
+var iv=setInterval(function(){n++;if(hasRoom()){clearInterval(iv);return}
+var b=document.getElementById(ids[n%3]);if(b&&!b.disabled)b.click();
+if(n>18)clearInterval(iv)},1800)}
+document.addEventListener("click",function(e){
+var card=e.target.closest?e.target.closest(".pm-card[data-game]"):null;if(!card)return;
+if(card.classList.contains("town-moved"))return;
+var gid=card.dataset.game,tries=0;
+var iv2=setInterval(function(){tries++;
+try{if(window.__PM_ROOM_NET)__PM_ROOM_NET.requestSelectMode(gid,"tavern")}catch(err){}
+var ai=document.querySelector('[data-ai-count="3"]');if(ai&&!ai.disabled)ai.click();
+var bs=document.getElementById("btn-start");
+if(bs&&!bs.disabled){bs.click();clearInterval(iv2)}
+if(document.body.classList.contains("in-game")||tries>24)clearInterval(iv2)},700)},true);})();
 </script>
 </body>
 </html>
