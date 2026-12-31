@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish80-sanhao40";
+  var PM_BUILD_VERSION = "20261231-polish81-sanhao41";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14376,7 +14376,7 @@ function implDice(seed){
       ui.center(ds.map(function(x){var P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[x];var g='';for(var i=0;i<9;i++)g+='<i class="'+(P.indexOf(i)<0?'off':'')+'"></i>';return '<div class="tav-dice" data-n="'+x+'"><span class="pipgrid">'+g+'</span></div>'}).join(""));
       var win=function(b){return leopard?b==="leopard":b==="big"?sum>=11:b==="small"?sum<=10:false};
       var msg="开 "+sum+" 点"+(leopard?" 豹子！":"")+(!my?" 你没下注":win(my)?" 🎉你赢":" 你输");
-      var _tier=(window.__tavTierAll?st.chips:(window.__tavTier||100));if(my){if(win(my))st.chips+=my==="leopard"?_tier*24:_tier;else st.chips-=_tier}
+      var _tier=(window.__tavTierAll?st.chips:(window.__tavTier||0));if(my&&_tier>0){if(win(my))st.chips+=my==="leopard"?_tier*24:_tier;else st.chips-=_tier}
       bots.forEach(function(b,i){st.bots[i].chips+=win(b)?(b==="leopard"?2400:100):-100});if(window.TAVBET)TAVBET.showPool((my?_tier:0)+bots.length*100);if(my&&win(my)&&window.TAVCASINO){TAVCASINO.winner(_tier,_tier>=100);TAVCASINO.crowd()}
       ui.banner(msg);
       var losers=[my].concat(bots).map(function(b,i){return !b||win(b)?null:i-1}).filter(function(x){return x!==null});
@@ -18125,6 +18125,19 @@ el.textContent=el.textContent.replace(/已开放\s*13\s*桌游/g,"真博弈酒�
 document.documentElement.appendChild(st);
 setInterval(function(){if(document.documentElement.lastChild!==st)document.documentElement.appendChild(st);
 document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/^\d+:\d{2}$/.test((el.textContent||"").trim())&&!el.dataset.tlabel){el.dataset.tlabel="1";el.textContent="⏱ 剩余 "+el.textContent.trim()}})},900);})();
+</script>
+<script>/* fix41 polish80: no-bet no deduction, podium from standings, gray toast, seat bar */
+(function(){document.addEventListener("pointerdown",function(e){var t=e.target.closest("button");if(t&&/注\s*(10|50|100)|全下/.test(t.textContent))window.__myBetPlaced=true},true);
+var st=document.createElement("style");st.textContent=
+"#ai-seat-bar{bottom:150px!important;transform:translateX(-50%) scale(.82)!important}"+
+".toast,#toast{max-width:88vw!important;white-space:normal!important;text-align:center!important}";
+document.documentElement.appendChild(st);
+setInterval(function(){
+/* podium: rebuild labels from standings rows if podium shows ties/zeros */
+var rows=[].slice.call(document.querySelectorAll(".standings .srow,.srow"));
+var pod=document.querySelectorAll("#podium-area .pod-name,.podium .pod-name");
+if(rows.length&&pod.length){rows.slice(0,pod.length).forEach(function(r,i){var n=r.querySelector(".sname");if(n&&pod[i])pod[i].textContent=(i+1)+". "+n.textContent.trim()})}
+},1000);})();
 </script>
 </body>
 </html>
