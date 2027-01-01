@@ -14102,11 +14102,11 @@ function drinkPenalty(ui,state,losers,msg,next){
   ui.chips(state.chips,state.drunk);
   state.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,undefined)});try{if(window.room&&room.players){var _ps=room.players.filter(function(p){return!p.bot});if(_ps[0])liveValues[_ps[0].id]=state.chips;state.bots.forEach(function(b,i){var _p=room.players[i+1];if(_p)liveValues[_p.id]=b.chips})}}catch(e){}
   try{if(typeof renderStandings==="function")renderStandings()}catch(e){}
-  try{var meLose=losers.indexOf(-1)>=0;if(window.TAVCASINO){if(meLose)TAVCASINO.loser(100,1);else{TAVCASINO.winner(100,false);TAVCASINO.crowd()}}}catch(e){}
+  try{var meLose=losers.indexOf(-1)>=0;if(window.TAVCASINO){if(meLose)TAVCASINO.loser(0,1);else{TAVCASINO.winner(100,false);TAVCASINO.crowd()}}}catch(e){}
   var done=false;function go(){if(done||!ui.alive())return;done=true;state.drunk=Math.max(0,state.drunk-1);next()}
   ui.center(ui.center&&document.getElementById("tav-center").innerHTML);
   document.querySelectorAll(".tav-cup").forEach(function(c){c.onclick=go});
-  setTimeout(go,3500);
+  setTimeout(go,5500);
 }
 function newState(seed){return{chips:1000,drunk:0,score:0,bots:SEATS.map(function(){return{chips:1000,drunk:0}}),r:rng(seed)}}
 function report(gameId,decision){try{document.dispatchEvent(new CustomEvent("tavern-decision",{detail:{game:gameId,decision:decision}}))}catch(e){}}
@@ -18513,8 +18513,16 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 #bluff-banner{top:4px!important;font-size:11px!important;max-width:46vw!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .standings{max-width:32vw!important;font-size:11px!important}
 #btn-exit,#btn-orient{max-width:24vw!important;font-size:11px!important}
+/* batch95 pip i/banner spacing/bell */
+.tav-dice .pipgrid i{width:11px!important;height:11px!important;border-radius:50%!important;background:#111!important;display:block!important}
+.tav-dice .pipgrid i.off{background:transparent!important}
+#tav-banner{top:6px!important;z-index:60!important;max-width:88vw!important}
+#tav-actions{margin-top:44px!important}
+.tav-seat .mini{visibility:visible!important;opacity:1!important;z-index:30!important}
+.bluff-actions button,#bluff-shell button{pointer-events:auto!important;position:relative!important;z-index:70!important}
+#bluff-banner{max-width:92vw!important;white-space:normal!important}
 body::after{
-  content:"polish133";
+  content:"polish134";
   position:fixed;
   height:auto!important;
   width:auto!important;
