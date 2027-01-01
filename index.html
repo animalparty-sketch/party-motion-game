@@ -14362,7 +14362,7 @@ function impl21(seed){
       if(!ui.alive()||!msg||msg.game!=="tav21duel")return;
       var hands=msg.hands,reveal=msg.phase==="settle";
       ui.hand(hands[mySeat].map(function(c){return cardHTML(c)}).join(""),msg.drunk[mySeat]);
-      ui.center('<span style="font-size:30px">🪙400</span>');
+      ui.center('<span style="font-size:30px">🪙'+(msg.pool||0)+'</span>');
       ui.chips(msg.chips[mySeat],msg.drunk[mySeat]);
       var _oppSeats=[0,1,2,3].filter(function(i){return i!==mySeat}).slice(0,3);
       var _oppPlayers=_oppSeats.map(function(s){return (typeof room!=="undefined"&&room&&room.players)?room.players[s]:null});
@@ -14371,12 +14371,11 @@ function impl21(seed){
         ui.seat(k,msg.chips[seat],msg.drunk[seat],hands[seat].map(function(c,j){return cardHTML(reveal||j===0?c:null,true)}).join("")+(reveal?'<span class="tav-val">'+handValue(hands[seat])+'点</span>':''))});
       if(msg.phase==="step"){
         var myVal=handValue(hands[mySeat]),done=msg.stood[mySeat]||myVal>=21||hands[mySeat].length>=5;
-        ui.banner("下注100，同时决策：要牌还是停牌？点数 "+myVal+"（真人联机）");
+        ui.banner("下注"+(msg.bet||100)+"，同时决策：要牌还是停牌？点数 "+myVal+"（真人联机）");
         ui.actions('<button class="tav-btn ghost" data-bet="10">注10</button><button class="tav-btn ghost" data-bet="50">注50</button><button class="tav-btn ghost" data-bet="100">注100</button><button class="tav-btn" id="tav-hit">要牌→多1张 🂡</button><button class="tav-btn ghost" id="tav-stand">停牌→锁定当前点 ✋</button>');ui.stage.classList.add("tav-deciding");ui.stage.classList.remove("tav-locked");
         function send(choice){if(typeof ctlAct==="function")ctlAct("tav21Act",{choice:choice})}
-        document.querySelectorAll("[data-bet]").forEach(function(b){b.onclick=function(){window.__tavTier=+b.dataset.bet;bet=window.__tavTier;ui.banner("注额"+bet+" 池"+bet*4+"，下局生效/真注池")}});document.getElementById("tav-hit").onclick=function(){if(done){ui.banner("你已停牌/爆牌，等其他人决策");return}send("hit");ui.banner("已选要牌，等同时发牌…")};
+        document.querySelectorAll("[data-bet]").forEach(function(b){b.onclick=function(){window.__tavTier=+b.dataset.bet;if(typeof ctlAct==="function")ctlAct("tav21Bet",{tier:window.__tavTier});ui.banner("注额"+window.__tavTier+" 已发房主同步真注池")}});document.getElementById("tav-hit").onclick=function(){if(done){ui.banner("你已停牌/爆牌，等其他人决策");return}send("hit");ui.banner("已选要牌，等同时发牌…")};
         document.getElementById("tav-stand").onclick=function(){send("stand");ui.banner("已停牌，等同时结算…")};
-        send("stand");
       }else if(reveal){
         ui.banner(msg.msg+"（你 "+msg.vals[mySeat]+" 点）🍺输家干杯");
         ui.actions("");
@@ -18633,7 +18632,7 @@ html body.in-game #btn-exit,html body.in-game #btn-leave{padding:8px 14px!import
 /* batch118 copilot156 */
 html body.in-game #tav-actions .tav-btn:not(.ghost){background:rgba(43,24,12,.92)!important;color:#ffe8b3!important}
 body::after{
-  content:"polish167";
+  content:"polish168";
   position:fixed;
   height:auto!important;
   width:auto!important;
