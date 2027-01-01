@@ -10772,8 +10772,8 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       }
       var worldScale = ts * baseScale;
       if (PM_CAROUSEL_ISLANDS && m3d.carouselPos && m3d.carouselPos.tavern) {
-        ent.group.visible = !!isSel;
-        tx = m3d.carouselPos.tavern.x + 0.52;
+        ent.group.visible = !!(isSel || (seat && !seat.empty));
+        tx = m3d.carouselPos.tavern.x + (i - 2.5) * 0.42;
         tz = m3d.carouselPos.tavern.z + 1.15;
         worldScale = 0.44;
       } else {
@@ -17417,7 +17417,7 @@ function syncSeat(seat){
  });
  fan.setAttribute("aria-label","剩"+n+"张");
 }
-function syncStandings(){
+function syncStandings(){return;
  var seats=Array.prototype.slice.call(document.querySelectorAll(".tav-seat,.ddz-seat,.rum-seat,.tur-seat,.dra-seat,.hea-seat,.bom-seat"));
  var seatAnimals=seats.map(seatAnimal).filter(Boolean);
  var isDDZ=!!document.querySelector(".ddz-stage");
@@ -18545,7 +18545,7 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 #tav-banner{font-size:12px!important;padding:4px 10px!important;max-width:80vw!important}
 .standings{max-width:28vw!important;font-size:11px!important}
 .tav-dice{width:64px!important;height:64px!important;background:#fff!important}
-.tav-dice .pipgrid i{width:13px!important;height:13px!important;background:#111!important}
+.tav-dice .pipgrid i{width:9px!important;height:9px!important;background:#111!important}
 /* batch101 137retest */
 .standings{top:96px!important;max-height:38vh!important;overflow:hidden!important}
 #tav-banner{max-width:62vw!important;font-size:11px!important}
@@ -18557,14 +18557,11 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 #bluff-cups,.bluff-cups{position:relative!important;z-index:90!important;pointer-events:auto!important}
 #bluff-cups *,.bluff-cups *{pointer-events:auto!important}
 #bluff-hand{z-index:20!important}
-#tav-actions{margin-top:60px!important}
-/* batch103 opp layer separate from animals selection layer */
-#pm-opp-layer .pm-island-animal{position:absolute;width:60px;text-align:center;transform:translate(-50%,-100%)}
-#pm-opp-layer .avatar{width:54px;height:54px;margin:0 auto}
-#pm-opp-layer .avatar img{width:100%;height:100%;object-fit:contain}
-#pm-opp-layer .pm-island-name{font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+#tav-actions{margin-top:8px!important}
+/* batch104 P0P1P2 delete layers */
+#bluff-cups{transform:none!important}
 body::after{
-  content:"polish142";
+  content:"polish143";
   position:fixed;
   height:auto!important;
   width:auto!important;
@@ -18585,12 +18582,5 @@ body::after{
   white-space:nowrap;
 }
 </style>
-<script>
-/* batch100 render opponents on tavern landmark */
-(function(){function render(){var stage0=document.getElementById("pm-stage");var layer=document.getElementById("pm-opp-layer");if(!layer&&stage0){layer=document.createElement("div");layer.id="pm-opp-layer";layer.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:80";stage0.appendChild(layer)},lm=document.getElementById("pm-lm-tavern"),stage=document.getElementById("pm-stage");if(!layer||!lm||!stage)return;var players=(window.room&&window.room.players)||[];var opp=players.slice(1);layer.innerHTML="";if(!opp.length)return;var r=lm.getBoundingClientRect(),sr=stage.getBoundingClientRect();opp.forEach(function(pl,i){var d=document.createElement("div");d.className="pm-island-animal";d.style.left=(r.left-sr.left+r.width/2+(i-(opp.length-1)/2)*56)+"px";d.style.top=(r.top-sr.top+6)+"px";d.innerHTML=(typeof avatarHTML==="function"?avatarHTML(pl.color):"🐾")+'<div class="pm-island-name">'+String(pl.name||"AI")+"</div>";layer.appendChild(d)});}
-["pm-btn-ai-add","pm-btn-ai-sub"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){setTimeout(render,80);setTimeout(render,400)})});
-var c=document.getElementById("pm-rc-count");if(c&&window.MutationObserver)new MutationObserver(render).observe(c,{childList:true,characterData:true,subtree:true});
-setTimeout(render,600);window.addEventListener("resize",render);})();
-</script>
 </body>
 </html>
