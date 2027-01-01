@@ -17794,7 +17794,7 @@ body.in-game #table-shell .tbl-hand .hand-row{overflow-x:auto!important;padding:
 #pm-shell .pm-lm-card.is-locked,#pm-shell .pm-lm-card.is-locked .pm-lm-building,#pm-shell .pm-lm-card.is-locked .pm-lm-island{filter:saturate(.65) brightness(.94)!important}
 `;
 function mount(){if(document.documentElement.lastElementChild!==css)document.documentElement.appendChild(css);}
-mount();setInterval(mount,800);})();
+mount();})();
 </script>
 <script>/* tavern regroup: moved games gray town group */
 (function(){var MOVED={tavbig2:1,tavrummy:1,tavturtle:1,tavuno:1,tavheart:1,tavdraw:1};
@@ -17898,7 +17898,7 @@ html body.in-game .standings .sname{max-width:58px!important;white-space:normal!
 @media(orientation:portrait){html body.in-game .tav-banner,html body.in-game .tbl-hint{max-width:94vw!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}
 `;
 function mount(){if(document.documentElement.lastChild!==css)document.documentElement.appendChild(css)}
-mount();setInterval(mount,800);})();
+mount();})();
 </script>
 <script>/* fix16 polish54: gray immediate+capture, rank-chip/score hide, shell v3 */
 (function(){var MOVED={tavbig2:1,tavrummy:1,tavturtle:1,tavuno:1,tavheart:1,tavdraw:1};
@@ -17918,7 +17918,7 @@ html body.in-game .tav-btn.ghost,html body.in-game #tav-pass{opacity:1!important
 `;
 function mount(){if(document.documentElement.lastElementChild!==css)document.documentElement.appendChild(css)}
 function tag(){document.querySelectorAll(".pm-game-card[data-game]").forEach(function(c){if(MOVED[c.dataset.game])c.classList.add("town-moved")})}
-mount();tag();setInterval(function(){mount();tag()},500);
+mount();tag();
 try{new MutationObserver(tag).observe(document.body,{childList:true,subtree:true})}catch(e){}
 document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".pm-game-card[data-game]");if(c&&MOVED[c.dataset.game]){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var t=document.createElement("div");t.textContent="桌游小镇 · 敬请期待";t.style.cssText="position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(20,16,40,.92);color:#ffe8b3;padding:10px 18px;border-radius:99px;z-index:999;font-weight:700;pointer-events:none";document.body.appendChild(t);setTimeout(function(){t.remove()},1400)}},true);
 })();
@@ -18619,8 +18619,12 @@ html body.in-game:has(.bluff-shell) .standings,html body.in-game:has(#bluff-shel
 #btn-exit,#btn-leave,#pm-leave-pill{left:10px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;width:auto!important;height:auto!important;min-width:44px!important;min-height:36px!important}
 /* batch114 gemini152 */
 html body.in-game .standings{top:150px!important}
+/* batch115 gemini153 */
+#bluff-banner{display:none!important}
+#bluff-status{position:absolute!important;top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;z-index:90!important;max-width:72vw!important;white-space:normal!important;text-align:center!important}
+.bluff-shell{transform:none!important;overflow:visible!important;border-radius:0!important}
 body::after{
-  content:"polish153";
+  content:"polish154";
   position:fixed;
   height:auto!important;
   width:auto!important;
