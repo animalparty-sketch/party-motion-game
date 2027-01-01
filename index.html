@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20270101-polish127-sanhao66";
+  var PM_BUILD_VERSION = "20270101-polish128-sanhao66";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14414,12 +14414,12 @@ function implDice(seed){
     ui.stage.classList.add("tav-deciding");ui.stage.classList.remove("tav-locked");ui.banner("①选注额 ②选边锁定扣筹码；不选边=不下注。大11-17/小4-10/豹子25倍");
     ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-tier="all">全下</button><button class="tav-btn" data-b="big">大→赢2倍</button><button class="tav-btn" data-b="small">小→赢2倍</button><button class="tav-btn ghost" data-b="leopard">豹子→赢25倍</button>');
     var tierBtns=document.querySelectorAll("#tav-actions [data-tier]"),sideBtns=document.querySelectorAll("#tav-actions [data-b]");
-    function paintTier(){tierBtns.forEach(function(el){var on=(el.dataset.tier==="all"?tier>=st.chips:tier===+el.dataset.tier);el.style.outline=on?"4px solid #ff922b":"";el.style.transform=on?"scale(1.12)":""})}
+    function paintTier(){tierBtns.forEach(function(el){var on=(el.dataset.tier==="all"?(tier>=st.chips&&st.chips>100):tier===+el.dataset.tier);el.style.outline=on?"4px solid #ff922b":"";el.style.transform=on?"scale(1.12)":""})}
     paintTier();
     tierBtns.forEach(function(el){el.onclick=function(){if(locked)return;tier=el.dataset.tier==="all"?st.chips:Math.min(+el.dataset.tier,st.chips);paintTier();ui.banner("注额 "+tier+"，再选大 / 小 / 豹子锁定")}});
     sideBtns.forEach(function(el){el.onclick=function(){if(locked)return;locked=true;mine=el.dataset.b;st.chips-=tier;ui.chips(st.chips,st.drunk);
       tierBtns.forEach(function(x){x.disabled=true});sideBtns.forEach(function(x){x.disabled=true;x.style.outline=x===el?"5px solid #ff922b":"";x.style.transform=x===el?"scale(1.15)":"";x.style.opacity=x===el?"1":".45"});
-      ui.banner("已锁定注"+tier+"，等同时摇骰…")}});
+      ui.banner("已锁定注"+tier+(mine==="big"?"大":mine==="small"?"小":"豹子")+"，等同时摇骰…");if(window.TAVBET)TAVBET.showPool(tier+300)}});
     decisionWindow(ui,8,function(){return mine},function(i){var seat=i+1;return (amHost&&seat<netPlayers.length&&remoteBets[seat])?remoteBets[seat].bet:(st.r()<0.48?"big":st.r()<0.96?"small":"leopard")},function(my,bots){locked=true;tierBtns.forEach(function(x){x.disabled=true});sideBtns.forEach(function(x){x.disabled=true});
       report("tavdice",my);
       var ds=[1,2,3].map(function(){return 1+Math.floor(st.r()*6)}),sum=ds[0]+ds[1]+ds[2],leopard=ds[0]===ds[1]&&ds[1]===ds[2];
@@ -18019,7 +18019,7 @@ document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/
 #bluff-shell{height:100%!important;min-height:0!important}
 #bluff-shell .bluff-actions{width:min(520px,94vw)!important;box-sizing:border-box!important}
 #bluff-shell .bluff-actions .prop-btn{flex:1 1 0!important;min-width:0!important;width:auto!important}
-/* gemini-table pilot stage (clean replacement of batch71..polish127 pilot overrides + removed stray JS lines) */
+/* gemini-table pilot stage (clean replacement of batch71..polish128 pilot overrides + removed stray JS lines) */
 .tav-stage.tav-pilot{
   position:relative!important;
   isolation:isolate!important;
@@ -18423,7 +18423,7 @@ html body.in-game:has(.tav-stage.tav-pilot) #tav-pool{
 /* Keep top-right buttons compact and single-line, plus single crisp version tag */
 #btn-exit,#btn-orient{font-size:11px!important;padding:5px 9px!important;z-index:90!important}
 #btn-orient{right:calc(76px + env(safe-area-inset-right))!important}
-/* batch78 on polish127-gemini + batch77 guide; gemini bg/sprites untouched */
+/* batch78 on polish128-gemini + batch77 guide; gemini bg/sprites untouched */
 .tav-stage.tav-pilot .tav-btn{transition:transform .12s,filter .12s}
 .tav-stage.tav-pilot .tav-btn:active{transform:scale(.92)!important}
 .tav-stage.tav-pilot .tav-btn:disabled{filter:grayscale(1) brightness(.65)!important;opacity:.55!important}
@@ -18449,7 +18449,7 @@ body.in-game .standings .stand-track{display:none!important}
 .tav-stage.tav-pilot .pipgrid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;padding:10px!important;width:100%!important;height:100%!important;box-sizing:border-box!important}
 .tav-stage.tav-pilot .pipgrid i{background:#111!important;border-radius:50%!important;aspect-ratio:1!important}
 .tav-stage.tav-pilot .pipgrid i.off{background:transparent!important}
-/* batch79 on polish127: load banner, version in-game, hit feedback stronger */
+/* batch79 on polish128: load banner, version in-game, hit feedback stronger */
 body:not(.in-game) #tav-banner,body:not(.in-game) #ddz-banner,body:not(.in-game) #rum-banner,body:not(.in-game) #tur-banner,body:not(.in-game) #dra-banner,body:not(.in-game) #hea-banner,body:not(.in-game) #bom-banner,body:not(.in-game) #bluff-banner{display:none!important}
 body::after{z-index:99999!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;left:calc(8px + env(safe-area-inset-left))!important;font-size:12px!important;opacity:1!important;white-space:nowrap!important}
 body.in-game::after{bottom:calc(6px + env(safe-area-inset-bottom))!important}
@@ -18464,7 +18464,7 @@ body.in-game::after{bottom:calc(6px + env(safe-area-inset-bottom))!important}
 #bluff-closeup,#bluff-cups{pointer-events:none!important;z-index:20!important}
 #bluff-shell .bluff-result,#bluff-shell .result-mask{pointer-events:none!important}
 body.in-game .standings{z-index:60!important}
-/* batch81 root fixes on polish127 */
+/* batch81 root fixes on polish128 */
 .tav-banner{white-space:normal!important;text-overflow:clip!important;max-width:92vw!important;line-height:1.35!important}
 .stand-row .sname{width:auto!important;flex:1 1 auto!important;min-width:0!important}
 .stand-row .stand-val{flex:none!important;margin-left:auto!important}
@@ -18491,8 +18491,15 @@ body:not(.in-game) #tav-spot{display:none!important}
 #tav-actions [data-tier]{outline:none}
 .standings{max-width:42vw!important}
 #btn-exit,#btn-orient{overflow:hidden!important;text-overflow:ellipsis!important}
+/* batch87 */
+body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
+.tav-dice{display:inline-flex!important;width:54px;height:54px;background:#fff;border-radius:10px;align-items:center;justify-content:center;margin:0 6px}
+.tav-dice .pipgrid{display:grid;grid-template-columns:repeat(3,1fr);width:42px;height:42px}
+.tav-dice .pipgrid i{background:#222;border-radius:50%;margin:3px}
+.tav-dice .pipgrid i.off{background:transparent}
+#btn-exit,#btn-orient{max-width:26vw!important;font-size:11px!important}
 body::after{
-  content:"polish127";
+  content:"polish128";
   position:fixed;
   height:auto!important;
   width:auto!important;
