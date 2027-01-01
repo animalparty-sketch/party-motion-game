@@ -14101,7 +14101,7 @@ function drinkPenalty(ui,state,losers,msg,next){
   ui.chips(state.chips,state.drunk);
   state.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,undefined)});try{if(window.room&&room.players){var _ps=room.players.filter(function(p){return!p.bot});if(_ps[0])liveValues[_ps[0].id]=state.chips;state.bots.forEach(function(b,i){var _p=room.players[i+1];if(_p)liveValues[_p.id]=b.chips})}}catch(e){}
   try{if(typeof renderStandings==="function")renderStandings()}catch(e){}
-  try{var meLose=losers.indexOf(-1)>=0;if(window.TAVCASINO){if(meLose)TAVCASINO.loser(0,1);else{TAVCASINO.winner(100,false);TAVCASINO.crowd()}}}catch(e){}
+  try{var meLose=losers.indexOf(-1)>=0;if(window.TAVCASINO){if(meLose)TAVCASINO.loser(0,1);else{TAVCASINO.crowd()}}}catch(e){}
   var done=false;function go(){if(done||!ui.alive())return;done=true;state.drunk=Math.max(0,state.drunk-1);next()}
   ui.center(ui.center&&document.getElementById("tav-center").innerHTML);
   document.querySelectorAll(".tav-cup").forEach(function(c){c.onclick=go});
@@ -18563,8 +18563,27 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 .pm-animal .pm-an-fb{display:none!important}
 .pm-animal{background:transparent!important;border:none!important;box-shadow:none!important}
 .pm-an-name{position:absolute!important;left:50%!important;bottom:-4px!important;transform:translateX(-50%)!important;white-space:nowrap!important;font-size:12px!important;font-weight:800!important;color:#fff!important;text-shadow:0 1px 3px #000!important;background:rgba(20,12,6,.55)!important;padding:1px 7px!important;border-radius:99px!important}
+/* batch107 buttons/cup/dice */
+#tav-actions{max-width:88vw!important;margin:4px auto!important;gap:3px!important;z-index:30!important}
+#tav-actions .tav-btn{height:32px!important;min-height:32px!important;font-size:11px!important;padding:0 4px!important}
+#tav-banner{z-index:80!important;pointer-events:none!important}
+.standings{z-index:80!important;pointer-events:none!important}
+.tt-shell.tt-on .bluff-cups,.bluff-cups{bottom:238px!important;z-index:120!important;pointer-events:auto!important}
+.bluff-cups *{pointer-events:auto!important}
+#bluff-actions{z-index:30!important}
+.tav-fx{pointer-events:none!important;transform:scale(.62)!important;top:18%!important}
+/* batch108 gemini buttons/cup/winner */
+html body.in-game #screen-game #tav-actions{position:absolute!important;bottom:14px!important;top:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:94vw!important;max-width:94vw!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;margin:0!important;z-index:40!important}
+html body.in-game #screen-game #tav-actions .tav-btn{flex:1 1 18%!important;max-width:23%!important;height:34px!important;min-height:34px!important}
+html body.in-game #screen-game .bluff-cups{position:absolute!important;left:50%!important;bottom:176px!important;top:auto!important;transform:translateX(-50%)!important;z-index:120!important;pointer-events:auto!important}
+/* batch109 standings widen nameplate no truncate */
+html body.in-game .standings{width:42vw!important;max-width:190px!important;min-width:150px!important;overflow:visible!important}
+html body.in-game .standings .sname{max-width:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;flex:1 1 auto!important}
+html body.in-game .standings .stand-row{overflow:visible!important}
+.pm-an-name{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
+#pm-animals-layer{overflow:visible!important}
 body::after{
-  content:"polish145";
+  content:"polish148";
   position:fixed;
   height:auto!important;
   width:auto!important;
