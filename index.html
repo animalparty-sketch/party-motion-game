@@ -18546,12 +18546,6 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 .standings{max-width:28vw!important;font-size:11px!important}
 .tav-dice{width:64px!important;height:64px!important;background:#fff!important}
 .tav-dice .pipgrid i{width:13px!important;height:13px!important;background:#111!important}
-/* batch100 lobby animals on landmark */
-#pm-animals-layer{position:absolute!important;inset:0!important;pointer-events:none!important;z-index:30!important}
-#pm-animals-layer .pm-island-animal{position:absolute;width:54px;text-align:center;transform:translate(-50%,-100%)}
-#pm-animals-layer .avatar{width:48px;height:48px;margin:0 auto}
-#pm-animals-layer .avatar img{width:100%;height:100%;object-fit:contain}
-#pm-animals-layer .pm-island-name{font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
 /* batch101 137retest */
 .standings{top:96px!important;max-height:38vh!important;overflow:hidden!important}
 #tav-banner{max-width:62vw!important;font-size:11px!important}
@@ -18564,8 +18558,13 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 #bluff-cups *,.bluff-cups *{pointer-events:auto!important}
 #bluff-hand{z-index:20!important}
 #tav-actions{margin-top:60px!important}
+/* batch103 opp layer separate from animals selection layer */
+#pm-opp-layer .pm-island-animal{position:absolute;width:60px;text-align:center;transform:translate(-50%,-100%)}
+#pm-opp-layer .avatar{width:54px;height:54px;margin:0 auto}
+#pm-opp-layer .avatar img{width:100%;height:100%;object-fit:contain}
+#pm-opp-layer .pm-island-name{font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
 body::after{
-  content:"polish141";
+  content:"polish142";
   position:fixed;
   height:auto!important;
   width:auto!important;
@@ -18588,7 +18587,7 @@ body::after{
 </style>
 <script>
 /* batch100 render opponents on tavern landmark */
-(function(){function render(){var layer=document.getElementById("pm-animals-layer"),lm=document.getElementById("pm-lm-tavern"),stage=document.getElementById("pm-stage");if(!layer||!lm||!stage)return;var players=(window.room&&window.room.players)||[];var opp=players.slice(1);layer.innerHTML="";if(!opp.length)return;var r=lm.getBoundingClientRect(),sr=stage.getBoundingClientRect();opp.forEach(function(pl,i){var d=document.createElement("div");d.className="pm-island-animal";d.style.left=(r.left-sr.left+r.width/2+(i-(opp.length-1)/2)*56)+"px";d.style.top=(r.top-sr.top+6)+"px";d.innerHTML=(typeof avatarHTML==="function"?avatarHTML(pl.color):"🐾")+'<div class="pm-island-name">'+String(pl.name||"AI")+"</div>";layer.appendChild(d)});}
+(function(){function render(){var stage0=document.getElementById("pm-stage");var layer=document.getElementById("pm-opp-layer");if(!layer&&stage0){layer=document.createElement("div");layer.id="pm-opp-layer";layer.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:80";stage0.appendChild(layer)},lm=document.getElementById("pm-lm-tavern"),stage=document.getElementById("pm-stage");if(!layer||!lm||!stage)return;var players=(window.room&&window.room.players)||[];var opp=players.slice(1);layer.innerHTML="";if(!opp.length)return;var r=lm.getBoundingClientRect(),sr=stage.getBoundingClientRect();opp.forEach(function(pl,i){var d=document.createElement("div");d.className="pm-island-animal";d.style.left=(r.left-sr.left+r.width/2+(i-(opp.length-1)/2)*56)+"px";d.style.top=(r.top-sr.top+6)+"px";d.innerHTML=(typeof avatarHTML==="function"?avatarHTML(pl.color):"🐾")+'<div class="pm-island-name">'+String(pl.name||"AI")+"</div>";layer.appendChild(d)});}
 ["pm-btn-ai-add","pm-btn-ai-sub"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){setTimeout(render,80);setTimeout(render,400)})});
 var c=document.getElementById("pm-rc-count");if(c&&window.MutationObserver)new MutationObserver(render).observe(c,{childList:true,characterData:true,subtree:true});
 setTimeout(render,600);window.addEventListener("resize",render);})();
