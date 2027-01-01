@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20270101-polish124-sanhao66";
+  var PM_BUILD_VERSION = "20270101-polish125-sanhao66";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -18019,7 +18019,7 @@ document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/
 #bluff-shell{height:100%!important;min-height:0!important}
 #bluff-shell .bluff-actions{width:min(520px,94vw)!important;box-sizing:border-box!important}
 #bluff-shell .bluff-actions .prop-btn{flex:1 1 0!important;min-width:0!important;width:auto!important}
-/* gemini-table pilot stage (clean replacement of batch71..polish124 pilot overrides + removed stray JS lines) */
+/* gemini-table pilot stage (clean replacement of batch71..polish125 pilot overrides + removed stray JS lines) */
 .tav-stage.tav-pilot{
   position:relative!important;
   isolation:isolate!important;
@@ -18423,7 +18423,7 @@ html body.in-game:has(.tav-stage.tav-pilot) #tav-pool{
 /* Keep top-right buttons compact and single-line, plus single crisp version tag */
 #btn-exit,#btn-orient{font-size:11px!important;padding:5px 9px!important;z-index:90!important}
 #btn-orient{right:calc(76px + env(safe-area-inset-right))!important}
-/* batch78 on polish124-gemini + batch77 guide; gemini bg/sprites untouched */
+/* batch78 on polish125-gemini + batch77 guide; gemini bg/sprites untouched */
 .tav-stage.tav-pilot .tav-btn{transition:transform .12s,filter .12s}
 .tav-stage.tav-pilot .tav-btn:active{transform:scale(.92)!important}
 .tav-stage.tav-pilot .tav-btn:disabled{filter:grayscale(1) brightness(.65)!important;opacity:.55!important}
@@ -18449,7 +18449,7 @@ body.in-game .standings .stand-track{display:none!important}
 .tav-stage.tav-pilot .pipgrid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;padding:10px!important;width:100%!important;height:100%!important;box-sizing:border-box!important}
 .tav-stage.tav-pilot .pipgrid i{background:#111!important;border-radius:50%!important;aspect-ratio:1!important}
 .tav-stage.tav-pilot .pipgrid i.off{background:transparent!important}
-/* batch79 on polish124: load banner, version in-game, hit feedback stronger */
+/* batch79 on polish125: load banner, version in-game, hit feedback stronger */
 body:not(.in-game) #tav-banner,body:not(.in-game) #ddz-banner,body:not(.in-game) #rum-banner,body:not(.in-game) #tur-banner,body:not(.in-game) #dra-banner,body:not(.in-game) #hea-banner,body:not(.in-game) #bom-banner,body:not(.in-game) #bluff-banner{display:none!important}
 body::after{z-index:99999!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;left:calc(8px + env(safe-area-inset-left))!important;font-size:12px!important;opacity:1!important;white-space:nowrap!important}
 body.in-game::after{bottom:calc(6px + env(safe-area-inset-bottom))!important}
@@ -18464,7 +18464,7 @@ body.in-game::after{bottom:calc(6px + env(safe-area-inset-bottom))!important}
 #bluff-closeup,#bluff-cups{pointer-events:none!important;z-index:20!important}
 #bluff-shell .bluff-result,#bluff-shell .result-mask{pointer-events:none!important}
 body.in-game .standings{z-index:60!important}
-/* batch81 root fixes on polish124 */
+/* batch81 root fixes on polish125 */
 .tav-banner{white-space:normal!important;text-overflow:clip!important;max-width:92vw!important;line-height:1.35!important}
 .stand-row .sname{width:auto!important;flex:1 1 auto!important;min-width:0!important}
 .stand-row .stand-val{flex:none!important;margin-left:auto!important}
@@ -18477,8 +18477,11 @@ body::after{left:auto!important;right:calc(8px + env(safe-area-inset-right))!imp
 }
 body:not(.in-game) #tav-spot{display:none!important}
 body::after{
-  content:"polish124";
+  content:"polish125";
   position:fixed;
+  height:auto!important;
+  width:auto!important;
+  top:auto!important;
   left:calc(8px + env(safe-area-inset-left));
   bottom:calc(4px + env(safe-area-inset-bottom));
   z-index:60;
