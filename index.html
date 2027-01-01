@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20261231-polish107-sanhao62";
+  var PM_BUILD_VERSION = "20270101-polish108-sanhao63";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14073,19 +14073,19 @@ var SEATS=[{face:"🦊",name:"狐狸",pos:"left:6%;top:30%"},{face:"🐼",name:"
 function makeTable(area,title){
   area.innerHTML='<div class="tav-stage"><div class="tav-lamps">🏮🏮🏮</div><div class="tav-table"></div>'
     +SEATS.map(function(s,i){return '<div class="tav-seat" id="tav-seat'+i+'" style="'+s.pos+'"><div class="face">'+s.face+'</div><div class="nm">'+s.name+' · <span class="sc">1000</span> 🍺<span class="dk">0</span></div><div class="mini"></div></div>'}).join("")
-    +'<div class="tav-banner" id="tav-banner">'+title+'</div><div class="tav-timer"><i id="tav-tbar" style="width:100%"></i></div>'
+    +'<div class="tav-banner" id="tav-banner" style="display:none"></div><div class="tav-timer"><i id="tav-tbar" style="width:100%"></i></div>'
     +'<div class="tav-center" id="tav-center"></div><div class="tav-hand" id="tav-hand"></div>'
     +'<div class="tav-chips" id="tav-chips">🪙 1000 · 🍺0</div><div class="tav-actions" id="tav-actions"></div></div>';
   var stage=area.firstElementChild;
   return {
     stage:stage,
     alive:function(){return document.contains(stage)},
-    banner:function(t){if(!document.contains(stage))return;var e=document.getElementById("tav-banner");if(e)e.textContent=t},
+    banner:function(t){if(!document.contains(stage))return;var e=document.getElementById("tav-banner");if(e){e.textContent=t;e.style.display=t?"":"none"}},
     center:function(h){if(!document.contains(stage))return;var e=document.getElementById("tav-center");if(e)e.innerHTML=h},
     hand:function(h,drunk){if(!document.contains(stage))return;var e=document.getElementById("tav-hand");if(e){e.innerHTML=h;e.className="tav-hand"+(drunk>=3?" drunk":"")}},
     actions:function(h){if(!document.contains(stage))return;var e=document.getElementById("tav-actions");if(e)e.innerHTML=h},
     chips:function(n,dk){if(!document.contains(stage))return;var e=document.getElementById("tav-chips");if(e)e.textContent="🪙 "+n+" · 🍺"+dk},
-    seat:function(i,score,dk,mini){if(!document.contains(stage))return;var e=document.getElementById("tav-seat"+i);if(!e)return;e.querySelector(".sc").textContent=score;e.querySelector(".dk").textContent=dk;e.querySelector(".mini").innerHTML=mini||"";e.className="tav-seat"+(dk>=3?" drunk":"")},
+    seat:function(i,score,dk,mini){if(!document.contains(stage))return;var e=document.getElementById("tav-seat"+i);if(!e)return;e.querySelector(".sc").textContent=score;e.querySelector(".dk").textContent=dk;if(mini!==undefined)e.querySelector(".mini").innerHTML=mini||"";e.className="tav-seat"+(dk>=3?" drunk":"")},
     timer:function(frac){if(!document.contains(stage))return;var e=document.getElementById("tav-tbar");if(e)e.style.width=Math.max(0,Math.min(1,frac)*100)+"%"}
   };
 }
@@ -14100,7 +14100,7 @@ function drinkPenalty(ui,state,losers,msg,next){
   ui.banner(msg+" 🍺 输家干杯！点杯子");
   ui.center(losers.map(function(){return '<span class="tav-cup">🍺</span>'}).join(""));
   ui.chips(state.chips,state.drunk);
-  state.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"")});try{if(window.room&&room.players){var _ps=room.players.filter(function(p){return!p.bot});if(_ps[0])liveValues[_ps[0].id]=state.chips;state.bots.forEach(function(b,i){var _p=room.players[i+1];if(_p)liveValues[_p.id]=b.chips})}}catch(e){}
+  state.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,undefined)});try{if(window.room&&room.players){var _ps=room.players.filter(function(p){return!p.bot});if(_ps[0])liveValues[_ps[0].id]=state.chips;state.bots.forEach(function(b,i){var _p=room.players[i+1];if(_p)liveValues[_p.id]=b.chips})}}catch(e){}
   try{if(typeof renderStandings==="function")renderStandings()}catch(e){}
   try{var meLose=losers.indexOf(-1)>=0;if(window.TAVCASINO){if(meLose)TAVCASINO.loser(100,1);else{TAVCASINO.winner(100,false);TAVCASINO.crowd()}}}catch(e){}
   var done=false;function go(){if(done||!ui.alive())return;done=true;state.drunk=Math.max(0,state.drunk-1);next()}
@@ -14277,7 +14277,7 @@ function impl21(seed){
     var d=deck(st.r).concat(deck(st.r)),hands=[[d.pop(),d.pop()],[d.pop(),d.pop()],[d.pop(),d.pop()],[d.pop(),d.pop()]],bet=100,stood=[false,false,false,false];
     function render(reveal){ui.hand(hands[0].map(function(c){return cardHTML(c)}).join(""),st.drunk);
       ui.center('<span style="font-size:30px">🪙'+bet*4+'</span>');
-      st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,hands[i+1].map(function(c,j){return cardHTML(reveal||j===0?c:null,true)}).join(""))});
+      st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,hands[i+1].map(function(c,j){return cardHTML(reveal||j===0?c:null,true)}).join("")+(reveal?'<span class="tav-val">'+handValue(hands[i+1])+'点</span>':''))});
       ui.chips(st.chips,st.drunk);}
     render(false);ui.banner("下注100，同时决策：要牌还是停牌？点数 "+handValue(hands[0]));
     function step(){
@@ -17960,6 +17960,8 @@ document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/
 .timer-bar{display:none!important}
 #btn-orient{right:calc(96px + env(safe-area-inset-right))!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important}
 #btn-exit{right:calc(10px + env(safe-area-inset-right))!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important}
-body::after{content:"polish107";position:fixed;left:6px;bottom:4px;z-index:5;font-size:10px;opacity:.55;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000}
+#screen-result .panel{overflow-y:auto!important}
+#screen-result .lobby-actions{position:sticky!important;bottom:0!important;background:inherit!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+body::after{content:"polish108";position:fixed;left:6px;bottom:4px;z-index:5;font-size:10px;opacity:.55;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000}
 </style></body>
 </html>
