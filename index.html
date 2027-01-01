@@ -10773,9 +10773,9 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
       var worldScale = ts * baseScale;
       if (PM_CAROUSEL_ISLANDS && m3d.carouselPos && m3d.carouselPos.tavern) {
         ent.group.visible = !!(isSel || (seat && !seat.empty));
-        tx = m3d.carouselPos.tavern.x + (i - 2.5) * 0.42;
-        tz = m3d.carouselPos.tavern.z + 1.15;
-        worldScale = 0.44;
+        tx = m3d.carouselPos.tavern.x + (i - 2.5) * 0.62;
+        tz = m3d.carouselPos.tavern.z + 1.15 + (i % 2) * 0.18;
+        worldScale = 0.38;
       } else {
         ent.group.visible = true;
       }
@@ -18564,7 +18564,7 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 .pm-animal{background:transparent!important;border:none!important;box-shadow:none!important}
 .pm-an-name{position:absolute!important;left:50%!important;bottom:-4px!important;transform:translateX(-50%)!important;white-space:nowrap!important;font-size:12px!important;font-weight:800!important;color:#fff!important;text-shadow:0 1px 3px #000!important;background:rgba(20,12,6,.55)!important;padding:1px 7px!important;border-radius:99px!important}
 body::after{
-  content:"polish144";
+  content:"polish145";
   position:fixed;
   height:auto!important;
   width:auto!important;
