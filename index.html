@@ -14070,6 +14070,7 @@ function cardHTML(c,sm,sel,idx){
 var SEATS=[{face:"🦊",name:"狐狸",pos:"left:6%;top:30%"},{face:"🐼",name:"熊猫",pos:"left:50%;top:9%;transform:translateX(-50%)"},{face:"🐰",name:"兔子",pos:"right:6%;top:30%"}];
 
 function makeTable(area,title){
+  try{if(typeof room!=="undefined"&&room&&room.players&&room.players.length<4){var _used={};room.players.forEach(function(p){_used[p.color]=1});for(var _i=room.players.length;_i<4;_i++){var _c=COLORS.find(function(c){return !_used[c]})||COLORS[_i%6];_used[_c]=1;room.players.push({id:"tavbot"+_i,name:BOT_NAMES[(_i-1+6)%6],color:_c,bot:true,animal:ANIMAL_LIST[COLORS.indexOf(_c)].id})}if(typeof renderStandings==="function")renderStandings()}}catch(e){}
   area.innerHTML='<div class="tav-stage"><div class="tav-lamps">🏮🏮🏮</div><div class="tav-table"></div>'
     +SEATS.map(function(s,i){var rp=(typeof room!=="undefined"&&room&&room.players)?room.players[i+1]:null;var nm=rp&&rp.name?rp.name:s.name;var fc=rp&&typeof avatarHTML==="function"?avatarHTML(rp.color):s.face;return '<div class="tav-seat" id="tav-seat'+i+'" style="'+s.pos+'"><div class="face">'+fc+'</div><div class="nm">'+nm+' · <span class="sc">1000</span> 🍺<span class="dk">0</span></div><div class="mini"></div></div>'}).join("")
     +'<div class="tav-banner" id="tav-banner" style="display:none"></div><div class="tav-timer"><i id="tav-tbar" style="width:100%"></i></div>'
@@ -18582,8 +18583,17 @@ html body.in-game .standings .sname{max-width:none!important;white-space:nowrap!
 html body.in-game .standings .stand-row{overflow:visible!important}
 .pm-an-name{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
 #pm-animals-layer{overflow:visible!important}
+/* batch110 gemini real148 */
+html body.in-game #screen-game #tav-actions{left:auto!important;right:12px!important;bottom:28px!important;transform:none!important;width:auto!important;max-width:62vw!important;justify-content:flex-end!important}
+html body.in-game .tav-pilot .tav-table,html body.in-game .tav-table{top:30%!important;height:44%!important;z-index:3!important}
+html body.in-game .tav-seat{z-index:20!important}
+html body.in-game .tav-seat .face{outline:none!important;box-shadow:none!important;position:relative!important;z-index:21!important}
+html body.in-game #tav-banner{max-width:54vw!important;left:8px!important;right:auto!important;transform:none!important;white-space:normal!important}
+html body.in-game #tav-pool{z-index:60!important}
+html body.in-game .tav-seat .mini{z-index:3!important}
+html body.in-game .tav-center{z-index:10!important}
 body::after{
-  content:"polish148";
+  content:"polish149";
   position:fixed;
   height:auto!important;
   width:auto!important;
