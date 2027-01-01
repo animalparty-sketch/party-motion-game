@@ -18496,8 +18496,16 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 #bluff-hand .bluff-card:nth-child(5){transform:rotate(12deg)}
 #bluff-seats .bluff-card,#bluff-seats .ts-back{transform:rotateX(52deg)!important}
 #bluff-banner{font-size:12px!important;max-width:54vw!important;padding:4px 10px!important}
+/* batch93 dice tier/faces/result */
+#tav-actions{position:relative!important;z-index:50!important;pointer-events:auto!important}
+#tav-actions [data-tier],#tav-actions [data-b]{pointer-events:auto!important;cursor:pointer!important;min-height:44px!important}
+.tav-dice{display:inline-flex!important;width:58px!important;height:58px!important;background:#fff!important;border-radius:12px!important;align-items:center!important;justify-content:center!important;margin:0 4px!important}
+.tav-dice .pipgrid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;width:44px!important;height:44px!important}
+.tav-dice .pip{width:11px!important;height:11px!important;border-radius:50%!important;background:#111!important}
+.tav-dice .pip.off{background:transparent!important}
+#tav-pool{pointer-events:none!important}
 body::after{
-  content:"polish131";
+  content:"polish132";
   position:fixed;
   height:auto!important;
   width:auto!important;
