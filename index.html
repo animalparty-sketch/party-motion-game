@@ -18454,16 +18454,6 @@ body:not(.in-game) #tav-banner,body:not(.in-game) #ddz-banner,body:not(.in-game)
 body::after{z-index:99999!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;left:calc(8px + env(safe-area-inset-left))!important;font-size:12px!important;opacity:1!important;white-space:nowrap!important}
 body.in-game::after{bottom:calc(6px + env(safe-area-inset-bottom))!important}
 .tav-stage.tav-pilot.tav-locked .tav-hand{outline:3px solid #2b8a3e!important;outline-offset:3px!important}
-/* batch80 bluff mask/character/actions on polish120 */
-#bluff-shell{filter:brightness(1.18)!important}
-#bluff-shell .tt-vignette,#bluff-shell .bluff-vignette{opacity:.35!important;pointer-events:none!important}
-#bluff-seats img,#bluff-shell .seat img,#bluff-shell .bluff-seat img{height:min(30vh,132px)!important;max-width:170px!important;object-fit:contain!important}
-#bluff-hand{position:relative!important;z-index:30!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;overflow:visible!important}
-#bluff-shell .bluff-actions{position:relative!important;z-index:40!important;filter:none!important;opacity:1!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;max-width:96vw!important}
-#bluff-shell .bluff-actions .prop-btn{filter:none!important;opacity:1!important;white-space:nowrap!important}
-#bluff-closeup,#bluff-cups{pointer-events:none!important;z-index:20!important}
-#bluff-shell .bluff-result,#bluff-shell .result-mask{pointer-events:none!important}
-body.in-game .standings{z-index:60!important}
 /* batch81 root fixes on polish130 */
 .tav-banner{white-space:normal!important;text-overflow:clip!important;max-width:92vw!important;line-height:1.35!important}
 .stand-row .sname{width:auto!important;flex:1 1 auto!important;min-width:0!important}
@@ -18476,16 +18466,6 @@ body::after{left:auto!important;right:calc(8px + env(safe-area-inset-right))!imp
 .pm-lobby-bottom>*{min-width:0!important;max-width:100%!important}
 }
 body:not(.in-game) #tav-spot{display:none!important}
-/* batch85 */
-#bluff-hand{position:static!important;z-index:auto!important;pointer-events:auto!important;opacity:1!important;filter:none!important}
-#bluff-hand .bluff-card{pointer-events:auto!important;opacity:1!important;filter:none!important}
-#tav-actions .tav-btn:disabled{opacity:1!important;filter:none!important}
-.standings{width:196px!important;max-width:44vw!important}
-.stand-row{display:flex!important;align-items:center!important;gap:4px!important}
-.stand-row .sname{flex:1 1 auto!important;min-width:0!important;width:auto!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-.stand-row .stand-val{margin-left:auto!important;white-space:nowrap!important;flex:0 0 auto!important}
-#btn-exit,#btn-orient{max-width:30vw!important;white-space:nowrap!important}
-.tav-banner{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:92vw!important}
 /* batch86 */
 #tav-banner{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:92vw!important;height:auto!important}
 #tav-actions [data-tier]{outline:none}
@@ -18498,19 +18478,26 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 .tav-dice .pipgrid i{background:#222;border-radius:50%;margin:3px}
 .tav-dice .pipgrid i.off{background:transparent}
 #btn-exit,#btn-orient{max-width:26vw!important;font-size:11px!important}
-/* batch88 */
-#bluff-shell{min-height:60vh!important;background:radial-gradient(ellipse at 50% 40%,#4a2c14,#1c0f06)!important}
-#bluff-hand{visibility:visible!important}
-.standings .stand-val{position:relative!important;z-index:2!important;background:rgba(0,0,0,.35)!important;padding:0 4px!important;border-radius:6px!important}
-/* batch89 bluff layout */
-#bluff-banner{top:6px!important;font-size:12px!important;padding:4px 10px!important;max-width:52vw!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;z-index:20!important}
-#bluff-shell .bluff-actions{bottom:calc(6px + env(safe-area-inset-bottom))!important;max-width:96vw!important}
-#bluff-hand{display:flex!important;justify-content:center!important;align-items:flex-end!important;gap:6px!important;flex-wrap:nowrap!important}
-#bluff-hand .bluff-card{transform:none!important;flex:none!important}
+#tav-actions .tav-btn:disabled{opacity:1!important;filter:none!important}
+.standings{width:196px!important;max-width:44vw!important}
+.stand-row{display:flex!important;align-items:center!important;gap:4px!important}
+.stand-row .sname{flex:1 1 auto!important;min-width:0!important;width:auto!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.stand-row .stand-val{margin-left:auto!important;white-space:nowrap!important;flex:0 0 auto!important;position:relative!important;z-index:2!important;background:rgba(0,0,0,.35)!important;padding:0 4px!important;border-radius:6px!important}
+#btn-exit,#btn-orient{max-width:30vw!important;white-space:nowrap!important}
+.tav-banner{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:92vw!important}
+/* batch92 bluff diagram on restored 118 */
+#bluff-shell{background:radial-gradient(ellipse 92% 78% at 50% 54%,#14524a 0 58%,#0d3a34 72%,#2a180c 100%)!important;border-radius:50%/42%}
+#bluff-hand{display:flex!important;justify-content:center!important;align-items:flex-end!important;gap:4px!important}
+#bluff-hand .bluff-card{transform-origin:50% 120%}
+#bluff-hand .bluff-card:nth-child(1){transform:rotate(-12deg)}
+#bluff-hand .bluff-card:nth-child(2){transform:rotate(-6deg) translateY(-4px)}
+#bluff-hand .bluff-card:nth-child(3){transform:translateY(-6px)}
+#bluff-hand .bluff-card:nth-child(4){transform:rotate(6deg) translateY(-4px)}
+#bluff-hand .bluff-card:nth-child(5){transform:rotate(12deg)}
 #bluff-seats .bluff-card,#bluff-seats .ts-back{transform:rotateX(52deg)!important}
-.standings{max-width:34vw!important;font-size:11px!important}
+#bluff-banner{font-size:12px!important;max-width:54vw!important;padding:4px 10px!important}
 body::after{
-  content:"polish130";
+  content:"polish131";
   position:fixed;
   height:auto!important;
   width:auto!important;
