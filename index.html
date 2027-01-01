@@ -2230,7 +2230,7 @@ function p3CalibThemeHTML(html,gameId){
         var block=pod.querySelector('.block');
         var name=(pod.querySelector('.pname')||{}).textContent||('玩家'+(i+1));
         return{id:'pod'+i,name:name,color:(typeof COLORS!=='undefined'?COLORS[i%COLORS.length]:'#ffd93d'),
-          score:i===1?300:i===0?200:100};
+          score:parseFloat(((pod.querySelector('.pscore')||{}).textContent||'').replace(/[^0-9.\-]/g,''))||0};
       });
       /* order in DOM is [2nd,1st,3rd]; builder re-sorts by score */
       var wrap=document.createElement('div');wrap.className='p3-podium-wrap';
@@ -18633,7 +18633,7 @@ html body.in-game #btn-exit,html body.in-game #btn-leave{padding:8px 14px!import
 /* batch118 copilot156 */
 html body.in-game #tav-actions .tav-btn:not(.ghost){background:rgba(43,24,12,.92)!important;color:#ffe8b3!important}
 body::after{
-  content:"polish157";
+  content:"polish160";
   position:fixed;
   height:auto!important;
   width:auto!important;
