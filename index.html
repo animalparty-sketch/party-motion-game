@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20270101-polish112-sanhao66";
+  var PM_BUILD_VERSION = "20270101-polish113-sanhao66";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -17975,32 +17975,36 @@ document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/
 #bluff-shell{height:100%!important;min-height:0!important}
 #bluff-shell .bluff-actions{width:min(520px,94vw)!important;box-sizing:border-box!important}
 #bluff-shell .bluff-actions .prop-btn{flex:1 1 0!important;min-width:0!important;width:auto!important}
-.tav-stage.tav-pilot{background:radial-gradient(120% 90% at 50% 0%,#123a4a 0%,#0b2536 48%,#05141f 100%)!important}
-.tav-stage.tav-pilot .tav-table{width:124%!important;height:80%!important;top:58%!important;background:radial-gradient(ellipse at 50% 42%,#17685c 0%,#0e4d4a 42%,#08333d 68%,#5c3a17 70%,#8a5a24 82%,#3d2408 100%)!important;box-shadow:0 34px 64px rgba(0,0,0,.7),inset 0 0 70px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,205,110,.35)!important}
-.tav-stage.tav-pilot:before{content:"🍺";position:absolute;left:10px;bottom:8px;font-size:26px;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-.tav-stage.tav-pilot:after{content:"🃏";position:absolute;right:10px;top:8px;font-size:24px;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-.tav-stage.tav-pilot .tav-seat{width:196px!important;margin-left:-98px!important}
-.tav-stage.tav-pilot #tav-seat0{left:15%!important;top:24%!important}
-.tav-stage.tav-pilot #tav-seat1{top:3%!important;margin-left:0!important}
-.tav-stage.tav-pilot #tav-seat2{right:5%!important;top:24%!important;margin-left:0!important}
-.tav-stage.tav-pilot .tav-seat .face img{height:min(27vh,112px)!important;max-width:150px!important}
-.tav-stage.tav-pilot .tav-seat .mini .tav-card:first-child{margin-left:0!important}
-.tav-stage.tav-pilot .tav-val{display:inline-block!important;align-self:center!important;margin-left:6px!important;padding:3px 10px!important;border-radius:6px!important;background:linear-gradient(180deg,#b07c33,#7a4d18)!important;color:#fff7e0!important;font-size:16px!important;font-weight:900!important;box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,220,150,.7)!important;white-space:nowrap!important}
-.tav-stage.tav-pilot .tav-center{top:47%!important}
-.tav-stage.tav-pilot .tav-hand{justify-content:center!important;align-items:flex-end!important}
-.tav-stage.tav-pilot .tav-hand .tav-card{transform-origin:50% 120%!important}
-.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(1){transform:rotate(-10deg) translateY(8px)!important}
-.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(2){transform:rotate(-5deg) translateY(2px)!important}
-.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(3){transform:rotate(0deg)!important}
-.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(4){transform:rotate(5deg) translateY(2px)!important}
-.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(5){transform:rotate(10deg) translateY(8px)!important}
-.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(n+6){transform:rotate(13deg) translateY(12px)!important}
-.tav-stage.tav-pilot .tav-actions .tav-btn{border-radius:99px!important;border:2px dashed rgba(255,220,150,.65)!important;box-shadow:0 5px 0 rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.18)!important;font-weight:900!important}
-.tav-stage.tav-pilot .tav-seat .mini{align-items:flex-end!important;gap:3px!important;margin-top:6px!important;padding-bottom:2px!important;perspective:520px!important}
-.tav-stage.tav-pilot .tav-seat .mini:after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);width:170px;height:16px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,0) 70%);z-index:-1}
-.tav-stage.tav-pilot .tav-seat .mini .tav-card{width:72px!important;height:104px!important;margin-left:-24px!important;font-size:20px!important;border-radius:10px!important;transform:rotateX(34deg)!important;transform-origin:50% 100%!important;box-shadow:0 14px 16px rgba(0,0,0,.45),inset 0 0 0 1px #c8d0de!important}
-.tav-stage.tav-pilot .tav-seat .mini .tav-card .tl{font-size:21px!important;line-height:1.05!important}
-.tav-stage.tav-pilot .tav-seat .mini .tav-card .pip{font-size:38px!important}
-body::after{content:"polish112";position:fixed;left:6px;bottom:4px;z-index:5;font-size:10px;opacity:.55;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000}
+/* batch71 pilot layout fix: seat mini inside seat, one table, hand bottom center */
+.tav-stage.tav-pilot{background:radial-gradient(120% 90% at 50% 0%,#123a4a 0%,#0b2536 52%,#05141f 100%)!important;overflow:hidden!important}
+.tav-stage.tav-pilot:before{content:"🍺";position:absolute;inset:auto!important;left:10px;bottom:8px;top:auto;right:auto;font-size:24px;z-index:2;background:none!important;pointer-events:none}
+.tav-stage.tav-pilot:after{content:"🃏";position:absolute;inset:auto!important;right:10px;top:8px;left:auto;bottom:auto;font-size:22px;z-index:2;background:none!important;pointer-events:none}
+.tav-stage.tav-pilot .tav-table{position:absolute!important;left:50%!important;top:55%!important;width:122%!important;height:76%!important;transform:translate(-50%,-50%) rotateX(50deg)!important;border-radius:50%!important;background:radial-gradient(ellipse at 50% 44%,#1a7a68 0%,#12584f 38%,#0c423f 58%,#6e451c 74%,#96622a 86%,#4a2c0e 100%)!important;box-shadow:0 30px 56px rgba(0,0,0,.65),inset 0 0 64px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,205,110,.3)!important;z-index:1!important}
+.tav-stage.tav-pilot .tav-seat{position:absolute!important;width:156px!important;margin-left:0!important;z-index:4!important;text-align:center!important}
+.tav-stage.tav-pilot #tav-seat0{left:1%!important;right:auto!important;top:15%!important;transform:none!important}
+.tav-stage.tav-pilot #tav-seat1{left:50%!important;right:auto!important;top:1%!important;transform:translateX(-50%)!important}
+.tav-stage.tav-pilot #tav-seat2{right:1%!important;left:auto!important;top:15%!important;transform:none!important}
+.tav-stage.tav-pilot .tav-seat .face{line-height:1!important}
+.tav-stage.tav-pilot .tav-seat .face img{height:min(17vh,66px)!important;max-width:96px!important}
+.tav-stage.tav-pilot .tav-seat .nm{display:inline-block!important;max-width:150px!important;white-space:nowrap!important;overflow:hidden!important}
+.tav-stage.tav-pilot .tav-seat .mini{position:relative!important;display:flex!important;justify-content:center!important;align-items:flex-end!important;gap:3px!important;margin:3px auto 0!important;padding:0 0 2px!important;width:156px!important;perspective:520px!important}
+.tav-stage.tav-pilot .tav-seat .mini:after{content:"";position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);width:140px;height:14px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,0) 70%);z-index:-1}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card{width:56px!important;height:80px!important;margin-left:-18px!important;font-size:17px!important;border-radius:9px!important;transform:rotateX(30deg)!important;transform-origin:50% 100%!important;box-shadow:0 12px 14px rgba(0,0,0,.45),inset 0 0 0 1px #c8d0de!important;flex:none!important}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card .tl{font-size:18px!important;line-height:1.05!important}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card .pip{font-size:30px!important}
+.tav-stage.tav-pilot .tav-val{display:inline-block!important;align-self:center!important;margin-left:5px!important;padding:3px 9px!important;border-radius:6px!important;background:linear-gradient(180deg,#b07c33,#7a4d18)!important;color:#fff7e0!important;font-size:15px!important;font-weight:900!important;box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,220,150,.7)!important;white-space:nowrap!important}
+.tav-stage.tav-pilot .tav-center{top:46%!important;z-index:3!important}
+.tav-stage.tav-pilot .tav-hand{position:absolute!important;left:50%!important;right:auto!important;bottom:10px!important;transform:translateX(-50%)!important;width:auto!important;max-width:72vw!important;padding:0!important;margin:0!important;display:flex!important;justify-content:center!important;align-items:flex-end!important;overflow:visible!important;z-index:8!important}
+.tav-stage.tav-pilot .tav-hand .tav-card{transform-origin:50% 120%!important;flex:none!important}
+.tav-stage.tav-pilot .tav-actions{z-index:9!important}
+body.in-game .standings{left:calc(8px + env(safe-area-inset-left))!important;width:min(196px,46vw)!important;max-width:min(196px,46vw)!important;overflow:visible!important;box-sizing:border-box!important}
+body.in-game .standings .stand-row{flex-wrap:nowrap!important;overflow:visible!important}
+body.in-game .standings .sname{max-width:none!important;width:auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+body.in-game .standings .stand-track{display:none!important}
+body.in-game .standings .stand-val{min-width:0!important;width:auto!important;white-space:nowrap!important;margin-left:auto!important}
+#btn-exit{right:calc(8px + env(safe-area-inset-right))!important;top:calc(8px + env(safe-area-inset-top))!important;max-width:34vw!important;white-space:nowrap!important;box-sizing:border-box!important}
+#btn-orient{right:calc(92px + env(safe-area-inset-right))!important;top:calc(8px + env(safe-area-inset-top))!important;max-width:34vw!important;white-space:nowrap!important;box-sizing:border-box!important}
+body::after{content:"polish113";position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;font-size:11px;opacity:.9;pointer-events:none;color:#fff;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:99px;white-space:nowrap}
+body::after{content:"polish113";position:fixed;left:6px;bottom:4px;z-index:5;font-size:10px;opacity:.55;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000}
 </style></body>
 </html>
