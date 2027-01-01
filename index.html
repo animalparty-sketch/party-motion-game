@@ -18504,8 +18504,17 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 .tav-dice .pip{width:11px!important;height:11px!important;border-radius:50%!important;background:#111!important}
 .tav-dice .pip.off{background:transparent!important}
 #tav-pool{pointer-events:none!important}
+/* batch94 table fill/opponent flat/banner */
+.tav-stage.tav-pilot{min-height:92vh!important}
+.tav-stage.tav-pilot .tav-table{top:16%!important;height:68%!important}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card,.tav-stage.tav-pilot .mini .pcard{transform:rotateX(52deg)!important;width:64px!important;height:92px!important}
+#tav-actions{flex-wrap:wrap!important;justify-content:center!important;max-width:96vw!important;margin:0 auto!important}
+#bluff-seats .bluff-card,#bluff-seats .ts-back,#bluff-shell .ts-minicard{transform:rotateX(58deg)!important}
+#bluff-banner{top:4px!important;font-size:11px!important;max-width:46vw!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.standings{max-width:32vw!important;font-size:11px!important}
+#btn-exit,#btn-orient{max-width:24vw!important;font-size:11px!important}
 body::after{
-  content:"polish132";
+  content:"polish133";
   position:fixed;
   height:auto!important;
   width:auto!important;
