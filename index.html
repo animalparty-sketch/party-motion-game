@@ -17804,7 +17804,7 @@ function refill(w){if(w.chips<100&&w.borrows<3){w.chips+=200;w.cups++;w.borrows+
 function drinkPenalty(w,netLoss){var c=Math.floor(Math.max(0,netLoss)/100)+(netLoss>=200?1:0);w.cups+=c;return c}
 function treat(w,target){if(w.chips>=50){w.chips-=50;target.cups++;return true}return false}
 function poolEl(){var e=document.getElementById("tav-pool");if(!e){e=document.createElement("div");e.id="tav-pool";e.style.cssText="position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:41;background:rgba(20,16,40,.75);color:#ffd76a;font-weight:800;padding:6px 16px;border-radius:99px;transition:transform .25s";document.body.appendChild(e)}return e}
-function showPool(n){var e=poolEl();e.style.display=n>0?"":"none";e.textContent="池子 "+n;e.style.transform="translateX(-50%) scale("+(n>=200?1.18:1)+")";e.style.boxShadow=n>=200?"0 0 18px #ffb020":"none"}
+function showPool(n){var e=poolEl();var _c=window.__carryPot||0;e.style.display=(n+_c)>0?"":"none";e.textContent="池子 "+n+(_c>0?" · 结转"+_c:"");e.style.transform="translateX(-50%) scale("+(n>=200?1.18:1)+")";e.style.boxShadow=n>=200?"0 0 18px #ffb020":"none"}
 function fly(text,color){var e=document.createElement("div");e.textContent=text;e.style.cssText="position:fixed;left:50%;top:45%;transform:translate(-50%,0);z-index:60;font-size:26px;font-weight:900;color:"+(color||"#ffd76a")+";transition:all .8s;pointer-events:none";document.body.appendChild(e);requestAnimationFrame(function(){e.style.transform="translate(-50%,-70px)";e.style.opacity="0"});setTimeout(function(){e.remove()},900)}
 function betButtons(w,pool,onPick){return TIERS.concat(w.chips>=200?[w.chips]:[]).map(function(t){var label=t===w.chips&&t>100?"全下 "+t:"注 "+t;return{amount:t,label:label+" · 赢拿 "+(pool+t),disabled:t>w.chips}})}
 return{TIERS:TIERS,newWallet:newWallet,refill:refill,drinkPenalty:drinkPenalty,treat:treat,showPool:showPool,fly:fly,betButtons:betButtons};
@@ -17934,11 +17934,11 @@ setInterval(function(){if(document.body.classList.contains("in-game")&&window.re
 </script>
 <script>/* fix23 polish62: exit reachable, bluff buttons visible; podium/dice patched inline */
 (function(){var st=document.createElement("style");st.id="harbor-fix23";
-st.textContent="#btn-exit,#btn-leave,#pm-leave-pill{position:fixed!important;top:calc(8px + env(safe-area-inset-top))!important;right:10px!important;z-index:99998!important;pointer-events:auto!important;opacity:1!important;visibility:visible!important}"+
+st.textContent="#btn-exit,#btn-leave,#pm-leave-pill{position:fixed!important;top:calc(8px + env(safe-area-inset-top))!important;left:10px!important;right:auto!important;z-index:99998!important;pointer-events:auto!important;opacity:1!important;visibility:visible!important}"+
 "#table-shell{z-index:10!important}"+
 ".tbl-controls,.tbl-controls button{visibility:visible!important;opacity:1!important;pointer-events:auto!important}";
 function mount(){if(st.parentNode!==document.documentElement)document.documentElement.appendChild(st)}
-mount();setInterval(mount,800);})();
+mount();})();
 </script>
 <script>/* fix26 polish65: dice shake animation */
 (function(){var st=document.createElement("style");st.id="harbor-fix26";
@@ -18606,8 +18606,11 @@ html body.in-game #bluff-banner{top:150px!important;z-index:85!important;max-wid
 html body.in-game #btn-exit{left:10px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;transform:none!important}
 html body.in-game #tav-pool{display:block!important;visibility:visible!important;opacity:1!important}
 html body.in-game #tav-chips::before{content:"余款 ";}
+/* batch113 gemini151 */
+html body.in-game:has(.bluff-shell) .standings,html body.in-game:has(#bluff-shell) .standings{display:none!important}
+#btn-exit,#btn-leave,#pm-leave-pill{left:10px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;width:auto!important;height:auto!important;min-width:44px!important;min-height:36px!important}
 body::after{
-  content:"polish151";
+  content:"polish152";
   position:fixed;
   height:auto!important;
   width:auto!important;
