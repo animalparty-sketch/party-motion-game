@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20270101-polish118-sanhao66";
+  var PM_BUILD_VERSION = "20270101-polish119-sanhao66";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14320,15 +14320,15 @@ function impl21(seed){
       ui.center('<span style="font-size:30px">🪙'+bet*4+'</span>');
       st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,hands[i+1].map(function(c,j){return cardHTML(reveal||j===0?c:null,true)}).join("")+(reveal?'<span class="tav-val">'+handValue(hands[i+1])+'点</span>':''))});
       ui.chips(st.chips,st.drunk);}
-    render(false);ui.banner("下注100，同时决策：要牌还是停牌？点数 "+handValue(hands[0]));
+    render(false);ui.banner("轮到全桌同时决策：你要牌还是停牌？当前"+handValue(hands[0])+"点");
     function step(){
       if(handValue(hands[0])>=21||hands[0].length>=5)stood[0]=true;
       remoteActs={};
       snapSend({phase:"step",hands:hands,stood:stood,chips:chipsArr(),drunk:drunkArr()});
       var mine="stand";
-      ui.actions('<button class="tav-btn" id="tav-hit">要牌 🂡</button><button class="tav-btn ghost" id="tav-stand">停牌 ✋</button>');
-      document.getElementById("tav-hit").onclick=function(){if(stood[0]){ui.banner("你已停牌/爆牌，等机器人决策");return}mine="hit";ui.banner("已选要牌，等同时发牌…")};
-      document.getElementById("tav-stand").onclick=function(){mine="stand";ui.banner("已停牌，等同时结算…")};
+      ui.actions('<button class="tav-btn" id="tav-hit">要牌→多1张 🂡</button><button class="tav-btn ghost" id="tav-stand">停牌→锁定当前点 ✋</button>');ui.stage.classList.add("tav-deciding");ui.stage.classList.remove("tav-locked");
+      document.getElementById("tav-hit").onclick=function(){if(stood[0]){ui.banner("你已停牌/爆牌，等机器人决策");return}mine="hit";ui.stage.classList.add("tav-locked");ui.banner("✓你已锁定要牌，等其他人同时决策…")};
+      document.getElementById("tav-stand").onclick=function(){mine="stand";ui.stage.classList.add("tav-locked");ui.banner("✓你已锁定停牌，等其他人同时决策…")};
       decisionWindow(ui,6,function(){return mine},function(i){var seat=i+1;
         return (amHost&&seat<netPlayers.length&&remoteActs[seat])?remoteActs[seat]:(handValue(hands[seat])<17?"hit":"stand")},function(my,bots){
         report("tav21duel",my);
@@ -14373,7 +14373,7 @@ function impl21(seed){
       if(msg.phase==="step"){
         var myVal=handValue(hands[mySeat]),done=msg.stood[mySeat]||myVal>=21||hands[mySeat].length>=5;
         ui.banner("下注100，同时决策：要牌还是停牌？点数 "+myVal+"（真人联机）");
-        ui.actions('<button class="tav-btn" id="tav-hit">要牌 🂡</button><button class="tav-btn ghost" id="tav-stand">停牌 ✋</button>');
+        ui.actions('<button class="tav-btn" id="tav-hit">要牌→多1张 🂡</button><button class="tav-btn ghost" id="tav-stand">停牌→锁定当前点 ✋</button>');ui.stage.classList.add("tav-deciding");ui.stage.classList.remove("tav-locked");
         function send(choice){if(typeof ctlAct==="function")ctlAct("tav21Act",{choice:choice})}
         document.getElementById("tav-hit").onclick=function(){if(done){ui.banner("你已停牌/爆牌，等其他人决策");return}send("hit");ui.banner("已选要牌，等同时发牌…")};
         document.getElementById("tav-stand").onclick=function(){send("stand");ui.banner("已停牌，等同时结算…")};
@@ -14412,8 +14412,8 @@ function implDice(seed){
     ui.center('<div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div>');
     ui.hand("",st.drunk);ui.chips(st.chips,st.drunk);
     st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"")});
-    ui.banner("8秒同时下注：先选注额再选边，选边即锁定扣筹码（不选边不下注）大11-17 / 小4-10 / 豹子1赔24");
-    ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-tier="all">全下</button><button class="tav-btn" data-b="big">大</button><button class="tav-btn" data-b="small">小</button><button class="tav-btn ghost" data-b="leopard">任意豹子</button>');
+    ui.stage.classList.add("tav-deciding");ui.stage.classList.remove("tav-locked");ui.banner("①选注额 ②选边锁定扣筹码；不选边=不下注。大11-17/小4-10/豹子25倍");
+    ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-tier="all">全下</button><button class="tav-btn" data-b="big">大→赢2倍</button><button class="tav-btn" data-b="small">小→赢2倍</button><button class="tav-btn ghost" data-b="leopard">豹子→赢25倍</button>');
     var tierBtns=document.querySelectorAll("#tav-actions [data-tier]"),sideBtns=document.querySelectorAll("#tav-actions [data-b]");
     function paintTier(){tierBtns.forEach(function(el){var on=(el.dataset.tier==="all"?tier>=st.chips:tier===+el.dataset.tier);el.style.outline=on?"4px solid #ff922b":"";el.style.transform=on?"scale(1.12)":""})}
     paintTier();
@@ -14428,7 +14428,7 @@ function implDice(seed){
       var win=function(b){return leopard?b==="leopard":b==="big"?sum>=11:b==="small"?sum<=10:false};
       var msg="开 "+sum+" 点"+(leopard?" 豹子！":"")+(!my?" 你没下注":" 你注"+tier+(my==="big"?"大":my==="small"?"小":"豹子")+(win(my)?" 🎉赢":" 输"));
       if(my&&win(my))st.chips+=tier+(my==="leopard"?tier*24:tier);ui.chips(st.chips,st.drunk);
-      bots.forEach(function(b,i){var bt=(amHost&&remoteBets[i+1])?remoteBets[i+1].tier:100;st.bots[i].chips+=win(b)?(b==="leopard"?bt*24:bt):-bt});if(window.TAVBET)TAVBET.showPool((my?tier:0)+bots.length*100);if(my&&win(my)&&window.TAVCASINO){TAVCASINO.winner(tier,tier>=100);TAVCASINO.crowd()}
+      bots.forEach(function(b,i){var bt=(amHost&&remoteBets[i+1])?remoteBets[i+1].tier:100;st.bots[i].chips+=win(b)?(b==="leopard"?bt*24:bt):-bt});if(window.TAVBET)TAVBET.showPool((my?tier:0)+bots.reduce(function(a,b,i){return a+((amHost&&remoteBets[i+1])?remoteBets[i+1].tier:100)},0));if(my&&win(my)&&window.TAVCASINO){TAVCASINO.winner(tier,tier>=100);TAVCASINO.crowd()}
       ui.banner(msg);
       var losers=[my].concat(bots).map(function(b,i){return !b||win(b)?null:i-1}).filter(function(x){return x!==null});
       setTimeout(function(){drinkPenalty(ui,st,losers,msg,round);
@@ -14445,7 +14445,7 @@ function implDice(seed){
         mine=null;
         ui.center('<div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div>');
         ui.banner("8秒同时下注：先选注额再选边锁定（不选边不下注，真人联机）");
-        ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-b="big">大</button><button class="tav-btn" data-b="small">小</button><button class="tav-btn ghost" data-b="leopard">任意豹子</button>');
+        ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-b="big">大→赢2倍</button><button class="tav-btn" data-b="small">小→赢2倍</button><button class="tav-btn ghost" data-b="leopard">豹子→赢25倍</button>');
         var gtier=100,glocked=false;
         document.querySelectorAll("#tav-actions [data-tier]").forEach(function(el){el.onclick=function(){if(glocked)return;gtier=+el.dataset.tier;ui.banner("注额 "+gtier+"，再选边锁定")}});
         document.querySelectorAll("#tav-actions [data-b]").forEach(function(el){el.onclick=function(){if(glocked)return;glocked=true;mine=el.dataset.b;
@@ -18020,7 +18020,7 @@ document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/
 #bluff-shell{height:100%!important;min-height:0!important}
 #bluff-shell .bluff-actions{width:min(520px,94vw)!important;box-sizing:border-box!important}
 #bluff-shell .bluff-actions .prop-btn{flex:1 1 0!important;min-width:0!important;width:auto!important}
-/* gemini-table pilot stage (clean replacement of batch71..polish118 pilot overrides + removed stray JS lines) */
+/* gemini-table pilot stage (clean replacement of batch71..polish119 pilot overrides + removed stray JS lines) */
 .tav-stage.tav-pilot{
   position:relative!important;
   isolation:isolate!important;
@@ -18424,8 +18424,34 @@ html body.in-game:has(.tav-stage.tav-pilot) #tav-pool{
 /* Keep top-right buttons compact and single-line, plus single crisp version tag */
 #btn-exit,#btn-orient{font-size:11px!important;padding:5px 9px!important;z-index:90!important}
 #btn-orient{right:calc(76px + env(safe-area-inset-right))!important}
+/* batch78 on polish119-gemini + batch77 guide; gemini bg/sprites untouched */
+.tav-stage.tav-pilot .tav-btn{transition:transform .12s,filter .12s}
+.tav-stage.tav-pilot .tav-btn:active{transform:scale(.92)!important}
+.tav-stage.tav-pilot .tav-btn:disabled{filter:grayscale(1) brightness(.65)!important;opacity:.55!important}
+.tav-stage.tav-pilot.tav-deciding .tav-seat .face img,.tav-stage.tav-pilot.tav-deciding .tav-hand{outline:3px solid #ffd43b;outline-offset:3px;border-radius:14px;animation:tavHalo 1s infinite alternate}
+@keyframes tavHalo{from{box-shadow:0 0 4px #ffd43b}to{box-shadow:0 0 18px #ffd43b}}
+.tav-stage.tav-pilot.tav-locked .tav-hand:after{content:"✓已锁定";position:absolute;right:-6px;top:-22px;background:#2b8a3e;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;z-index:9}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card{animation:tavReveal .45s both}
+.tav-stage.tav-pilot #tav-seat0 .mini .tav-card{animation-delay:.1s}
+.tav-stage.tav-pilot #tav-seat1 .mini .tav-card{animation-delay:.35s}
+.tav-stage.tav-pilot #tav-seat2 .mini .tav-card{animation-delay:.6s}
+@keyframes tavReveal{from{opacity:0}to{opacity:1}}
+.tav-stage.tav-pilot .tav-hand{bottom:calc(26px + env(safe-area-inset-bottom))!important;overflow:visible!important}
+.tav-stage.tav-pilot .tav-hand .tav-card:last-child{animation:tavFly .35s both}
+@keyframes tavFly{from{transform:translate(60px,-70px) rotate(18deg);opacity:0}to{opacity:1}}
+body.in-game .standings{width:min(176px,44vw)!important;max-width:min(176px,44vw)!important;overflow:visible!important}
+body.in-game .standings .stand-row{display:flex!important;gap:4px!important;align-items:center!important;white-space:nowrap!important}
+body.in-game .standings .sname{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.in-game .standings .stand-val{flex:0 0 auto!important;margin-left:auto!important}
+body.in-game .standings .stand-track{display:none!important}
+#btn-exit{right:calc(8px + env(safe-area-inset-right))!important;max-width:30vw!important;white-space:nowrap!important}
+#btn-orient{right:calc(84px + env(safe-area-inset-right))!important;max-width:30vw!important;white-space:nowrap!important}
+.tav-stage.tav-pilot .tav-dice{background:#fff!important;color:#111!important;border:3px solid #8a5a2b!important;border-radius:16px!important;box-shadow:0 6px 14px rgba(0,0,0,.45)!important}
+.tav-stage.tav-pilot .pipgrid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;padding:10px!important;width:100%!important;height:100%!important;box-sizing:border-box!important}
+.tav-stage.tav-pilot .pipgrid i{background:#111!important;border-radius:50%!important;aspect-ratio:1!important}
+.tav-stage.tav-pilot .pipgrid i.off{background:transparent!important}
 body::after{
-  content:"polish118 · gem-table";
+  content:"polish119";
   position:fixed;
   left:calc(8px + env(safe-area-inset-left));
   bottom:calc(4px + env(safe-area-inset-bottom));
