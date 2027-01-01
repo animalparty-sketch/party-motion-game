@@ -18546,8 +18546,14 @@ body:not(.in-game) #tav-pool,body:not(.in-game) .tav-fx{display:none!important}
 .standings{max-width:28vw!important;font-size:11px!important}
 .tav-dice{width:64px!important;height:64px!important;background:#fff!important}
 .tav-dice .pipgrid i{width:13px!important;height:13px!important;background:#111!important}
+/* batch100 lobby animals on landmark */
+#pm-animals-layer{position:absolute!important;inset:0!important;pointer-events:none!important;z-index:30!important}
+#pm-animals-layer .pm-island-animal{position:absolute;width:54px;text-align:center;transform:translate(-50%,-100%)}
+#pm-animals-layer .avatar{width:48px;height:48px;margin:0 auto}
+#pm-animals-layer .avatar img{width:100%;height:100%;object-fit:contain}
+#pm-animals-layer .pm-island-name{font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
 body::after{
-  content:"polish138";
+  content:"polish139";
   position:fixed;
   height:auto!important;
   width:auto!important;
@@ -18567,5 +18573,13 @@ body::after{
   border-radius:99px;
   white-space:nowrap;
 }
-</style></body>
+</style>
+<script>
+/* batch100 render opponents on tavern landmark */
+(function(){function render(){var layer=document.getElementById("pm-animals-layer"),lm=document.getElementById("pm-lm-tavern"),stage=document.getElementById("pm-stage");if(!layer||!lm||!stage)return;var players=(window.room&&window.room.players)||[];var opp=players.slice(1);layer.innerHTML="";if(!opp.length)return;var r=lm.getBoundingClientRect(),sr=stage.getBoundingClientRect();opp.forEach(function(pl,i){var d=document.createElement("div");d.className="pm-island-animal";d.style.left=(r.left-sr.left+r.width/2+(i-(opp.length-1)/2)*56)+"px";d.style.top=(r.top-sr.top+6)+"px";d.innerHTML=(typeof avatarHTML==="function"?avatarHTML(pl.color):"🐾")+'<div class="pm-island-name">'+String(pl.name||"AI")+"</div>";layer.appendChild(d)});}
+["pm-btn-ai-add","pm-btn-ai-sub"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){setTimeout(render,80);setTimeout(render,400)})});
+var c=document.getElementById("pm-rc-count");if(c&&window.MutationObserver)new MutationObserver(render).observe(c,{childList:true,characterData:true,subtree:true});
+setTimeout(render,600);window.addEventListener("resize",render);})();
+</script>
+</body>
 </html>
