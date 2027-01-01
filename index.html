@@ -378,7 +378,7 @@ function tavGuestTimer(msg){
   var secsMap={tavbig2:{turn:8},tav21duel:{step:6},tavdice:{turn:8},
     tavholdem:{street:10},tavuno:{turn:8},tavdraw:{draw:30,guess:15},
     tavddz:{bid:8,turn:10},tavrummy:{turn:15},tavturtle:{turn:8},
-    tavdragon:{turn:10},tavbomb:{turn:10},bluff:{turn:462,play:462}};
+    tavdragon:{turn:10},tavbomb:{turn:10},bluff:{turn:40,play:40}};
   var secs=msg&&secsMap[msg.game]&&secsMap[msg.game][msg.phase];
   clearInterval(tavGuestTimerIv);
   if(!secs)return;
@@ -14304,9 +14304,9 @@ function impl21(seed){
   if(mySeat<0)mySeat=0;
   var remoteActs={};
   if(amHost)window.__TAV_HOST_ACT=function(gameId,pid,msg){
-    if(gameId!=="tav21duel"||!ui.alive()||!msg||msg.act!=="tav21Act")return false;
+    if(gameId!=="tav21duel"||!ui.alive()||!msg||(msg.act!=="tav21Act"&&msg.act!=="tav21Bet"))return false;
     var seat=netPlayers.findIndex(function(pl){return pl.id===pid});
-    if(seat>0&&(msg.choice==="hit"||msg.choice==="stand"))remoteActs[seat]=msg.choice;
+    if(seat>0&&msg.act==="tav21Bet"&&[10,50,100].indexOf(msg.tier)>=0)window.__tavTier=msg.tier;if(seat>0&&(msg.choice==="hit"||msg.choice==="stand"))remoteActs[seat]=msg.choice;
     return true};
   function snapSend(o){if(amHost&&typeof broadcast==="function"){o.type="tavSnap";o.game="tav21duel";try{if(typeof tavSendMasked==="function")tavSendMasked(o,netPlayers,{keepFirst:true});else broadcast(o)}catch(e){}}}
   function chipsArr(){return[st.chips].concat(st.bots.map(function(b){return b.chips}))}
@@ -18633,7 +18633,7 @@ html body.in-game #btn-exit,html body.in-game #btn-leave{padding:8px 14px!import
 /* batch118 copilot156 */
 html body.in-game #tav-actions .tav-btn:not(.ghost){background:rgba(43,24,12,.92)!important;color:#ffe8b3!important}
 body::after{
-  content:"polish166";
+  content:"polish167";
   position:fixed;
   height:auto!important;
   width:auto!important;
