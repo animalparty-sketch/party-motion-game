@@ -14411,8 +14411,8 @@ function implDice(seed){
     ui.center('<div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div>');
     ui.hand("",st.drunk);ui.chips(st.chips,st.drunk);
     st.bots.forEach(function(b,i){ui.seat(i,b.chips,b.drunk,"")});
-    ui.stage.classList.add("tav-deciding");ui.stage.classList.remove("tav-locked");ui.banner("①选注额 ②选边锁定扣筹码；不选边=不下注。大11-17/小4-10/豹子25倍");
-    ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-tier="all">全下</button><button class="tav-btn" data-b="big">大→赢2倍</button><button class="tav-btn" data-b="small">小→赢2倍</button><button class="tav-btn ghost" data-b="leopard">豹子→赢25倍</button>');
+    ui.stage.classList.add("tav-deciding");ui.stage.classList.remove("tav-locked");ui.banner("①选注额 ②选边锁定扣筹码；不选边=不下注。大11-17/小4-10/豹子，注金全入池赢家瓜分余数结转");
+    ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-tier="all">全下</button><button class="tav-btn" data-b="big">大→分池</button><button class="tav-btn" data-b="small">小→分池</button><button class="tav-btn ghost" data-b="leopard">豹子→分池</button>');
     var tierBtns=document.querySelectorAll("#tav-actions [data-tier]"),sideBtns=document.querySelectorAll("#tav-actions [data-b]");
     function paintTier(){tierBtns.forEach(function(el){var on=(el.dataset.tier==="all"?(tier>=st.chips&&st.chips>100):tier===+el.dataset.tier);el.style.outline=on?"4px solid #ff922b":"none";el.style.transform=on?"scale(1.12)":"none";el.style.boxShadow=on?"0 0 0 3px #ff922b":"none";el.style.filter=on?"brightness(1.15)":"none"})}
     paintTier();
@@ -14426,8 +14426,16 @@ function implDice(seed){
       ui.center(ds.map(function(x){var P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[x];var g='';for(var i=0;i<9;i++)g+='<i class="'+(P.indexOf(i)<0?'off':'')+'"></i>';return '<div class="tav-dice" data-n="'+x+'"><span class="pipgrid">'+g+'</span></div>'}).join(""));
       var win=function(b){return leopard?b==="leopard":b==="big"?sum>=11:b==="small"?sum<=10:false};
       var msg="开 "+sum+" 点"+(leopard?" 豹子！":"")+(!my?" 你没下注":" 你注"+tier+(my==="big"?"大":my==="small"?"小":"豹子")+(win(my)?" 🎉赢":" 输"));
-      if(my&&win(my))st.chips+=tier+(my==="leopard"?tier*24:tier);ui.chips(st.chips,st.drunk);
-      bots.forEach(function(b,i){var bt=(amHost&&remoteBets[i+1])?remoteBets[i+1].tier:100;st.bots[i].chips+=win(b)?(b==="leopard"?bt*24:bt):-bt});if(window.TAVBET){TAVBET.showPool((my?tier:0)+bots.reduce(function(a,b,i){return a+((amHost&&remoteBets[i+1])?remoteBets[i+1].tier:100)},0));setTimeout(function(){TAVBET.showPool(0)},1600)}if(my&&win(my)&&window.TAVCASINO){TAVCASINO.winner(my==="leopard"?tier*24:tier,tier>=100);TAVCASINO.crowd()}
+      var _stakes=[my?tier:0].concat(bots.map(function(b,i){return (amHost&&remoteBets[i+1])?remoteBets[i+1].tier:100}));
+      bots.forEach(function(b,i){st.bots[i].chips-=_stakes[i+1]});
+      var _pool=(window.__carryPot||0)+_stakes.reduce(function(a,b){return a+b},0);
+      var _wins=[my].concat(bots).map(function(b,i){return b&&win(b)?i-1:null}).filter(function(x){return x!==null});
+      var _share=_wins.length?Math.floor(_pool/_wins.length):0;
+      window.__carryPot=_wins.length?_pool-_share*_wins.length:_pool;
+      _wins.forEach(function(w){if(w<0)st.chips+=_share;else st.bots[w].chips+=_share});
+      ui.chips(st.chips,st.drunk);
+      if(window.TAVBET){TAVBET.showPool(_pool);setTimeout(function(){TAVBET.showPool(0)},1600)}
+      if(my&&win(my)&&window.TAVCASINO){TAVCASINO.winner(Math.max(0,_share-tier),tier>=100);TAVCASINO.crowd()}
       ui.banner(msg);
       var losers=[my].concat(bots).map(function(b,i){return !b||win(b)?null:i-1}).filter(function(x){return x!==null});
       setTimeout(function(){drinkPenalty(ui,st,losers,msg,round);
@@ -14444,7 +14452,7 @@ function implDice(seed){
         mine=null;
         ui.center('<div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div><div class="tav-dice tav-dice-q">?</div>');
         ui.banner("8秒同时下注：先选注额再选边锁定（不选边不下注，真人联机）");
-        ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-b="big">大→赢2倍</button><button class="tav-btn" data-b="small">小→赢2倍</button><button class="tav-btn ghost" data-b="leopard">豹子→赢25倍</button>');
+        ui.actions('<button class="tav-btn" data-tier="10">注10</button><button class="tav-btn" data-tier="50">注50</button><button class="tav-btn" data-tier="100">注100</button><button class="tav-btn" data-b="big">大→分池</button><button class="tav-btn" data-b="small">小→分池</button><button class="tav-btn ghost" data-b="leopard">豹子→分池</button>');
         var gtier=100,glocked=false;
         document.querySelectorAll("#tav-actions [data-tier]").forEach(function(el){el.onclick=function(){if(glocked)return;gtier=+el.dataset.tier;ui.banner("注额 "+gtier+"，再选边锁定")}});
         document.querySelectorAll("#tav-actions [data-b]").forEach(function(el){el.onclick=function(){if(glocked)return;glocked=true;mine=el.dataset.b;
@@ -18609,8 +18617,10 @@ html body.in-game #tav-chips::before{content:"余款 ";}
 /* batch113 gemini151 */
 html body.in-game:has(.bluff-shell) .standings,html body.in-game:has(#bluff-shell) .standings{display:none!important}
 #btn-exit,#btn-leave,#pm-leave-pill{left:10px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;width:auto!important;height:auto!important;min-width:44px!important;min-height:36px!important}
+/* batch114 gemini152 */
+html body.in-game .standings{top:150px!important}
 body::after{
-  content:"polish152";
+  content:"polish153";
   position:fixed;
   height:auto!important;
   width:auto!important;
