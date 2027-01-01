@@ -7351,7 +7351,7 @@ body:not([data-screen="home"]):not([data-screen="lobby"]) #pm-shell{
   /* Resolve GLB beside index.html even when the page URL has no trailing
    * slash (…/party-motion-game?v=… would otherwise fetch /panda-*.glb
    * at the domain root and 404, silently keeping the procedural panda). */
-  var PM_BUILD_VERSION = "20270101-polish111-sanhao66";
+  var PM_BUILD_VERSION = "20270101-polish112-sanhao66";
   /* Single source for model URLs; ?v=h<sha256-8> content hash so changing
    * one model only invalidates that one (check_release.py verifies). */
   var GLB_MODELS = {
@@ -14257,7 +14257,7 @@ function implBig2(seed){
 /* ---------- 21点对决 ---------- */
 function handValue(cs){var t=0,aces=0;cs.forEach(function(c){if(c.r===1){aces++;t+=11}else t+=Math.min(10,c.r)});while(t>21&&aces){t-=10;aces--}return t}
 function impl21(seed){
-  var ui=makeTable(document.getElementById("game-area"),"🂡 21点对决 · 同时要牌同时亮");
+  var ui=makeTable(document.getElementById("game-area"),"🂡 21点对决 · 同时要牌同时亮");ui.stage.classList.add("tav-pilot");
   var st=newState(seed);
   var netPlayers=(typeof room!=="undefined"&&room&&room.players&&typeof solo!=="undefined"&&!solo)?room.players.filter(function(pl){return pl&&!pl.bot}).slice(0,4):[];
   var netMode=netPlayers.length>1,amHost=netMode&&typeof isHost!=="undefined"&&isHost;
@@ -14325,7 +14325,7 @@ function impl21(seed){
       ui.center('<span style="font-size:30px">🪙400</span>');
       ui.chips(msg.chips[mySeat],msg.drunk[mySeat]);
       [0,1,2,3].filter(function(i){return i!==mySeat}).slice(0,3).forEach(function(seat,k){
-        ui.seat(k,msg.chips[seat],msg.drunk[seat],hands[seat].map(function(c,j){return cardHTML(reveal||j===0?c:null,true)}).join(""))});
+        ui.seat(k,msg.chips[seat],msg.drunk[seat],hands[seat].map(function(c,j){return cardHTML(reveal||j===0?c:null,true)}).join("")+(reveal?'<span class="tav-val">'+handValue(hands[seat])+'点</span>':''))});
       if(msg.phase==="step"){
         var myVal=handValue(hands[mySeat]),done=msg.stood[mySeat]||myVal>=21||hands[mySeat].length>=5;
         ui.banner("下注100，同时决策：要牌还是停牌？点数 "+myVal+"（真人联机）");
@@ -14345,7 +14345,7 @@ function impl21(seed){
 
 /* ---------- 骰子大小 ---------- */
 function implDice(seed){
-  var ui=makeTable(document.getElementById("game-area"),"🎲 骰子大小 · 同时下注同时开");
+  var ui=makeTable(document.getElementById("game-area"),"🎲 骰子大小 · 同时下注同时开");ui.stage.classList.add("tav-pilot");
   var st=newState(seed),faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
   var netPlayers=(typeof room!=="undefined"&&room&&room.players&&typeof solo!=="undefined"&&!solo)?room.players.filter(function(pl){return pl&&!pl.bot}).slice(0,4):[];
   var netMode=netPlayers.length>1,amHost=netMode&&typeof isHost!=="undefined"&&isHost;
@@ -17975,6 +17975,32 @@ document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/
 #bluff-shell{height:100%!important;min-height:0!important}
 #bluff-shell .bluff-actions{width:min(520px,94vw)!important;box-sizing:border-box!important}
 #bluff-shell .bluff-actions .prop-btn{flex:1 1 0!important;min-width:0!important;width:auto!important}
-body::after{content:"polish111";position:fixed;left:6px;bottom:4px;z-index:5;font-size:10px;opacity:.55;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000}
+.tav-stage.tav-pilot{background:radial-gradient(120% 90% at 50% 0%,#123a4a 0%,#0b2536 48%,#05141f 100%)!important}
+.tav-stage.tav-pilot .tav-table{width:124%!important;height:80%!important;top:58%!important;background:radial-gradient(ellipse at 50% 42%,#17685c 0%,#0e4d4a 42%,#08333d 68%,#5c3a17 70%,#8a5a24 82%,#3d2408 100%)!important;box-shadow:0 34px 64px rgba(0,0,0,.7),inset 0 0 70px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,205,110,.35)!important}
+.tav-stage.tav-pilot:before{content:"🍺";position:absolute;left:10px;bottom:8px;font-size:26px;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.tav-stage.tav-pilot:after{content:"🃏";position:absolute;right:10px;top:8px;font-size:24px;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.tav-stage.tav-pilot .tav-seat{width:196px!important;margin-left:-98px!important}
+.tav-stage.tav-pilot #tav-seat0{left:15%!important;top:24%!important}
+.tav-stage.tav-pilot #tav-seat1{top:3%!important;margin-left:0!important}
+.tav-stage.tav-pilot #tav-seat2{right:5%!important;top:24%!important;margin-left:0!important}
+.tav-stage.tav-pilot .tav-seat .face img{height:min(27vh,112px)!important;max-width:150px!important}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card:first-child{margin-left:0!important}
+.tav-stage.tav-pilot .tav-val{display:inline-block!important;align-self:center!important;margin-left:6px!important;padding:3px 10px!important;border-radius:6px!important;background:linear-gradient(180deg,#b07c33,#7a4d18)!important;color:#fff7e0!important;font-size:16px!important;font-weight:900!important;box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,220,150,.7)!important;white-space:nowrap!important}
+.tav-stage.tav-pilot .tav-center{top:47%!important}
+.tav-stage.tav-pilot .tav-hand{justify-content:center!important;align-items:flex-end!important}
+.tav-stage.tav-pilot .tav-hand .tav-card{transform-origin:50% 120%!important}
+.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(1){transform:rotate(-10deg) translateY(8px)!important}
+.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(2){transform:rotate(-5deg) translateY(2px)!important}
+.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(3){transform:rotate(0deg)!important}
+.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(4){transform:rotate(5deg) translateY(2px)!important}
+.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(5){transform:rotate(10deg) translateY(8px)!important}
+.tav-stage.tav-pilot .tav-hand .tav-card:nth-child(n+6){transform:rotate(13deg) translateY(12px)!important}
+.tav-stage.tav-pilot .tav-actions .tav-btn{border-radius:99px!important;border:2px dashed rgba(255,220,150,.65)!important;box-shadow:0 5px 0 rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.18)!important;font-weight:900!important}
+.tav-stage.tav-pilot .tav-seat .mini{align-items:flex-end!important;gap:3px!important;margin-top:6px!important;padding-bottom:2px!important;perspective:520px!important}
+.tav-stage.tav-pilot .tav-seat .mini:after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);width:170px;height:16px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,0) 70%);z-index:-1}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card{width:72px!important;height:104px!important;margin-left:-24px!important;font-size:20px!important;border-radius:10px!important;transform:rotateX(34deg)!important;transform-origin:50% 100%!important;box-shadow:0 14px 16px rgba(0,0,0,.45),inset 0 0 0 1px #c8d0de!important}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card .tl{font-size:21px!important;line-height:1.05!important}
+.tav-stage.tav-pilot .tav-seat .mini .tav-card .pip{font-size:38px!important}
+body::after{content:"polish112";position:fixed;left:6px;bottom:4px;z-index:5;font-size:10px;opacity:.55;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000}
 </style></body>
 </html>
