@@ -14074,7 +14074,7 @@ function makeTable(area,title){
   area.innerHTML='<div class="tav-stage"><div class="tav-lamps">🏮🏮🏮</div><div class="tav-table"></div>'
     +SEATS.map(function(s,i){var rp=(typeof room!=="undefined"&&room&&room.players)?room.players[i+1]:null;var nm=rp&&rp.name?rp.name:s.name;var fc=rp&&typeof avatarHTML==="function"?avatarHTML(rp.color):s.face;return '<div class="tav-seat" id="tav-seat'+i+'" style="'+s.pos+'"><div class="face">'+fc+'</div><div class="nm">'+nm+' · <span class="sc">1000</span> 🍺<span class="dk">0</span></div><div class="mini"></div></div>'}).join("")
     +'<div class="tav-banner" id="tav-banner" style="display:none"></div><div class="tav-timer"><i id="tav-tbar" style="width:100%"></i></div>'
-    +'<div class="tav-center" id="tav-center"></div><div class="tav-hand" id="tav-hand"></div>'
+    +'<div class="tav-wheel" id="tav-wheel"><div class="tav-wheel-ptr"></div><div class="tav-wheel-lab"></div></div><div class="tav-center" id="tav-center"></div><div class="tav-hand" id="tav-hand"></div>'
     +'<div class="tav-chips" id="tav-chips">🪙 1000 · 🍺0</div><div class="tav-actions" id="tav-actions"></div></div>';
   var stage=area.firstElementChild;
   return {
@@ -14086,13 +14086,14 @@ function makeTable(area,title){
     actions:function(h){if(!document.contains(stage))return;var e=document.getElementById("tav-actions");if(e)e.innerHTML=h},
     chips:function(n,dk){if(!document.contains(stage))return;var e=document.getElementById("tav-chips");if(e)e.textContent="🪙 "+n+" · 🍺"+dk},
     seat:function(i,score,dk,mini){if(!document.contains(stage))return;var e=document.getElementById("tav-seat"+i);if(!e)return;e.querySelector(".sc").textContent=score;e.querySelector(".dk").textContent=dk;if(mini!==undefined)e.querySelector(".mini").innerHTML=mini||"";e.className="tav-seat"+(dk>=3?" drunk":"")},
+    wheel:function(pending,locked,open){if(!document.contains(stage))return;var w=document.getElementById("tav-wheel");if(!w)return;var ang={"-1":180,"0":270,"1":0,"2":90};var ptr=w.querySelector(".tav-wheel-ptr"),lab=w.querySelector(".tav-wheel-lab");[-1,0,1,2].forEach(function(i){var e=i<0?document.getElementById("tav-chips"):document.getElementById("tav-seat"+i);if(!e)return;e.style.boxShadow=(locked&&locked.indexOf(i)>=0)?"0 0 0 4px #2ed573,0 0 18px #2ed573":(pending&&pending[0]===i)?"0 0 0 4px #ffd93d,0 0 22px #ffb020":""});if(open){ptr.style.transform="rotate(0deg)";lab.textContent="开牌"}else if(pending&&pending.length){ptr.style.transform="rotate("+ang[pending[0]]+"deg)";lab.textContent=""}else{ptr.style.transform="rotate(0deg)";lab.textContent=""}},
     timer:function(frac){if(!document.contains(stage))return;var e=document.getElementById("tav-tbar");if(e)e.style.width=Math.max(0,Math.min(1,frac)*100)+"%"}
   };
 }
 /* 统一决策窗：所有人同时决策，倒计时结束同时结算。decide() 返回我的决策（可被按钮改）。 */
 function decisionWindow(ui,secs,getMine,botFn,done){
-  var _tok=(ui._dwTok=(ui._dwTok||0)+1);var end=Date.now()+secs*1000;ui.timer(1);
-  var iv=setInterval(function(){if(!ui.alive()){clearInterval(iv);return}var left=(end-Date.now())/1000;ui.timer(Math.max(0,left/secs));if(left<=0){clearInterval(iv);if(ui._dwTok===_tok)done(getMine(),[botFn(0),botFn(1),botFn(2)])}},200);
+  var _tok=(ui._dwTok=(ui._dwTok||0)+1);var end=Date.now()+secs*1000;ui.timer(1);var _wi=0;
+  var iv=setInterval(function(){if(!ui.alive()){clearInterval(iv);return}var left=(end-Date.now())/1000;ui.timer(Math.max(0,left/secs));var _mine=null;try{_mine=getMine()}catch(e){}var _pend=(_mine==null?[-1]:[]).concat([0,1,2]);var _lock=_mine==null?[]:[-1];if(ui.wheel)ui.wheel([_pend[_wi++%_pend.length]],_lock,false);if(left<=0){clearInterval(iv);if(ui.wheel)ui.wheel([],[-1,0,1,2],true);if(ui._dwTok===_tok)done(getMine(),[botFn(0),botFn(1),botFn(2)])}},200);
   return function(){clearInterval(iv)};
 }
 function drinkPenalty(ui,state,losers,msg,next){
@@ -14425,7 +14426,7 @@ function implDice(seed){
       ui.center(ds.map(function(x){var P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[x];var g='';for(var i=0;i<9;i++)g+='<i class="'+(P.indexOf(i)<0?'off':'')+'"></i>';return '<div class="tav-dice" data-n="'+x+'"><span class="pipgrid">'+g+'</span></div>'}).join(""));
       var win=function(b){return leopard?b==="leopard":b==="big"?sum>=11:b==="small"?sum<=10:false};
       var msg="开 "+sum+" 点"+(leopard?" 豹子！":"")+(!my?" 你没下注":" 你注"+tier+(my==="big"?"大":my==="small"?"小":"豹子")+(win(my)?" 🎉赢":" 输"));
-      var _stakes=[my?tier:0].concat(bots.map(function(b,i){return (amHost&&remoteBets[i+1])?remoteBets[i+1].tier:100}));
+      var _stakes=[my?tier:0].concat(bots.map(function(b,i){return (amHost&&remoteBets[i+1])?remoteBets[i+1].tier:(amHost&&i+1<netPlayers.length?0:100)}));
       bots.forEach(function(b,i){st.bots[i].chips-=_stakes[i+1]});
       var _pool=(window.__carryPot||0)+_stakes.reduce(function(a,b){return a+b},0);
       var _wins=[my].concat(bots).map(function(b,i){return b&&win(b)?i-1:null}).filter(function(x){return x!==null});
@@ -18632,7 +18633,7 @@ html body.in-game #btn-exit,html body.in-game #btn-leave{padding:8px 14px!import
 /* batch118 copilot156 */
 html body.in-game #tav-actions .tav-btn:not(.ghost){background:rgba(43,24,12,.92)!important;color:#ffe8b3!important}
 body::after{
-  content:"polish168";
+  content:"polish170";
   position:fixed;
   height:auto!important;
   width:auto!important;
@@ -18653,5 +18654,5 @@ body::after{
   white-space:nowrap;
 }
 </style>
-</body>
+<style>/*batch131 wheel*/.tav-wheel{position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:radial-gradient(circle,#8a5a2b 0 28%,#6b3f16 29% 62%,#4a2a0e 63% 100%);border:5px solid #2e1a08;box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 0 0 4px #c98a3d;z-index:25;pointer-events:none}.tav-wheel-ptr{position:absolute;left:50%;top:50%;width:10px;height:44px;margin:-44px 0 0 -5px;background:linear-gradient(#ffe27a,#ff9f1a);clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 100%;transition:transform .45s ease}.tav-wheel-lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff3c4;font-weight:900;font-size:18px;text-shadow:0 2px 4px #000}.tav-seat .nm{background:rgba(74,42,14,.92);border:2px solid #c98a3d;border-radius:6px;padding:2px 8px;color:#ffe8b3}</style></body>
 </html>
